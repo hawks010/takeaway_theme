@@ -60,7 +60,7 @@
 		if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
 		heroGo($$('.hh__slide').findIndex(x => x.classList.contains('is-on')) + (dx < 0 ? 1 : -1), true);
 	});
-	if (!reduce) setInterval(() => { const q = $$('.hrev__q'); if (q.length < 2 || document.hidden) return; const i = q.findIndex(x => x.classList.contains('is-on')); q[i].classList.remove('is-on'); q[(i + 1) % q.length].classList.add('is-on'); }, 5200);
+	if (!reduce) setInterval(() => { const q = $$('.hrev__q'); if (q.length < 2 || document.hidden) return; const i = q.findIndex(x => x.classList.contains('is-on')); q[i].classList.remove('is-on'); q[i].setAttribute('aria-hidden', 'true'); q[(i + 1) % q.length].classList.add('is-on'); q[(i + 1) % q.length].removeAttribute('aria-hidden'); }, 5200);
 	if (reduce || localStorage.getItem('tt-still') === '1') { body.classList.add('is-still'); const b = $('[data-action="still"]'); if (b) b.setAttribute('aria-pressed', 'true'); }
 	const reels = $('#reels');
 	if (reels && !reduce && 'IntersectionObserver' in window) {
@@ -99,20 +99,26 @@
 
 	/* ---------- Menu: categories, filters, search, favourites ---------- */
 	const favs = () => new Set(JSON.parse(localStorage.getItem('tt-favs') || '[]'));
-	const F = { cat: 'all', diet: '', fav: false, q: '' };
+	const F = { cat: 'all', diet: '', fav: false, q: '', allergens: [] };
 	const DIETS = { veggie: ['Vegetarian', 'Vegan'], vegan: ['Vegan'], halal: ['Halal'], spicy: ['Spicy'] };
+	const containsAvoidedAllergen = item => (item.dataset.allergens || '').split(' ').some(id => F.allergens.includes(id));
 	const filterMenu = () => {
 		const fv = favs();
 		$$('.menu__sec').forEach(sec => {
 			let shown = 0;
 			$$('.iw', sec).forEach(w => {
 				const it = $('.item', w), text = it.textContent.toLowerCase(), tag = ($('.tag--accent', it) || {}).textContent || '';
-				const ok = (!F.q || text.includes(F.q)) && (!F.diet || DIETS[F.diet].includes(tag)) && (!F.fav || fv.has(it.dataset.id)) && (F.cat === 'all' || F.cat === sec.dataset.cat) && !w.classList.contains('is-allergen-hidden');
+				const ok = (!F.q || text.includes(F.q)) && (!F.diet || DIETS[F.diet].includes(tag)) && (!F.fav || fv.has(it.dataset.id)) && (F.cat === 'all' || F.cat === sec.dataset.cat) && !containsAvoidedAllergen(it);
 				w.hidden = !ok; if (ok) shown++;
 			});
 			sec.hidden = !shown;
 		});
-		const shelf = $('.shelf'); if (shelf) shelf.hidden = !!(F.q || F.diet || F.fav);
+		const shelf = $('.shelf');
+		if (shelf) {
+			const cards = $$('.cw', shelf);
+			cards.forEach(card => { card.hidden = containsAvoidedAllergen($('.card', card)); });
+			shelf.hidden = !!(F.q || F.diet || F.fav) || cards.every(card => card.hidden);
+		}
 		$$('[data-action="cat"]').forEach(b => b.setAttribute('aria-current', String(b.dataset.cat === F.cat)));
 		$$('[data-action="diet"]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.d === F.diet)));
 		const fb = $('[data-action="fav-only"]'); if (fb) fb.setAttribute('aria-pressed', String(F.fav));
@@ -123,49 +129,124 @@
 		$$('[data-fav-count]').forEach(n => { n.textContent = fv.size; });
 	};
 	const q = $('#q'); if (q) q.addEventListener('input', () => { F.q = q.value.trim().toLowerCase(); filterMenu(); });
+	document.addEventListener('tt:allergens', e => { F.allergens = e.detail; filterMenu(); });
 	paintFavs();
 
 	/* ---------- Basket (WooCommerce Store API) ---------- */
-	let nonce = S.nonce, cart = null;
+	let nonce = S.nonce;
+	let updatingQuantity = false;
 	const api = (path, opts = {}) => fetch(S.api + path, {
 		credentials: 'same-origin', ...opts,
 		headers: { 'Content-Type': 'application/json', Nonce: nonce, ...(opts.headers || {}) },
 	}).then(async r => { const n = r.headers.get('Nonce'); if (n) nonce = n; const j = await r.json().catch(() => ({})); if (!r.ok) throw j; return j; });
 	const minor = (v, c) => Math.round(Number(v) * 100 / Math.pow(10, (c && c.currency_minor_unit) || 2));
 	const paintBag = c => {
-		cart = c; const n = c ? c.items_count : 0;
+		const n = c ? c.items_count : 0;
 		$$('[data-bag-count]').forEach(x => { x.textContent = n; });
-		const btn = $('[data-action="open-bag"]'); if (btn) btn.setAttribute('aria-label', ui('openBag', { n }));
-		$$('[data-bag-label]').forEach(x => { x.textContent = ui('itemsCount', { n }); });
-		const sb = $('#sbag'); if (!sb || !c) return;
-		const empty = $('.sbag__empty', sb), old = $('.sbag__filled', sb); if (old) old.remove();
-		if (!c.items.length) { if (empty) empty.hidden = false; return; }
-		if (empty) empty.hidden = true;
+		const btn = $('[data-action="open-bag"]'); if (btn) btn.setAttribute('aria-label', ui(n === 1 ? 'openBagOne' : 'openBag', { n }));
+		$$('[data-bag-label]').forEach(x => { x.textContent = ui(n === 1 ? 'itemCount' : 'itemsCount', { n }); });
+		if (!c) return;
 		const t = c.totals || {};
 		const lines = c.items.map(l => '<div class="sline"><div class="sline__img">' + (l.images && l.images[0] ? '<img src="' + esc(l.images[0].thumbnail) + '" alt="">' : esc(l.name.slice(0, 1))) + '</div><div><div class="sline__name">' + esc(l.name) + '</div>'
-			+ '<div class="stepper stepper--sm"><button type="button" data-action="line-qty" data-key="' + esc(l.key) + '" data-q="' + (l.quantity - 1) + '" aria-label="' + esc(ui(l.quantity < 2 ? 'removeItem' : 'oneFewer', { name: l.name })) + '"><svg class="i" aria-hidden="true"><use href="#i-' + (l.quantity < 2 ? 'close' : 'minus') + '"/></svg></button><output>' + l.quantity + '</output>'
-			+ '<button type="button" data-action="line-qty" data-key="' + esc(l.key) + '" data-q="' + (l.quantity + 1) + '" aria-label="' + esc(ui('oneMore', { name: l.name })) + '"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></div></div>'
+			+ '<div class="stepper stepper--sm"><button type="button" data-action="line-qty" data-step="-1" data-key="' + esc(l.key) + '" data-q="' + (l.quantity - 1) + '" aria-label="' + esc(ui(l.quantity < 2 ? 'removeItem' : 'oneFewer', { name: l.name })) + '"><svg class="i" aria-hidden="true"><use href="#i-' + (l.quantity < 2 ? 'close' : 'minus') + '"/></svg></button><output>' + l.quantity + '</output>'
+			+ '<button type="button" data-action="line-qty" data-step="1" data-key="' + esc(l.key) + '" data-q="' + (l.quantity + 1) + '" aria-label="' + esc(ui('oneMore', { name: l.name })) + '"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></div></div>'
 			+ '<div class="sline__price num">' + money(minor(l.totals.line_subtotal, l.totals)) + '</div></div>').join('');
-		const wrap = document.createElement('div'); wrap.className = 'sbag__filled';
-		wrap.innerHTML = '<div class="sbag__lines">' + lines + '</div><dl class="totals"><div><dt>' + esc(ui('subtotal')) + '</dt><dd class="num">' + money(minor(t.total_items, t)) + '</dd></div><div class="total"><dt>' + esc(ui('total')) + '</dt><dd class="num">' + money(minor(t.total_price, t)) + '</dd></div></dl>'
-			+ '<a class="btn btn--primary btn--block btn--split" href="' + esc(S.checkoutUrl) + '"><span>' + esc(ui('checkout')) + '</span><span class="num">' + money(minor(t.total_price, t)) + '</span></a>';
-		sb.appendChild(wrap);
+		$$('#sbag, [data-bag-content]').forEach(bag => {
+			const empty = $('.sbag__empty', bag), old = $('.sbag__filled', bag);
+			const focused = old?.contains(document.activeElement) ? document.activeElement : null;
+			if (old) old.remove();
+			if (empty) empty.hidden = c.items.length > 0;
+			if (!c.items.length) {
+				if (focused) ($('.sbag__empty a', bag) || $('button', bag) || $('#tt-basket form button'))?.focus();
+				return;
+			}
+			const wrap = document.createElement('div'); wrap.className = 'sbag__filled';
+			wrap.innerHTML = '<div class="sbag__lines">' + lines + '</div><dl class="totals"><div><dt>' + esc(ui('subtotal')) + '</dt><dd class="num">' + money(minor(t.total_items, t)) + '</dd></div><div class="total"><dt>' + esc(ui('total')) + '</dt><dd class="num">' + money(minor(t.total_price, t)) + '</dd></div></dl>'
+				+ '<a class="btn btn--primary btn--block btn--split" href="' + esc(S.checkoutUrl) + '"><span>' + esc(ui('checkout')) + '</span><span class="num">' + money(minor(t.total_price, t)) + '</span></a>';
+			bag.appendChild(wrap);
+			if (focused) {
+				const same = $$('[data-step]', wrap).find(b => b.dataset.key === focused.dataset.key && b.dataset.step === focused.dataset.step);
+				(same || $('button, a', wrap))?.focus({ preventScroll: true });
+			}
+		});
 	};
 	const loadBag = () => api('cart').then(paintBag).catch(() => {});
 	const addItem = (id, name) => {
 		const pid = S.items[id] || +id; if (!pid) return;
-		api('cart/add-item', { method: 'POST', body: JSON.stringify({ id: pid, quantity: 1 }) })
+		modeSave.then(() => api('cart/add-item', { method: 'POST', body: JSON.stringify({ id: pid, quantity: 1 }) }))
 			.then(c => { paintBag(c); toast(ui('addedToBag', { name })); })
 			.catch(err => toast((err && err.message) ? String(err.message).replace(/<[^>]+>/g, '') : ui('addFailed')));
 	};
-	if (S.api) loadBag();
+	const ready = S.api ? loadBag() : Promise.resolve();
 
-	/* ---------- Fulfilment toggle (Store API extension point: stored for checkout) ---------- */
-	const setMode = m => {
-		localStorage.setItem('tt-mode', m);
-		$$('[data-seg="method"], [data-action="pc-mode"]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.value || b.dataset.mode) === m)));
+	/* ---------- Fulfilment preference shared with WooCommerce ---------- */
+	const methods = $$('[data-seg="method"], [data-action="pc-mode"]');
+	const modeValue = b => b.dataset.value || b.dataset.mode;
+	const updateMode = mode => {
+		methods.forEach(b => {
+			b.setAttribute('aria-pressed', String(modeValue(b) === mode));
+			if (S.fulfilment) b.disabled = !S.fulfilment.allowed.includes(modeValue(b));
+		});
+		$$('.pc__row input').forEach(input => {
+			input.hidden = mode === 'collection';
+			input.disabled = input.hidden;
+			if (input.labels?.[0]) input.labels[0].hidden = input.hidden;
+		});
+		const label = methods.find(b => modeValue(b) === mode)?.textContent.trim();
+		if (label) $$('[data-method-label]').forEach(el => { el.textContent = label; });
 	};
-	setMode(localStorage.getItem('tt-mode') || 'delivery');
+	let mode = S.fulfilment ? S.fulfilment.method : (localStorage.getItem('tt-mode') || 'delivery');
+	let modeSave = ready;
+	let modePending = false;
+	updateMode(mode);
+	const setMode = (next, postcode = '') => {
+		if (!S.fulfilment) {
+			localStorage.setItem('tt-mode', next);
+			mode = next;
+			updateMode(mode);
+			return Promise.resolve(true);
+		}
+		if (modePending) return modeSave.then(ok => ok ? setMode(next, postcode) : false);
+		if (!S.fulfilment.allowed.includes(next)) return Promise.resolve(false);
+		if (next === mode && !postcode) return Promise.resolve(true);
+		modePending = true;
+		const form = new URLSearchParams({
+			ttos_action: 'select_fulfilment', ttos_fulfilment_nonce: S.fulfilment.nonce,
+			ttos_fulfilment_method: next, ttos_async: '1', ttos_postcode: postcode,
+		});
+		modeSave = ready.then(() => fetch(S.fulfilment.url, { method: 'POST', credentials: 'same-origin', body: form }))
+			.then(async response => {
+				const result = await response.json();
+				if (!response.ok || !result.success) {
+					toast(ui(result.data?.code === 'invalid_postcode' ? 'invalidPostcode' : 'fulfilmentFailed'));
+					return false;
+				}
+				mode = result.data.method;
+				updateMode(mode);
+				return true;
+			})
+			.catch(() => { toast(ui('fulfilmentFailed')); return false; })
+			.finally(() => { modePending = false; });
+		return modeSave;
+	};
+	document.addEventListener('submit', e => {
+		const picker = e.target.closest('[data-form="postcode"]');
+		if (!picker || !S.fulfilment) return;
+		e.preventDefault();
+		modeSave.then(() => setMode(mode, mode === 'delivery' ? picker.querySelector('input').value.trim() : ''))
+			.then(ok => { if (ok) location.href = picker.action; });
+	});
+	document.addEventListener('click', e => {
+		if (!modePending || e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+		const link = e.target.closest('a[href]');
+		if (link && link.origin === location.origin && (!link.target || link.target === '_self') && !link.hasAttribute('download')) {
+			e.preventDefault();
+			modeSave.then(ok => { if (ok !== false) location.href = link.href; });
+		}
+	});
+	const drawer = $('#tt-basket');
+	let bagOpener;
+	drawer?.addEventListener('close', () => bagOpener?.focus({ preventScroll: true }));
 
 	/* ---------- Contact form (theme tt_contact handler) ---------- */
 	document.addEventListener('submit', e => {
@@ -203,20 +284,29 @@
 			case 'diet': F.diet = F.diet === a.dataset.d ? '' : a.dataset.d; filterMenu(); break;
 			case 'fav-only': F.fav = !F.fav; filterMenu(); break;
 			case 'fav': { const fv = favs(); fv.has(a.dataset.id) ? fv.delete(a.dataset.id) : fv.add(a.dataset.id); localStorage.setItem('tt-favs', JSON.stringify([...fv])); paintFavs(); if (F.fav) filterMenu(); break; }
-			case 'shelf': { const t = $('#shelf'); if (t) t.scrollBy({ left: +a.dataset.dir * t.clientWidth * 0.8, behavior: reduce ? 'auto' : 'smooth' }); break; }
+			case 'shelf': case 'reels': { const t = $('#' + act); if (t) t.scrollBy({ left: +a.dataset.dir * t.clientWidth * 0.8, behavior: reduce ? 'auto' : 'smooth' }); break; }
 			case 'pc-mode': setMode(a.dataset.mode || a.dataset.value); break;
 			case 'item': case 'quick': {
 				if (a.getAttribute('aria-disabled') === 'true') break;
-				if (!S.state.open && !S.state.preorder) { location.href = S.cartUrl; break; }
+				if (!S.state.open && !S.state.preorder) break;
 				const name = ($('.item__name, .card__name, .tcard__name, .mini__name, b', a) || a).textContent.trim() || a.getAttribute('aria-label') || '';
 				addItem(a.dataset.id, name); break;
 			}
 			case 'line-qty': {
+				if (updatingQuantity) break;
+				updatingQuantity = true;
 				const qn = +a.dataset.q, path = qn > 0 ? 'cart/update-item' : 'cart/remove-item';
-				api(path, { method: 'POST', body: JSON.stringify(qn > 0 ? { key: a.dataset.key, quantity: qn } : { key: a.dataset.key }) }).then(paintBag).catch(() => toast(ui('addFailed')));
+				api(path, { method: 'POST', body: JSON.stringify(qn > 0 ? { key: a.dataset.key, quantity: qn } : { key: a.dataset.key }) })
+					.then(paintBag).catch(() => toast(ui('addFailed'))).finally(() => { updatingQuantity = false; });
 				break;
 			}
-			case 'open-bag': location.href = cart && cart.items_count ? S.checkoutUrl : S.cartUrl; break;
+			case 'open-time': $('#tt-method')?.showModal(); break;
+			case 'open-bag':
+				if (!drawer?.showModal) { location.href = S.cartUrl; break; }
+				closePanels();
+				bagOpener = a;
+				drawer.showModal();
+				break;
 			default: return;
 		}
 	});

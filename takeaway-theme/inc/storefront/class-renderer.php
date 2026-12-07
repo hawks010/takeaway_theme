@@ -42,7 +42,7 @@ final class TT_Renderer {
 		$this->look = (array) TT_Store::look();
 		$this->site = TT_Store::site();
 		$this->brand = TT_Store::brand();
-		$this->edit = current_user_can('edit_theme_options');
+		$this->edit = TT_Schema::can_edit();
 		$this->today = ((int) wp_date('N')) - 1;
 		$this->ordering = class_exists('TT_Cart') ? TT_Cart::state() : array('mode' => 'open', 'open' => true, 'preorder' => false);
 	}
@@ -57,6 +57,19 @@ final class TT_Renderer {
 		$h->args = $args;
 		$body = $h->view_file($view);
 		return $h->view_file('chrome') . '<main id="app" tabindex="-1">' . $body . '</main>';
+	}
+
+	public static function journal_has_post(string $slug): bool {
+		$site = TT_Store::site();
+		if (empty($site['biz']['blog']) || !TT_Store::shown('show.home.blog')) {
+			return false;
+		}
+		foreach ((array) ($site['posts'] ?? array()) as $post) {
+			if (($post['slug'] ?? '') === $slug) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** Attributes for the <body> tag of a storefront page. */
@@ -222,9 +235,16 @@ final class TT_Renderer {
 
 	/** A site image path as a figure. Editors get a Replace photo button. */
 	public function PH(string $path, string $cls = '', bool $eager = false, string $alt = ''): string {
-		return '<figure class="ph ' . $this->a($cls) . '"' . ($this->edit ? ' data-edit-img="' . $this->a($path) . '"' : '') . '><img src="' . esc_url($this->src($this->get($path))) . '" alt="' . $this->a($alt) . '"'
+		$value = $this->get($path);
+		if (is_numeric($value) && function_exists('get_post_meta')) {
+			$stored_alt = (string) get_post_meta((int) $value, '_wp_attachment_image_alt', true);
+			if ($stored_alt !== '') {
+				$alt = $stored_alt;
+			}
+		}
+		return '<figure class="ph ' . $this->a($cls) . '"' . ($this->edit ? ' data-edit-img="' . $this->a($path) . '"' : '') . '><img src="' . esc_url($this->src($value)) . '" alt="' . $this->a($alt) . '"'
 			. ($eager ? ' fetchpriority="high"' : ' loading="lazy"') . ' decoding="async">'
-			. ($this->edit ? '<button type="button" class="ph__swap" data-action="swap-img" data-path="' . $this->a($path) . '">' . $this->icon('camera') . $this->U('replacePhoto') . '</button>' : '')
+			. ($this->edit && class_exists('TT_Storefront_Admin') ? '<a class="ph__swap" href="' . esc_url(TT_Storefront_Admin::url($path)) . '">' . $this->icon('camera') . $this->U('replacePhoto') . '</a>' : '')
 			. '</figure>';
 	}
 
@@ -241,7 +261,7 @@ final class TT_Renderer {
 	}
 
 	public function stars(int $n): string {
-		return '<span class="stars" aria-label="' . $this->a($this->ux('starsLabel', array('n' => $n))) . '">' . str_repeat($this->icon('star'), 5) . '</span>';
+		return '<span class="stars" role="img" aria-label="' . $this->a($this->ux('starsLabel', array('n' => $n))) . '">' . str_repeat($this->icon('star'), 5) . '</span>';
 	}
 
 	public function money(int $pence): string {
@@ -249,7 +269,7 @@ final class TT_Renderer {
 	}
 
 	public function url(string $page = ''): string {
-		$map = array('menu' => 'menu', 'contact' => 'contact', 'account' => 'account', 'privacy' => 'policy_privacy', 'terms' => 'policy_terms', 'refunds' => 'policy_refunds', 'allergens' => 'allergens', 'cookies' => 'policy_cookies');
+		$map = array('menu' => 'menu', 'contact' => 'contact', 'account' => 'account', 'tracker' => 'tracker', 'privacy' => 'policy_privacy', 'terms' => 'policy_terms', 'refunds' => 'policy_refunds', 'allergens' => 'allergens', 'cookies' => 'policy_cookies');
 		if (isset($map[$page]) && class_exists('TTOS_Page_Manager') && method_exists('TTOS_Page_Manager', 'get_page_id') && function_exists('get_permalink')) {
 			$id = (int) TTOS_Page_Manager::get_page_id($map[$page]);
 			if ($id > 0) {
@@ -262,6 +282,15 @@ final class TT_Renderer {
 		$slugs = array('' => '', 'menu' => 'menu', 'about' => 'about', 'blog' => 'journal', 'contact' => 'contact', 'account' => 'my-account', 'privacy' => 'privacy-policy', 'terms' => 'terms-and-conditions', 'refunds' => 'refunds-cancellations', 'allergens' => 'allergen-information', 'cookies' => 'cookie-policy');
 		$slug = $slugs[$page] ?? sanitize_title($page);
 		return home_url($slug === '' ? '/' : '/' . $slug . '/');
+	}
+
+	public function legacy_home_section(string $part): string {
+		if (!function_exists('get_template_part') || !in_array($part, array('booking', 'newsletter'), true)) {
+			return '';
+		}
+		ob_start();
+		get_template_part('template-parts/home/' . $part);
+		return (string) ob_get_clean();
 	}
 
 	/* ---------- Business helpers ---------- */
@@ -336,14 +365,14 @@ final class TT_Renderer {
 		$href = ' href="https://ratings.food.gov.uk/" target="_blank" rel="noopener"';
 		if ($this->is_scot()) {
 			$pass = !preg_match('/improve/i', $r);
-			return '<a class="fhrs fhrs--scot ' . $this->a($cls) . '"' . $href . ' aria-label="' . $this->a($this->ux('fhisLabel', array('result' => $this->ux($pass ? 'pass' : 'improvementRequired')))) . '"><span class="fhrs__k">' . $this->U('fhis') . '</span><span class="fhrs__res"><b>' . $this->U($pass ? 'pass' : 'improve') . '</b><small>' . $this->U('fss') . '</small></span></a>';
+			return '<a class="fhrs fhrs--scot ' . $this->a($cls) . '"' . $href . '><span class="fhrs__k">' . $this->U('fhis') . '</span><span class="fhrs__res"><b>' . $this->U($pass ? 'pass' : 'improve') . '</b><small>' . $this->U('fss') . '</small></span></a>';
 		}
 		$n = max(0, min(5, (int) $r));
 		$scale = '';
 		for ($i = 0; $i <= 5; $i++) {
 			$scale .= '<i' . ($i === $n ? ' class="is-on"' : '') . '>' . $i . '</i>';
 		}
-		return '<a class="fhrs ' . $this->a($cls) . '"' . $href . ' aria-label="' . $this->a($this->ux('fhrsLabel', array('n' => $n, 'words' => $this->ux(self::HYG[$n])))) . '"><span class="fhrs__k">' . $this->U('fhrs') . '</span><span class="fhrs__scale" aria-hidden="true">' . $scale . '</span><span class="fhrs__v">' . $this->U(self::HYG[$n]) . '</span></a>';
+		return '<a class="fhrs ' . $this->a($cls) . '"' . $href . '><span class="fhrs__k">' . $this->U('fhrs') . '</span><span class="fhrs__scale" aria-hidden="true">' . $scale . '</span><span class="sr">' . $this->e($this->ux('ratingOutOfFive', array('n' => $n))) . '</span><span class="fhrs__v">' . $this->U(self::HYG[$n]) . '</span></a>';
 	}
 
 	public function hyg_words(): string {
@@ -385,7 +414,7 @@ final class TT_Renderer {
 
 	/** The ui key for the main order call to action. */
 	public function cta_key(): string {
-		return $this->ordering['mode'] === 'preorder' ? 'preorderNow' : 'orderNow';
+		return $this->can_add() ? ($this->ordering['preorder'] ? 'preorderNow' : 'orderNow') : 'seeFullMenu';
 	}
 
 	/* ---------- Sub-page helpers (site.js 348-366) ---------- */

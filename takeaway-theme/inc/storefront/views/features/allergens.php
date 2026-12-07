@@ -10,7 +10,7 @@ defined('ABSPATH') || exit;
 
 $used = array();
 foreach (TT_Menu_Source::items() as $it) {
-	foreach ((array) $it['allergens'] as $a) {
+	foreach ((array) $it['allergen_ids'] as $a) {
 		$used[(string) $a] = true;
 	}
 }
@@ -20,4 +20,4 @@ foreach (TT_Features_Front::allergens() as $slug => $label) {
 		$chips .= '<button type="button" class="chip" data-allergen="' . $h->a($slug) . '" aria-pressed="false">' . $h->e($label) . '</button>';
 	}
 }
-return '<div class="fx-allergens" role="group" aria-label="' . $h->a($h->ux('hideAllergens')) . '"><p class="fx-allergens__k">' . $h->U('hideAllergens') . '</p><div class="fx-allergens__chips">' . $chips . '</div></div>';
+return $chips === '' ? '' : '<div class="fx-allergens" role="group" aria-label="' . $h->a($h->ux('hideAllergens')) . '"><p class="fx-allergens__k">' . $h->U('hideAllergens') . '</p><div class="fx-allergens__chips">' . $chips . '</div></div>';

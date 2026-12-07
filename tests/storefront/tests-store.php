@@ -41,7 +41,7 @@ test('Schema covers every string and image in every look', function () {
 			check(isset($fields[tt_field_key($p)]), "$key: no field for $p");
 		}
 		foreach ($fields as $p => $f) {
-			eq($f['cap'], 'edit_theme_options', "$p cap");
+			eq($f['cap'], TT_Schema::CAP, "$p cap");
 			check(in_array($f['type'], ['text', 'textarea', 'image', 'list', 'colour', 'choice', 'toggle', 'number'], true), "$p type {$f['type']}");
 		}
 		eq($fields['home.hero']['type'], 'image', 'hero is an image');
@@ -134,7 +134,22 @@ test('Unknown paths, wrong types and missing caps are rejected', function () {
 	check(TT_Store::set('home.title', '<b>Hi</b> there') === true);
 	eq(TT_Store::site()['home']['title'], 'Hi there', 'text is sanitised');
 	$GLOBALS['caps']['edit_theme_options'] = false;
+	$GLOBALS['caps'][TT_Schema::CAP] = false;
 	check(is_wp_error(TT_Store::set('home.title', 'x')), 'missing cap');
+});
+
+test('Takeaway settings capability edits content without look or module rights', function () {
+	TT_Store::apply_look('burger');
+	$GLOBALS['permission'] = false;
+	$GLOBALS['caps'][TT_Schema::CAP] = true;
+	eq(TT_Store::set('home.title', 'Owner update'), true);
+	eq(TT_Store::set('brand.pop', '#183c42'), true);
+	eq(TT_Store::set('show.home.faq', 'false'), true);
+	eq(TT_Store::value('show.home.faq'), false);
+	eq(TT_Store::set('show.home.faq', 'true'), true);
+	eq(TT_Store::value('show.home.faq'), true);
+	eq(TT_Store::apply_look('chippy'), false);
+	check(is_wp_error(TT_Setup::feature('loyalty', true)));
 });
 
 test('Only admins can apply a look', function () {

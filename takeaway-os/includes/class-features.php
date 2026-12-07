@@ -799,7 +799,7 @@ final class TTOS_Features {
         if ($offer['pence'] <= 0) return;
         $session = self::session();
         $on = $session && (string) $session->get('ttos_use_points') === '1';
-        echo '<p class="ttos-points form-row"><label class="checkbox"><input type="checkbox" class="input-checkbox update_totals_on_change" name="ttos_use_points" value="1"' . ($on ? ' checked' : '') . '> '
+        echo '<p class="ttos-points form-row update_totals_on_change"><label class="checkbox"><input type="checkbox" class="input-checkbox" name="ttos_use_points" value="1"' . ($on ? ' checked' : '') . '> '
             . esc_html(sprintf(__('Use %1$s points (save %2$s)', 'takeaway-os'), number_format_i18n($offer['points']), self::money($offer['pence'] / 100))) . '</label></p>';
     }
 

@@ -8,6 +8,9 @@
 defined('ABSPATH') || exit;
 
 $posts = array_values(array_filter((array) $h->get('posts'), 'is_array'));
+if (!empty($h->args['missing'])) {
+	return $h->wrap($h->pg_head('<h1 class="sh1">' . esc_html__('Article not found', 'takeaway-theme') . '</h1><p><a href="' . esc_url($h->url('blog')) . '">' . $h->U('navJournal') . '</a></p>'), 'site--sub');
+}
 if (!$posts || !$h->get('biz.blog') || !$h->on('show.home.blog')) {
 	return $h->wrap($h->pg_head('<p class="eyebrow">' . $h->U('navJournal') . '</p><h1 class="sh1">' . $h->U('journalEmpty') . '</h1><p class="slede">' . $h->U('journalOff') . ' <a href="' . esc_url($h->url()) . '">' . $h->U('backHome') . '</a></p>'), 'site--sub');
 }

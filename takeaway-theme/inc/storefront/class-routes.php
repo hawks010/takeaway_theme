@@ -14,6 +14,7 @@ final class TT_Routes {
 	public static function init(): void {
 		add_action('init', array(__CLASS__, 'rewrites'));
 		add_filter('query_vars', array(__CLASS__, 'query_vars'));
+		add_filter('woocommerce_checkout_coupon_message', array(__CLASS__, 'coupon_message'));
 		add_action('template_redirect', array(__CLASS__, 'template_redirect'), 20);
 		add_action('wp_enqueue_scripts', array(__CLASS__, 'enqueue'), 20);
 		add_action('after_switch_theme', 'flush_rewrite_rules');
@@ -42,6 +43,15 @@ final class TT_Routes {
 		if (is_front_page()) {
 			return 'home';
 		}
+		if (is_callable(array('TTOS_Page_Manager', 'get_page_id'))) {
+			$tracker = TTOS_Page_Manager::get_page_id('tracker');
+			if ($tracker && is_page($tracker)) {
+				return 'woo';
+			}
+		}
+		if (function_exists('is_shop') && is_shop()) {
+			return 'menu';
+		}
 		foreach (self::PAGES as $slug => $view) {
 			if (is_page($slug)) {
 				return $view;
@@ -57,6 +67,18 @@ final class TT_Routes {
 		}
 	}
 
+	/** Keep the visible WooCommerce label as the accessible name in the new theme. */
+	public static function coupon_message(string $message): string {
+		if (!TT_Store::look()) {
+			return $message;
+		}
+		$html = new WP_HTML_Tag_Processor($message);
+		if ($html->next_tag(array('tag_name' => 'A', 'class_name' => 'showcoupon'))) {
+			$html->remove_attribute('aria-label');
+		}
+		return $html->get_updated_html();
+	}
+
 	/** Print a whole storefront document for $view. False (and no output) when no look is applied. */
 	public static function maybe_render(string $view): bool {
 		if ($view === '' || !TT_Store::look()) {
@@ -65,9 +87,15 @@ final class TT_Routes {
 		$args = array();
 		if ($view === 'journal') {
 			$args['slug'] = sanitize_title((string) get_query_var('tt_post'));
+			if ($args['slug'] !== '' && !TT_Renderer::journal_has_post($args['slug'])) {
+				status_header(404);
+				nocache_headers();
+				$args['missing'] = true;
+			}
 		}
 		if ($view === 'woo') {
 			// The page's own content (WooCommerce blocks or shortcodes), rendered before wp_head so its assets enqueue.
+			$args['title'] = (string) get_the_title((int) get_queried_object_id());
 			$args['content'] = (string) apply_filters('the_content', (string) get_post_field('post_content', (int) get_queried_object_id()));
 		}
 		$html = TT_Renderer::page($view, $args);
@@ -100,14 +128,6 @@ final class TT_Routes {
 		$base = trailingslashit(get_template_directory_uri()) . 'assets/css/';
 		wp_enqueue_style('tt-storefront-base', $base . 'storefront-base.css', array(), $ver);
 		wp_enqueue_style('tt-storefront', $base . 'storefront.css', array('tt-storefront-base'), $ver);
-		$font = (array) (TT_Brand_Roles::FONTS[(string) TT_Store::brand()['font']] ?? array());
-		$families = array('Caveat+Brush');
-		if (preg_match("/'([^']+)'/", (string) ($font['css'] ?? ''), $m)) {
-			$w = (int) ($font['weight'] ?? 400);
-			array_unshift($families, str_replace('%20', '+', rawurlencode($m[1])) . ($w !== 400 ? ':wght@' . $w : ''));
-		}
-		$q = 'family=' . implode('&family=', $families);
-		// Hotlinked for now; self-hosting is a release decision (Task 11).
-		wp_enqueue_style('tt-storefront-font', 'https://fonts.googleapis.com/css2?' . $q . '&display=swap', array(), null);
+		wp_enqueue_style('tt-storefront-font', trailingslashit(get_template_directory_uri()) . 'assets/fonts/storefront/fonts.css', array(), $ver);
 	}
 }

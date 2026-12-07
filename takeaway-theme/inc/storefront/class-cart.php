@@ -12,7 +12,7 @@ defined('ABSPATH') || exit;
 
 final class TT_Cart {
 	/** Strings storefront.js writes into the page. */
-	const UI = array('itemsCount', 'addedToBag', 'addFailed', 'checkout', 'subtotal', 'total', 'removeItem', 'oneMore', 'oneFewer', 'contactSent', 'contactFailed', 'fillRequired', 'copied', 'bagEmpty', 'bagEmptyText', 'openBag');
+	const UI = array('itemsCount', 'itemCount', 'addedToBag', 'addFailed', 'checkout', 'subtotal', 'total', 'removeItem', 'oneMore', 'oneFewer', 'contactSent', 'contactFailed', 'fillRequired', 'copied', 'bagEmpty', 'bagEmptyText', 'openBag', 'openBagOne', 'fulfilmentFailed', 'invalidPostcode');
 
 	public static function init(): void {
 		add_action('wp_enqueue_scripts', array(__CLASS__, 'enqueue'), 21);
@@ -31,7 +31,14 @@ final class TT_Cart {
 	/** window.TT_STORE. */
 	public static function config(): array {
 		$s = self::state();
+		$fulfilment = class_exists('TTOS_Operations') && method_exists('TTOS_Operations', 'available_fulfilment_methods') ? array(
+			'url' => home_url('/'),
+			'nonce' => wp_create_nonce('ttos_select_fulfilment'),
+			'method' => TTOS_Operations::current_checkout_method(),
+			'allowed' => TTOS_Operations::available_fulfilment_methods(),
+		) : null;
 		return array(
+			'fulfilment'  => $fulfilment,
 			'api'         => rest_url('wc/store/v1/'),
 			'nonce'       => wp_create_nonce('wc_store_api'),
 			'cartUrl'     => function_exists('wc_get_cart_url') ? wc_get_cart_url() : home_url('/cart/'),

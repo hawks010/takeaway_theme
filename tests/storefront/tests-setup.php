@@ -88,9 +88,12 @@ test('Setup runs on a new domain or subdomain', function () {
 		eq(TT_Site_Guard::check(), true, "$host allowed");
 		eq(TT_Site_Guard::is_master(), false);
 	}
-	unset($_SERVER['HTTP_HOST']); // WP-CLI: no request, home decides
+	unset($_SERVER['HTTP_HOST']); // WP-CLI: compare the independently configured site URL
 	$GLOBALS['options']['home'] = 'https://pizza-place.co.uk';
 	eq(TT_Site_Guard::check(), true, 'cli on a client copy');
+	$GLOBALS['options']['home'] = 'https://stale-copy.example';
+	check(is_wp_error(TT_Site_Guard::check()), 'cli refuses a stale home host');
+	$GLOBALS['options']['home'] = 'https://pizza-place.co.uk';
 	$GLOBALS['caps']['manage_options'] = true;
 	eq(TT_Setup::look_apply('curry'), true);
 	eq(TT_Store::look()['key'], 'curry');

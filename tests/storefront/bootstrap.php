@@ -18,6 +18,10 @@ function tt_test_reset(): void {
 	if (class_exists('TT_Menu_Source')) TT_Menu_Source::flush();
 }
 function tt_fixtures(): array { static $f; return $f ?? ($f = json_decode(file_get_contents(TT_LOOKS_DIR . 'roles-fixtures.json'), true)); }
+function sanitize_title($s) { return trim(strtolower(preg_replace('/[^a-zA-Z0-9]+/', '-', $s)), '-'); }
+function esc_attr__($s, $domain = '') { return esc_attr(__($s, $domain)); }
+function esc_html__($s, $domain = '') { return esc_html(__($s, $domain)); }
+function is_shop() { return ($GLOBALS['wp_is']['woo'] ?? '') === 'shop'; }
 if (!function_exists('sanitize_hex_color')) { function sanitize_hex_color($c) { return preg_match('/^#([a-f0-9]{3}){1,2}$/i', (string) $c) ? $c : null; } }
 if (!function_exists('esc_textarea')) { function esc_textarea($s) { return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8'); } }
 if (!function_exists('wp_strip_all_tags')) { function wp_strip_all_tags($s) { return trim(strip_tags((string) $s)); } }

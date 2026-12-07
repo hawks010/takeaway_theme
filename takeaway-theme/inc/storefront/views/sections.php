@@ -21,8 +21,11 @@ $parts['pc_block'] = static function (bool $live = true) use ($h): string {
 	foreach (array('delivery' => array('bike', 'delivery'), 'collection' => array('store', 'collection')) as $mode => $m) {
 		$tabs .= '<button type="button" data-action="pc-mode" data-mode="' . $mode . '" aria-pressed="' . ($mode === 'delivery' ? 'true' : 'false') . '">' . $h->icon($m[0]) . $h->U($m[1]) . '</button>';
 	}
-	return '<form class="pc" data-form="postcode" novalidate><div class="pc__tabs" role="group" aria-label="' . $h->a($h->ux('orderMethod')) . '">' . $tabs . '</div>'
-		. '<div class="pc__row"><label class="sr" for="pcIn">' . $h->U('yourPostcode') . '</label><input id="pcIn" name="pc" placeholder="' . $h->a($h->ux('enterPostcode')) . '" autocomplete="postal-code" value=""><button type="submit" class="sbtn sbtn--accent">' . $h->U($h->cta_key()) . '</button></div>'
+	if (!$h->can_add()) {
+		return '<a class="sbtn sbtn--accent" href="' . esc_url($h->url('menu')) . '">' . $h->U('seeFullMenu') . '</a>';
+	}
+	return '<form class="pc" data-form="postcode" method="get" action="' . esc_url($h->url('menu')) . '"><div class="pc__tabs" role="group" aria-label="' . $h->a($h->ux('orderMethod')) . '">' . $tabs . '</div>'
+		. '<div class="pc__row"><label class="sr" for="pcIn">' . $h->U('yourPostcode') . '</label><input id="pcIn" placeholder="' . $h->a($h->ux('enterPostcode')) . '" autocomplete="postal-code" value=""><button type="submit" class="sbtn sbtn--accent">' . $h->U($h->cta_key()) . '</button></div>'
 		. ($live ? '<p class="pc__live"><i></i>' . $h->e($h->ux('times', array('pickup' => $h->range('pickup'), 'delivery' => $h->range('delivery')))) . '</p>' : '')
 		. '</form>';
 };
@@ -49,11 +52,11 @@ $parts['hero_reviews'] = static function () use ($h): string {
 	}
 	$quotes = '';
 	foreach ($rv as $i => $r) {
-		$quotes .= '<span class="hrev__q' . ($i === 0 ? ' is-on' : '') . '"><q>' . $h->e($r['text'] ?? '') . '</q><cite>' . $h->e(($r['name'] ?? '') . ' · ' . ($r['src'] ?? '')) . '</cite></span>';
+		$quotes .= '<span class="hrev__q' . ($i === 0 ? ' is-on' : '') . '"' . ($i ? ' aria-hidden="true"' : '') . '><q>' . $h->e($r['text'] ?? '') . '</q><cite>' . $h->e(($r['name'] ?? '') . ' · ' . ($r['src'] ?? '')) . '</cite></span>';
 	}
 	$rating = $h->str('biz.google.rating');
 	$count = $h->str('biz.google.count');
-	return '<button type="button" class="hrev" data-action="jump" data-to="reviews" aria-label="' . $h->a($h->ux('googleLabel', array('rating' => $rating, 'count' => $count))) . '">'
+	return '<button type="button" class="hrev" data-action="jump" data-to="reviews">'
 		. '<span class="hrev__top"><span class="hrev__faces" aria-hidden="true">' . $faces . '<i>+</i></span>'
 		. '<span class="hrev__score"><b>' . $h->e($rating) . '</b>' . $h->stars(5) . '<small>' . $h->e($h->ux('googleCount', array('count' => $count))) . '</small></span></span>'
 		. '<span class="hrev__quotes">' . $quotes . '</span></button>';
@@ -130,10 +133,10 @@ $parts['van'] = static function () use ($h): string {
 $parts['taster'] = static function () use ($h): string {
 	$cards = '';
 	foreach ($h->items((array) $h->get('home.popular')) as $i => $it) {
-		$cards .= '<button type="button" class="tcard' . ($i === 0 ? ' tcard--big' : '') . '" data-action="item" data-id="' . $h->a($it['id']) . '">'
+		$cards .= '<button type="button" class="tcard' . ($i === 0 ? ' tcard--big' : '') . '" data-action="item" data-id="' . $h->a($it['id']) . '"' . ($h->can_add() ? '' : ' disabled aria-disabled="true"') . '>'
 			. ($i < 3 ? '<span class="tcard__rank">' . $h->e($h->ux('rank', array('n' => $i + 1))) . '</span>' : '')
 			. '<span class="tcard__img">' . $h->img($h->cut($it), (string) $it['name']) . '</span><span class="tcard__body"><span class="tcard__name">' . $h->e($it['name']) . '</span><span class="tcard__meta">' . $h->money((int) $it['price']) . ($it['badge'] !== '' ? ' · ' . $h->e($it['badge']) : '') . '</span></span>'
-			. ($h->can_add() ? '<span class="tcard__add" aria-hidden="true">' . $h->icon('plus') . '</span>' : '') . '<span class="sr">' . $h->U('viewOptions') . '</span></button>';
+			. ($h->can_add() ? '<span class="tcard__add" aria-hidden="true">' . $h->icon('plus') . '</span>' : '') . ($h->can_add() ? '<span class="sr">' . $h->U('viewOptions') . '</span>' : '') . '</button>';
 	}
 	return '<section class="sec sec--taster"><div class="wrap"><div class="sec__head"><div>' . $h->T('home.tasterTitle', 'h2', 'sh2') . $h->T('home.tasterLede', 'p', 'slede') . '</div><a class="slink" href="' . esc_url($h->url('menu')) . '">' . $h->U('seeFullMenu') . ' ' . $h->arrow() . '</a></div>'
 		. '<div class="taster">' . $cards . '</div></div></section>';
@@ -159,7 +162,7 @@ $parts['reels'] = static function () use ($h): string {
 	}
 	$has = (bool) $reels;
 	return '<section class="sec sec--reels' . ($has ? '' : ' sec--noreels') . '"><div class="wrap"><div class="sec__head"><div>' . ($has ? $h->T('home.reelsTitle', 'h2', 'sh2') . $h->T('home.reelsLede', 'p', 'slede') : '') . '</div><div class="shelf__nav"' . ($has ? '' : ' hidden') . '><button type="button" data-action="reels" data-dir="-1" aria-label="' . $h->a($h->ux('scrollBack')) . '">' . $h->icon('back') . '</button><button type="button" data-action="reels" data-dir="1" aria-label="' . $h->a($h->ux('scrollForward')) . '">' . $h->icon('chev') . '</button></div></div></div>'
-		. ($has ? '<div class="reels" id="reels">' . $r_html . '</div>' : '')
+		. ($has ? '<div class="reels" id="reels" tabindex="0" role="region" aria-label="' . $h->a($h->str('home.reelsTitle')) . '">' . $r_html . '</div>' : '')
 		. ($v_html !== '' ? '<div class="wrap"><div class="reviews" id="reviews">' . $v_html . '</div></div>' : '')
 		. '</section>';
 };

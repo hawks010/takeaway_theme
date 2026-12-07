@@ -24,7 +24,7 @@
 .ttos-generated-page:empty{display:none}
 .ttos-generated-page-menu,.ttos-generated-page-meal_deals,.ttos-generated-page-rewards,.ttos-generated-page-delivery,.ttos-generated-page-allergens,.ttos-generated-page-tracker,.ttos-generated-page-account{padding:8px 0 20px}
 .ttos-generated-page .woocommerce,.ttos-generated-page .woocommerce-cart-form,.ttos-generated-page .woocommerce-checkout{background:var(--tt-surface,#fff);border:1px solid var(--tt-border,#e5d6c5);border-radius:24px;padding:clamp(18px,3vw,34px);box-shadow:var(--tt-shadow,0 8px 20px rgba(31,23,18,.08))}
-.ttos-generated-page .woocommerce button.button,.ttos-generated-page .woocommerce a.button,.ttos-generated-page .woocommerce input.button{background:var(--tt-primary)!important;color:#fff!important;border-radius:12px!important;font-weight:900!important}
+.ttos-generated-page .woocommerce button.button,.ttos-generated-page .woocommerce a.button,.ttos-generated-page .woocommerce input.button{background:var(--tt-commerce-button-bg,var(--tt-primary))!important;color:var(--tt-commerce-button-text,#fff)!important;border-radius:12px!important;font-weight:900!important}
 .ttos-product-grid:empty:before{content:'No menu items are live yet. Add products in Takeaway OS → Menu Builder or create the starter menu in Launchpad.';display:block;grid-column:1/-1;background:var(--tt-surface,#fff);border:1px solid var(--tt-border,#e5d6c5);border-radius:22px;padding:24px;color:var(--tt-muted,#75665c);font-weight:800}
 
 /* v1.3.0 banner */
@@ -481,8 +481,8 @@
 .ttos-generated-page .woocommerce input.button:hover,
 .ttos-account-auth-card .button:hover,
 .ttos-account-register .ttos-order-btn:hover{
-    background:color-mix(in srgb,var(--tt-primary,#d83a16) 88%,#000)!important;
-    color:#fff!important;
+    background:var(--tt-commerce-button-bg,color-mix(in srgb,var(--tt-primary,#d83a16) 88%,#000))!important;
+    color:var(--tt-commerce-button-text,#fff)!important;
 }
 .ttos-order-btn:focus-visible,
 .ttos-smart-upsell-add:focus-visible,

@@ -27,6 +27,7 @@ test('Products map to the prototype item shape', function () {
 	eq($it['desc'], 'Two seared patties.');
 	eq($it['badge'], 'Best seller');
 	eq($it['allergens'], ['Gluten', 'Milk']);
+	eq($it['allergen_ids'], ['cereals-gluten', 'milk']);
 	eq($it['word'], 'Double');
 	eq($it['sold'], false);
 	eq(TT_Menu_Source::item('fries')['word'], 'Paprika Fries');
@@ -51,6 +52,11 @@ test('Stage hero falls back when a dish has no cut-out', function () {
 	check(TT_Menu_Source::hero_ready([['id' => 'double'], ['id' => 'wings']]), 'sold-out dishes are skipped, not blocking');
 	check(!TT_Menu_Source::hero_ready([['id' => 'nope']]), 'nothing to show');
 	check(!TT_Menu_Source::hero_ready([]));
+	TT_Store::apply_look('burger');
+	TT_Store::set('home.rotator', [['id' => 'double', 'word' => 'Double'], ['id' => 'fries', 'word' => 'Fries']]);
+	$html = TT_Renderer::page('home');
+	check(isset(tt_classes($html)['hhp']), 'missing cut-out uses the photo template');
+	check(!isset(tt_classes($html)['hh__slide']), 'no stage when falling back to the photo');
 });
 
 test('Sold-out and over-limit products are flagged', function () {

@@ -63,3 +63,20 @@ test('Cart, checkout and account pages sit inside the storefront chrome', functi
 		eq(TT_Routes::view(), 'woo', "$k page routes to woo");
 	}
 });
+
+
+test('Provisioned WooCommerce shop routes to the storefront menu only with a look', function () {
+	$GLOBALS['wp_is'] = ['woo' => 'shop'];
+	eq(TT_Routes::view(), 'menu');
+	eq(TT_Routes::maybe_render('menu'), false);
+	tt_seed_menu('burger');
+	TT_Store::apply_look('burger');
+	ob_start();
+	try {
+		eq(TT_Routes::maybe_render('menu'), true);
+		$html = (string) ob_get_contents();
+		check(strpos($html, 'data-preset="burger"') !== false);
+	} finally {
+		ob_end_clean();
+	}
+});

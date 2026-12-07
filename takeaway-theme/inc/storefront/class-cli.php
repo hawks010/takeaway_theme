@@ -113,8 +113,13 @@ final class TT_Setup {
 		$add('stripe', $live, 'Stripe takes live payments.', 'Stripe is off or in test mode. Connect the client’s live Stripe account.');
 
 		$missing = array();
-		foreach (array('privacy-policy', 'terms-and-conditions', 'refunds-cancellations', 'allergen-information', 'cookie-policy') as $slug) {
-			if (!get_posts(array('post_type' => 'page', 'name' => $slug, 'numberposts' => 1, 'fields' => 'ids'))) {
+		$policies = array('privacy-policy' => 'policy_privacy', 'terms-and-conditions' => 'policy_terms', 'refunds-cancellations' => 'policy_refunds', 'allergen-information' => 'allergens', 'cookie-policy' => 'policy_cookies');
+		foreach ($policies as $slug => $key) {
+			$id = is_callable(array('TTOS_Page_Manager', 'get_page_id')) ? TTOS_Page_Manager::get_page_id($key) : 0;
+			if ($id && get_post_status($id) === 'publish') {
+				continue;
+			}
+			if (!get_posts(array('post_type' => 'page', 'name' => $slug, 'post_status' => 'publish', 'numberposts' => 1, 'fields' => 'ids'))) {
 				$missing[] = $slug;
 			}
 		}
@@ -209,16 +214,15 @@ if (defined('WP_CLI') && WP_CLI && class_exists('WP_CLI_Command')) {
 					if (!$look) {
 						WP_CLI::error('Apply a look first.');
 					}
-					$site = TT_Store::site();
 					$rows = array();
 					foreach (TT_Schema::fields($look['key']) as $key => $f) {
-						$v = strpos($key, '*') === false ? TT_Schema::dig(array('site' => $site), 'site.' . $key) : null;
+						$v = strpos($key, '*') === false ? TT_Store::value($key) : null;
 						$rows[] = array('path' => $key, 'type' => $f['type'], 'label' => $f['label'] ?? $key, 'value' => is_scalar($v) ? (string) $v : '');
 					}
 					$this->out($rows, $assoc);
 					return;
 				case 'get':
-					$this->out(array('path' => $args[1] ?? '', 'value' => TT_Schema::dig(TT_Store::site(), (string) ($args[1] ?? ''))), $assoc);
+					$this->out(array('path' => $args[1] ?? '', 'value' => TT_Store::value((string) ($args[1] ?? ''))), $assoc);
 					return;
 				case 'set':
 					$this->guard();
@@ -248,6 +252,24 @@ if (defined('WP_CLI') && WP_CLI && class_exists('WP_CLI_Command')) {
 		 */
 		public function media(array $args, array $assoc): void {
 			$this->guard();
+			$to = (string) $assoc['to'];
+			if ($to === 'about.image') {
+				$to = 'about.img';
+			}
+			$product = null;
+			$parts = explode(':', $to);
+			if ($parts[0] === 'product') {
+				$product = get_page_by_path($parts[1] ?? '', OBJECT, 'product');
+				if (!$product || (isset($parts[2]) && $parts[2] !== 'cut') || count($parts) > 3) {
+					WP_CLI::error('Use an existing product slug with product:<slug> or product:<slug>:cut.');
+				}
+			} else {
+				$look = TT_Store::look();
+				$field = $look ? (TT_Schema::fields($look['key'])[TT_Schema::key_for($to)] ?? null) : null;
+				if (($field['type'] ?? '') !== 'image') {
+					WP_CLI::error(sprintf('No editable image field called %s.', $to));
+				}
+			}
 			require_once ABSPATH . 'wp-admin/includes/media.php';
 			require_once ABSPATH . 'wp-admin/includes/file.php';
 			require_once ABSPATH . 'wp-admin/includes/image.php';
@@ -274,23 +296,21 @@ if (defined('WP_CLI') && WP_CLI && class_exists('WP_CLI_Command')) {
 			if (!empty($assoc['alt'])) {
 				update_post_meta($id, '_wp_attachment_image_alt', sanitize_text_field((string) $assoc['alt']));
 			}
-			$to = (string) $assoc['to'];
-			if (strpos($to, 'product:') === 0) {
-				$parts = explode(':', $to);
-				$post = get_page_by_path((string) ($parts[1] ?? ''), OBJECT, 'product');
-				if (!$post) {
-					WP_CLI::error('No product with the slug ' . ($parts[1] ?? ''));
-				}
+			if ($product) {
 				if (($parts[2] ?? '') === 'cut') {
-					update_post_meta($post->ID, '_tt_cut_id', $id);
+					update_post_meta($product->ID, '_tt_cut_id', $id);
 				} else {
-					set_post_thumbnail($post->ID, $id);
+					set_post_thumbnail($product->ID, $id);
 				}
 				TT_Menu_Source::flush();
 				$this->out(array('ok' => true, 'attachment' => $id), $assoc, 'Image set on ' . $parts[1] . '.');
 				return;
 			}
-			$this->result(TT_Setup::import(array($to => (string) $id)), $assoc, 'Image set at ' . $to . '.');
+			$result = TT_Setup::import(array($to => (string) $id));
+			if (is_wp_error($result)) {
+				wp_delete_attachment($id, true);
+			}
+			$this->result($result, $assoc, 'Image set at ' . $to . '.');
 		}
 
 		/**
@@ -315,10 +335,20 @@ if (defined('WP_CLI') && WP_CLI && class_exists('WP_CLI_Command')) {
 			$file = (string) ($args[1] ?? '');
 			$rows = array();
 			if (preg_match('/\.csv$/i', $file)) {
-				$fh = fopen($file, 'r');
-				$head = $fh ? fgetcsv($fh) : false;
-				while ($fh && $head && ($r = fgetcsv($fh)) !== false) {
-					$rows[] = array_combine($head, array_pad($r, count($head), ''));
+				$fh = is_readable($file) ? fopen($file, 'r') : false;
+				if ($fh) {
+					$head = fgetcsv($fh, 0, ',', '"', '');
+					while ($head && ($row = fgetcsv($fh, 0, ',', '"', '')) !== false) {
+						if ($row === array(null)) {
+							continue;
+						}
+						if (count($row) > count($head)) {
+							fclose($fh);
+							WP_CLI::error('A CSV row has more fields than its header.');
+						}
+						$rows[] = array_combine($head, array_pad($row, count($head), ''));
+					}
+					fclose($fh);
 				}
 			} else {
 				$rows = json_decode((string) @file_get_contents($file), true);
@@ -326,28 +356,41 @@ if (defined('WP_CLI') && WP_CLI && class_exists('WP_CLI_Command')) {
 			if (!is_array($rows) || !$rows) {
 				WP_CLI::error('Give a JSON array or a CSV with a header row.');
 			}
-			if (!empty($assoc['replace-starter'])) {
-				foreach (get_posts(array('post_type' => 'product', 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids', 'meta_key' => '_tt_starter')) as $pid) {
-					wp_delete_post((int) $pid, true);
+			$results = array();
+			$imported = array();
+			$has_errors = false;
+			foreach (array_chunk($rows, TTOS_Import::BATCH_SIZE) as $batch) {
+				$saved = array();
+				$result = TTOS_Import::import_menu($batch, $saved);
+				$results[] = $result;
+				$has_errors = $has_errors || !empty($result['errors']);
+				foreach ($saved as $index => $pid) {
+					$imported[$pid] = true;
+					$row = $batch[$index];
+					if (isset($row['badge']) && is_scalar($row['badge'])) {
+						update_post_meta($pid, '_ttos_badges', sanitize_text_field((string) $row['badge']));
+					}
+					if (isset($row['word']) && is_scalar($row['word'])) {
+						update_post_meta($pid, '_tt_hero_word', sanitize_text_field((string) $row['word']));
+					}
 				}
 			}
-			$results = array();
-			foreach (array_chunk($rows, TTOS_Import::BATCH_SIZE) as $batch) {
-				$results[] = TTOS_Import::import_menu($batch);
-			}
-			// Storefront extras the core importer does not know: badge, hero word.
-			foreach ($rows as $r) {
-				$post = !empty($r['slug']) ? get_page_by_path(sanitize_title((string) $r['slug']), OBJECT, 'product') : null;
-				if ($post) {
-					if (isset($r['badge'])) {
-						update_post_meta($post->ID, '_ttos_badges', sanitize_text_field((string) $r['badge']));
-					}
-					if (isset($r['word'])) {
-						update_post_meta($post->ID, '_tt_hero_word', sanitize_text_field((string) $r['word']));
+			if (!$has_errors && $imported && !empty($assoc['replace-starter'])) {
+				$starters = get_posts(array('post_type' => 'product', 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids', 'meta_key' => '_tt_starter'));
+				foreach ($starters as $pid) {
+					if (isset($imported[$pid])) {
+						delete_post_meta($pid, '_tt_starter');
+					} elseif (!wp_trash_post((int) $pid)) {
+						$has_errors = true;
+						WP_CLI::warning(sprintf('Could not remove starter product %d.', $pid));
 					}
 				}
 			}
 			TT_Menu_Source::flush();
+			if ($has_errors || !$imported) {
+				$this->out($results, $assoc);
+				WP_CLI::error('Menu import did not finish. Check the row results. Fix any rejected rows and retry.');
+			}
 			$this->out($results, $assoc, 'Menu imported.');
 		}
 

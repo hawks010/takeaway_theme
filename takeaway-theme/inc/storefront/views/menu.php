@@ -30,14 +30,14 @@ $row = static function (array $it) use ($h, $allergens_on): string {
 	$tag = $sold ? '<span class="tag">' . $h->U('soldOutToday') . '</span>' : ($it['badge'] !== '' ? '<span class="tag tag--accent">' . $h->e($it['badge']) . '</span>' : '');
 	$alg = $allergens_on && $it['allergens'] ? '<span class="tag tag--warn">' . $h->e($h->ux('containsList', array('list' => strtolower(implode(', ', (array) $it['allergens']))))) . '</span>' : '';
 	$add = $sold || !$can ? '' : '<span class="item__add' . ($it['img'] ? '' : ' item__add--bare') . '" aria-hidden="true">' . $h->icon('plus') . '</span>';
-	return '<button type="button" class="item' . ($sold ? ' is-sold' : '') . '" data-action="item" data-id="' . $h->a($it['id']) . '" data-pid="' . (int) $it['pid'] . '" data-allergens="' . $h->a(implode(' ', (array) $it['allergens'])) . '"' . ($sold ? ' aria-disabled="true"' : '') . '>'
+	return '<button type="button" class="item' . ($sold ? ' is-sold' : '') . '" data-action="item" data-id="' . $h->a($it['id']) . '" data-pid="' . (int) $it['pid'] . '" data-allergens="' . $h->a(implode(' ', (array) $it['allergen_ids'])) . '"' . ($sold || !$can ? ' disabled aria-disabled="true"' : '') . '>'
 		. '<span><span class="item__name">' . $h->e($it['name']) . '</span><span class="item__desc">' . $h->e($it['desc']) . '</span>'
 		. '<span class="item__foot"><span class="item__price">' . $h->money((int) $it['price']) . '</span>' . $tag . $left . $alg . '</span></span>'
 		. ($it['img'] ? '<span class="item__thumb">' . $h->img($it['img']) . $add . '</span>' : $add)
-		. '<span class="sr">' . $h->e($sold ? $h->ux('soldOutSr') : $h->ux('viewOptions')) . '</span></button>';
+		. '<span class="sr">' . $h->e($sold ? $h->ux('soldOutSr') : ($can ? $h->ux('viewOptions') : '')) . '</span></button>';
 };
 $card = static function (array $it) use ($h): string {
-	return '<button type="button" class="card" data-action="item" data-id="' . $h->a($it['id']) . '" data-pid="' . (int) $it['pid'] . '"><div class="card__img">' . $h->img($it['img']) . '</div>'
+	return '<button type="button" class="card" data-action="item" data-id="' . $h->a($it['id']) . '" data-pid="' . (int) $it['pid'] . '" data-allergens="' . $h->a(implode(' ', $it['allergen_ids'])) . '"' . (!$h->can_add() || $it['sold'] ? ' disabled aria-disabled="true"' : '') . '><div class="card__img">' . $h->img($it['img']) . '</div>'
 		. '<div class="card__body"><div><div class="card__name">' . $h->e($it['name']) . '</div><div class="card__meta">' . $h->money((int) $it['price']) . ($it['badge'] !== '' ? ' · ' . $h->e($it['badge']) : '') . '</div></div></div></button>';
 };
 
@@ -104,10 +104,18 @@ $note = $h->section('show.menu.allergens', static function () use ($h) {
 /* Order panel: empty until the basket loads. */
 $pick = $h->can_add() ? ($h->items((array) $h->get('home.popular'))[0] ?? null) : null;
 $side = '<div class="sbag__head"><h2>' . $h->U('yourOrder') . '</h2><span data-bag-label>' . $h->e($h->ux('itemsCount', array('n' => 0))) . '</span></div>'
-	. '<button type="button" class="sbag__svc" data-action="open-time">' . $h->icon('bike') . '<span><b>' . $h->U('delivery') . '</b>' . $h->U('asap') . '</span><span class="link">' . $h->U('change') . '</span></button>'
+	. '<button type="button" class="sbag__svc" data-action="open-time" aria-haspopup="dialog" aria-controls="tt-method">' . $h->icon('bike') . '<span><b data-method-label>' . $h->U('delivery') . '</b>' . $h->U('asap') . '</span><span class="link">' . $h->U('change') . '</span></button>'
 	. '<div class="sbag__empty"><span class="sbag__ic">' . $h->icon('bag') . '</span><p><b>' . $h->U('bagEmpty') . '</b>' . $h->U('bagEmptyText') . '</p>'
 	. ($pick ? '<button type="button" class="mini" data-action="quick" data-id="' . $h->a($pick['id']) . '" data-pid="' . (int) $pick['pid'] . '"><span class="mini__name">' . $h->e($h->ux('tryDish', array('name' => $pick['name']))) . '</span><span class="mini__row"><span class="num">' . $h->money((int) $pick['price']) . '</span>' . $h->icon('plus') . '</span></button>' : '')
 	. '</div>';
+
+
+$method = '<dialog id="tt-method" class="storefront-method" aria-labelledby="tt-method-title">'
+	. '<h2 id="tt-method-title">' . $h->U('orderMethod') . '</h2>'
+	. '<div class="seg" role="group" aria-labelledby="tt-method-title">'
+	. '<button type="button" data-seg="method" data-value="delivery" aria-pressed="true">' . $h->U('delivery') . '</button>'
+	. '<button type="button" data-seg="method" data-value="collection" aria-pressed="false">' . $h->U('collection') . '</button></div>'
+	. '<form method="dialog"><button type="submit" class="sbtn sbtn--accent">' . $h->U('done') . '</button></form></dialog>';
 
 $hero_img = $h->src($h->get('menuPage.hero'));
 $area = $h->str('menuPage.area');
@@ -125,7 +133,7 @@ return '<section class="mhero"><div class="wrap mhero__in"><div class="mhero__co
 	. '<div class="mlay__main"><div class="mobile-service"><div class="seg" role="group" aria-label="' . $h->a($h->ux('orderMethod')) . '"><span class="seg__thumb" aria-hidden="true"></span>'
 	. '<button type="button" data-seg="method" data-value="delivery" aria-pressed="true">' . $h->icon('bike') . $h->U('delivery') . '</button>'
 	. '<button type="button" data-seg="method" data-value="collection" aria-pressed="false">' . $h->icon('store') . $h->U('collection') . '</button></div>'
-	. '<button type="button" class="time-chip" data-action="open-time">' . $h->icon('clock') . '<span>' . $h->U('asap') . '</span></button></div>'
+	. '<button type="button" class="time-chip" data-action="open-time" aria-haspopup="dialog" aria-controls="tt-method">' . $h->icon('clock') . '<span>' . $h->U('asap') . '</span></button></div>'
 	. $shelf
 	. $h->feature('meal_deals', 'deals')
 	. '<div class="mtools"><div class="cats__filters" role="group" aria-label="' . $h->a($h->ux('filters')) . '"><button type="button" class="chip chip--fav" data-action="fav-only" aria-pressed="false">' . $h->icon('heart') . $h->U('favourites') . '<span class="chip__n" data-fav-count>0</span></button>' . $chips . '</div>' . $search . '</div>'
@@ -135,4 +143,4 @@ return '<section class="mhero"><div class="wrap mhero__in"><div class="mhero__co
 	. '<div class="menu">' . $sections . '</div></div>'
 	. '<aside class="mside" aria-label="' . $h->a($h->ux('yourOrder')) . '"><div class="mside__in" id="sbag">' . $side . '</div></aside>'
 	. '</div>'
-	. '<div class="site site--menu">' . $h->view_file('footer') . '</div>';
+	. $method . '<div class="site site--menu">' . $h->view_file('footer') . '</div>';

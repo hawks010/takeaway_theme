@@ -17,7 +17,9 @@ require_once __DIR__ . '/class-cart.php';
 require_once __DIR__ . '/class-features-front.php';
 require_once __DIR__ . '/class-site-guard.php';
 require_once __DIR__ . '/class-cli.php';
+require_once __DIR__ . '/class-admin.php';
 
+TT_Storefront_Admin::init();
 TT_Routes::init();
 TT_Cart::init();
 TT_Features_Front::init();

@@ -137,7 +137,7 @@ final class TTOS_Import {
     }
 
     /** Match an explicit ID, SKU, or unambiguous name; use the same save service as Menu Builder. */
-    public static function import_menu(array $rows): array {
+    public static function import_menu(array $rows, array &$saved_ids = array()): array {
         $result = self::result();
         if (!function_exists('wc_get_product')) { $result['errors'][] = 'WooCommerce is not active.'; return $result; }
         if (count($rows) > self::BATCH_SIZE) { $result['errors'][] = 'Send menu imports in batches of at most 200 rows.'; return $result; }
@@ -196,6 +196,7 @@ final class TTOS_Import {
             }
             $saved = TTOS_WooCommerce::create_or_update_product($data);
             if (!$saved) { self::reject($result, $number, 'WooCommerce could not save this product; check its fields and SKU.'); continue; }
+            $saved_ids[$index] = (int) $saved;
             $result['processed']++;
             $result[$existing ? 'updated' : 'created']++;
             if ($image_url !== '') {

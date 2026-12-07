@@ -21,6 +21,10 @@ if ($h->get('biz.blog')) {
 }
 $explore[] = array('contact', 'navContact');
 $explore[] = array('account', 'yourAccount');
+$tracker = is_callable(array('TTOS_Page_Manager', 'get_page_id')) ? TTOS_Page_Manager::get_page_id('tracker') : 0;
+if ($tracker && get_post_status($tracker) === 'publish') {
+	$explore[] = array('tracker', 'trackOrder');
+}
 $ex = '';
 foreach ($explore as $l) {
 	$ex .= '<li><a href="' . esc_url($h->url($l[0])) . '">' . $h->U($l[1]) . '</a></li>';

@@ -10,7 +10,11 @@
 defined('ABSPATH') || exit;
 
 final class TT_Schema {
-	const CAP = 'edit_theme_options';
+	const CAP = 'ttos_manage_settings';
+
+	public static function can_edit(): bool {
+		return current_user_can(self::CAP) || current_user_can('edit_theme_options');
+	}
 
 	const IMAGE_KEYS = '/^(img|hero|heroBg|aboutImg\d*|logo|shopImg)$/';
 	const IMAGE_EXT = '/\.(webp|jpe?g|png|gif|svg|avif)(\?.*)?$/i';

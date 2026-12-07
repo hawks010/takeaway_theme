@@ -12,7 +12,7 @@ $hero = $h->section('show.home.hero', static function () use ($h, $style) {
 	if ($style === 'bento') {
 		return $h->view_file('hero-bento');
 	}
-	if ($style === 'photo') {
+	if ($style === 'photo' || ($h->on('show.home.rotator') && !TT_Menu_Source::hero_ready((array) $h->get('home.rotator')))) {
 		return $h->view_file('hero-photo');
 	}
 	return $h->view_file('hero-stage');
@@ -30,6 +30,7 @@ return $h->wrap(
 	. $h->section('show.home.taster', static function () use ($h) { return $h->part('taster'); })
 	. $h->feature('promo_engine', 'offers')
 	. $h->part('reels')
+	. $h->legacy_home_section('booking')
 	. $h->section('show.home.story', static function () use ($h) { return $h->part('story'); })
 	. $h->feature('stamp_cards', 'stamps')
 	. $h->section('show.home.history', static function () use ($h) { return $h->part('history'); })
@@ -37,6 +38,7 @@ return $h->wrap(
 	. $h->feature('advanced_zones', 'zones')
 	. $h->section('show.home.faq', static function () use ($h) { return $h->part('faq'); })
 	. $h->section('show.home.blog', static function () use ($h) { return $h->part('blog'); })
+	. $h->legacy_home_section('newsletter')
 	. $h->section('show.home.cta', static function () use ($h) {
 		return '<section class="cta"><div class="wrap cta__in"><h2>' . $h->U('ctaTitle') . '</h2><p>' . $h->U('ctaText') . '</p><a class="sbtn sbtn--dark" href="' . esc_url($h->url('menu')) . '">' . $h->U($h->cta_key()) . ' ' . $h->arrow() . '</a></div></section>';
 	})

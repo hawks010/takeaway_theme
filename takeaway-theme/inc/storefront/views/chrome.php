@@ -23,7 +23,7 @@ $promo = '';
 if (!empty($pr['on']) && !empty($pr['text']) && $view !== 'checkout' && $h->on('show.site.promo')) {
 	$promo = '<aside class="promo" id="promo" aria-label="' . $h->a($h->ux('promoLabel')) . '"><div class="promo__in"><span class="promo__spark" aria-hidden="true">✦</span><p class="promo__text">' . $h->T('promo.text')
 		. (!empty($pr['code']) ? ' <button type="button" class="promo__code" data-action="promo-copy" aria-label="' . $h->a($h->ux('copyCode', array('code' => $pr['code']))) . '">' . $h->e($pr['code']) . $h->icon('link') . '</button>' : '') . '</p>'
-		. (!empty($pr['link']) && $view !== 'menu' ? '<a class="promo__go" href="' . esc_url($pr['link'][0] === '#' ? $h->url(ltrim((string) $pr['link'], '#/')) : (string) $pr['link']) . '">' . ($h->str('promo.cta') !== '' ? $h->T('promo.cta') : $h->U($h->cta_key())) . ' ' . $h->arrow() . '</a>' : '')
+		. (!empty($pr['link']) && $view !== 'menu' ? '<a class="promo__go" href="' . esc_url($pr['link'][0] === '#' ? $h->url(ltrim((string) $pr['link'], '#/')) : (string) $pr['link']) . '">' . ($h->ordering['open'] && $h->str('promo.cta') !== '' ? $h->T('promo.cta') : $h->U($h->cta_key())) . ' ' . $h->arrow() . '</a>' : '')
 		. '<button type="button" class="promo__x" data-action="promo-close" aria-label="' . $h->a($h->ux('hideOffer')) . '">' . $h->icon('close') . '</button></div></aside>';
 }
 
@@ -34,14 +34,14 @@ foreach ($links as $l) {
 }
 $logo = $b['logo'] ? $h->src($b['logo']) : '';
 $header = '<header class="nav" id="nav"><div class="nav__inner">'
-	. '<a class="brand" href="' . esc_url($h->url('')) . '" aria-label="' . $h->a($h->ux('home')) . '"><span class="brand__mark' . ($logo ? ' has-logo' : '') . '" aria-hidden="true">' . ($logo ? '<img src="' . esc_url($logo) . '" alt="">' : '') . '</span><span class="brand__name"' . ($h->edit ? ' data-edit="brand.name"' : '') . '>' . $h->e($name) . '</span></a>'
+	. '<a class="brand" href="' . esc_url($h->url('')) . '"><span class="brand__mark' . ($logo ? ' has-logo' : '') . '" aria-hidden="true">' . ($logo ? '<img src="' . esc_url($logo) . '" alt="">' : '') . '</span><span class="brand__name"' . ($h->edit ? ' data-edit="brand.name"' : '') . '>' . $h->e($name) . '</span></a>'
 	. '<nav class="nav__links" id="navLinks" aria-label="' . $h->a($h->ux('siteNav')) . '">' . $nav . '</nav>'
 	. '<div class="nav__service" id="navService"></div>'
 	. '<div class="nav__actions">'
 	. '<button type="button" class="icon-btn nav__share" data-action="toggle-social" aria-expanded="false" aria-controls="socPanel" aria-label="' . $h->a($h->ux('openSocial')) . '">' . $h->icon('share') . '</button>'
 	. '<a class="icon-btn" href="' . esc_url($h->url('account')) . '" data-route="account" aria-label="' . $h->a($h->ux('yourAccount')) . '">' . $h->icon('user') . '</a>'
 	. (!in_array($view, array('checkout', 'order'), true) ? '<a class="nav__cta nav__tel" id="navCta" href="' . esc_url($h->tel_href()) . '" aria-label="' . $h->a($h->ux('callLabel', array('name' => $name, 'phone' => $h->str('biz.phone')))) . '">' . $h->icon('phone') . '<span class="nav__telnum">' . $h->e($h->str('biz.phone')) . '</span></a>' : '')
-	. '<button type="button" class="bag-btn" data-action="open-bag" aria-label="' . $h->a($h->ux('openBag', array('n' => 0))) . '">' . $h->icon('bag') . '<span class="bag-btn__count" data-bag-count>0</span></button>'
+	. '<button type="button" class="bag-btn" data-action="open-bag" aria-haspopup="dialog" aria-controls="tt-basket" aria-label="' . $h->a($h->ux('openBag', array('n' => 0))) . '">' . $h->icon('bag') . '<span class="bag-btn__count" data-bag-count>0</span></button>'
 	. '<button type="button" class="icon-btn nav__burger" data-action="open-nav" aria-expanded="false" aria-controls="navPanel" aria-label="' . $h->a($h->ux('openMenu')) . '"><span class="burger" aria-hidden="true"><span></span><span></span><span></span></span></button>'
 	. '</div></div>'
 	. '<section class="socp" id="socPanel" aria-labelledby="socTitle" hidden>' . $h->part('social_panel') . '</section>'
@@ -84,4 +84,7 @@ $sprite = (string) file_get_contents(__DIR__ . '/sprite.svg');
 /* Closed: no orders and no pre-orders right now (Takeaway OS decides). */
 $closed = $h->can_add() ? '' : '<div class="oclosed" role="status"><div class="oclosed__in">' . $h->icon('clock') . '<p><b>' . $h->U('closedCta') . '</b> ' . $h->e($h->status_text()) . '</p><a class="oclosed__go" href="' . esc_url($h->url('contact')) . '">' . $h->U('callUs') . '</a></div></div>';
 
-return $sprite . $promo . $header . $closed . $panel;
+$basket = '<dialog id="tt-basket" class="basket-drawer" aria-labelledby="tt-basket-title"><div class="sbag__head"><h2 id="tt-basket-title">' . $h->U('yourOrder') . '</h2><span data-bag-label aria-live="polite" aria-atomic="true">' . $h->e($h->ux('itemsCount', array('n' => 0))) . '</span><form method="dialog"><button type="submit" class="icon-btn" aria-label="' . $h->a($h->ux('closeBasket')) . '">' . $h->icon('close') . '</button></form></div>'
+	. '<div data-bag-content><div class="sbag__empty"><p><b>' . $h->U('bagEmpty') . '</b> ' . $h->U('bagEmptyText') . '</p><a href="' . esc_url($h->url('menu')) . '">' . $h->U('navMenu') . '</a></div></div></dialog>';
+
+return $sprite . '<a class="tt-skip-link" href="#app">' . $h->U('skipToContent') . '</a>' . $promo . $header . $closed . $panel . $basket;

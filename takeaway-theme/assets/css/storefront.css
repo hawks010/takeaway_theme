@@ -1541,6 +1541,7 @@ body[data-skin="van"] .hhp__bg img { object-position: 30% 50%; }
 .mnote a { color: var(--accent-text); font-weight: 650; text-underline-offset: 3px; }
 .item.is-sold { cursor: default; }
 
+.site--woo { --tt-commerce-button-bg: var(--accent); --tt-commerce-button-text: var(--on-accent); }
 .woo-shell { padding: clamp(32px, 6vw, 72px) 0; background: var(--surface); color: var(--text); }
 .woo-shell__in { max-width: 1120px; }
 .site--woo .woocommerce, .site--woo .wp-block-woocommerce-cart, .site--woo .wp-block-woocommerce-checkout { font-size: 16px; color: var(--text); }
@@ -1549,10 +1550,10 @@ body[data-skin="van"] .hhp__bg img { object-position: 30% 50%; }
 .site--woo input[type="text"], .site--woo input[type="email"], .site--woo input[type="tel"], .site--woo input[type="password"], .site--woo input[type="number"], .site--woo select, .site--woo textarea,
 .site--woo .wc-block-components-text-input input, .site--woo .wc-blocks-components-select__select { border: 1.5px solid var(--s-line); border-radius: 12px; background: var(--surface); color: var(--text); min-height: 48px; padding: 10px 14px; font: inherit; }
 .site--woo input:focus-visible, .site--woo select:focus-visible, .site--woo textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; border-color: transparent; }
-.site--woo .button, .site--woo button.button, .site--woo .wc-block-components-button:not(.is-link), .site--woo #place_order, .site--woo .checkout-button {
+.site--woo .button, .site--woo .woocommerce a.button, .site--woo .woocommerce button.button, .site--woo .wc-block-components-button:not(.is-link), .site--woo #place_order, .site--woo .checkout-button {
 	display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 12px 24px; border: 0; border-radius: 999px;
 	background: var(--accent); color: var(--on-accent); font: inherit; font-weight: 750; text-decoration: none; cursor: pointer; transition: transform .2s var(--ease, ease), filter .2s; }
-.site--woo .button:hover, .site--woo .wc-block-components-button:not(.is-link):hover, .site--woo #place_order:hover { filter: brightness(1.06); transform: translateY(-1px); }
+.site--woo .button:hover, .site--woo .woocommerce a.button:hover, .site--woo .woocommerce button.button:hover, .site--woo .wc-block-components-button:not(.is-link):hover, .site--woo #place_order:hover { filter: brightness(1.06); transform: translateY(-1px); }
 .site--woo table.shop_table, .site--woo .wc-block-cart-items { border-collapse: collapse; width: 100%; border: 0; }
 .site--woo table.shop_table th, .site--woo table.shop_table td { padding: 14px 10px; border-bottom: 1px solid var(--s-line); text-align: left; }
 .site--woo .woocommerce-message, .site--woo .woocommerce-info, .site--woo .woocommerce-error, .site--woo .wc-block-components-notice-banner { border-radius: 14px; border: 0; background: var(--surface-2); color: var(--text); padding: 14px 18px; list-style: none; }
@@ -1561,6 +1562,60 @@ body[data-skin="van"] .hhp__bg img { object-position: 30% 50%; }
 .site--woo .woocommerce-MyAccount-navigation ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .site--woo .woocommerce-MyAccount-navigation a { display: inline-block; padding: 8px 14px; border-radius: 999px; background: var(--surface-2); color: var(--text); text-decoration: none; font-weight: 600; }
 .site--woo .woocommerce-MyAccount-navigation .is-active a { background: var(--accent); color: var(--on-accent); }
+
+/* The Takeaway OS checkout cards and review table use the classic WooCommerce surfaces. */
+.woo-shell__title { margin: 0 0 1em; }
+.site--woo .ttos-smart-upsells-head > .ttos-panel-kicker { color: var(--accent-text); }
+.site--woo .ttos-checkout-map-copy > .ttos-panel-kicker,
+.site--woo .ttos-smart-upsell-body .woocommerce-Price-amount,
+.site--woo .woocommerce-checkout-review-order-table .product-total .woocommerce-Price-amount,
+.site--woo .woocommerce-checkout-review-order-table tfoot tr.order-total th,
+.site--woo .woocommerce-checkout-review-order-table tfoot tr.order-total td { color: #2a211d; }
+.site--woo #payment button#place_order:hover { filter: none; }
+
+.basket-drawer {
+	position: fixed;
+	inset: 0 0 0 auto;
+	margin: 0;
+	border: 0;
+	width: min(100%, 28rem);
+	max-width: 100%;
+	height: 100dvh;
+	max-height: 100dvh;
+	padding: clamp(18px, 5vw, 32px);
+	background: var(--surface);
+	color: var(--text);
+	overflow-y: auto;
+}
+.basket-drawer::backdrop { background: rgba(0,0,0,.5); }
+.basket-drawer .sbag__head { gap: 12px; }
+.basket-drawer .sbag__head h2 { margin-inline-end: auto; }
+.basket-drawer .sbag__empty[hidden] { display: none; }
+.basket-drawer [data-bag-content] { margin-top: 1rem; }
+.storefront-method {
+	width: min(100% - 2rem, 25rem);
+	border: 0;
+	border-radius: 1rem;
+	padding: 1.5rem;
+	background: var(--surface);
+	color: var(--text);
+}
+.storefront-method::backdrop { background: rgba(0,0,0,.5); }
+.pc__row:has(input[hidden]) { grid-template-columns: 1fr; }
+.storefront-method .seg { margin-block: 1rem; }
+.tt-storefront [aria-disabled="true"]:disabled { cursor: default; }
+
+
+
+@media (min-width: 1081px) {
+	.hb__grid:not(:has(.hb__t--club)) .hb__t--drop,
+	.hb__grid:not(:has(.hb__t--drop)) .hb__t--club { grid-row: 1 / 3; }
+	.hb__grid:not(:has(.hb__t--club, .hb__t--drop)) .hb__t--main { grid-column: 1 / -1; grid-row: auto; }
+}
+@media (max-width: 1080px) {
+	.hb__grid:not(:has(.hb__t--club)) .hb__t--drop,
+	.hb__grid:not(:has(.hb__t--drop)) .hb__t--club { grid-column: 1 / -1; }
+}
 
 /* Paid Takeaway OS features (Task 8). Built from the look's role variables so every look styles them. */
 .fx-points { display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; padding: 14px; border-radius: 16px; background: var(--surface-2); color: var(--text); font-size: 14px; line-height: 1.4; }

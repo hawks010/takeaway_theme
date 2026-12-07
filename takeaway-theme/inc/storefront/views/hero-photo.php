@@ -21,7 +21,7 @@ $live = '<div class="hlive" aria-hidden="true"><span class="hlive__glow"></span>
 	. '<button type="button" class="hlive__pause" data-action="still" aria-pressed="false" aria-label="' . $h->a($h->ux('pauseMotion')) . '"><span class="hlive__bars" aria-hidden="true"></span></button>';
 $z = $h->zones();
 
-return '<section class="hh hhp hh--intro">' . $h->PH('home.heroBg', 'hhp__bg', true, $h->ux('tableOfDishes', array('name' => $h->brand['name']))) . $live
+return '<section class="hh hhp hh--intro">' . $h->PH($h->get('home.heroBg') ? 'home.heroBg' : 'home.hero', 'hhp__bg', true, $h->ux('tableOfDishes', array('name' => $h->brand['name']))) . $live
 	. '<div class="hhp__in wrap"><div class="hhp__copy">'
 	. '<p class="hh__status hhp__status"><i></i>' . $h->e($h->status_text()) . ($z ? '<span> · ' . $h->e($h->ux('deliveringTo', array('zones' => implode(', ', $z)))) . '</span>' : '') . '</p>'
 	. $h->T('home.title', 'h1', 'hhp__title') . $h->T('home.lede', 'p', 'hhp__lede')

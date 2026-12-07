@@ -132,6 +132,22 @@ final class TT_Store {
 		return TT_Schema::section_default(self::site(), TT_Schema::SECTIONS[$key]);
 	}
 
+	public static function value(string $path) {
+		if (strpos($path, 'show.') === 0) {
+			return self::shown($path);
+		}
+		if (strpos($path, 'brand.overrides.') === 0) {
+			return self::brand()['overrides'][substr($path, 16)] ?? '';
+		}
+		if (strpos($path, 'brand.') === 0) {
+			return self::brand()[substr($path, 6)] ?? null;
+		}
+		if (strpos($path, 'ui.') === 0) {
+			return self::ui(substr($path, 3));
+		}
+		return TT_Schema::dig(self::site(), $path);
+	}
+
 	/** @return true|WP_Error */
 	public static function set(string $path, $value) {
 		$look = self::look();
@@ -144,7 +160,8 @@ final class TT_Store {
 		if (!$field || !self::indexes_ok($path)) {
 			return new WP_Error('tt_unknown_field', sprintf('There is no editable field called %s.', $path));
 		}
-		if (!current_user_can($field['cap'])) {
+		$can_edit = $field['cap'] === TT_Schema::CAP ? TT_Schema::can_edit() : current_user_can($field['cap']);
+		if (!$can_edit) {
 			return new WP_Error('tt_forbidden', 'You do not have permission to change the storefront.');
 		}
 		$clean = self::clean($key, $field, $value, $fields);
@@ -257,6 +274,9 @@ final class TT_Store {
 				}
 				if (in_array($value, array(0, 1, '0', '1'), true)) {
 					return (bool) (int) $value;
+				}
+				if (is_string($value) && in_array(strtolower(trim($value)), array('true', 'false'), true)) {
+					return strtolower(trim($value)) === 'true';
 				}
 				return $bad;
 			case 'colour':

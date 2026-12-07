@@ -32,14 +32,21 @@ final class TT_Site_Guard {
 		return self::host((string) wp_parse_url($home, PHP_URL_HOST));
 	}
 
-	/** The host this request came in on; under WP-CLI there is none, so the home host stands in. */
+	public static function site_host(): string {
+		return self::host((string) wp_parse_url((string) get_option('siteurl', ''), PHP_URL_HOST));
+	}
+
+	/** WP-CLI can infer HTTP_HOST from home. Compare siteurl independently for CLI runs. */
 	public static function request_host(): string {
-		return isset($_SERVER['HTTP_HOST']) ? self::host((string) wp_unslash($_SERVER['HTTP_HOST'])) : self::home_host();
+		if (defined('WP_CLI') && WP_CLI) {
+			return self::site_host();
+		}
+		return isset($_SERVER['HTTP_HOST']) ? self::host((string) wp_unslash($_SERVER['HTTP_HOST'])) : self::site_host();
 	}
 
 	public static function is_master(): bool {
 		$m = self::masters();
-		return in_array(self::home_host(), $m, true) || in_array(self::request_host(), $m, true);
+		return in_array(self::home_host(), $m, true) || in_array(self::request_host(), $m, true) || in_array(self::site_host(), $m, true);
 	}
 
 	/** @return true|WP_Error */

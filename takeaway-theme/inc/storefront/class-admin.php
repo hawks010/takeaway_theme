@@ -1,0 +1,166 @@
+<?php
+/**
+ * WordPress admin controls for an applied storefront.
+ *
+ * @package TakeawayTheme
+ */
+
+defined('ABSPATH') || exit;
+
+final class TT_Storefront_Admin {
+	const PAGE = 'takeaway-storefront';
+
+	public static function init(): void {
+		add_action('admin_menu', array(__CLASS__, 'menu'), 30);
+		add_action('admin_bar_menu', array(__CLASS__, 'admin_bar'), 80);
+	}
+
+	public static function url(string $path = ''): string {
+		return add_query_arg(array('page' => self::PAGE, 'field' => $path), admin_url('admin.php'));
+	}
+
+	public static function menu(): void {
+		if (!TT_Store::look() || !TT_Schema::can_edit()) {
+			return;
+		}
+		$cap = current_user_can(TT_Schema::CAP) ? TT_Schema::CAP : 'edit_theme_options';
+		$parent = current_user_can('ttos_access') ? 'takeaway-os' : 'themes.php';
+		$label = __('Storefront content', 'takeaway-theme');
+		$hook = add_submenu_page($parent, $label, $label, $cap, self::PAGE, array(__CLASS__, 'render'));
+		add_action('load-' . $hook, array(__CLASS__, 'save'));
+	}
+
+	public static function admin_bar(WP_Admin_Bar $bar): void {
+		if (TT_Store::look() && TT_Schema::can_edit()) {
+			$bar->add_node(array('id' => self::PAGE, 'title' => __('Edit storefront', 'takeaway-theme'), 'href' => self::url()));
+		}
+	}
+
+	public static function save(): void {
+		if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+			return;
+		}
+		if (!TT_Schema::can_edit()) {
+			wp_die(esc_html__('You do not have permission to edit the storefront.', 'takeaway-theme'), '', array('response' => 403));
+		}
+		check_admin_referer(self::PAGE);
+		$guard = TT_Site_Guard::check();
+		if (is_wp_error($guard)) {
+			add_settings_error(self::PAGE, 'site', $guard->get_error_message());
+			return;
+		}
+		$path = self::request_string($_POST, 'field');
+		$look = TT_Store::look();
+		$field = $look ? (TT_Schema::fields($look['key'])[TT_Schema::key_for($path)] ?? null) : null;
+		if (!$field) {
+			add_settings_error(self::PAGE, 'field', __('Choose a storefront field.', 'takeaway-theme'));
+			return;
+		}
+		$value = self::request_string($_POST, 'value');
+		if ($field['type'] === 'list') {
+			$value = json_decode($value, true);
+		}
+		if ($field['type'] === 'image' && !empty($_FILES['photo']['name'])) {
+			if (!current_user_can('upload_files')) {
+				wp_die(esc_html__('You do not have permission to upload images.', 'takeaway-theme'), '', array('response' => 403));
+			}
+			$value = media_handle_upload('photo', 0, array(), array(
+				'test_form' => false,
+				'mimes' => array_intersect_key(get_allowed_mime_types(), array_flip(array('jpg|jpeg|jpe', 'png', 'gif', 'webp', 'avif'))),
+			));
+			if (is_wp_error($value)) {
+				add_settings_error(self::PAGE, 'media', $value->get_error_message());
+				return;
+			}
+		}
+
+		$result = TT_Store::set($path, $value);
+		if (is_wp_error($result)) {
+			add_settings_error(self::PAGE, 'save', $result->get_error_message());
+			return;
+		}
+		wp_safe_redirect(add_query_arg('saved', '1', self::url($path)));
+		exit;
+	}
+
+	public static function render(): void {
+		$look = TT_Store::look();
+		if (!$look || !TT_Schema::can_edit()) {
+			return;
+		}
+
+		$fields = TT_Schema::fields($look['key']);
+		$path = self::request_string($_GET, 'field') ?: 'home.title';
+		$field = $fields[TT_Schema::key_for($path)] ?? $fields['home.title'];
+		if (!isset($fields[TT_Schema::key_for($path)])) {
+			$path = 'home.title';
+		}
+		$options = array();
+		foreach ($fields as $key => $definition) {
+			if (strpos($key, '*') === false) {
+				$options[$definition['group']][$key] = $definition['label'];
+			}
+		}
+		$value = TT_Store::value($path);
+		?>
+		<div class="wrap">
+			<h1><?php esc_html_e('Storefront content', 'takeaway-theme'); ?></h1>
+			<?php if (self::request_string($_GET, 'saved') === '1') : ?>
+				<p role="status"><?php esc_html_e('Storefront updated.', 'takeaway-theme'); ?></p>
+			<?php endif; ?>
+			<?php foreach (get_settings_errors(self::PAGE) as $error) : ?>
+				<p role="alert"><?php echo esc_html($error['message']); ?></p>
+			<?php endforeach; ?>
+			<form method="get" action="<?php echo esc_url(admin_url('admin.php')); ?>">
+				<input type="hidden" name="page" value="<?php echo esc_attr(self::PAGE); ?>">
+				<label for="tt-storefront-field"><?php esc_html_e('Field', 'takeaway-theme'); ?></label>
+				<select id="tt-storefront-field" name="field">
+					<?php if (strpos(TT_Schema::key_for($path), '*') !== false) : ?>
+						<option value="<?php echo esc_attr($path); ?>" selected><?php echo esc_html($field['label']); ?></option>
+					<?php endif; ?>
+					<?php foreach ($options as $group => $entries) : ?>
+						<optgroup label="<?php echo esc_attr(ucfirst($group)); ?>">
+							<?php foreach ($entries as $key => $label) : ?>
+								<option value="<?php echo esc_attr($key); ?>" <?php selected($path, $key); ?>><?php echo esc_html($label); ?></option>
+							<?php endforeach; ?>
+						</optgroup>
+					<?php endforeach; ?>
+				</select>
+				<button class="button"><?php esc_html_e('Open field', 'takeaway-theme'); ?></button>
+			</form>
+			<form method="post" enctype="multipart/form-data" action="<?php echo esc_url(self::url($path)); ?>">
+				<?php wp_nonce_field(self::PAGE); ?>
+				<input type="hidden" name="field" value="<?php echo esc_attr($path); ?>">
+				<p><label for="tt-storefront-value"><strong><?php echo esc_html($field['label']); ?></strong></label></p>
+				<?php self::input($field, $value); ?>
+				<?php submit_button(__('Save field', 'takeaway-theme')); ?>
+			</form>
+		</div>
+		<?php
+	}
+
+	private static function input(array $field, $value): void {
+		if ($field['type'] === 'toggle' || $field['type'] === 'choice') {
+			$choices = $field['type'] === 'toggle' ? array('1' => __('Show', 'takeaway-theme'), '0' => __('Hide', 'takeaway-theme')) : array_combine($field['options'], $field['options']);
+			echo '<select id="tt-storefront-value" name="value">';
+			foreach ($choices as $key => $label) {
+				echo '<option value="' . esc_attr((string) $key) . '"' . selected((string) (is_bool($value) ? (int) $value : $value), (string) $key, false) . '>' . esc_html($label) . '</option>';
+			}
+			echo '</select>';
+			return;
+		}
+		if ($field['type'] === 'list' || $field['type'] === 'textarea') {
+			$text = $field['type'] === 'list' ? wp_json_encode($value ?? array(), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) : (string) $value;
+			echo '<textarea id="tt-storefront-value" name="value" class="large-text" rows="8">' . esc_textarea($text) . '</textarea>';
+			return;
+		}
+		echo '<input type="text" id="tt-storefront-value" name="value" class="regular-text" value="' . esc_attr(is_scalar($value) ? (string) $value : '') . '">';
+		if ($field['type'] === 'image' && current_user_can('upload_files')) {
+			echo '<p><label for="tt-storefront-photo">' . esc_html__('Upload an image', 'takeaway-theme') . '</label> <input id="tt-storefront-photo" type="file" name="photo" accept="image/jpeg,image/png,image/gif,image/webp,image/avif"></p>';
+		}
+	}
+
+	private static function request_string(array $request, string $key): string {
+		return isset($request[$key]) && is_string($request[$key]) ? wp_unslash($request[$key]) : '';
+	}
+}

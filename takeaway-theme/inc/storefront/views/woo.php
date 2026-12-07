@@ -8,4 +8,7 @@
 
 defined('ABSPATH') || exit;
 
-return $h->wrap('<section class="woo-shell"><div class="wrap woo-shell__in">' . (string) ($h->args['content'] ?? '') . '</div></section>', 'site--sub site--woo');
+$content = (string) ($h->args['content'] ?? '');
+$title = (string) ($h->args['title'] ?? '');
+$heading = $title !== '' && !preg_match('/<h1\b/i', $content) ? '<h1 class="sh2 woo-shell__title">' . $h->e($title) . '</h1>' : '';
+return $h->wrap('<section class="woo-shell"><div class="wrap woo-shell__in">' . $heading . $content . '</div></section>', 'site--sub site--woo');

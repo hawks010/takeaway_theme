@@ -69,6 +69,7 @@ final class TT_Menu_Source {
 			$badges = array_values(array_filter(array_map('trim', explode(',', (string) $p->get_meta('_ttos_badges')))));
 			$word = trim((string) $p->get_meta('_tt_hero_word'));
 			$over = $limits && $p->managing_stock() && (int) $p->get_stock_quantity() <= 0 && !$p->backorders_allowed();
+			$allergens = self::allergens($p);
 			self::$items[$id] = array(
 				'id'        => $id,
 				'pid'       => (int) $p->get_id(),
@@ -79,7 +80,8 @@ final class TT_Menu_Source {
 				'cut'       => self::image((int) $p->get_meta('_tt_cut_id'), ''),
 				'desc'      => $desc,
 				'badge'     => $badges[0] ?? '',
-				'allergens' => self::allergens($p),
+				'allergens' => $allergens,
+				'allergen_ids' => self::allergen_ids($allergens),
 				'word'      => $word !== '' ? $word : (string) $p->get_name(),
 				'sold'      => !$p->is_in_stock() || $over,
 				'left'      => $limits && $p->managing_stock() && !$over && (int) $p->get_stock_quantity() > 0 && (int) $p->get_stock_quantity() <= 5 ? (int) $p->get_stock_quantity() : 0,
@@ -124,6 +126,21 @@ final class TT_Menu_Source {
 			}
 		}
 		return $fallback !== '' ? esc_url_raw($fallback) : '';
+	}
+
+	/** Canonical filter IDs, including older starter menu labels. */
+	private static function allergen_ids(array $labels): array {
+		$aliases = array('gluten' => 'cereals-gluten', 'egg' => 'eggs', 'soy' => 'soya', 'sulphur-dioxide-sulphites' => 'sulphites');
+		$known = class_exists('TTOS_WooCommerce') ? TTOS_WooCommerce::allergen_list() : array();
+		foreach ($known as $id => $label) {
+			$aliases[sanitize_title($label)] = $id;
+		}
+		$ids = array();
+		foreach ($labels as $label) {
+			$slug = sanitize_title($label);
+			$ids[] = $aliases[$slug] ?? $slug;
+		}
+		return array_values(array_unique(array_filter($ids)));
 	}
 
 	/** Allergen labels: the ttos_allergen terms when present, else the _ttos_allergens list. */
