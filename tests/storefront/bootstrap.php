@@ -12,6 +12,8 @@ function tt_test_reset(): void {
 	$GLOBALS['filters'] = [];
 	$_GET = [];
 	$GLOBALS['wp_is'] = [];
+	$GLOBALS['posts'] = [];
+	unset($_SERVER['HTTP_HOST']);
 	if (class_exists('TT_Store')) TT_Store::flush();
 	if (class_exists('TT_Menu_Source')) TT_Menu_Source::flush();
 }
@@ -25,7 +27,7 @@ if (!function_exists('wp_json_encode')) { function wp_json_encode($v, $f = 0) { 
 if (!function_exists('wp_get_attachment_image_url')) { function wp_get_attachment_image_url($id, $size = 'full') { return $id ? 'https://fixture.invalid/uploads/' . $id . '.jpg' : false; } }
 if (!function_exists('wp_parse_url')) { function wp_parse_url($u, $c = -1) { return parse_url($u, $c); } }
 function tt_require(string $file): void { if (file_exists(TT_STOREFRONT_DIR . $file)) require_once TT_STOREFRONT_DIR . $file; }
-foreach (['class-brand-roles.php', 'class-looks.php', 'class-schema.php', 'class-store.php', 'class-menu-source.php', 'class-renderer.php', 'class-routes.php', 'class-cart.php', 'class-features-front.php'] as $f) tt_require($f);
+foreach (['class-brand-roles.php', 'class-looks.php', 'class-schema.php', 'class-store.php', 'class-menu-source.php', 'class-renderer.php', 'class-routes.php', 'class-cart.php', 'class-features-front.php', 'class-site-guard.php', 'class-cli.php'] as $f) tt_require($f);
 
 // WooCommerce doubles for the menu source (Task 4).
 $GLOBALS['terms'] = [];
@@ -57,3 +59,5 @@ if (!function_exists('wc_get_checkout_url')) { function wc_get_checkout_url() { 
 if (!function_exists('is_cart')) { function is_cart() { return ($GLOBALS['wp_is']['woo'] ?? '') === 'cart'; } }
 if (!function_exists('is_checkout')) { function is_checkout() { return ($GLOBALS['wp_is']['woo'] ?? '') === 'checkout'; } }
 if (!function_exists('is_account_page')) { function is_account_page() { return ($GLOBALS['wp_is']['woo'] ?? '') === 'account'; } }
+// Post doubles for setup checks (Task 9): $GLOBALS['posts'][] = ['ID' => n, 'post_type' => t, 'post_status' => s, 'meta' => [..], 'post_name' => slug].
+if (!function_exists('get_posts')) { function get_posts($a = []) { $out = []; foreach ($GLOBALS['posts'] ?? [] as $p) { if (isset($a['post_type']) && !in_array($p['post_type'], (array) $a['post_type'], true)) continue; if (isset($a['meta_key']) && !isset($p['meta'][$a['meta_key']])) continue; if (isset($a['name']) && ($p['post_name'] ?? '') !== $a['name']) continue; if (($a['post_status'] ?? 'publish') !== 'any' && ($p['post_status'] ?? 'publish') !== ($a['post_status'] ?? 'publish')) continue; $out[] = $p['ID']; } return array_slice($out, 0, ($a['numberposts'] ?? 5) < 0 ? null : ($a['numberposts'] ?? 5)); } }

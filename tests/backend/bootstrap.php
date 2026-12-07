@@ -57,7 +57,15 @@ function wc_get_orders($args=[]) {
 }
 class WP_REST_Request { private $data; function __construct($data=[]) {$this->data=$data;} function get_param($k){return $this->data[$k]??null;} function get_json_params(){return $this->data;} }
 class WP_REST_Response { public $data; public $status; function __construct($data,$status=200){$this->data=$data;$this->status=$status;} function header(...$a){} function get_data(){return $this->data;} function get_status(){return $this->status;} }
-class WP_Error { public $code; public $message; function __construct($code,$message,$data=null){$this->code=$code;$this->message=$message;} }
+class WP_Error {
+	public $code; public $message; public $errors = [];
+	function __construct($code, $message, $data = null) { $this->code = $code; $this->message = $message; $this->errors[$code][] = $message; }
+	function add($code, $message) { $this->errors[$code][] = $message; }
+	function get_error_code() { return $this->code; }
+	function get_error_message() { return $this->message; }
+	function get_error_messages() { return array_merge(...array_values($this->errors)); }
+	function has_errors() { return (bool) $this->errors; }
+}
 function is_wp_error($v){return $v instanceof WP_Error;}
 class FixtureDate extends DateTimeImmutable { function date_i18n($fmt){return $this->format($fmt);} function date($fmt){return $this->format($fmt);} }
 class FixtureOrder {
