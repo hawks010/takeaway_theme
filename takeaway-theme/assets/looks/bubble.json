@@ -253,6 +253,11 @@
 				]
 			]
 		},
+		"menuPage": {
+			"lede": "Tiger-striped brown sugar boba, smoothies blended to order and shakes piled high. Leeds’ favourite pick-me-up, delivered in 20 minutes.",
+			"area": "LS1",
+			"hero": "bubble-a-cut"
+		},
 		"order": {
 			"fee": 195,
 			"min": 900,

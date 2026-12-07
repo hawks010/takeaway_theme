@@ -278,6 +278,11 @@
 				]
 			]
 		},
+		"menuPage": {
+			"lede": "Doner off the spit, smashed burgers and loaded chips from our van on Market Square. Order on your phone, skip the queue, and we’ll text you when it’s up.",
+			"area": "NN12",
+			"hero": "van-a-cut"
+		},
 		"order": {
 			"fee": 100,
 			"min": 700,

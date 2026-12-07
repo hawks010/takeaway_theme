@@ -255,6 +255,11 @@
 				]
 			]
 		},
+		"menuPage": {
+			"lede": "Full Yorkshire breakfasts, fluffy pancakes and coffee roasted ten minutes away. Bring it home and keep your pyjamas on.",
+			"area": "YO31",
+			"hero": "cafe-a-cut"
+		},
 		"order": {
 			"fee": 195,
 			"min": 1000,

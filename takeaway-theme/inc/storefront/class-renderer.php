@@ -70,7 +70,7 @@ final class TT_Renderer {
 				$skin[$k] = $v;
 			}
 		}
-		$site_view = in_array($view, array('home', 'about', 'contact', 'blog', 'legal'), true);
+		$site_view = in_array($view, array('home', 'about', 'contact', 'journal', 'legal'), true);
 		$flags = (array) ($look['flags'] ?? array());
 		$cls = array('tt-storefront');
 		if ($site_view) {
@@ -356,6 +356,49 @@ final class TT_Renderer {
 			return rtrim(rtrim(sprintf('%.6F', $v), '0'), '.');
 		};
 		return '<iframe class="map" title="' . $this->a($this->ux('mapTitle', array('name' => $this->brand['name']))) . '" loading="lazy" src="' . esc_url('https://www.openstreetmap.org/export/embed.html?bbox=' . $f($lng - 0.012) . '%2C' . $f($lat - 0.006) . '%2C' . $f($lng + 0.012) . '%2C' . $f($lat + 0.006) . '&layer=mapnik&marker=' . $f($lat) . '%2C' . $f($lng)) . '"></iframe>';
+	}
+
+	/* ---------- Sub-page helpers (site.js 348-366) ---------- */
+
+	/** Cut-outs of the rotator dishes, for page art. */
+	public function dish_cuts(): array {
+		$out = array();
+		foreach ((array) $this->get('home.rotator') as $r) {
+			$it = is_array($r) ? TT_Menu_Source::item((string) ($r['id'] ?? '')) : null;
+			if ($it && $this->cut($it) !== '') {
+				$out[] = array('src' => $this->cut($it), 'name' => (string) $it['name']);
+			}
+		}
+		return $out;
+	}
+
+	/** A hand-drawn sketch layer, for looks that have them. */
+	public function sketch(int $n): string {
+		if (empty($this->look['sketch'])) {
+			return '';
+		}
+		return '<span class="sk" style="--sk:url(' . esc_url($this->src($this->look['key'] . '-s' . $n . '-cut')) . ')"></span>';
+	}
+
+	/** Dish cut-outs floating beside a page title. */
+	public function pg_art(int $n = 4): string {
+		if (!empty($this->look['sketch'])) {
+			return '<div class="pg-art pg-art--sketch" aria-hidden="true">' . $this->sketch(1) . '</div>';
+		}
+		$d = array_slice($this->dish_cuts(), 0, $n);
+		if (!$d) {
+			return '';
+		}
+		$out = '';
+		foreach ($d as $i => $x) {
+			$out .= '<span class="pg-art__d pg-art__d--' . ($i + 1) . '">' . $this->img($x['src']) . '</span>';
+		}
+		return '<div class="pg-art pg-art--' . count($d) . '" aria-hidden="true"><span class="pg-art__disc"></span>' . $out . '</div>';
+	}
+
+	/** The banded page header. */
+	public function pg_head(string $inner, ?string $art = null): string {
+		return '<section class="pg-hero pg-hero--band"><div class="wrap pg-band"><div class="pg-band__copy">' . $inner . '</div>' . ($art ?? $this->pg_art()) . '</div></section>';
 	}
 
 	/** The look's motif glyph as an inline SVG. */

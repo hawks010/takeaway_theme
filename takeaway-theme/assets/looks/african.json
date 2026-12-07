@@ -253,6 +253,11 @@
 				]
 			]
 		},
+		"menuPage": {
+			"lede": "Jollof with the smoky bottom-of-the-pot flavour, suya straight off the grill and dodo caramelised just right. Mama’s cooking, Rye Lane since 2011.",
+			"area": "SE15",
+			"hero": "african-a-cut"
+		},
 		"order": {
 			"fee": 295,
 			"min": 1500,

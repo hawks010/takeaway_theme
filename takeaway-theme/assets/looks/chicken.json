@@ -253,6 +253,11 @@
 				]
 			]
 		},
+		"menuPage": {
+			"lede": "Chicken marinated for 24 hours, grilled over charcoal or fried in buttermilk batter, and heat levels from lemon and herb to proper hot.",
+			"area": "CR0",
+			"hero": "chicken-a-cut"
+		},
 		"order": {
 			"fee": 199,
 			"min": 900,

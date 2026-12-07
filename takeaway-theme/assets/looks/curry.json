@@ -342,6 +342,11 @@
 			"cap": "Nani’s butter chicken",
 			"steps": []
 		},
+		"menuPage": {
+			"lede": "Slow-cooked Indian favourites, fresh from our kitchen to your table.",
+			"area": "B13",
+			"hero": "curry-a-cut"
+		},
 		"order": {
 			"fee": 295,
 			"min": 1500,

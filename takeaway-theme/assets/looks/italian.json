@@ -252,6 +252,11 @@
 				]
 			]
 		},
+		"menuPage": {
+			"lede": "Rosa’s lasagne, carbonara the Roman way and a tiramisù people drive across Bristol for. Cooked by her grandchildren, packed hot for your table.",
+			"area": "BS3",
+			"hero": "italian-a-cut"
+		},
 		"order": {
 			"fee": 295,
 			"min": 1500,

@@ -1,0 +1,131 @@
+<?php
+// Task 6: menu, about, contact and journal pages, and routing.
+
+const TT_PAGES = ['home', 'menu', 'about', 'contact', 'journal'];
+
+/** Render a page for a look with every editable string set to Ʃ and products named Ʃ. */
+function tt_sigma_page(string $key, string $view): string {
+	tt_test_reset();
+	tt_seed_menu($key, 'Ʃ');
+	$GLOBALS['caps']['manage_options'] = true;
+	TT_Store::apply_look($key);
+	$look = TT_Looks::get($key);
+	$paths = [];
+	tt_all_paths($look['site'], '', $paths);
+	foreach ($paths as $p) {
+		$f = TT_Schema::fields($key)[TT_Schema::key_for($p)] ?? null;
+		if ($f && in_array($f['type'], ['text', 'textarea'], true)) check(TT_Store::set($p, 'Ʃ') === true, "set $p");
+	}
+	foreach (array_keys($look['ui']) as $k) check(TT_Store::set('ui.' . $k, 'Ʃ') === true, "set ui.$k");
+	TT_Store::set('brand.name', 'Ʃ');
+	$GLOBALS['caps']['edit_theme_options'] = false;
+	return TT_Renderer::page($view);
+}
+
+test('Menu groups items by category in order', function () {
+	tt_seed_menu('burger');
+	$GLOBALS['caps']['manage_options'] = true;
+	TT_Store::apply_look('burger');
+	$html = TT_Renderer::page('menu');
+	check($html !== '', 'menu renders');
+	preg_match_all('/<section class="menu__sec" id="cat-([\w-]+)"/', $html, $m);
+	$expected = array_column(TT_Menu_Source::cats(), 0);
+	eq($m[1], $expected, 'category order');
+	$look = TT_Looks::get('burger');
+	foreach ($expected as $i => $cat) {
+		$start = strpos($html, 'id="cat-' . $cat . '"');
+		$end = isset($expected[$i + 1]) ? strpos($html, 'id="cat-' . $expected[$i + 1] . '"') : strpos($html, 'class="mside"');
+		$chunk = substr($html, $start, $end - $start);
+		foreach ($look['menu']['items'] as $it) {
+			if ($it['cat'] === $cat) check(strpos($chunk, '>' . esc_html($it['name']) . '<') !== false, "{$it['name']} under $cat");
+		}
+	}
+	// A sold-out dish stays listed but cannot be added.
+	$GLOBALS['products'][1]->data['stock_status'] = 'outofstock';
+	TT_Menu_Source::flush();
+	check(strpos(TT_Renderer::page('menu'), 'item is-sold') !== false, 'sold-out dish marked');
+});
+
+test('No href="#/" anywhere', function () {
+	foreach (['burger', 'curry', 'neon', 'van'] as $key) {
+		tt_seed_menu($key);
+		$GLOBALS['caps']['manage_options'] = true;
+		TT_Store::apply_look($key);
+		foreach (TT_PAGES as $view) {
+			$html = TT_Renderer::page($view);
+			check($html !== '', "$key $view renders");
+			check(!preg_match('/href="#\//', $html), "$key $view has a hash route");
+		}
+		$post = TT_Looks::get($key)['site']['posts'][0]['slug'] ?? '';
+		if ($post !== '') check(!preg_match('/href="#\//', TT_Renderer::page('journal', ['slug' => $post])), "$key post has a hash route");
+	}
+});
+
+test('No hard-coded copy on menu, about, contact', function () {
+	foreach (['burger', 'curry', 'neon', 'van'] as $key) {
+		foreach (['menu', 'about', 'contact', 'journal'] as $view) {
+			$html = tt_sigma_page($key, $view);
+			check($html !== '', "$key $view renders");
+			$html = preg_replace('#<(script|style|svg)\b.*?</\1>#s', '', $html);
+			$text = html_entity_decode(strip_tags($html), ENT_QUOTES, 'UTF-8');
+			$left = preg_replace('/[Ʃ0-9£.:–,\s✦↗·+“”()\/]+/u', '', $text);
+			eq($left, '', "$key $view: hard-coded copy left: " . mb_substr($left, 0, 300));
+		}
+	}
+});
+
+test('Show toggles work on every page', function () {
+	$markers = [
+		'show.menu.popular' => ['menu', 'shelf'], 'show.menu.search' => ['menu', 'search'], 'show.menu.allergens' => ['menu', 'mnote'],
+		'show.about.story' => ['about', 'sec--story'], 'show.about.history' => ['about', 'hist'], 'show.about.values' => ['about', 'values'],
+		'show.about.quote' => ['about', 'quote'], 'show.about.visit' => ['about', 'loc'],
+		'show.contact.form' => ['contact', 'contact__form'], 'show.contact.cards' => ['contact', 'ccard'], 'show.contact.faq' => ['contact', 'faq'],
+	];
+	foreach (array_keys(TT_Schema::SECTIONS) as $key) {
+		if (!preg_match('/^show\.(menu|about|contact)\./', $key)) continue;
+		check(isset($markers[$key]), "no marker for $key");
+		[$view, $cls] = $markers[$key];
+		tt_seed_menu('burger');
+		$GLOBALS['caps']['manage_options'] = true;
+		TT_Store::apply_look('burger');
+		TT_Store::set($key, true);
+		check(isset(tt_classes(TT_Renderer::page($view))[$cls]), "$key on: .$cls missing");
+		TT_Store::set($key, false);
+		check(!isset(tt_classes(TT_Renderer::page($view))[$cls]), "$key off: .$cls still there");
+		delete_option(TT_Store::OPTION); TT_Store::flush();
+	}
+	// Journal switched off shows the empty state, not posts.
+	tt_seed_menu('burger');
+	TT_Store::apply_look('burger');
+	TT_Store::set('show.home.blog', false);
+	check(!isset(tt_classes(TT_Renderer::page('journal'))['posts']), 'journal off hides posts');
+});
+
+test('Routes do nothing without a look', function () {
+	$GLOBALS['wp_is'] = ['page' => 'menu'];
+	eq(TT_Routes::view(), 'menu', 'menu page maps to menu view');
+	ob_start();
+	$done = TT_Routes::maybe_render('menu');
+	$out = ob_get_clean();
+	eq($done, false, 'no look, nothing rendered');
+	eq($out, '', 'no output');
+	foreach (['about' => 'about', 'contact' => 'contact', 'journal' => 'journal', 'privacy-policy' => ''] as $slug => $view) {
+		$GLOBALS['wp_is'] = ['page' => $slug];
+		eq(TT_Routes::view(), $view, "page $slug");
+	}
+	$GLOBALS['wp_is'] = ['home' => true];
+	eq(TT_Routes::view(), 'journal', 'posts page is the journal');
+	$GLOBALS['wp_is'] = ['vars' => ['tt_view' => 'journal', 'tt_post' => 'why-we-smash']];
+	eq(TT_Routes::view(), 'journal', 'journal rewrite');
+	$GLOBALS['wp_is'] = [];
+	tt_seed_menu('burger');
+	$GLOBALS['caps']['manage_options'] = true;
+	TT_Store::apply_look('burger');
+	ob_start();
+	$done = TT_Routes::maybe_render('menu');
+	$out = ob_get_clean();
+	eq($done, true, 'with a look it renders');
+	check(strpos($out, '<!doctype html>') === 0, 'full document');
+	check(strpos($out, 'class="menu__sec"') !== false, 'menu markup');
+	check(strpos($out, 'data-preset="burger"') !== false, 'body attrs');
+});

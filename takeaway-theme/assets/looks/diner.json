@@ -253,6 +253,11 @@
 				]
 			]
 		},
+		"menuPage": {
+			"lede": "Two hand-pressed patties, any of fifteen toppings at no extra cost, and fries cooked twice in peanut oil. Wrapped in foil, packed in a paper bag, always too many fries.",
+			"area": "RG1",
+			"hero": "diner-a-cut"
+		},
 		"order": {
 			"fee": 250,
 			"min": 1000,

@@ -255,6 +255,11 @@
 				]
 			]
 		},
+		"menuPage": {
+			"lede": "Can’t agree what to eat? Don’t. Pizza for one, a burger for another, wings for the table, all in one bag in 25 minutes.",
+			"area": "LU1",
+			"hero": "mixed-a-cut"
+		},
 		"order": {
 			"fee": 200,
 			"min": 1000,

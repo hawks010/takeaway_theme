@@ -260,6 +260,11 @@
 				]
 			]
 		},
+		"menuPage": {
+			"lede": "Korean fried chicken, bao and stone bowls from an open kitchen on Leith Walk. Double fried, glazed to order, at your door in thirty.",
+			"area": "EH6",
+			"hero": "neon-a-cut"
+		},
 		"order": {
 			"fee": 299,
 			"min": 1500,

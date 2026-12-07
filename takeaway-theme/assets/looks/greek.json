@@ -252,6 +252,11 @@
 				]
 			]
 		},
+		"menuPage": {
+			"lede": "Gyros wrapped hot off the grill, lamb that falls off the bone and halloumi with honey. A little taste of the islands on Queens Road.",
+			"area": "LE2",
+			"hero": "greek-a-cut"
+		},
 		"order": {
 			"fee": 250,
 			"min": 1200,

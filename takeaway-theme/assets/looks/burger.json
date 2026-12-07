@@ -336,6 +336,11 @@
 			"cap": "The Double Stack, Ray’s way",
 			"steps": []
 		},
+		"menuPage": {
+			"lede": "Smashed burgers, golden fries and very good sauce. Made to order, ready fast.",
+			"area": "MK18",
+			"hero": "burger-a-cut"
+		},
 		"order": {
 			"fee": 250,
 			"min": 1000,

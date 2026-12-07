@@ -254,6 +254,11 @@
 				]
 			]
 		},
+		"menuPage": {
+			"lede": "Doner carved from the spit, shish grilled over real charcoal and bread from our stone oven. Coventry’s late-night favourite since 2009.",
+			"area": "CV1",
+			"hero": "kebab-a-cut"
+		},
 		"order": {
 			"fee": 200,
 			"min": 1000,

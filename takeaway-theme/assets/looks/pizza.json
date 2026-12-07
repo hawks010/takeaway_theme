@@ -253,6 +253,11 @@
 				]
 			]
 		},
+		"menuPage": {
+			"lede": "Dough rested for 48 hours, blistered at 450°C and boxed while the cheese is still bubbling. Northern Quarter favourite since 2016.",
+			"area": "M4",
+			"hero": "pizza-a-cut"
+		},
 		"order": {
 			"fee": 250,
 			"min": 1200,

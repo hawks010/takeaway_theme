@@ -251,6 +251,11 @@
 				]
 			]
 		},
+		"menuPage": {
+			"lede": "Wok-fired salt and pepper chicken, aromatic duck roasted in house and dim sum steamed to order. Three generations on Nelson Street.",
+			"area": "L1",
+			"hero": "chinese-a-cut"
+		},
 		"order": {
 			"fee": 250,
 			"min": 1500,

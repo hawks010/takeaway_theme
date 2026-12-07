@@ -254,6 +254,11 @@
 				]
 			]
 		},
+		"menuPage": {
+			"lede": "A Cotswold coaching inn cooking honest food from scratch. Steak and ale pie with our own bitter, roasts on Sunday and sticky toffee pudding every day.",
+			"area": "GL7",
+			"hero": "pub-a-cut"
+		},
 		"order": {
 			"fee": 300,
 			"min": 1500,

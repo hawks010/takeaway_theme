@@ -79,6 +79,7 @@ for (const [k, label] of keys) {
 				if (site.home.heroStyle === 'bento' && !site.home.bentoSticker) site.home.bentoSticker = 'Fried twice';
 				const st = (window.TS_STORY || {})[k] || {};
 				site.story = { quote: st.quote || '', by: st.by || '', dish: st.dish || '', cap: st.cap || '', steps: st.steps || [] };
+				site.menuPage = { lede: m.lede || '', area: m.area || '', hero: /^[\w-]+$/.test(m.hero || '') ? m.hero + '-cut' : (m.hero || '') };
 				site.order = { fee: m.fee, min: m.min, pickup: m.pickup, delivery: m.delivery, stamp: m.stamp || 'order' };
 				return site;
 			})(),

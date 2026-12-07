@@ -252,6 +252,11 @@
 				]
 			]
 		},
+		"menuPage": {
+			"lede": "North Sea haddock in crisp golden batter, chips cut by hand and a wrap of paper you can eat out of on the harbour wall. Three generations, one fryer range.",
+			"area": "YO21",
+			"hero": "chippy-a-cut"
+		},
 		"order": {
 			"fee": 200,
 			"min": 1000,
