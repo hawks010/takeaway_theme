@@ -1,0 +1,459 @@
+{
+	"key": "van",
+	"label": "Street food van",
+	"skin": "van",
+	"brand": {
+		"name": "Kerbside Grill",
+		"logo": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2218%22%20fill%3D%22%23ff2e63%22%2F%3E%3Cg%20transform%3D%22translate(10%2010)%20scale(.9)%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%223.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M27%204%2010%2028h13l-4%2016%2019-26H25Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E",
+		"brand": "#ffe600",
+		"pop": "#ff2e63",
+		"mood": "dark",
+		"font": "bebas"
+	},
+	"heroStyle": "photo",
+	"glyphs": [
+		"bolt",
+		"skewer"
+	],
+	"sketch": false,
+	"skinVars": {
+		"--motif": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22200%22%20viewBox%3D%220%200%20200%20200%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20transform%3D%22translate(22%2022)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M27%204%2010%2028h13l-4%2016%2019-26H25Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(118%20112)%20rotate(14%2028%2028)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M6%2042%2042%206%22%2F%3E%3Crect%20x%3D%2212%22%20y%3D%2225%22%20width%3D%2210%22%20height%3D%2210%22%20rx%3D%223%22%20transform%3D%22rotate(-45%2017%2030)%22%2F%3E%3Crect%20x%3D%2222%22%20y%3D%2215%22%20width%3D%2210%22%20height%3D%2210%22%20rx%3D%223%22%20transform%3D%22rotate(-45%2027%2020)%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M96%2026v14M89%2033h14M38%20154v12M32%20160h12%22%2F%3E%3Cg%20fill%3D%22black%22%20stroke%3D%22none%22%3E%3Ccircle%20cx%3D%22176%22%20cy%3D%2240%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%22104%22%20cy%3D%22186%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%22104%22%20r%3D%222.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\")",
+		"--motif-size": "200px",
+		"--strip": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2240%22%20height%3D%2220%22%20viewBox%3D%220%200%2040%2020%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%203l7%207-7%207-7-7Z%22%20fill%3D%22black%22%20stroke%3D%22none%22%2F%3E%3Cpath%20d%3D%22M0%201h40M0%2019h40%22%20stroke-width%3D%222%22%2F%3E%3C%2Fsvg%3E\")",
+		"--strip-size": "40px 20px",
+		"--strip-h": "20px"
+	},
+	"flags": {
+		"sparks": true,
+		"playful": true,
+		"heroInk": "dark"
+	},
+	"site": {
+		"biz": {
+			"street": "Market Square",
+			"town": "Towcester",
+			"postcode": "NN12 6BT",
+			"phone": "07700 900 000",
+			"email": "hello@kerbsidegrill.example",
+			"map": {
+				"lat": 52.1336,
+				"lng": -0.9894
+			},
+			"hours": [
+				[
+					"Monday",
+					"17:00",
+					"00:00"
+				],
+				[
+					"Tuesday",
+					"17:00",
+					"00:00"
+				],
+				[
+					"Wednesday",
+					"17:00",
+					"00:00"
+				],
+				[
+					"Thursday",
+					"17:00",
+					"00:00"
+				],
+				[
+					"Friday",
+					"17:00",
+					"01:30"
+				],
+				[
+					"Saturday",
+					"17:00",
+					"01:30"
+				],
+				[
+					"Sunday",
+					"17:00",
+					"00:00"
+				]
+			],
+			"zones": "NN12",
+			"social": {
+				"instagram": "https://www.instagram.com/",
+				"tiktok": "https://www.tiktok.com/",
+				"facebook": "https://www.facebook.com/"
+			},
+			"tripadvisor": "https://www.tripadvisor.co.uk/",
+			"van": {
+				"spot": "Market Square, by the clock tower",
+				"look": "Look for the pink lights",
+				"week": [
+					[
+						"Sun to Thu",
+						"17:00 till midnight",
+						"Market Square"
+					],
+					[
+						"Fri and Sat",
+						"17:00 till 1:30am",
+						"Market Square"
+					],
+					[
+						"Sat afternoon",
+						"12:00 to 16:00",
+						"Farmers’ market, Watling Street"
+					]
+				]
+			},
+			"apps": {
+				"ios": "https://apps.apple.com/",
+				"android": "https://play.google.com/"
+			},
+			"partners": {
+				"deliveroo": "",
+				"justeat": "",
+				"ubereats": ""
+			},
+			"google": {
+				"rating": "4.8",
+				"count": "1,240"
+			},
+			"ta": {
+				"rating": "4.5",
+				"count": "96"
+			},
+			"hygiene": "5",
+			"cuisine": [
+				"Kebab",
+				"Burgers",
+				"Street food"
+			],
+			"price": "£",
+			"since": "1994",
+			"diet": [
+				"Halal meat",
+				"Vegetarian options"
+			],
+			"blog": false
+		},
+		"home": {
+			"word": "Munchy Box",
+			"title": "Hot food from the hatch till late.",
+			"lede": "Doner off the spit, smashed burgers and loaded chips from our van on Market Square. Order on your phone, skip the queue, and we’ll text you when it’s up.",
+			"hero": "van-a-cut.webp",
+			"rotator": [
+				{
+					"id": "munchy",
+					"word": "Munchy Box"
+				},
+				{
+					"id": "doner",
+					"word": "Doner"
+				},
+				{
+					"id": "double",
+					"word": "Burger"
+				},
+				{
+					"id": "cheesy",
+					"word": "Cheesy Chips"
+				}
+			],
+			"sticker": "Best seller · £11.50",
+			"heroStyle": "photo",
+			"heroBg": "van-bg.jpg",
+			"marquee": "Halal ✦ Order ahead, skip the queue ✦ Till 1:30am Fri and Sat ✦ Market Square every night ✦ We text you when it’s ready",
+			"tasterTitle": "Tonight’s favourites",
+			"tasterLede": "The ones people order again and again.",
+			"reelsTitle": "What people are saying",
+			"reelsLede": "Real reviews from real regulars.",
+			"reels": [],
+			"reviews": [
+				{
+					"name": "Liam P.",
+					"src": "Google",
+					"text": "Ordered from the pub, walked over, it was waiting for me. Proper doner."
+				},
+				{
+					"name": "Sana K.",
+					"src": "Google",
+					"text": "The Munchy Box is unreal. Been coming since I was a kid."
+				},
+				{
+					"name": "Gareth R.",
+					"src": "Tripadvisor",
+					"text": "Friendliest van in the county. Cheesy chips are dangerous."
+				}
+			],
+			"aboutTitle": "Same square, same hatch, since 1994.",
+			"aboutText": "Ray started with a borrowed van and a doner spit in 1994. His son Kai runs the hatch now, and the queue still forms at five.",
+			"aboutImg": "van-bg.jpg",
+			"aboutImg2": "",
+			"locTitle": "Come and see us."
+		},
+		"about": {
+			"title": "Same square. Same hatch.",
+			"lede": "Ray parked a borrowed van on Market Square in 1994 with one doner spit and a chip fryer.",
+			"img": "van-bg.jpg",
+			"story": "Thirty years on his son Kai runs the hatch, the spit still turns all night, and now you can order before you leave the pub.",
+			"story2": "Late-night food should be hot, quick and made by someone who remembers your order.",
+			"values": [
+				[
+					"Halal meat",
+					"From the same local butcher since day one."
+				],
+				[
+					"Order ahead",
+					"Skip the queue. We text you when it’s up."
+				],
+				[
+					"Order direct",
+					"No app fees. Every penny stays on the square."
+				]
+			],
+			"quote": "If there’s a queue, the food’s good. If you ordered ahead, you skip it.",
+			"quoteBy": "Kai, owner"
+		},
+		"promo": {
+			"on": true,
+			"text": "Free can with any Munchy Box ordered online",
+			"code": "HATCH",
+			"link": "#/menu",
+			"cta": "Order now"
+		},
+		"faq": [
+			[
+				"Where do I find the van?",
+				"Market Square, by the clock tower, every night from 5pm. Look for the pink lights."
+			],
+			[
+				"Can I order ahead?",
+				"Yes. Order here, pick a time, and we text you when it’s ready at the hatch. No queue."
+			],
+			[
+				"Do you deliver?",
+				"Yes, within two miles of Market Square for £1 on orders over £7."
+			]
+		],
+		"contact": {
+			"title": "Say hello.",
+			"lede": "Questions about allergens, a big order or just want to say thanks? We read everything."
+		},
+		"posts": []
+	},
+	"menu": {
+		"categories": [
+			[
+				"deals",
+				"Boxes and deals",
+				"Built for the walk home."
+			],
+			[
+				"kebabs",
+				"Kebabs and wraps",
+				"Doner off the spit, halal, all night."
+			],
+			[
+				"burgers",
+				"Burgers"
+			],
+			[
+				"chips",
+				"Chips and sides"
+			],
+			[
+				"drinks",
+				"Drinks"
+			]
+		],
+		"popular": [
+			"munchy",
+			"doner",
+			"double",
+			"cheesy"
+		],
+		"items": [
+			{
+				"id": "munchy",
+				"name": "The Munchy Box",
+				"cat": "deals",
+				"price": 1150,
+				"desc": "Doner, chips, nuggets, onion rings and a naan with chilli and garlic sauce. Feeds one very hungry person or two sensible ones.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg"
+				],
+				"img": "van-b",
+				"tag": "Best seller",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "doner",
+				"name": "Lamb Doner in Naan",
+				"cat": "kebabs",
+				"price": 750,
+				"desc": "Doner off the spit in a warm naan with salad, chilli and garlic sauce.",
+				"allergens": [
+					"Gluten",
+					"Milk"
+				],
+				"img": "van-a",
+				"tag": "Halal",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "double",
+				"name": "Double Trouble Burger",
+				"cat": "burgers",
+				"price": 795,
+				"desc": "Two smashed beef patties, cheese, crispy onions and burger sauce.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg",
+					"Sesame"
+				],
+				"img": "van-c",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "cheesy",
+				"name": "Loaded Cheesy Chips",
+				"cat": "chips",
+				"price": 550,
+				"desc": "Chips under melted cheese, garlic mayo, chilli sauce and jalapeños.",
+				"allergens": [
+					"Milk",
+					"Egg"
+				],
+				"img": "van-d",
+				"tag": "Vegetarian",
+				"extras": []
+			},
+			{
+				"id": "shish",
+				"name": "Chicken Shish Wrap",
+				"cat": "kebabs",
+				"price": 800,
+				"desc": "Grilled chicken shish, salad and garlic mayo in a soft wrap.",
+				"allergens": [
+					"Gluten",
+					"Egg"
+				],
+				"tag": "Halal",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "kids",
+				"name": "Kids Box",
+				"cat": "deals",
+				"price": 500,
+				"desc": "Nuggets or a mini burger with chips and a juice.",
+				"allergens": [
+					"Gluten"
+				],
+				"extras": []
+			},
+			{
+				"id": "samosa",
+				"name": "Veg Samosa",
+				"cat": "chips",
+				"price": 120,
+				"desc": "Crisp, spiced and hot.",
+				"allergens": [
+					"Gluten"
+				],
+				"tag": "Vegan",
+				"extras": []
+			},
+			{
+				"id": "can",
+				"name": "Cans",
+				"cat": "drinks",
+				"price": 150,
+				"desc": "Coke, Fanta or Rubicon mango.",
+				"allergens": [],
+				"extras": []
+			}
+		],
+		"fee": 100,
+		"min": 700,
+		"pickup": [
+			10,
+			15
+		],
+		"delivery": [
+			20,
+			30
+		],
+		"prefix": "KG",
+		"stamp": "munchy box"
+	},
+	"vars": {
+		"--accent": "#ffe600",
+		"--on-accent": "#1d1d1f",
+		"--accent-ink": "#1d1d1f",
+		"--accent-text": "#ffe600",
+		"--pop": "#ff2e63",
+		"--on-pop": "#1d1d1f",
+		"--pop-ink": "#ff2e63",
+		"--surface": "#121212",
+		"--surface-2": "#1e1e20",
+		"--text": "#f5f5f7",
+		"--text-2": "#a1a1a6",
+		"--s-line": "rgba(255,255,255,.12)",
+		"--hero-bg": "#ffe600",
+		"--on-hero": "#1d1d1f",
+		"--hero-pop": "#f52c5f",
+		"--hero-pop-text": "#b82147",
+		"--display": "'Bebas Neue', 'Impact', sans-serif",
+		"--display-case": "uppercase",
+		"--display-track": "0.01em",
+		"--display-weight": "400",
+		"--cw": "0.4",
+		"--display-lh": "0.9",
+		"--motif-size": "200px",
+		"--strip-size": "40px 20px",
+		"--strip-h": "20px"
+	}
+}

@@ -1,0 +1,406 @@
+{
+	"key": "chicken",
+	"label": "Chicken shop",
+	"skin": "chicken",
+	"brand": {
+		"name": "Coal & Cluck",
+		"logo": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2218%22%20fill%3D%22%23ff4d2e%22%2F%3E%3Cg%20transform%3D%22translate(10%2010)%20scale(.9)%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%223.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M30%205c8%200%2013%206%2013%2013%200%209-9%2013-15%2010L17%2039a5%205%200%201%201-7-7l11-12C19%2012%2022%205%2030%205Z%22%2F%3E%3Cpath%20d%3D%22M31%2013c3%200%205%202%205%205%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E",
+		"brand": "#d4ff1f",
+		"pop": "#ff4d2e",
+		"mood": "dark",
+		"font": "archivo"
+	},
+	"heroStyle": "stage",
+	"glyphs": [
+		"drum",
+		"flame"
+	],
+	"sketch": false,
+	"skinVars": {
+		"--motif": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22200%22%20viewBox%3D%220%200%20200%20200%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20transform%3D%22translate(22%2022)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M30%205c8%200%2013%206%2013%2013%200%209-9%2013-15%2010L17%2039a5%205%200%201%201-7-7l11-12C19%2012%2022%205%2030%205Z%22%2F%3E%3Cpath%20d%3D%22M31%2013c3%200%205%202%205%205%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(118%20112)%20rotate(14%2028%2028)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M24%2045c-10%200-16-8-14-16%202-7%209-9%209-17%206%204%208%209%208%2013%202-2%204-5%204-8%206%205%209%2012%207%2019-2%206-7%209-14%209Z%22%2F%3E%3Cpath%20d%3D%22M24%2045c-4%200-6-3-5-6%201-3%204-4%204-7%204%203%206%206%205%209-1%203-2%204-4%204Z%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M96%2026v14M89%2033h14M38%20154v12M32%20160h12%22%2F%3E%3Cg%20fill%3D%22black%22%20stroke%3D%22none%22%3E%3Ccircle%20cx%3D%22176%22%20cy%3D%2240%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%22104%22%20cy%3D%22186%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%22104%22%20r%3D%222.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\")",
+		"--motif-size": "200px",
+		"--strip": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M0%200h12v12H0zM12%2012h12v12H12z%22%20fill%3D%22black%22%20stroke%3D%22none%22%2F%3E%3C%2Fsvg%3E\")",
+		"--strip-size": "24px 24px",
+		"--strip-h": "24px"
+	},
+	"flags": {
+		"sparks": true,
+		"playful": true,
+		"heroInk": "dark"
+	},
+	"site": {
+		"biz": {
+			"street": "140 North End",
+			"town": "Croydon",
+			"postcode": "CR0 1UF",
+			"phone": "020 8000 0000",
+			"email": "hello@coalcluck.example",
+			"map": {
+				"lat": 51.3762,
+				"lng": -0.0998
+			},
+			"hours": [
+				[
+					"Monday",
+					"12:00",
+					"21:00"
+				],
+				[
+					"Tuesday",
+					"12:00",
+					"21:00"
+				],
+				[
+					"Wednesday",
+					"12:00",
+					"21:00"
+				],
+				[
+					"Thursday",
+					"12:00",
+					"22:00"
+				],
+				[
+					"Friday",
+					"12:00",
+					"22:00"
+				],
+				[
+					"Saturday",
+					"11:00",
+					"22:00"
+				],
+				[
+					"Sunday",
+					"11:00",
+					"20:00"
+				]
+			],
+			"zones": "CR0, CR2, CR7, SE25",
+			"social": {
+				"instagram": "https://www.instagram.com/",
+				"tiktok": "https://www.tiktok.com/",
+				"facebook": "https://www.facebook.com/"
+			},
+			"tripadvisor": "https://www.tripadvisor.co.uk/",
+			"apps": {
+				"ios": "https://apps.apple.com/",
+				"android": "https://play.google.com/"
+			},
+			"partners": {
+				"deliveroo": "https://deliveroo.co.uk/",
+				"justeat": "https://www.just-eat.co.uk/",
+				"ubereats": "https://www.ubereats.com/"
+			},
+			"google": {
+				"rating": "4.7",
+				"count": "2,612"
+			},
+			"ta": {
+				"rating": "4.5",
+				"count": "198"
+			},
+			"hygiene": "5",
+			"cuisine": [
+				"Chicken",
+				"Peri-peri",
+				"Fried chicken"
+			],
+			"price": "£",
+			"since": "2014",
+			"diet": [
+				"Halal meat"
+			],
+			"blog": false
+		},
+		"home": {
+			"word": "Peri-Peri",
+			"title": "Flame-grilled or fried. Either way, it’s fire.",
+			"lede": "Chicken marinated for 24 hours, grilled over charcoal or fried in buttermilk batter, and heat levels from lemon and herb to proper hot.",
+			"hero": "chicken-a-cut.webp",
+			"rotator": [
+				{
+					"id": "half",
+					"word": "Peri-Peri"
+				},
+				{
+					"id": "wings",
+					"word": "Wings"
+				},
+				{
+					"id": "burger",
+					"word": "Thigh Burger"
+				},
+				{
+					"id": "rice",
+					"word": "Spicy Rice"
+				}
+			],
+			"sticker": "Best seller · £9.95",
+			"heroStyle": "stage",
+			"heroBg": "chicken-bg.jpg",
+			"marquee": "Marinated 24 hours ✦ Charcoal-grilled ✦ Halal ✦ Four heat levels ✦ Order direct, no app fees",
+			"tasterTitle": "Tonight’s favourites",
+			"tasterLede": "The ones people order again and again.",
+			"reelsTitle": "What people are saying",
+			"reelsLede": "Real reviews from real regulars.",
+			"reels": [],
+			"reviews": [
+				{
+					"name": "Jordan B.",
+					"src": "Google",
+					"text": "The extra hot is no joke. Juicy chicken, crispy skin, perfect."
+				},
+				{
+					"name": "Aaliyah S.",
+					"src": "Google",
+					"text": "Thigh burger is massive. Better than the big chains."
+				},
+				{
+					"name": "Mo R.",
+					"src": "Tripadvisor",
+					"text": "Order direct and it’s cheaper. Arrived in 20 minutes."
+				}
+			],
+			"aboutTitle": "Charcoal, buttermilk and a lot of heat.",
+			"aboutText": "Tunde and Sara opened Coal & Cluck in 2014 with a charcoal grill, a fryer and a hot sauce recipe that took three years to get right.",
+			"aboutImg": "chicken-bg.jpg",
+			"aboutImg2": "",
+			"locTitle": "Come and see us."
+		},
+		"about": {
+			"title": "24 hours in the marinade. Worth every minute.",
+			"lede": "Coal & Cluck opened on North End in 2014 with a charcoal grill and a fryer side by side.",
+			"img": "chicken-bg.jpg",
+			"story": "Every bird is marinated for 24 hours. Grilled chicken goes over charcoal, fried chicken gets a buttermilk bath and a double dredge.",
+			"story2": "Great chicken is simple. It just takes time.",
+			"values": [
+				[
+					"Halal chicken",
+					"Fresh, free-range, never frozen."
+				],
+				[
+					"24-hour marinade",
+					"Flavour all the way to the bone."
+				],
+				[
+					"Order direct",
+					"Same chicken, no app fees for you."
+				]
+			],
+			"quote": "Respect the marinade.",
+			"quoteBy": "Tunde, co-founder"
+		},
+		"promo": {
+			"on": true,
+			"text": "Student deal: half chicken, chips and drink £8.50",
+			"code": "STUDENT",
+			"link": "#/menu",
+			"cta": "Order now"
+		},
+		"faq": [
+			[
+				"Is your chicken halal?",
+				"Yes. All our chicken is halal-certified and free-range."
+			],
+			[
+				"How hot is extra hot?",
+				"Very. It uses African bird’s eye chilli. Start with medium if you’re unsure."
+			]
+		],
+		"contact": {
+			"title": "Say hello.",
+			"lede": "Questions about allergens, a big order or just want to say thanks? We read everything."
+		},
+		"posts": []
+	},
+	"menu": {
+		"categories": [
+			[
+				"grill",
+				"Flame-grilled",
+				"Marinated 24 hours, grilled over charcoal."
+			],
+			[
+				"fried",
+				"Fried"
+			],
+			[
+				"burgers",
+				"Burgers"
+			],
+			[
+				"sides",
+				"Sides"
+			]
+		],
+		"popular": [
+			"half",
+			"wings",
+			"burger",
+			"rice"
+		],
+		"items": [
+			{
+				"id": "half",
+				"name": "Peri-Peri Half Chicken",
+				"cat": "grill",
+				"price": 995,
+				"desc": "Half a chicken marinated for 24 hours and flame-grilled. Pick your heat.",
+				"allergens": [],
+				"img": "chicken-a",
+				"tag": "Best seller",
+				"choice": [
+					"Pick your heat",
+					"Lemon and herb",
+					"Medium",
+					"Hot",
+					"Extra hot"
+				],
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "wings",
+				"name": "Crispy Wings Box",
+				"cat": "fried",
+				"price": 795,
+				"desc": "Eight buttermilk wings and drumsticks with honey sriracha dip.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg"
+				],
+				"img": "chicken-b",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "burger",
+				"name": "Crispy Thigh Burger",
+				"cat": "burgers",
+				"price": 850,
+				"desc": "Giant crispy thigh, slaw, pickles and spicy mayo.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg",
+					"Mustard"
+				],
+				"img": "chicken-c",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "rice",
+				"name": "Spicy Rice and Corn",
+				"cat": "sides",
+				"price": 450,
+				"desc": "Peri-peri rice with peppers and a buttery corn cob.",
+				"allergens": [
+					"Milk"
+				],
+				"img": "chicken-d",
+				"tag": "Vegetarian",
+				"extras": []
+			},
+			{
+				"id": "strips",
+				"name": "Chicken Strips (5)",
+				"cat": "fried",
+				"price": 595,
+				"desc": "Crispy fillet strips with your choice of dip.",
+				"allergens": [
+					"Gluten",
+					"Egg"
+				],
+				"extras": []
+			},
+			{
+				"id": "chips",
+				"name": "Peri Salted Chips",
+				"cat": "sides",
+				"price": 325,
+				"desc": "Dusted with peri salt.",
+				"allergens": [],
+				"tag": "Vegan",
+				"extras": []
+			},
+			{
+				"id": "lemonade",
+				"name": "Pink Lemonade",
+				"cat": "sides",
+				"price": 275,
+				"desc": "Bottomless in store.",
+				"allergens": [],
+				"extras": []
+			}
+		],
+		"fee": 199,
+		"min": 900,
+		"pickup": [
+			10,
+			15
+		],
+		"delivery": [
+			20,
+			30
+		],
+		"prefix": "CC",
+		"stamp": "chicken box"
+	},
+	"vars": {
+		"--accent": "#d4ff1f",
+		"--on-accent": "#1d1d1f",
+		"--accent-ink": "#1d1d1f",
+		"--accent-text": "#d4ff1f",
+		"--pop": "#ff4d2e",
+		"--on-pop": "#1d1d1f",
+		"--pop-ink": "#ff4d2e",
+		"--surface": "#121212",
+		"--surface-2": "#1e1e20",
+		"--text": "#f5f5f7",
+		"--text-2": "#a1a1a6",
+		"--s-line": "rgba(255,255,255,.12)",
+		"--hero-bg": "#d4ff1f",
+		"--on-hero": "#1d1d1f",
+		"--hero-pop": "#f54a2c",
+		"--hero-pop-text": "#b83721",
+		"--display": "'Archivo Black', 'Arial Black', sans-serif",
+		"--display-case": "uppercase",
+		"--display-track": "-0.01em",
+		"--display-weight": "400",
+		"--cw": "0.66",
+		"--display-lh": "0.88",
+		"--motif-size": "200px",
+		"--strip-size": "24px 24px",
+		"--strip-h": "24px"
+	}
+}

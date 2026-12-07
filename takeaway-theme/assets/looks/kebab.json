@@ -1,0 +1,416 @@
+{
+	"key": "kebab",
+	"label": "Kebab house",
+	"skin": "kebab",
+	"brand": {
+		"name": "Ember Kebab House",
+		"logo": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2218%22%20fill%3D%22%23ffe14d%22%2F%3E%3Cg%20transform%3D%22translate(10%2010)%20scale(.9)%22%20fill%3D%22none%22%20stroke%3D%22%231d1d1f%22%20stroke-width%3D%223.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M24%2045c-10%200-16-8-14-16%202-7%209-9%209-17%206%204%208%209%208%2013%202-2%204-5%204-8%206%205%209%2012%207%2019-2%206-7%209-14%209Z%22%2F%3E%3Cpath%20d%3D%22M24%2045c-4%200-6-3-5-6%201-3%204-4%204-7%204%203%206%206%205%209-1%203-2%204-4%204Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E",
+		"brand": "#ff5714",
+		"pop": "#ffe14d",
+		"mood": "dark",
+		"font": "anton"
+	},
+	"heroStyle": "photo",
+	"glyphs": [
+		"flame",
+		"skewer"
+	],
+	"sketch": false,
+	"skinVars": {
+		"--motif": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22200%22%20viewBox%3D%220%200%20200%20200%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20transform%3D%22translate(22%2022)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M24%2045c-10%200-16-8-14-16%202-7%209-9%209-17%206%204%208%209%208%2013%202-2%204-5%204-8%206%205%209%2012%207%2019-2%206-7%209-14%209Z%22%2F%3E%3Cpath%20d%3D%22M24%2045c-4%200-6-3-5-6%201-3%204-4%204-7%204%203%206%206%205%209-1%203-2%204-4%204Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(118%20112)%20rotate(14%2028%2028)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M6%2042%2042%206%22%2F%3E%3Crect%20x%3D%2212%22%20y%3D%2225%22%20width%3D%2210%22%20height%3D%2210%22%20rx%3D%223%22%20transform%3D%22rotate(-45%2017%2030)%22%2F%3E%3Crect%20x%3D%2222%22%20y%3D%2215%22%20width%3D%2210%22%20height%3D%2210%22%20rx%3D%223%22%20transform%3D%22rotate(-45%2027%2020)%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M96%2026v14M89%2033h14M38%20154v12M32%20160h12%22%2F%3E%3Cg%20fill%3D%22black%22%20stroke%3D%22none%22%3E%3Ccircle%20cx%3D%22176%22%20cy%3D%2240%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%22104%22%20cy%3D%22186%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%22104%22%20r%3D%222.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\")",
+		"--motif-size": "200px",
+		"--strip": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2232%22%20height%3D%2222%22%20viewBox%3D%220%200%2032%2022%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M0%2016%208%206l8%2010%208-10%208%2010%22%2F%3E%3C%2Fsvg%3E\")",
+		"--strip-size": "32px 22px",
+		"--strip-h": "22px"
+	},
+	"flags": {
+		"sparks": true,
+		"playful": true,
+		"heroInk": "dark"
+	},
+	"site": {
+		"biz": {
+			"street": "61 Far Gosford Street",
+			"town": "Coventry",
+			"postcode": "CV1 5DZ",
+			"phone": "024 7600 0000",
+			"email": "hello@emberkebabhouse.example",
+			"map": {
+				"lat": 52.4061,
+				"lng": -1.4977
+			},
+			"hours": [
+				[
+					"Monday",
+					"17:00",
+					"01:00"
+				],
+				[
+					"Tuesday",
+					"17:00",
+					"01:00"
+				],
+				[
+					"Wednesday",
+					"17:00",
+					"01:00"
+				],
+				[
+					"Thursday",
+					"17:00",
+					"02:00"
+				],
+				[
+					"Friday",
+					"16:00",
+					"03:00"
+				],
+				[
+					"Saturday",
+					"14:00",
+					"03:00"
+				],
+				[
+					"Sunday",
+					"14:00",
+					"00:00"
+				]
+			],
+			"zones": "CV1, CV2, CV3, CV4",
+			"social": {
+				"instagram": "https://www.instagram.com/",
+				"tiktok": "https://www.tiktok.com/",
+				"facebook": "https://www.facebook.com/"
+			},
+			"tripadvisor": "https://www.tripadvisor.co.uk/",
+			"apps": {
+				"ios": "https://apps.apple.com/",
+				"android": "https://play.google.com/"
+			},
+			"partners": {
+				"deliveroo": "",
+				"justeat": "https://www.just-eat.co.uk/",
+				"ubereats": "https://www.ubereats.com/"
+			},
+			"google": {
+				"rating": "4.7",
+				"count": "2,904"
+			},
+			"ta": {
+				"rating": "4.5",
+				"count": "410"
+			},
+			"hygiene": "5",
+			"cuisine": [
+				"Kebab",
+				"Turkish",
+				"Grill"
+			],
+			"price": "£",
+			"since": "2009",
+			"diet": [
+				"Halal meat",
+				"Vegetarian options"
+			],
+			"blog": false
+		},
+		"home": {
+			"word": "Doner",
+			"title": "Charcoal-grilled, spit-roasted, open till three.",
+			"lede": "Doner carved from the spit, shish grilled over real charcoal and bread from our stone oven. Coventry’s late-night favourite since 2009.",
+			"hero": "kebab-a-cut.webp",
+			"rotator": [
+				{
+					"id": "doner",
+					"word": "Doner"
+				},
+				{
+					"id": "mixed",
+					"word": "Mixed Grill"
+				},
+				{
+					"id": "shish",
+					"word": "Chicken Shish"
+				},
+				{
+					"id": "chillicheese",
+					"word": "Chilli Cheese"
+				}
+			],
+			"sticker": "Best seller · £8.95",
+			"heroStyle": "photo",
+			"heroBg": "kebab-bg.jpg",
+			"marquee": "Halal meat ✦ Real charcoal grill ✦ Bread from our stone oven ✦ Open till 3am weekends ✦ Order direct, no app fees",
+			"tasterTitle": "Tonight’s favourites",
+			"tasterLede": "The ones people order again and again.",
+			"reelsTitle": "What people are saying",
+			"reelsLede": "Real reviews from real regulars.",
+			"reels": [],
+			"reviews": [
+				{
+					"name": "Kerem A.",
+					"src": "Google",
+					"text": "Proper charcoal taste on the shish. The bread is fresh from the oven."
+				},
+				{
+					"name": "Becky L.",
+					"src": "Google",
+					"text": "Best doner in Coventry. Not greasy, loads of salad, sauces on point."
+				},
+				{
+					"name": "Dan W.",
+					"src": "Tripadvisor",
+					"text": "Mixed grill feeds two easily. Order direct, it’s cheaper."
+				}
+			],
+			"aboutTitle": "Charcoal, a stone oven and a lot of late nights.",
+			"aboutText": "Mehmet opened Ember in 2009 with a charcoal grill from Adana and a stone oven he built himself. The spit has been turning ever since.",
+			"aboutImg": "kebab-bg.jpg",
+			"aboutImg2": "",
+			"locTitle": "Come and see us."
+		},
+		"about": {
+			"title": "Real charcoal. Real bread.",
+			"lede": "Mehmet opened Ember on Far Gosford Street in 2009 with a charcoal grill from Adana.",
+			"img": "kebab-bg.jpg",
+			"story": "We marinate overnight, grill over lumpwood charcoal and bake our bread in a stone oven Mehmet built himself.",
+			"story2": "Late-night food should still be good food. That’s the whole point.",
+			"values": [
+				[
+					"Halal meat",
+					"From a certified local butcher."
+				],
+				[
+					"Charcoal grill",
+					"Never gas. You can taste it."
+				],
+				[
+					"Order direct",
+					"Same food, no app fees for you."
+				]
+			],
+			"quote": "The fire is the chef. I just watch it.",
+			"quoteBy": "Mehmet, founder"
+		},
+		"promo": {
+			"on": true,
+			"text": "Free chips with any platter after 10pm",
+			"code": "LATEBITE",
+			"link": "#/menu",
+			"cta": "Order now"
+		},
+		"faq": [
+			[
+				"Is your meat halal?",
+				"Yes. All our meat is halal-certified from a local butcher."
+			],
+			[
+				"How late do you deliver?",
+				"Until 01:00 Sunday to Wednesday, 02:00 on Thursday and 03:00 on Friday and Saturday."
+			]
+		],
+		"contact": {
+			"title": "Say hello.",
+			"lede": "Questions about allergens, a big order or just want to say thanks? We read everything."
+		},
+		"posts": []
+	},
+	"menu": {
+		"categories": [
+			[
+				"wraps",
+				"Kebabs and wraps",
+				"Doner cooked on the spit all day, shish over charcoal."
+			],
+			[
+				"grill",
+				"Charcoal grill"
+			],
+			[
+				"sides",
+				"Sides"
+			],
+			[
+				"drinks",
+				"Drinks"
+			]
+		],
+		"popular": [
+			"doner",
+			"mixed",
+			"shish",
+			"chillicheese"
+		],
+		"items": [
+			{
+				"id": "doner",
+				"name": "Doner Wrap",
+				"cat": "wraps",
+				"price": 895,
+				"desc": "Lamb and beef doner in fresh lavash with salad, chilli and garlic sauce.",
+				"allergens": [
+					"Gluten",
+					"Milk"
+				],
+				"img": "kebab-a",
+				"tag": "Best seller",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "mixed",
+				"name": "Mixed Grill Platter",
+				"cat": "grill",
+				"price": 1695,
+				"desc": "Chicken shish, lamb kofte and lamb chops with rice, salad and bread.",
+				"allergens": [
+					"Gluten",
+					"Milk"
+				],
+				"img": "kebab-b",
+				"tag": "For sharing",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "shish",
+				"name": "Chicken Shish on Rice",
+				"cat": "grill",
+				"price": 1095,
+				"desc": "Two charcoal chicken shish skewers on buttery rice with grilled chilli.",
+				"allergens": [
+					"Milk"
+				],
+				"img": "kebab-c",
+				"tag": "Halal",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "chillicheese",
+				"name": "Chilli Cheese Chips",
+				"cat": "sides",
+				"price": 595,
+				"desc": "Chips, melted cheese, chilli sauce and jalapeños.",
+				"allergens": [
+					"Milk"
+				],
+				"img": "kebab-d",
+				"tag": "Vegetarian",
+				"extras": []
+			},
+			{
+				"id": "falafel",
+				"name": "Falafel Wrap",
+				"cat": "wraps",
+				"price": 750,
+				"desc": "Crispy falafel, hummus, salad and pickles.",
+				"allergens": [
+					"Gluten",
+					"Sesame"
+				],
+				"tag": "Vegan",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "bread",
+				"name": "Turkish Bread",
+				"cat": "sides",
+				"price": 250,
+				"desc": "Baked in the stone oven.",
+				"allergens": [
+					"Gluten"
+				],
+				"tag": "Vegan",
+				"extras": []
+			},
+			{
+				"id": "ayran",
+				"name": "Ayran",
+				"cat": "drinks",
+				"price": 195,
+				"desc": "Salted yoghurt drink.",
+				"allergens": [
+					"Milk"
+				],
+				"extras": []
+			}
+		],
+		"fee": 200,
+		"min": 1000,
+		"pickup": [
+			10,
+			15
+		],
+		"delivery": [
+			25,
+			35
+		],
+		"prefix": "EK",
+		"stamp": "kebab"
+	},
+	"vars": {
+		"--accent": "#ff5714",
+		"--on-accent": "#1d1d1f",
+		"--accent-ink": "#1d1d1f",
+		"--accent-text": "#ff5714",
+		"--pop": "#ffe14d",
+		"--on-pop": "#1d1d1f",
+		"--pop-ink": "#ffe14d",
+		"--surface": "#121212",
+		"--surface-2": "#1e1e20",
+		"--text": "#f5f5f7",
+		"--text-2": "#a1a1a6",
+		"--s-line": "rgba(255,255,255,.12)",
+		"--hero-bg": "#ff5714",
+		"--on-hero": "#1d1d1f",
+		"--hero-pop": "#fffae3",
+		"--hero-pop-text": "#ffffff",
+		"--display": "'Anton', Impact, 'Arial Narrow', sans-serif",
+		"--display-case": "uppercase",
+		"--display-track": "0.01em",
+		"--display-weight": "400",
+		"--cw": "0.53",
+		"--display-lh": "0.8",
+		"--motif-size": "200px",
+		"--strip-size": "32px 22px",
+		"--strip-h": "22px"
+	}
+}

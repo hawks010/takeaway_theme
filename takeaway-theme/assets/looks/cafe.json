@@ -1,0 +1,415 @@
+{
+	"key": "cafe",
+	"label": "Café and brunch",
+	"skin": "cafe",
+	"brand": {
+		"name": "Little Oak Café",
+		"logo": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2218%22%20fill%3D%22%23f2a683%22%2F%3E%3Cg%20transform%3D%22translate(10%2010)%20scale(.9)%22%20fill%3D%22none%22%20stroke%3D%22%231d1d1f%22%20stroke-width%3D%223.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M8%2018h26v12a12%2012%200%200%201-12%2012h-2A12%2012%200%200%201%208%2030Z%22%2F%3E%3Cpath%20d%3D%22M34%2022h3a5%205%200%200%201%200%2010h-3%22%2F%3E%3Cpath%20d%3D%22M16%204c-3%204%203%206%200%2010M25%204c-3%204%203%206%200%2010%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E",
+		"brand": "#4f6f52",
+		"pop": "#f2a683",
+		"mood": "cream",
+		"font": "caveat"
+	},
+	"heroStyle": "photo",
+	"glyphs": [
+		"cup",
+		"bean"
+	],
+	"sketch": true,
+	"skinVars": {
+		"--motif": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22200%22%20viewBox%3D%220%200%20200%20200%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20transform%3D%22translate(22%2022)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M8%2018h26v12a12%2012%200%200%201-12%2012h-2A12%2012%200%200%201%208%2030Z%22%2F%3E%3Cpath%20d%3D%22M34%2022h3a5%205%200%200%201%200%2010h-3%22%2F%3E%3Cpath%20d%3D%22M16%204c-3%204%203%206%200%2010M25%204c-3%204%203%206%200%2010%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(118%20112)%20rotate(14%2028%2028)%20scale(1.15)%22%3E%3Cellipse%20cx%3D%2224%22%20cy%3D%2224%22%20rx%3D%2212%22%20ry%3D%2217%22%20transform%3D%22rotate(30%2024%2024)%22%2F%3E%3Cpath%20d%3D%22M18%2012c8%206%204%2018%2012%2024%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M96%2026v14M89%2033h14M38%20154v12M32%20160h12%22%2F%3E%3Cg%20fill%3D%22black%22%20stroke%3D%22none%22%3E%3Ccircle%20cx%3D%22176%22%20cy%3D%2240%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%22104%22%20cy%3D%22186%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%22104%22%20r%3D%222.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\")",
+		"--motif-size": "200px",
+		"--strip": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2020%2020%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2210%22%20r%3D%223.5%22%20fill%3D%22black%22%20stroke%3D%22none%22%2F%3E%3C%2Fsvg%3E\")",
+		"--strip-size": "20px 20px",
+		"--strip-h": "20px"
+	},
+	"flags": {
+		"sparks": false,
+		"playful": false,
+		"heroInk": "light"
+	},
+	"site": {
+		"biz": {
+			"street": "22 Gillygate",
+			"town": "York",
+			"postcode": "YO31 7EQ",
+			"phone": "01904 000 000",
+			"email": "hello@littleoakcaf.example",
+			"map": {
+				"lat": 53.9641,
+				"lng": -1.0846
+			},
+			"hours": [
+				[
+					"Monday",
+					"07:30",
+					"15:00"
+				],
+				[
+					"Tuesday",
+					"07:30",
+					"15:00"
+				],
+				[
+					"Wednesday",
+					"07:30",
+					"15:00"
+				],
+				[
+					"Thursday",
+					"07:30",
+					"15:00"
+				],
+				[
+					"Friday",
+					"07:30",
+					"15:00"
+				],
+				[
+					"Saturday",
+					"08:00",
+					"16:00"
+				],
+				[
+					"Sunday",
+					"09:00",
+					"15:00"
+				]
+			],
+			"zones": "YO31, YO1, YO30",
+			"social": {
+				"instagram": "https://www.instagram.com/",
+				"tiktok": "https://www.tiktok.com/",
+				"facebook": "https://www.facebook.com/"
+			},
+			"tripadvisor": "https://www.tripadvisor.co.uk/",
+			"apps": {
+				"ios": "https://apps.apple.com/",
+				"android": "https://play.google.com/"
+			},
+			"partners": {
+				"deliveroo": "https://deliveroo.co.uk/",
+				"justeat": "",
+				"ubereats": ""
+			},
+			"google": {
+				"rating": "4.9",
+				"count": "812"
+			},
+			"ta": {
+				"rating": "5.0",
+				"count": "340"
+			},
+			"hygiene": "5",
+			"cuisine": [
+				"Café",
+				"Breakfast",
+				"Brunch"
+			],
+			"price": "£",
+			"since": "2018",
+			"diet": [
+				"Vegetarian dishes",
+				"Vegan options"
+			],
+			"blog": false
+		},
+		"home": {
+			"word": "Full English",
+			"title": "Slow mornings, good coffee, brunch till two.",
+			"lede": "Full Yorkshire breakfasts, fluffy pancakes and coffee roasted ten minutes away. Bring it home and keep your pyjamas on.",
+			"hero": "cafe-a-cut.webp",
+			"rotator": [
+				{
+					"id": "english",
+					"word": "Full English"
+				},
+				{
+					"id": "avo",
+					"word": "Avocado"
+				},
+				{
+					"id": "pancakes",
+					"word": "Pancakes"
+				},
+				{
+					"id": "flatwhite",
+					"word": "Flat White"
+				}
+			],
+			"sticker": "House favourite · £12.50",
+			"heroStyle": "photo",
+			"heroBg": "cafe-bg.jpg",
+			"marquee": "Coffee roasted in York ✦ Free-range eggs from Hutton Farm ✦ Brunch till 2pm ✦ Order direct, no app fees",
+			"tasterTitle": "Tonight’s favourites",
+			"tasterLede": "The ones people order again and again.",
+			"reelsTitle": "What people are saying",
+			"reelsLede": "Real reviews from real regulars.",
+			"reels": [],
+			"reviews": [
+				{
+					"name": "Sophie R.",
+					"src": "Google",
+					"text": "Best brunch in York. The pancakes are like clouds."
+				},
+				{
+					"name": "James W.",
+					"src": "Tripadvisor",
+					"text": "Coffee is excellent and the Full Oak is huge. Lovely team."
+				},
+				{
+					"name": "Nadia F.",
+					"src": "Google",
+					"text": "Ordered for a lazy Sunday and it arrived like it was plated in the café."
+				}
+			],
+			"aboutTitle": "A little café with big mornings.",
+			"aboutText": "Hattie opened Little Oak in 2018 in a tiny shop on Gillygate. We still grind every coffee to order and cook every egg the moment you order it.",
+			"aboutImg": "cafe-bg.jpg",
+			"aboutImg2": "",
+			"locTitle": "Come and see us."
+		},
+		"about": {
+			"title": "Good mornings start here.",
+			"lede": "Hattie opened Little Oak in 2018 with an espresso machine, eight stools and her nan’s pancake recipe.",
+			"img": "cafe-bg.jpg",
+			"story": "Everything comes from within twenty miles of York where we can manage it: eggs, bacon, bread and coffee.",
+			"story2": "Brunch is the best meal of the day. We just make it easy to have at home.",
+			"values": [
+				[
+					"Local first",
+					"Eggs, bacon and bread from Yorkshire."
+				],
+				[
+					"Roasted in York",
+					"Our beans come from ten minutes away."
+				],
+				[
+					"Order direct",
+					"Same brunch, no app fees for you."
+				]
+			],
+			"quote": "Never rush an egg.",
+			"quoteBy": "Hattie, founder"
+		},
+		"promo": {
+			"on": true,
+			"text": "Weekday breakfast + flat white, £10",
+			"code": "EARLYOAK",
+			"link": "#/menu",
+			"cta": "Order now"
+		},
+		"faq": [
+			[
+				"Do you have vegan options?",
+				"Yes. The Full Green is vegan, and we have oat, soya and almond milk for every coffee."
+			],
+			[
+				"Do you deliver coffee?",
+				"Yes. Hot drinks travel in sealed cups and arrive within 25 minutes in central York."
+			]
+		],
+		"contact": {
+			"title": "Say hello.",
+			"lede": "Questions about allergens, a big order or just want to say thanks? We read everything."
+		},
+		"posts": []
+	},
+	"menu": {
+		"categories": [
+			[
+				"brunch",
+				"All-day brunch",
+				"Served until 2pm, every day."
+			],
+			[
+				"sweet",
+				"Sweet things"
+			],
+			[
+				"coffee",
+				"Coffee and drinks"
+			]
+		],
+		"popular": [
+			"english",
+			"avo",
+			"pancakes",
+			"flatwhite"
+		],
+		"items": [
+			{
+				"id": "english",
+				"name": "The Full Oak",
+				"cat": "brunch",
+				"price": 1250,
+				"desc": "Two free-range eggs, dry-cured bacon, Yorkshire sausage, black pudding, beans and sourdough.",
+				"allergens": [
+					"Gluten",
+					"Egg",
+					"Milk"
+				],
+				"img": "cafe-a",
+				"tag": "House favourite",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "avo",
+				"name": "Avocado Sourdough",
+				"cat": "brunch",
+				"price": 950,
+				"desc": "Smashed avocado, poached egg, chilli and seeds on toasted sourdough.",
+				"allergens": [
+					"Gluten",
+					"Egg",
+					"Sesame"
+				],
+				"img": "cafe-b",
+				"tag": "Vegetarian",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "pancakes",
+				"name": "Buttermilk Pancakes",
+				"cat": "sweet",
+				"price": 895,
+				"desc": "Three fluffy pancakes, berries, butter and maple syrup.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg"
+				],
+				"img": "cafe-c",
+				"tag": "Vegetarian",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "flatwhite",
+				"name": "Flat White and Croissant",
+				"cat": "coffee",
+				"price": 650,
+				"desc": "Our house espresso and an almond croissant from Bakery 47.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Nuts"
+				],
+				"img": "cafe-d",
+				"extras": []
+			},
+			{
+				"id": "vegan",
+				"name": "The Full Green",
+				"cat": "brunch",
+				"price": 1150,
+				"desc": "Vegan sausage, smashed avo, mushrooms, beans and sourdough.",
+				"allergens": [
+					"Gluten",
+					"Soya"
+				],
+				"tag": "Vegan",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "juice",
+				"name": "Fresh Orange Juice",
+				"cat": "coffee",
+				"price": 375,
+				"desc": "Squeezed to order.",
+				"allergens": [],
+				"tag": "Vegan",
+				"extras": []
+			},
+			{
+				"id": "chai",
+				"name": "Dirty Chai",
+				"cat": "coffee",
+				"price": 395,
+				"desc": "Spiced chai with a shot of espresso.",
+				"allergens": [
+					"Milk"
+				],
+				"extras": []
+			}
+		],
+		"fee": 195,
+		"min": 1000,
+		"pickup": [
+			10,
+			15
+		],
+		"delivery": [
+			25,
+			35
+		],
+		"prefix": "LO",
+		"stamp": "coffee"
+	},
+	"vars": {
+		"--accent": "#4f6f52",
+		"--on-accent": "#ffffff",
+		"--accent-ink": "#ffffff",
+		"--accent-text": "#4f6f52",
+		"--pop": "#f2a683",
+		"--on-pop": "#1d1d1f",
+		"--pop-ink": "#b87e64",
+		"--surface": "#fbf6ee",
+		"--surface-2": "#f3e9d8",
+		"--text": "#2b2118",
+		"--text-2": "#6b5a4a",
+		"--s-line": "rgba(43,33,24,.12)",
+		"--hero-bg": "#4f6f52",
+		"--on-hero": "#ffffff",
+		"--hero-pop": "#f4b192",
+		"--hero-pop-text": "#fbe6dc",
+		"--display": "'Caveat Brush', 'Comic Sans MS', cursive",
+		"--display-case": "none",
+		"--display-track": "0",
+		"--display-weight": "400",
+		"--cw": "0.44",
+		"--display-lh": "1",
+		"--motif-size": "200px",
+		"--strip-size": "20px 20px",
+		"--strip-h": "20px"
+	}
+}

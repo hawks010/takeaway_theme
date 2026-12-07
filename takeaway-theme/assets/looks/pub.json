@@ -1,0 +1,431 @@
+{
+	"key": "pub",
+	"label": "Country pub",
+	"skin": "pub",
+	"brand": {
+		"name": "The Fox & Lantern",
+		"logo": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2218%22%20fill%3D%22%23d9a441%22%2F%3E%3Cg%20transform%3D%22translate(10%2010)%20scale(.9)%22%20fill%3D%22none%22%20stroke%3D%22%231d1d1f%22%20stroke-width%3D%223.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%208h24l-3%2036H15Z%22%2F%3E%3Cpath%20d%3D%22M12%2017h24%22%2F%3E%3Cpath%20d%3D%22M17%208c0-4%2014-4%2014%200%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E",
+		"brand": "#1f3a2e",
+		"pop": "#d9a441",
+		"mood": "cream",
+		"font": "abril"
+	},
+	"heroStyle": "photo",
+	"glyphs": [
+		"pint",
+		"hop"
+	],
+	"sketch": true,
+	"skinVars": {
+		"--motif": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22200%22%20viewBox%3D%220%200%20200%20200%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20transform%3D%22translate(22%2022)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M12%208h24l-3%2036H15Z%22%2F%3E%3Cpath%20d%3D%22M12%2017h24%22%2F%3E%3Cpath%20d%3D%22M17%208c0-4%2014-4%2014%200%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(118%20112)%20rotate(14%2028%2028)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M24%204c-7%204-7%2010%200%2014%207-4%207-10%200-14Z%22%2F%3E%3Cpath%20d%3D%22M24%2018c-8%204-8%2011%200%2015%208-4%208-11%200-15Z%22%2F%3E%3Cpath%20d%3D%22M24%2033c-6%203-6%208%200%2011%206-3%206-8%200-11Z%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M96%2026v14M89%2033h14M38%20154v12M32%20160h12%22%2F%3E%3Cg%20fill%3D%22black%22%20stroke%3D%22none%22%3E%3Ccircle%20cx%3D%22176%22%20cy%3D%2240%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%22104%22%20cy%3D%22186%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%22104%22%20r%3D%222.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\")",
+		"--motif-size": "200px",
+		"--strip": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2240%22%20height%3D%2220%22%20viewBox%3D%220%200%2040%2020%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%203l7%207-7%207-7-7Z%22%20fill%3D%22black%22%20stroke%3D%22none%22%2F%3E%3Cpath%20d%3D%22M0%201h40M0%2019h40%22%20stroke-width%3D%222%22%2F%3E%3C%2Fsvg%3E\")",
+		"--strip-size": "40px 20px",
+		"--strip-h": "20px"
+	},
+	"flags": {
+		"sparks": false,
+		"playful": false,
+		"heroInk": "light"
+	},
+	"site": {
+		"biz": {
+			"street": "1 Market Place",
+			"town": "Cirencester",
+			"postcode": "GL7 2NW",
+			"phone": "01285 000 000",
+			"email": "hello@thefoxlantern.example",
+			"map": {
+				"lat": 51.7184,
+				"lng": -1.9681
+			},
+			"hours": [
+				[
+					"Monday",
+					"",
+					""
+				],
+				[
+					"Tuesday",
+					"12:00",
+					"21:00"
+				],
+				[
+					"Wednesday",
+					"12:00",
+					"21:00"
+				],
+				[
+					"Thursday",
+					"12:00",
+					"21:00"
+				],
+				[
+					"Friday",
+					"12:00",
+					"21:30"
+				],
+				[
+					"Saturday",
+					"12:00",
+					"21:30"
+				],
+				[
+					"Sunday",
+					"12:00",
+					"18:00"
+				]
+			],
+			"zones": "GL7",
+			"social": {
+				"instagram": "https://www.instagram.com/",
+				"tiktok": "https://www.tiktok.com/",
+				"facebook": "https://www.facebook.com/"
+			},
+			"tripadvisor": "https://www.tripadvisor.co.uk/",
+			"apps": {
+				"ios": "https://apps.apple.com/",
+				"android": "https://play.google.com/"
+			},
+			"partners": {
+				"deliveroo": "",
+				"justeat": "",
+				"ubereats": ""
+			},
+			"google": {
+				"rating": "4.7",
+				"count": "1,288"
+			},
+			"ta": {
+				"rating": "4.5",
+				"count": "1,640"
+			},
+			"hygiene": "5",
+			"cuisine": [
+				"British",
+				"Pub food",
+				"Sunday roast"
+			],
+			"price": "££",
+			"since": "1742",
+			"diet": [
+				"Vegetarian dishes"
+			],
+			"blog": false
+		},
+		"home": {
+			"word": "Steak & Ale",
+			"title": "Pies, roasts and proper puddings since 1742.",
+			"lede": "A Cotswold coaching inn cooking honest food from scratch. Steak and ale pie with our own bitter, roasts on Sunday and sticky toffee pudding every day.",
+			"hero": "pub-a-cut.webp",
+			"rotator": [
+				{
+					"id": "pie",
+					"word": "Steak & Ale"
+				},
+				{
+					"id": "roast",
+					"word": "Sunday Roast"
+				},
+				{
+					"id": "bangers",
+					"word": "Bangers & Mash"
+				},
+				{
+					"id": "toffee",
+					"word": "Sticky Toffee"
+				}
+			],
+			"sticker": "House favourite · £16.50",
+			"heroStyle": "photo",
+			"heroBg": "pub-bg.jpg",
+			"marquee": "Cotswold beef and lamb ✦ Gravy made from the bones ✦ Real ale on tap ✦ Order direct, no app fees",
+			"tasterTitle": "Tonight’s favourites",
+			"tasterLede": "The ones people order again and again.",
+			"reelsTitle": "What people are saying",
+			"reelsLede": "Real reviews from real regulars.",
+			"reels": [],
+			"reviews": [
+				{
+					"name": "Charlotte B.",
+					"src": "Google",
+					"text": "Best Sunday roast in the Cotswolds, and now we can have it at home."
+				},
+				{
+					"name": "Ian M.",
+					"src": "Tripadvisor",
+					"text": "The pie is the real thing. Proper pastry all round, not a lid."
+				},
+				{
+					"name": "Ruth A.",
+					"src": "Google",
+					"text": "Sticky toffee pudding arrived warm. Dangerous to have this nearby."
+				}
+			],
+			"aboutTitle": "Feeding travellers since 1742.",
+			"aboutText": "The Fox has stood on Market Place since 1742, when coaches stopped here on the way to London. Chef Tom has run the kitchen for the last eleven years.",
+			"aboutImg": "pub-bg.jpg",
+			"aboutImg2": "",
+			"locTitle": "Come and see us."
+		},
+		"about": {
+			"title": "Honest food from an old coaching inn.",
+			"lede": "The Fox & Lantern has fed travellers on Market Place since 1742.",
+			"img": "pub-bg.jpg",
+			"story": "Chef Tom cooks with beef and lamb from farms you can see from the beer garden. Everything is made in our kitchen, from the pastry to the gravy.",
+			"story2": "A good pub feeds its town. We just do it at home too now.",
+			"values": [
+				[
+					"Cotswold produce",
+					"Meat from farms within ten miles."
+				],
+				[
+					"Made from scratch",
+					"Pastry, gravy and puddings, all ours."
+				],
+				[
+					"Order direct",
+					"Same food, no app fees for you."
+				]
+			],
+			"quote": "If the gravy isn’t made from bones, it isn’t gravy.",
+			"quoteBy": "Tom, head chef"
+		},
+		"promo": {
+			"on": true,
+			"text": "Sunday roast for four, £64, order by Saturday",
+			"code": "SUNDAY4",
+			"link": "#/menu",
+			"cta": "Order now"
+		},
+		"faq": [
+			[
+				"When can I order Sunday roast?",
+				"Sunday roasts are available from 12:00 to 17:00 on Sundays. Order ahead on Saturday to be sure of a slot."
+			],
+			[
+				"Can I order drinks with my food?",
+				"Yes, if you are 18 or over. We check ID on delivery."
+			]
+		],
+		"contact": {
+			"title": "Say hello.",
+			"lede": "Questions about allergens, a big order or just want to say thanks? We read everything."
+		},
+		"posts": []
+	},
+	"menu": {
+		"categories": [
+			[
+				"mains",
+				"Pub classics",
+				"Cooked from scratch with Cotswold produce."
+			],
+			[
+				"roast",
+				"Sunday roast"
+			],
+			[
+				"puddings",
+				"Puddings"
+			],
+			[
+				"drinks",
+				"Drinks to take home"
+			]
+		],
+		"popular": [
+			"pie",
+			"roast",
+			"bangers",
+			"toffee"
+		],
+		"items": [
+			{
+				"id": "pie",
+				"name": "Steak and Ale Pie",
+				"cat": "mains",
+				"price": 1650,
+				"desc": "Slow-braised beef in our own ale under shortcrust, with mash and gravy.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Celery"
+				],
+				"img": "pub-a",
+				"tag": "House favourite",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "roast",
+				"name": "Sunday Roast Beef",
+				"cat": "roast",
+				"price": 1895,
+				"desc": "Cotswold beef, Yorkshire pudding, goose-fat potatoes and proper gravy.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg",
+					"Celery"
+				],
+				"img": "pub-b",
+				"tag": "Sundays",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "bangers",
+				"name": "Sausage and Mash",
+				"cat": "mains",
+				"price": 1395,
+				"desc": "Three butcher’s sausages, buttery mash and onion gravy.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Sulphites"
+				],
+				"img": "pub-c",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "toffee",
+				"name": "Sticky Toffee Pudding",
+				"cat": "puddings",
+				"price": 750,
+				"desc": "Date sponge, toffee sauce and vanilla ice cream.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg"
+				],
+				"img": "pub-d",
+				"tag": "Vegetarian",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "nutroast",
+				"name": "Nut Roast",
+				"cat": "roast",
+				"price": 1595,
+				"desc": "Chestnut and mushroom roast with all the trimmings.",
+				"allergens": [
+					"Nuts",
+					"Gluten",
+					"Celery"
+				],
+				"tag": "Vegetarian",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "ale",
+				"name": "Lantern Bitter (4 pints)",
+				"cat": "drinks",
+				"price": 1200,
+				"desc": "Our house bitter in a takeaway carry-out.",
+				"allergens": [
+					"Gluten"
+				],
+				"extras": []
+			},
+			{
+				"id": "cider",
+				"name": "Cotswold Cider",
+				"cat": "drinks",
+				"price": 450,
+				"desc": "500ml bottle.",
+				"allergens": [
+					"Sulphites"
+				],
+				"extras": []
+			}
+		],
+		"fee": 300,
+		"min": 1500,
+		"pickup": [
+			20,
+			25
+		],
+		"delivery": [
+			35,
+			45
+		],
+		"prefix": "FL",
+		"stamp": "roast"
+	},
+	"vars": {
+		"--accent": "#1f3a2e",
+		"--on-accent": "#ffffff",
+		"--accent-ink": "#ffffff",
+		"--accent-text": "#1f3a2e",
+		"--pop": "#d9a441",
+		"--on-pop": "#1d1d1f",
+		"--pop-ink": "#ae8334",
+		"--surface": "#fbf6ee",
+		"--surface-2": "#f3e9d8",
+		"--text": "#2b2118",
+		"--text-2": "#6b5a4a",
+		"--s-line": "rgba(43,33,24,.12)",
+		"--hero-bg": "#1f3a2e",
+		"--on-hero": "#ffffff",
+		"--hero-pop": "#d9a441",
+		"--hero-pop-text": "#d9a441",
+		"--display": "'Abril Fatface', Georgia, serif",
+		"--display-case": "none",
+		"--display-track": "0",
+		"--display-weight": "400",
+		"--cw": "0.56",
+		"--display-lh": "0.98",
+		"--motif-size": "200px",
+		"--strip-size": "40px 20px",
+		"--strip-h": "20px"
+	}
+}

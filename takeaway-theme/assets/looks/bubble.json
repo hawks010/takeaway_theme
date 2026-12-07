@@ -1,0 +1,366 @@
+{
+	"key": "bubble",
+	"label": "Drinks bar",
+	"skin": "bubble",
+	"brand": {
+		"name": "Sip Society",
+		"logo": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2218%22%20fill%3D%22%23bff3e0%22%2F%3E%3Cg%20transform%3D%22translate(10%2010)%20scale(.9)%22%20fill%3D%22none%22%20stroke%3D%22%231d1d1f%22%20stroke-width%3D%223.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M11%2014h26l-4%2030H15Z%22%2F%3E%3Cpath%20d%3D%22M9%2014h30%22%2F%3E%3Cpath%20d%3D%22M27%2014l6-12%22%2F%3E%3Ccircle%20cx%3D%2219%22%20cy%3D%2237%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%2226%22%20cy%3D%2238%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%2232%22%20r%3D%222%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E",
+		"brand": "#ff7a59",
+		"pop": "#bff3e0",
+		"mood": "pop",
+		"font": "bagel"
+	},
+	"heroStyle": "stage",
+	"glyphs": [
+		"boba",
+		"bubbles"
+	],
+	"sketch": false,
+	"skinVars": {
+		"--motif": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22200%22%20viewBox%3D%220%200%20200%20200%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20transform%3D%22translate(22%2022)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M11%2014h26l-4%2030H15Z%22%2F%3E%3Cpath%20d%3D%22M9%2014h30%22%2F%3E%3Cpath%20d%3D%22M27%2014l6-12%22%2F%3E%3Ccircle%20cx%3D%2219%22%20cy%3D%2237%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%2226%22%20cy%3D%2238%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%2232%22%20r%3D%222%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(118%20112)%20rotate(14%2028%2028)%20scale(1.15)%22%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2230%22%20r%3D%229%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2216%22%20r%3D%226%22%2F%3E%3Ccircle%20cx%3D%2235%22%20cy%3D%2235%22%20r%3D%224%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M96%2026v14M89%2033h14M38%20154v12M32%20160h12%22%2F%3E%3Cg%20fill%3D%22black%22%20stroke%3D%22none%22%3E%3Ccircle%20cx%3D%22176%22%20cy%3D%2240%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%22104%22%20cy%3D%22186%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%22104%22%20r%3D%222.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\")",
+		"--motif-size": "200px",
+		"--strip": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2020%2020%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2210%22%20r%3D%223.5%22%20fill%3D%22black%22%20stroke%3D%22none%22%2F%3E%3C%2Fsvg%3E\")",
+		"--strip-size": "20px 20px",
+		"--strip-h": "20px"
+	},
+	"flags": {
+		"sparks": true,
+		"playful": true,
+		"heroInk": "dark"
+	},
+	"site": {
+		"biz": {
+			"street": "5 Call Lane",
+			"town": "Leeds",
+			"postcode": "LS1 7DH",
+			"phone": "0113 000 0000",
+			"email": "hello@sipsociety.example",
+			"map": {
+				"lat": 53.7951,
+				"lng": -1.5414
+			},
+			"hours": [
+				[
+					"Monday",
+					"12:00",
+					"21:00"
+				],
+				[
+					"Tuesday",
+					"12:00",
+					"21:00"
+				],
+				[
+					"Wednesday",
+					"12:00",
+					"21:00"
+				],
+				[
+					"Thursday",
+					"12:00",
+					"22:00"
+				],
+				[
+					"Friday",
+					"12:00",
+					"22:00"
+				],
+				[
+					"Saturday",
+					"11:00",
+					"22:00"
+				],
+				[
+					"Sunday",
+					"11:00",
+					"20:00"
+				]
+			],
+			"zones": "LS1, LS2, LS6",
+			"social": {
+				"instagram": "https://www.instagram.com/",
+				"tiktok": "https://www.tiktok.com/",
+				"facebook": "https://www.facebook.com/"
+			},
+			"tripadvisor": "https://www.tripadvisor.co.uk/",
+			"apps": {
+				"ios": "https://apps.apple.com/",
+				"android": "https://play.google.com/"
+			},
+			"partners": {
+				"deliveroo": "https://deliveroo.co.uk/",
+				"justeat": "",
+				"ubereats": "https://www.ubereats.com/"
+			},
+			"google": {
+				"rating": "4.8",
+				"count": "1,560"
+			},
+			"ta": {
+				"rating": "4.5",
+				"count": "120"
+			},
+			"hygiene": "5",
+			"cuisine": [
+				"Bubble tea",
+				"Smoothies",
+				"Milkshakes"
+			],
+			"price": "£",
+			"since": "2021",
+			"diet": [
+				"Vegan options"
+			],
+			"blog": false
+		},
+		"home": {
+			"word": "Brown Sugar",
+			"title": "Pearls cooked every two hours. Sip happy.",
+			"lede": "Tiger-striped brown sugar boba, smoothies blended to order and shakes piled high. Leeds’ favourite pick-me-up, delivered in 20 minutes.",
+			"hero": "bubble-a-cut.webp",
+			"rotator": [
+				{
+					"id": "brownsugar",
+					"word": "Brown Sugar"
+				},
+				{
+					"id": "mango",
+					"word": "Mango Passion"
+				},
+				{
+					"id": "oreo",
+					"word": "Cookies & Cream"
+				},
+				{
+					"id": "matcha",
+					"word": "Strawberry Matcha"
+				}
+			],
+			"sticker": "Best seller · £4.95",
+			"heroStyle": "stage",
+			"heroBg": "bubble-bg.jpg",
+			"marquee": "Fresh pearls every two hours ✦ Real fruit, never syrup ✦ Oat milk at no extra cost ✦ Order direct, no app fees",
+			"tasterTitle": "Tonight’s favourites",
+			"tasterLede": "The ones people order again and again.",
+			"reelsTitle": "What people are saying",
+			"reelsLede": "Real reviews from real regulars.",
+			"reels": [],
+			"reviews": [
+				{
+					"name": "Mei L.",
+					"src": "Google",
+					"text": "The pearls are actually chewy and warm. Brown sugar boba is perfect."
+				},
+				{
+					"name": "Kai R.",
+					"src": "Google",
+					"text": "Strawberry matcha is my weekly treat. Delivery is so fast."
+				},
+				{
+					"name": "Amira H.",
+					"src": "Tripadvisor",
+					"text": "Shakes are massive. The cookies and cream one is a dessert and a half."
+				}
+			],
+			"aboutTitle": "Small cups, big mood.",
+			"aboutText": "Two sisters, one tiny shop on Call Lane and a pot of pearls that never stops cooking. We opened in 2021 and haven’t stopped shaking since.",
+			"aboutImg": "bubble-bg.jpg",
+			"aboutImg2": "",
+			"locTitle": "Come and see us."
+		},
+		"about": {
+			"title": "Fresh pearls, every two hours.",
+			"lede": "Mei and Lin opened Sip Society in 2021 because they couldn’t find bubble tea in Leeds that tasted like Taipei.",
+			"img": "bubble-bg.jpg",
+			"story": "Pearls are cooked fresh every two hours, fruit is blended whole and every syrup is made in the shop.",
+			"story2": "It should taste as good as it looks. We make sure it does.",
+			"values": [
+				[
+					"Cooked fresh",
+					"Pearls every two hours, never stale."
+				],
+				[
+					"Real fruit",
+					"Whole fruit, never powder."
+				],
+				[
+					"Order direct",
+					"Same drinks, no app fees for you."
+				]
+			],
+			"quote": "If the pearls aren’t warm, start again.",
+			"quoteBy": "Mei, co-founder"
+		},
+		"promo": {
+			"on": true,
+			"text": "Buy 2 drinks, get free toppings",
+			"code": "TOPITUP",
+			"link": "#/menu",
+			"cta": "Order now"
+		},
+		"faq": [
+			[
+				"Can I change the sweetness?",
+				"Yes. Every drink comes in 0%, 30%, 50%, 70% or 100% sugar."
+			],
+			[
+				"Do you have dairy-free drinks?",
+				"Yes. Swap to oat milk on any drink, and our fruit teas and smoothies are dairy-free already."
+			]
+		],
+		"contact": {
+			"title": "Say hello.",
+			"lede": "Questions about allergens, a big order or just want to say thanks? We read everything."
+		},
+		"posts": []
+	},
+	"menu": {
+		"categories": [
+			[
+				"boba",
+				"Bubble tea",
+				"Pearls cooked fresh every two hours."
+			],
+			[
+				"smoothies",
+				"Smoothies"
+			],
+			[
+				"shakes",
+				"Shakes"
+			],
+			[
+				"iced",
+				"Iced lattes"
+			]
+		],
+		"popular": [
+			"brownsugar",
+			"mango",
+			"oreo",
+			"matcha"
+		],
+		"items": [
+			{
+				"id": "brownsugar",
+				"name": "Brown Sugar Boba",
+				"cat": "boba",
+				"price": 495,
+				"desc": "Fresh milk, slow-cooked brown sugar syrup and warm tapioca pearls.",
+				"allergens": [
+					"Milk"
+				],
+				"img": "bubble-a",
+				"tag": "Best seller",
+				"extras": []
+			},
+			{
+				"id": "mango",
+				"name": "Mango Passion Smoothie",
+				"cat": "smoothies",
+				"price": 475,
+				"desc": "Alphonso mango, passion fruit and coconut water.",
+				"allergens": [],
+				"img": "bubble-b",
+				"tag": "Vegan",
+				"extras": []
+			},
+			{
+				"id": "oreo",
+				"name": "Cookies and Cream Shake",
+				"cat": "shakes",
+				"price": 525,
+				"desc": "Vanilla ice cream, crushed cookies and chocolate sauce.",
+				"allergens": [
+					"Milk",
+					"Gluten",
+					"Soya"
+				],
+				"img": "bubble-c",
+				"extras": []
+			},
+			{
+				"id": "matcha",
+				"name": "Strawberry Matcha",
+				"cat": "iced",
+				"price": 495,
+				"desc": "Ceremonial-grade matcha over strawberry purée and milk.",
+				"allergens": [
+					"Milk"
+				],
+				"img": "bubble-d",
+				"extras": []
+			},
+			{
+				"id": "taro",
+				"name": "Taro Milk Tea",
+				"cat": "boba",
+				"price": 475,
+				"desc": "Creamy purple taro with pearls.",
+				"allergens": [
+					"Milk"
+				],
+				"extras": []
+			},
+			{
+				"id": "lychee",
+				"name": "Lychee Popping Boba",
+				"cat": "boba",
+				"price": 450,
+				"desc": "Green tea, lychee and popping pearls.",
+				"allergens": [],
+				"tag": "Vegan",
+				"extras": []
+			},
+			{
+				"id": "oat",
+				"name": "Swap to oat milk",
+				"cat": "iced",
+				"price": 50,
+				"desc": "Any drink, any time.",
+				"allergens": [],
+				"tag": "Vegan",
+				"extras": []
+			}
+		],
+		"fee": 195,
+		"min": 900,
+		"pickup": [
+			5,
+			10
+		],
+		"delivery": [
+			20,
+			30
+		],
+		"prefix": "SP",
+		"stamp": "drink"
+	},
+	"vars": {
+		"--accent": "#ff7a59",
+		"--on-accent": "#1d1d1f",
+		"--accent-ink": "#1d1d1f",
+		"--accent-text": "#994935",
+		"--pop": "#bff3e0",
+		"--on-pop": "#1d1d1f",
+		"--pop-ink": "#6b887d",
+		"--surface": "#f3eee4",
+		"--surface-2": "#ffffff",
+		"--text": "#141414",
+		"--text-2": "#4a4a4a",
+		"--s-line": "rgba(20,20,20,.12)",
+		"--hero-bg": "#ff7a59",
+		"--on-hero": "#1d1d1f",
+		"--hero-pop": "#3d4e48",
+		"--hero-pop-text": "#2e3a36",
+		"--display": "'Bagel Fat One', 'Cooper Black', sans-serif",
+		"--display-case": "none",
+		"--display-track": "0",
+		"--display-weight": "400",
+		"--cw": "0.62",
+		"--display-lh": "0.92",
+		"--motif-size": "200px",
+		"--strip-size": "20px 20px",
+		"--strip-h": "20px"
+	}
+}

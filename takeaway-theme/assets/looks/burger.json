@@ -1,0 +1,517 @@
+{
+	"key": "burger",
+	"label": "Smash burger",
+	"skin": "burger",
+	"brand": {
+		"name": "Stack & Sear",
+		"logo": null,
+		"brand": "#ff6a13",
+		"pop": "#141414",
+		"mood": "pop",
+		"font": "anton"
+	},
+	"heroStyle": "stage",
+	"glyphs": [
+		"bolt",
+		"star"
+	],
+	"sketch": false,
+	"skinVars": {},
+	"flags": {
+		"sparks": true,
+		"playful": true,
+		"heroInk": "dark"
+	},
+	"site": {
+		"biz": {
+			"street": "12 High Street",
+			"town": "Buckingham",
+			"postcode": "MK18 1AA",
+			"phone": "01280 000 000",
+			"email": "hello@stackandsear.example",
+			"map": {
+				"lat": 51.9995,
+				"lng": -0.9877
+			},
+			"hours": [
+				[
+					"Monday",
+					"",
+					""
+				],
+				[
+					"Tuesday",
+					"17:00",
+					"22:00"
+				],
+				[
+					"Wednesday",
+					"17:00",
+					"22:00"
+				],
+				[
+					"Thursday",
+					"17:00",
+					"22:30"
+				],
+				[
+					"Friday",
+					"12:00",
+					"23:00"
+				],
+				[
+					"Saturday",
+					"12:00",
+					"23:00"
+				],
+				[
+					"Sunday",
+					"12:00",
+					"21:00"
+				]
+			],
+			"zones": "MK18, MK17, MK19",
+			"social": {
+				"instagram": "https://www.instagram.com/",
+				"tiktok": "https://www.tiktok.com/",
+				"facebook": "https://www.facebook.com/"
+			},
+			"tripadvisor": "https://www.tripadvisor.co.uk/",
+			"apps": {
+				"ios": "https://apps.apple.com/",
+				"android": "https://play.google.com/"
+			},
+			"partners": {
+				"deliveroo": "https://deliveroo.co.uk/",
+				"justeat": "",
+				"ubereats": "https://www.ubereats.com/"
+			},
+			"google": {
+				"rating": "4.8",
+				"count": "1,240"
+			},
+			"ta": {
+				"rating": "4.5",
+				"count": "312"
+			},
+			"hygiene": "5",
+			"cuisine": [
+				"Burgers",
+				"American"
+			],
+			"price": "£",
+			"since": "1987",
+			"diet": [
+				"Vegetarian options"
+			],
+			"blog": true
+		},
+		"home": {
+			"word": "Smashed",
+			"title": "Burgers worth crossing town for.",
+			"lede": "Two thin patties seared hard on the flat-top, American cheese, pickles and our stack sauce. Made the second you order.",
+			"hero": "burger-cut.webp?v=2",
+			"rotator": [
+				{
+					"id": "double",
+					"word": "Double Stack"
+				},
+				{
+					"id": "chicken",
+					"word": "Buttermilk"
+				},
+				{
+					"id": "fries",
+					"word": "Paprika Fries"
+				},
+				{
+					"id": "halloumi",
+					"word": "Halloumi"
+				}
+			],
+			"sticker": "Best seller · £10.50",
+			"heroStyle": "stage",
+			"heroBg": "burger-herobg.jpg",
+			"marquee": "Smashed to order ✦ Fresh beef, never frozen ✦ Collection in 15 minutes ✦ Order direct, no app fees",
+			"tasterTitle": "Tonight’s favourites",
+			"tasterLede": "The ones people order again and again.",
+			"reelsTitle": "Seen it on your feed?",
+			"reelsLede": "Local food creators keep coming back. So do their followers.",
+			"reels": [
+				{
+					"img": "burger-b",
+					"handle": "@mk.eats",
+					"views": "412K",
+					"caption": "Best chicken burger in MK18. Not up for debate."
+				},
+				{
+					"img": "burger-photo.jpg",
+					"handle": "@burgerbible.uk",
+					"views": "1.2M",
+					"caption": "The cheese pull at 0:07 though."
+				},
+				{
+					"img": "burger-c",
+					"handle": "@greenplate.jo",
+					"views": "88K",
+					"caption": "Halloumi fold is the veggie move."
+				},
+				{
+					"img": "chicken-photo.jpg",
+					"handle": "@friedfridays",
+					"views": "230K",
+					"caption": "Friday wings run. Ranked."
+				},
+				{
+					"img": "burger-d",
+					"handle": "@chipcritic",
+					"views": "64K",
+					"caption": "Paprika salt changes everything."
+				}
+			],
+			"reviews": [
+				{
+					"name": "Hannah R.",
+					"src": "Google",
+					"text": "Hot, quick and the sauce is unreal. Ordering direct is cheaper than the apps too."
+				},
+				{
+					"name": "Dev P.",
+					"src": "Tripadvisor",
+					"text": "Proper smash burgers. Crispy edges, soft bun, no nonsense."
+				},
+				{
+					"name": "Lauren K.",
+					"src": "Google",
+					"text": "Collected in 12 minutes. Still steaming when I got home."
+				}
+			],
+			"aboutTitle": "Started with one flat-top and a stubborn idea.",
+			"aboutText": "Jo’s dad Ray started flipping burgers on Buckingham market in 1987. In 2019 we moved his flat-top into the High Street shop, and it’s still the two of us on it most nights.",
+			"aboutImg": "burger-spread.webp",
+			"aboutImg2": "burger-close.webp",
+			"locTitle": "Come and grab it hot."
+		},
+		"about": {
+			"title": "Two people, one flat-top, zero shortcuts.",
+			"lede": "Stack & Sear is a small, stubborn burger kitchen on Buckingham High Street.",
+			"img": "burger-photo.jpg",
+			"story": "It started in 1987 with Ray’s burger van on the market square. In 2019 Jo and Sam moved his griddle into a shop on the High Street. The rules haven’t changed: fresh beef from a butcher down the road, buns baked that morning, everything cooked when you order it.",
+			"story2": "We’re your neighbours. We order takeaway too, and we know what makes it worth it: food that arrives hot, prices that are fair, and a real person picking up the phone.",
+			"values": [
+				[
+					"Fresh, local beef",
+					"Minced daily by Dawsons Butchers, two streets away."
+				],
+				[
+					"Cooked to order",
+					"Nothing sits under a heat lamp. Ever."
+				],
+				[
+					"Fair to you",
+					"Order direct and skip the app mark-ups."
+				]
+			],
+			"quote": "If we wouldn’t drive across town for it, it doesn’t go on the menu.",
+			"quoteBy": "Sam, co-founder"
+		},
+		"faq": [
+			[
+				"Do you have vegetarian options?",
+				"Yes. The Halloumi Fold is fully vegetarian, and so are our Paprika Fries, Pickle Slaw and every shake."
+			],
+			[
+				"How do I check allergens?",
+				"Every dish on our menu lists its allergens. Save your allergens in your account and we flag anything that contains them. If you are unsure, call us before you order."
+			],
+			[
+				"Why order direct instead of through an app?",
+				"It is the same food, made by the same people. Ordering direct means no app service fees for you, the full price goes to our kitchen, and you earn points on every order."
+			],
+			[
+				"Do you do smash burgers?",
+				"That is all we do. Two thin patties pressed hard on a hot flat-top for a crisp, caramelised crust, on a toasted brioche bun."
+			]
+		],
+		"promo": {
+			"on": true,
+			"text": "Free paprika fries with your first order direct",
+			"code": "FIRSTFRIES",
+			"link": "#/menu",
+			"cta": "Order now"
+		},
+		"history": {
+			"title": "Same flat-top. Bigger queue.",
+			"lede": "From Ray’s market van in 1987 to the burger Buckingham crosses town for.",
+			"then": {
+				"img": "burger-then.webp",
+				"year": "1987",
+				"caption": "Ray’s first Saturday on Buckingham market, 1987. One flat-top and a lot of nerve."
+			},
+			"now": {
+				"img": "burger-now.webp",
+				"year": "Today",
+				"caption": "Jo and Sam, still on Ray’s old flat-top most nights."
+			},
+			"steps": [
+				[
+					"1987",
+					"Ray parks a burger van on the market square with one flat-top griddle."
+				],
+				[
+					"2019",
+					"His daughter Jo and her partner Sam open on the High Street and move the griddle in."
+				],
+				[
+					"2022",
+					"Dawsons Butchers start mincing our chuck fresh every morning."
+				],
+				[
+					"Today",
+					"Still two of us on the grill, and every burger still cooked to order."
+				]
+			]
+		},
+		"contact": {
+			"title": "Say hello.",
+			"lede": "Questions about allergens, a big order for the office, or just want to tell us we nailed it? We read everything."
+		},
+		"posts": [
+			{
+				"slug": "why-we-smash",
+				"title": "Why we smash our burgers",
+				"date": "12 November 2026",
+				"img": "burger-a",
+				"excerpt": "Thin patties, very hot steel and a lot of pressure. Here’s the science of the crust.",
+				"body": [
+					"A smash burger lives or dies on its crust. Pressing a ball of beef onto very hot steel gives far more contact, so more of the meat browns.",
+					"We use 80/20 chuck, a heavy press and a griddle at 230°C. Ninety seconds a side and it’s done."
+				]
+			},
+			{
+				"slug": "meet-our-butcher",
+				"title": "Meet our butcher",
+				"date": "28 October 2026",
+				"img": "burger-photo.jpg",
+				"excerpt": "Two streets away, up at 5am, and the reason our burgers taste the way they do.",
+				"body": [
+					"Every morning at seven, a tray of freshly minced chuck arrives from Dawsons.",
+					"Buying local costs us more. We think you can taste the difference."
+				]
+			},
+			{
+				"slug": "office-orders",
+				"title": "Feeding the office? Read this first",
+				"date": "3 October 2026",
+				"img": "burger-d",
+				"excerpt": "How to order for twenty without it arriving lukewarm.",
+				"body": [
+					"Big orders are our favourite. Give us a ring a day ahead and we’ll stagger the cook so everything lands hot."
+				]
+			}
+		]
+	},
+	"menu": {
+		"categories": [
+			[
+				"burgers",
+				"Smash burgers",
+				"Two thin patties, toasted brioche, made to order."
+			],
+			[
+				"wraps",
+				"Wraps"
+			],
+			[
+				"sides",
+				"Sides"
+			],
+			[
+				"drinks",
+				"Drinks"
+			]
+		],
+		"popular": [
+			"double",
+			"chicken",
+			"fries",
+			"halloumi"
+		],
+		"items": [
+			{
+				"id": "double",
+				"name": "The Double Stack",
+				"cat": "burgers",
+				"price": 1050,
+				"img": "burger-a",
+				"desc": "Two seared patties, American cheese, pickles and stack sauce.",
+				"tag": "Best seller",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg",
+					"Mustard"
+				],
+				"choice": [
+					"Choose a sauce",
+					"Stack sauce",
+					"Hot sauce",
+					"No sauce"
+				],
+				"extras": [
+					[
+						"Make it a meal",
+						395,
+						"Paprika fries and a soft drink"
+					],
+					[
+						"Add smoked cheddar",
+						125
+					],
+					[
+						"Extra patty",
+						250
+					]
+				]
+			},
+			{
+				"id": "chicken",
+				"name": "Buttermilk Club",
+				"cat": "burgers",
+				"price": 925,
+				"img": "burger-b",
+				"desc": "Crisp buttermilk chicken, pickled red onion, lettuce and pepper mayo.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg",
+					"Mustard"
+				],
+				"choice": [
+					"Choose a sauce",
+					"Pepper mayo",
+					"Hot sauce",
+					"No sauce"
+				],
+				"extras": [
+					[
+						"Make it a meal",
+						395,
+						"Paprika fries and a soft drink"
+					],
+					[
+						"Add bacon",
+						150
+					]
+				]
+			},
+			{
+				"id": "halloumi",
+				"name": "Halloumi Fold",
+				"cat": "wraps",
+				"price": 850,
+				"img": "burger-c",
+				"desc": "Grilled halloumi, fresh leaves and lemon herb dressing in a toasted wrap.",
+				"tag": "Vegetarian",
+				"allergens": [
+					"Gluten",
+					"Milk"
+				],
+				"extras": [
+					[
+						"Add paprika fries",
+						350
+					]
+				]
+			},
+			{
+				"id": "fries",
+				"name": "Paprika Fries",
+				"cat": "sides",
+				"price": 350,
+				"img": "burger-d",
+				"desc": "Skin-on fries with smoked paprika salt.",
+				"tag": "Vegan",
+				"allergens": [],
+				"extras": [
+					[
+						"Add house dip",
+						75
+					]
+				]
+			},
+			{
+				"id": "slaw",
+				"name": "Pickle Slaw",
+				"cat": "sides",
+				"price": 300,
+				"desc": "Cabbage, dill pickles and a sharp mustard dressing.",
+				"allergens": [
+					"Mustard"
+				],
+				"sold": true
+			},
+			{
+				"id": "cola",
+				"name": "Cola",
+				"cat": "drinks",
+				"price": 180,
+				"desc": "330ml can.",
+				"allergens": []
+			},
+			{
+				"id": "lemonade",
+				"name": "Cloudy lemonade",
+				"cat": "drinks",
+				"price": 220,
+				"desc": "Made in house every morning.",
+				"allergens": []
+			},
+			{
+				"id": "shake",
+				"name": "Salted caramel shake",
+				"cat": "drinks",
+				"price": 395,
+				"desc": "Thick, cold and properly salty.",
+				"allergens": [
+					"Milk"
+				]
+			}
+		],
+		"fee": 250,
+		"min": 1000,
+		"pickup": [
+			15,
+			20
+		],
+		"delivery": [
+			30,
+			40
+		],
+		"prefix": "SS"
+	},
+	"vars": {
+		"--accent": "#ff6a13",
+		"--on-accent": "#1d1d1f",
+		"--accent-ink": "#1d1d1f",
+		"--accent-text": "#a3440c",
+		"--pop": "#141414",
+		"--on-pop": "#ffffff",
+		"--pop-ink": "#141414",
+		"--surface": "#f3eee4",
+		"--surface-2": "#ffffff",
+		"--text": "#141414",
+		"--text-2": "#4a4a4a",
+		"--s-line": "rgba(20,20,20,.12)",
+		"--hero-bg": "#ff6a13",
+		"--on-hero": "#1d1d1f",
+		"--hero-pop": "#141414",
+		"--hero-pop-text": "#141414",
+		"--display": "'Anton', Impact, 'Arial Narrow', sans-serif",
+		"--display-case": "uppercase",
+		"--display-track": "0.01em",
+		"--display-weight": "400",
+		"--cw": "0.53",
+		"--display-lh": "0.8"
+	}
+}

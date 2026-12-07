@@ -1,0 +1,401 @@
+{
+	"key": "chippy",
+	"label": "Fish and chips",
+	"skin": "chippy",
+	"brand": {
+		"name": "The Golden Haddock",
+		"logo": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2218%22%20fill%3D%22%23ffc93c%22%2F%3E%3Cg%20transform%3D%22translate(10%2010)%20scale(.9)%22%20fill%3D%22none%22%20stroke%3D%22%231d1d1f%22%20stroke-width%3D%223.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%2024c8-11%2022-13%2032-4l8-7v22l-8-7c-10%209-24%207-32-4Z%22%2F%3E%3Ccircle%20cx%3D%2214%22%20cy%3D%2222%22%20r%3D%221.6%22%2F%3E%3Cpath%20d%3D%22M22%2018c2%204%202%208%200%2012%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E",
+		"brand": "#0f4c75",
+		"pop": "#ffc93c",
+		"mood": "cream",
+		"font": "lilita"
+	},
+	"heroStyle": "photo",
+	"glyphs": [
+		"fish",
+		"wave"
+	],
+	"sketch": true,
+	"skinVars": {
+		"--motif": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22200%22%20viewBox%3D%220%200%20200%20200%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20transform%3D%22translate(22%2022)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M4%2024c8-11%2022-13%2032-4l8-7v22l-8-7c-10%209-24%207-32-4Z%22%2F%3E%3Ccircle%20cx%3D%2214%22%20cy%3D%2222%22%20r%3D%221.6%22%2F%3E%3Cpath%20d%3D%22M22%2018c2%204%202%208%200%2012%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(118%20112)%20rotate(14%2028%2028)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M2%2020q6-7%2011%200t11%200%2011%200%2011%200M2%2032q6-7%2011%200t11%200%2011%200%2011%200%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M96%2026v14M89%2033h14M38%20154v12M32%20160h12%22%2F%3E%3Cg%20fill%3D%22black%22%20stroke%3D%22none%22%3E%3Ccircle%20cx%3D%22176%22%20cy%3D%2240%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%22104%22%20cy%3D%22186%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%22104%22%20r%3D%222.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\")",
+		"--motif-size": "200px",
+		"--strip": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2232%22%20height%3D%2224%22%20viewBox%3D%220%200%2032%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M0%2012q8-9%2016%200t16%200%22%2F%3E%3C%2Fsvg%3E\")",
+		"--strip-size": "32px 24px",
+		"--strip-h": "24px"
+	},
+	"flags": {
+		"sparks": false,
+		"playful": false,
+		"heroInk": "light"
+	},
+	"site": {
+		"biz": {
+			"street": "3 Pier Road",
+			"town": "Whitby",
+			"postcode": "YO21 3PU",
+			"phone": "01947 000 000",
+			"email": "hello@thegoldenhaddock.example",
+			"map": {
+				"lat": 54.4887,
+				"lng": -0.6149
+			},
+			"hours": [
+				[
+					"Monday",
+					"12:00",
+					"21:00"
+				],
+				[
+					"Tuesday",
+					"12:00",
+					"21:00"
+				],
+				[
+					"Wednesday",
+					"12:00",
+					"21:00"
+				],
+				[
+					"Thursday",
+					"12:00",
+					"22:00"
+				],
+				[
+					"Friday",
+					"12:00",
+					"22:00"
+				],
+				[
+					"Saturday",
+					"11:00",
+					"22:00"
+				],
+				[
+					"Sunday",
+					"11:00",
+					"20:00"
+				]
+			],
+			"zones": "YO21, YO22",
+			"social": {
+				"instagram": "https://www.instagram.com/",
+				"tiktok": "https://www.tiktok.com/",
+				"facebook": "https://www.facebook.com/"
+			},
+			"tripadvisor": "https://www.tripadvisor.co.uk/",
+			"apps": {
+				"ios": "https://apps.apple.com/",
+				"android": "https://play.google.com/"
+			},
+			"partners": {
+				"deliveroo": "",
+				"justeat": "https://www.just-eat.co.uk/",
+				"ubereats": ""
+			},
+			"google": {
+				"rating": "4.8",
+				"count": "4,021"
+			},
+			"ta": {
+				"rating": "4.5",
+				"count": "2,880"
+			},
+			"hygiene": "5",
+			"cuisine": [
+				"Fish and chips",
+				"British"
+			],
+			"price": "£",
+			"since": "1956",
+			"diet": [
+				"Vegetarian options"
+			],
+			"blog": false
+		},
+		"home": {
+			"word": "Haddock",
+			"title": "Fried in beef dripping on Pier Road since 1956.",
+			"lede": "North Sea haddock in crisp golden batter, chips cut by hand and a wrap of paper you can eat out of on the harbour wall. Three generations, one fryer range.",
+			"hero": "chippy-a-cut.webp",
+			"rotator": [
+				{
+					"id": "haddock",
+					"word": "Haddock"
+				},
+				{
+					"id": "sausage",
+					"word": "Battered Sausage"
+				},
+				{
+					"id": "peas",
+					"word": "Mushy Peas"
+				},
+				{
+					"id": "scampi",
+					"word": "Scampi"
+				}
+			],
+			"sticker": "House favourite · £11.95",
+			"heroStyle": "photo",
+			"heroBg": "chippy-bg.jpg",
+			"marquee": "Line-caught North Sea fish ✦ Fried in beef dripping ✦ Potatoes from Yorkshire farms ✦ Order direct, no app fees",
+			"tasterTitle": "Tonight’s favourites",
+			"tasterLede": "The ones people order again and again.",
+			"reelsTitle": "What people are saying",
+			"reelsLede": "Real reviews from real regulars.",
+			"reels": [],
+			"reviews": [
+				{
+					"name": "Margaret L.",
+					"src": "Google",
+					"text": "Been coming since I was a girl. Still the best haddock on the coast."
+				},
+				{
+					"name": "Rob N.",
+					"src": "Tripadvisor",
+					"text": "Batter like glass and the chips are proper. Worth the queue."
+				},
+				{
+					"name": "Emma S.",
+					"src": "Google",
+					"text": "Ordered online and skipped the queue. Still piping hot at the B&B."
+				}
+			],
+			"aboutTitle": "Three generations, one fryer range.",
+			"aboutText": "Grandad Albert opened in 1956 with a coal-fired range. We fry on gas now, but the batter recipe hasn’t changed a gram.",
+			"aboutImg": "chippy-bg.jpg",
+			"aboutImg2": "",
+			"locTitle": "Come and see us."
+		},
+		"about": {
+			"title": "Albert’s batter, unchanged since 1956.",
+			"lede": "Albert Hart opened The Golden Haddock in 1956 with a coal-fired range on Pier Road.",
+			"img": "chippy-bg.jpg",
+			"story": "His granddaughter Claire runs it now. The fish still comes off the Whitby boats, and the batter recipe is still on a card behind the till.",
+			"story2": "Simple food done properly. That’s what a chippy is for.",
+			"values": [
+				[
+					"Line-caught fish",
+					"Bought from the Whitby fish market."
+				],
+				[
+					"Beef dripping",
+					"The way it’s always been done."
+				],
+				[
+					"Order direct",
+					"Skip the queue, no app fees."
+				]
+			],
+			"quote": "Fresh fish, hot fat, and don’t rush the chips.",
+			"quoteBy": "Claire, owner"
+		},
+		"promo": {
+			"on": true,
+			"text": "Friday fish supper for two, £20",
+			"code": "FRYDAY",
+			"link": "#/menu",
+			"cta": "Order now"
+		},
+		"faq": [
+			[
+				"Do you fry in beef dripping?",
+				"Yes, which means our chips and fish are not vegetarian. We fry vegetarian items in a separate range of vegetable oil."
+			],
+			[
+				"Is the fish sustainable?",
+				"Yes. Our haddock and cod are MSC-certified and bought from the local fish market."
+			]
+		],
+		"contact": {
+			"title": "Say hello.",
+			"lede": "Questions about allergens, a big order or just want to say thanks? We read everything."
+		},
+		"posts": []
+	},
+	"menu": {
+		"categories": [
+			[
+				"fish",
+				"Fish suppers",
+				"North Sea haddock and cod, fried in beef dripping."
+			],
+			[
+				"chippy",
+				"Chippy classics"
+			],
+			[
+				"sides",
+				"Sides and sauces"
+			],
+			[
+				"drinks",
+				"Drinks"
+			]
+		],
+		"popular": [
+			"haddock",
+			"sausage",
+			"peas",
+			"scampi"
+		],
+		"items": [
+			{
+				"id": "haddock",
+				"name": "Haddock and Chips",
+				"cat": "fish",
+				"price": 1195,
+				"desc": "Line-caught North Sea haddock in crisp batter, hand-cut chips, beef dripping.",
+				"allergens": [
+					"Gluten",
+					"Fish"
+				],
+				"img": "chippy-a",
+				"tag": "House favourite",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "sausage",
+				"name": "Battered Sausage and Chips",
+				"cat": "chippy",
+				"price": 650,
+				"desc": "A proper butcher’s sausage, battered and fried. Curry sauce on the side.",
+				"allergens": [
+					"Gluten"
+				],
+				"img": "chippy-b",
+				"extras": []
+			},
+			{
+				"id": "peas",
+				"name": "Mushy Peas",
+				"cat": "sides",
+				"price": 250,
+				"desc": "Soaked overnight, cooked slow, with a knob of butter.",
+				"allergens": [
+					"Milk"
+				],
+				"img": "chippy-c",
+				"tag": "Vegetarian",
+				"extras": []
+			},
+			{
+				"id": "scampi",
+				"name": "Whitby Scampi",
+				"cat": "fish",
+				"price": 995,
+				"desc": "Wholetail scampi landed in Whitby, with tartare sauce.",
+				"allergens": [
+					"Gluten",
+					"Crustaceans"
+				],
+				"img": "chippy-d",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "cod",
+				"name": "Cod and Chips",
+				"cat": "fish",
+				"price": 1195,
+				"desc": "Flaky North Sea cod, same crisp batter.",
+				"allergens": [
+					"Gluten",
+					"Fish"
+				],
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "curry",
+				"name": "Chip-shop Curry Sauce",
+				"cat": "sides",
+				"price": 175,
+				"desc": "The one you remember.",
+				"allergens": [
+					"Gluten"
+				],
+				"tag": "Vegan",
+				"extras": []
+			},
+			{
+				"id": "tea",
+				"name": "Mug of Tea",
+				"cat": "drinks",
+				"price": 150,
+				"desc": "Yorkshire, obviously.",
+				"allergens": [
+					"Milk"
+				],
+				"extras": []
+			}
+		],
+		"fee": 200,
+		"min": 1000,
+		"pickup": [
+			10,
+			15
+		],
+		"delivery": [
+			25,
+			35
+		],
+		"prefix": "GH",
+		"stamp": "fish supper"
+	},
+	"vars": {
+		"--accent": "#0f4c75",
+		"--on-accent": "#ffffff",
+		"--accent-ink": "#ffffff",
+		"--accent-text": "#0f4c75",
+		"--pop": "#ffc93c",
+		"--on-pop": "#1d1d1f",
+		"--pop-ink": "#ad8929",
+		"--surface": "#fbf6ee",
+		"--surface-2": "#f3e9d8",
+		"--text": "#2b2118",
+		"--text-2": "#6b5a4a",
+		"--s-line": "rgba(43,33,24,.12)",
+		"--hero-bg": "#0f4c75",
+		"--on-hero": "#ffffff",
+		"--hero-pop": "#ffc93c",
+		"--hero-pop-text": "#ffc93c",
+		"--display": "'Lilita One', 'Arial Black', sans-serif",
+		"--display-case": "none",
+		"--display-track": "0",
+		"--display-weight": "400",
+		"--cw": "0.52",
+		"--display-lh": "0.95",
+		"--motif-size": "200px",
+		"--strip-size": "32px 24px",
+		"--strip-h": "24px"
+	}
+}

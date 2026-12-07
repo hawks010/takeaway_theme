@@ -1,0 +1,402 @@
+{
+	"key": "greek",
+	"label": "Greek grill",
+	"skin": "greek",
+	"brand": {
+		"name": "Kyma Grill",
+		"logo": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2218%22%20fill%3D%22%23f4c542%22%2F%3E%3Cg%20transform%3D%22translate(10%2010)%20scale(.9)%22%20fill%3D%22none%22%20stroke%3D%22%231d1d1f%22%20stroke-width%3D%223.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6%2042C16%2032%2028%2020%2042%206%22%2F%3E%3Cpath%20d%3D%22M15%2033c-7-1-10-6-10-11%206%200%2010%205%2010%2011Z%22%2F%3E%3Cpath%20d%3D%22M24%2024c-1-7%202-12%208-13%201%206-3%2011-8%2013Z%22%2F%3E%3Cpath%20d%3D%22M27%2021c6%203%208%208%206%2013-6-2-8-7-6-13Z%22%2F%3E%3Cpath%20d%3D%22M34%2014c1-6%205-9%2010-9%200%206-5%209-10%209Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E",
+		"brand": "#1d4e9e",
+		"pop": "#f4c542",
+		"mood": "cream",
+		"font": "dmserif"
+	},
+	"heroStyle": "photo",
+	"glyphs": [
+		"olive",
+		"key"
+	],
+	"sketch": true,
+	"skinVars": {
+		"--motif": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22200%22%20viewBox%3D%220%200%20200%20200%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20transform%3D%22translate(22%2022)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M6%2042C16%2032%2028%2020%2042%206%22%2F%3E%3Cpath%20d%3D%22M15%2033c-7-1-10-6-10-11%206%200%2010%205%2010%2011Z%22%2F%3E%3Cpath%20d%3D%22M24%2024c-1-7%202-12%208-13%201%206-3%2011-8%2013Z%22%2F%3E%3Cpath%20d%3D%22M27%2021c6%203%208%208%206%2013-6-2-8-7-6-13Z%22%2F%3E%3Cpath%20d%3D%22M34%2014c1-6%205-9%2010-9%200%206-5%209-10%209Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(118%20112)%20rotate(14%2028%2028)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M4%2040V8h34v26H16V18h14v8h-6%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M96%2026v14M89%2033h14M38%20154v12M32%20160h12%22%2F%3E%3Cg%20fill%3D%22black%22%20stroke%3D%22none%22%3E%3Ccircle%20cx%3D%22176%22%20cy%3D%2240%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%22104%22%20cy%3D%22186%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%22104%22%20r%3D%222.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\")",
+		"--motif-size": "200px",
+		"--strip": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2240%22%20height%3D%2226%22%20viewBox%3D%220%200%2040%2026%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M0%2020h6V6h18v10h-8v-4M24%2020h16%22%2F%3E%3C%2Fsvg%3E\")",
+		"--strip-size": "40px 26px",
+		"--strip-h": "26px"
+	},
+	"flags": {
+		"sparks": false,
+		"playful": false,
+		"heroInk": "light"
+	},
+	"site": {
+		"biz": {
+			"street": "48 Queens Road",
+			"town": "Leicester",
+			"postcode": "LE2 1TU",
+			"phone": "0116 000 0000",
+			"email": "hello@kymagrill.example",
+			"map": {
+				"lat": 52.6219,
+				"lng": -1.1159
+			},
+			"hours": [
+				[
+					"Monday",
+					"",
+					""
+				],
+				[
+					"Tuesday",
+					"16:30",
+					"22:00"
+				],
+				[
+					"Wednesday",
+					"16:30",
+					"22:00"
+				],
+				[
+					"Thursday",
+					"16:30",
+					"22:30"
+				],
+				[
+					"Friday",
+					"16:00",
+					"23:00"
+				],
+				[
+					"Saturday",
+					"12:00",
+					"23:00"
+				],
+				[
+					"Sunday",
+					"12:00",
+					"21:30"
+				]
+			],
+			"zones": "LE2, LE1, LE3",
+			"social": {
+				"instagram": "https://www.instagram.com/",
+				"tiktok": "https://www.tiktok.com/",
+				"facebook": "https://www.facebook.com/"
+			},
+			"tripadvisor": "https://www.tripadvisor.co.uk/",
+			"apps": {
+				"ios": "https://apps.apple.com/",
+				"android": "https://play.google.com/"
+			},
+			"partners": {
+				"deliveroo": "https://deliveroo.co.uk/",
+				"justeat": "",
+				"ubereats": "https://www.ubereats.com/"
+			},
+			"google": {
+				"rating": "4.8",
+				"count": "1,104"
+			},
+			"ta": {
+				"rating": "4.5",
+				"count": "388"
+			},
+			"hygiene": "5",
+			"cuisine": [
+				"Greek",
+				"Mediterranean",
+				"Grill"
+			],
+			"price": "££",
+			"since": "2004",
+			"diet": [
+				"Vegetarian dishes"
+			],
+			"blog": false
+		},
+		"home": {
+			"word": "Souvlaki",
+			"title": "Charcoal, lemon and oregano since 2004.",
+			"lede": "Gyros wrapped hot off the grill, lamb that falls off the bone and halloumi with honey. A little taste of the islands on Queens Road.",
+			"hero": "greek-a-cut.webp",
+			"rotator": [
+				{
+					"id": "gyros",
+					"word": "Souvlaki"
+				},
+				{
+					"id": "kleftiko",
+					"word": "Kleftiko"
+				},
+				{
+					"id": "halloumi",
+					"word": "Halloumi"
+				},
+				{
+					"id": "loukoumades",
+					"word": "Loukoumades"
+				}
+			],
+			"sticker": "Best seller · £9.95",
+			"heroStyle": "photo",
+			"heroBg": "greek-bg.jpg",
+			"marquee": "Charcoal-grilled to order ✦ Bread baked every morning ✦ Family recipes from Chania ✦ Order direct, no app fees",
+			"tasterTitle": "Tonight’s favourites",
+			"tasterLede": "The ones people order again and again.",
+			"reelsTitle": "What people are saying",
+			"reelsLede": "Real reviews from real regulars.",
+			"reels": [],
+			"reviews": [
+				{
+					"name": "Eleni S.",
+					"src": "Google",
+					"text": "The gyros is exactly like the ones on Crete. I’ve stopped looking anywhere else."
+				},
+				{
+					"name": "Marcus T.",
+					"src": "Tripadvisor",
+					"text": "Kleftiko falls apart with a fork. Huge portion, fair price."
+				},
+				{
+					"name": "Aisha B.",
+					"src": "Google",
+					"text": "Halloumi fries with honey are dangerous. Delivery was quick and hot."
+				}
+			],
+			"aboutTitle": "A taste of Chania, charcoal and all.",
+			"aboutText": "Yiannis and Maria opened Kyma in 2004 with his mother’s recipes and a charcoal grill shipped from Crete. Their son Nikos runs the pass now.",
+			"aboutImg": "greek-bg.jpg",
+			"aboutImg2": "",
+			"locTitle": "Come and see us."
+		},
+		"about": {
+			"title": "Grilled over real charcoal, every time.",
+			"lede": "Kyma means “wave”. Yiannis named it after the sea outside his mum’s kitchen in Chania.",
+			"img": "greek-bg.jpg",
+			"story": "We still marinate overnight, bake our pita every morning and make tzatziki by the bucket. Nothing comes out of a packet.",
+			"story2": "If you can taste the lemon, the salt and the smoke, we’ve done our job.",
+			"values": [
+				[
+					"Real charcoal",
+					"Lumpwood charcoal, never gas. You can taste it."
+				],
+				[
+					"Baked every morning",
+					"Pita made on site before we open."
+				],
+				[
+					"Order direct",
+					"Same food, no app fees for you."
+				]
+			],
+			"quote": "If my mother wouldn’t serve it, neither will we.",
+			"quoteBy": "Yiannis, founder"
+		},
+		"promo": {
+			"on": true,
+			"text": "Free loukoumades with every order over £30",
+			"code": "HONEY30",
+			"link": "#/menu",
+			"cta": "Order now"
+		},
+		"faq": [
+			[
+				"Is your meat halal?",
+				"Our chicken is halal. Our lamb and pork are not, and every dish says which meat it uses."
+			],
+			[
+				"Do you have vegetarian options?",
+				"Yes. Halloumi fries, horiatiki salad, pita and tzatziki and our loukoumades are all vegetarian."
+			]
+		],
+		"contact": {
+			"title": "Say hello.",
+			"lede": "Questions about allergens, a big order or just want to say thanks? We read everything."
+		},
+		"posts": []
+	},
+	"menu": {
+		"categories": [
+			[
+				"grill",
+				"From the grill",
+				"Charcoal-grilled to order, wrapped or on a plate."
+			],
+			[
+				"ovens",
+				"Slow-cooked"
+			],
+			[
+				"meze",
+				"Meze and sides"
+			],
+			[
+				"sweet",
+				"Sweets and drinks"
+			]
+		],
+		"popular": [
+			"gyros",
+			"kleftiko",
+			"halloumi",
+			"loukoumades"
+		],
+		"items": [
+			{
+				"id": "gyros",
+				"name": "Chicken Souvlaki Gyros",
+				"cat": "grill",
+				"price": 995,
+				"desc": "Charcoal chicken, chips, tomato, onion and thick tzatziki in warm pita.",
+				"allergens": [
+					"Gluten",
+					"Milk"
+				],
+				"img": "greek-a",
+				"tag": "Best seller",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "kleftiko",
+				"name": "Lamb Kleftiko",
+				"cat": "ovens",
+				"price": 1650,
+				"desc": "Lamb shank slow-baked for five hours with lemon potatoes and oregano.",
+				"allergens": [],
+				"img": "greek-b",
+				"tag": "Slow-cooked",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "halloumi",
+				"name": "Halloumi Fries",
+				"cat": "meze",
+				"price": 650,
+				"desc": "Golden halloumi with honey, pomegranate and mint yoghurt.",
+				"allergens": [
+					"Milk"
+				],
+				"img": "greek-c",
+				"tag": "Vegetarian",
+				"extras": []
+			},
+			{
+				"id": "loukoumades",
+				"name": "Loukoumades",
+				"cat": "sweet",
+				"price": 550,
+				"desc": "Hot honey doughnuts with cinnamon and walnuts.",
+				"allergens": [
+					"Gluten",
+					"Nuts",
+					"Egg"
+				],
+				"img": "greek-d",
+				"extras": []
+			},
+			{
+				"id": "salad",
+				"name": "Horiatiki Salad",
+				"cat": "meze",
+				"price": 750,
+				"desc": "Tomato, cucumber, olives and a whole slab of feta.",
+				"allergens": [
+					"Milk"
+				],
+				"tag": "Vegetarian",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "pita",
+				"name": "Warm Pita and Tzatziki",
+				"cat": "meze",
+				"price": 395,
+				"desc": "Two charred pitas and a pot of our tzatziki.",
+				"allergens": [
+					"Gluten",
+					"Milk"
+				],
+				"extras": []
+			},
+			{
+				"id": "frappe",
+				"name": "Greek Frappé",
+				"cat": "sweet",
+				"price": 325,
+				"desc": "Iced, whipped and properly strong.",
+				"allergens": [
+					"Milk"
+				],
+				"extras": []
+			}
+		],
+		"fee": 250,
+		"min": 1200,
+		"pickup": [
+			15,
+			20
+		],
+		"delivery": [
+			30,
+			40
+		],
+		"prefix": "KG",
+		"stamp": "gyros"
+	},
+	"vars": {
+		"--accent": "#1d4e9e",
+		"--on-accent": "#ffffff",
+		"--accent-ink": "#ffffff",
+		"--accent-text": "#1d4e9e",
+		"--pop": "#f4c542",
+		"--on-pop": "#1d1d1f",
+		"--pop-ink": "#a6862d",
+		"--surface": "#fbf6ee",
+		"--surface-2": "#f3e9d8",
+		"--text": "#2b2118",
+		"--text-2": "#6b5a4a",
+		"--s-line": "rgba(43,33,24,.12)",
+		"--hero-bg": "#1d4e9e",
+		"--on-hero": "#ffffff",
+		"--hero-pop": "#f4c542",
+		"--hero-pop-text": "#f4c542",
+		"--display": "'DM Serif Display', Georgia, serif",
+		"--display-case": "none",
+		"--display-track": "-0.01em",
+		"--display-weight": "400",
+		"--cw": "0.5",
+		"--display-lh": "0.95",
+		"--motif-size": "200px",
+		"--strip-size": "40px 26px",
+		"--strip-h": "26px"
+	}
+}

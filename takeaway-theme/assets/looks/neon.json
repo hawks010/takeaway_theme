@@ -1,0 +1,475 @@
+{
+	"key": "neon",
+	"label": "VOLT · Premium bento",
+	"skin": "neon",
+	"brand": {
+		"name": "VOLT",
+		"logo": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2218%22%20fill%3D%22%23c6ff3d%22%2F%3E%3Cg%20transform%3D%22translate(10%2010)%20scale(.9)%22%20fill%3D%22none%22%20stroke%3D%22%231d1d1f%22%20stroke-width%3D%223.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M27%204%2010%2028h13l-4%2016%2019-26H25Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E",
+		"brand": "#ff4f9a",
+		"pop": "#c6ff3d",
+		"mood": "pop",
+		"font": "lilita"
+	},
+	"heroStyle": "bento",
+	"glyphs": [
+		"bolt",
+		"star"
+	],
+	"sketch": false,
+	"skinVars": {
+		"--motif": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22200%22%20viewBox%3D%220%200%20200%20200%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20transform%3D%22translate(22%2022)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M27%204%2010%2028h13l-4%2016%2019-26H25Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(118%20112)%20rotate(14%2028%2028)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M24%204l5%2013h14l-11%209%204%2014-12-8-12%208%204-14L5%2017h14Z%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M96%2026v14M89%2033h14M38%20154v12M32%20160h12%22%2F%3E%3Cg%20fill%3D%22black%22%20stroke%3D%22none%22%3E%3Ccircle%20cx%3D%22176%22%20cy%3D%2240%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%22104%22%20cy%3D%22186%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%22104%22%20r%3D%222.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\")",
+		"--motif-size": "200px",
+		"--strip": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2240%22%20height%3D%2220%22%20viewBox%3D%220%200%2040%2020%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%203l7%207-7%207-7-7Z%22%20fill%3D%22black%22%20stroke%3D%22none%22%2F%3E%3Cpath%20d%3D%22M0%201h40M0%2019h40%22%20stroke-width%3D%222%22%2F%3E%3C%2Fsvg%3E\")",
+		"--strip-size": "40px 20px",
+		"--strip-h": "20px"
+	},
+	"flags": {
+		"sparks": true,
+		"playful": false,
+		"heroInk": "dark"
+	},
+	"site": {
+		"biz": {
+			"street": "88 Leith Walk",
+			"town": "Edinburgh",
+			"postcode": "EH6 5HB",
+			"phone": "0131 000 0000",
+			"email": "hello@volt.example",
+			"map": {
+				"lat": 55.9662,
+				"lng": -3.1764
+			},
+			"hours": [
+				[
+					"Monday",
+					"",
+					""
+				],
+				[
+					"Tuesday",
+					"16:30",
+					"22:00"
+				],
+				[
+					"Wednesday",
+					"16:30",
+					"22:00"
+				],
+				[
+					"Thursday",
+					"16:30",
+					"22:30"
+				],
+				[
+					"Friday",
+					"16:00",
+					"23:00"
+				],
+				[
+					"Saturday",
+					"12:00",
+					"23:00"
+				],
+				[
+					"Sunday",
+					"12:00",
+					"21:30"
+				]
+			],
+			"zones": "EH6, EH7, EH1",
+			"social": {
+				"instagram": "https://www.instagram.com/",
+				"tiktok": "https://www.tiktok.com/",
+				"facebook": "https://www.facebook.com/"
+			},
+			"tripadvisor": "https://www.tripadvisor.co.uk/",
+			"apps": {
+				"ios": "https://apps.apple.com/",
+				"android": "https://play.google.com/"
+			},
+			"partners": {
+				"deliveroo": "",
+				"justeat": "",
+				"ubereats": ""
+			},
+			"google": {
+				"rating": "4.9",
+				"count": "1,862"
+			},
+			"ta": {
+				"rating": "5.0",
+				"count": "214"
+			},
+			"hygiene": "5",
+			"cuisine": [
+				"Korean",
+				"Fried chicken",
+				"Bao"
+			],
+			"price": "££",
+			"since": "2022",
+			"diet": [
+				"Halal chicken",
+				"Vegan options"
+			],
+			"blog": false
+		},
+		"home": {
+			"word": "Wings",
+			"title": "Glazed. Loud. Late.",
+			"lede": "Korean fried chicken, bao and stone bowls from an open kitchen on Leith Walk. Double fried, glazed to order, at your door in thirty.",
+			"hero": "neon-a-cut.webp",
+			"rotator": [
+				{
+					"id": "wings",
+					"word": "Wings"
+				},
+				{
+					"id": "bao",
+					"word": "Bao"
+				},
+				{
+					"id": "bibim",
+					"word": "Bibimbap"
+				},
+				{
+					"id": "kfries",
+					"word": "Fries"
+				}
+			],
+			"sticker": "Best seller · £12.50",
+			"heroStyle": "bento",
+			"heroBg": "neon-bg.jpg",
+			"marquee": "Double fried ✦ Glazed to order ✦ Halal chicken ✦ Order direct, no app fees ✦ VOLT Club: 8 stamps, next box free",
+			"tasterTitle": "Tonight’s favourites",
+			"tasterLede": "The ones people order again and again.",
+			"reelsTitle": "What people are saying",
+			"reelsLede": "Real reviews from real regulars.",
+			"reels": [],
+			"reviews": [
+				{
+					"name": "Ailsa M.",
+					"src": "Google",
+					"text": "Best wings in Edinburgh, not close. The glaze is unreal and it arrived crunchy."
+				},
+				{
+					"name": "Jamie T.",
+					"src": "Google",
+					"text": "The whole ordering thing feels like an app from the future. Food matches."
+				},
+				{
+					"name": "Priya S.",
+					"src": "Tripadvisor",
+					"text": "Bao were pillowy perfection. The weekly drops keep us coming back."
+				}
+			],
+			"aboutTitle": "Built for the glaze.",
+			"aboutText": "Min-ji and Callum opened VOLT in 2022 after two years of pop-ups. Everything is double fried and glazed the moment you order, never before.",
+			"aboutImg": "neon-bg.jpg",
+			"aboutImg2": "",
+			"locTitle": "Come and see us."
+		},
+		"about": {
+			"title": "Built for the glaze.",
+			"lede": "VOLT started as a pop-up stall at Leith Market in 2020, frying wings in a borrowed tent.",
+			"img": "neon-bg.jpg",
+			"story": "Two years later Min-ji and Callum opened the open kitchen on Leith Walk. The fryers, the neon and the queue followed.",
+			"story2": "Fried chicken should crackle when you bite it, even after the trip home.",
+			"values": [
+				[
+					"Double fried",
+					"Every piece, every time"
+				],
+				[
+					"Glazed to order",
+					"Never sitting in sauce"
+				],
+				[
+					"Halal chicken",
+					"From a Scottish farm"
+				]
+			],
+			"quote": "Fry it twice, glaze it once, and never let it sit.",
+			"quoteBy": "Min-ji, co-founder"
+		},
+		"promo": {
+			"on": true,
+			"text": "Drop 07: Honey butter wings, this week only",
+			"code": "VOLT07",
+			"link": "#/menu",
+			"cta": "Order now"
+		},
+		"faq": [
+			[
+				"Is your chicken halal?",
+				"Yes. All our chicken is halal and comes from a farm in the Borders."
+			],
+			[
+				"Will it stay crispy for delivery?",
+				"Yes. We double fry and pack in vented boxes, and we only deliver within about 15 minutes."
+			],
+			[
+				"What is a drop?",
+				"A new limited dish every week. Members of VOLT Club hear about it first."
+			]
+		],
+		"contact": {
+			"title": "Say hello.",
+			"lede": "Questions about allergens, a big order or just want to say thanks? We read everything."
+		},
+		"posts": []
+	},
+	"menu": {
+		"categories": [
+			[
+				"chicken",
+				"Korean fried chicken",
+				"Double fried, glazed to order."
+			],
+			[
+				"bao",
+				"Bao",
+				"Pillowy, steamed in house."
+			],
+			[
+				"bowls",
+				"Bowls"
+			],
+			[
+				"sides",
+				"Sides"
+			],
+			[
+				"drinks",
+				"Drinks and sweet"
+			]
+		],
+		"popular": [
+			"wings",
+			"bao",
+			"bibim",
+			"kfries"
+		],
+		"items": [
+			{
+				"id": "wings",
+				"name": "Gochujang Glazed Wings",
+				"cat": "chicken",
+				"price": 1250,
+				"desc": "Double-fried wings in a sticky gochujang glaze with sesame and spring onion.",
+				"allergens": [
+					"Gluten",
+					"Soya",
+					"Sesame"
+				],
+				"img": "neon-a",
+				"tag": "Best seller",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "bao",
+				"name": "Pork Belly Bao Trio",
+				"cat": "bao",
+				"price": 1150,
+				"desc": "Three steamed bao with crispy glazed pork belly, pickles, peanuts and spicy mayo.",
+				"allergens": [
+					"Gluten",
+					"Soya",
+					"Peanuts",
+					"Egg"
+				],
+				"img": "neon-b",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "bibim",
+				"name": "Stone Bowl Bibimbap",
+				"cat": "bowls",
+				"price": 1350,
+				"desc": "Sizzling rice, bulgogi beef, five vegetables, kimchi and a runny egg.",
+				"allergens": [
+					"Soya",
+					"Egg",
+					"Sesame"
+				],
+				"img": "neon-c",
+				"tag": "Spicy",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "kfries",
+				"name": "Kimchi Loaded Fries",
+				"cat": "sides",
+				"price": 850,
+				"desc": "Fries under melted cheese, bulgogi, chopped kimchi and sriracha mayo.",
+				"allergens": [
+					"Milk",
+					"Egg",
+					"Soya"
+				],
+				"img": "neon-d",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "tofubao",
+				"name": "Sticky Tofu Bao",
+				"cat": "bao",
+				"price": 1050,
+				"desc": "Crisp tofu in sweet soy glaze with pickled carrot and coriander.",
+				"allergens": [
+					"Gluten",
+					"Soya"
+				],
+				"tag": "Vegan",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "soy",
+				"name": "Soy Garlic Thighs",
+				"cat": "chicken",
+				"price": 1195,
+				"desc": "Boneless thighs, soy garlic glaze, pickled radish on the side.",
+				"allergens": [
+					"Gluten",
+					"Soya"
+				],
+				"tag": "Halal",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "corn",
+				"name": "Corn Cheese",
+				"cat": "sides",
+				"price": 550,
+				"desc": "Sweetcorn baked under bubbling mozzarella.",
+				"allergens": [
+					"Milk"
+				],
+				"tag": "Vegetarian",
+				"extras": []
+			},
+			{
+				"id": "yuzu",
+				"name": "Yuzu Soda",
+				"cat": "drinks",
+				"price": 350,
+				"desc": "Sparkling yuzu and lime, made in house.",
+				"allergens": [],
+				"tag": "Vegan",
+				"extras": []
+			},
+			{
+				"id": "mochi",
+				"name": "Mochi Ice Cream",
+				"cat": "drinks",
+				"price": 450,
+				"desc": "Three mochi: black sesame, mango and matcha.",
+				"allergens": [
+					"Milk",
+					"Sesame"
+				],
+				"tag": "Vegetarian",
+				"extras": []
+			}
+		],
+		"fee": 299,
+		"min": 1500,
+		"pickup": [
+			12,
+			15
+		],
+		"delivery": [
+			25,
+			35
+		],
+		"prefix": "VT",
+		"stamp": "wings box"
+	},
+	"vars": {
+		"--accent": "#ff4f9a",
+		"--on-accent": "#1d1d1f",
+		"--accent-ink": "#1d1d1f",
+		"--accent-text": "#a33363",
+		"--pop": "#c6ff3d",
+		"--on-pop": "#1d1d1f",
+		"--pop-ink": "#6f8f22",
+		"--surface": "#f3eee4",
+		"--surface-2": "#ffffff",
+		"--text": "#141414",
+		"--text-2": "#4a4a4a",
+		"--s-line": "rgba(20,20,20,.12)",
+		"--hero-bg": "#ff4f9a",
+		"--on-hero": "#1d1d1f",
+		"--hero-pop": "#faffef",
+		"--hero-pop-text": "#ffffff",
+		"--display": "'Lilita One', 'Arial Black', sans-serif",
+		"--display-case": "none",
+		"--display-track": "0",
+		"--display-weight": "400",
+		"--cw": "0.52",
+		"--display-lh": "0.95",
+		"--motif-size": "200px",
+		"--strip-size": "40px 20px",
+		"--strip-h": "20px"
+	}
+}
