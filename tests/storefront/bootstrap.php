@@ -8,7 +8,7 @@ define('TT_LOOKS_URL', 'https://fixture.invalid/wp-content/themes/takeaway-theme
 $GLOBALS['filters'] = [];
 function tt_test_reset(): void {
 	reset_fixture();
-	$GLOBALS['options']['ttos_site_content'] = []; // storefront tests start from Takeaway OS defaults
+	$GLOBALS['options']['ttos_site_content'] = ['opening_times' => ['override' => 'force_open']]; // Takeaway OS defaults, shop open unless a test says otherwise
 	$GLOBALS['filters'] = [];
 	$_GET = [];
 	$GLOBALS['wp_is'] = [];
@@ -25,7 +25,7 @@ if (!function_exists('wp_json_encode')) { function wp_json_encode($v, $f = 0) { 
 if (!function_exists('wp_get_attachment_image_url')) { function wp_get_attachment_image_url($id, $size = 'full') { return $id ? 'https://fixture.invalid/uploads/' . $id . '.jpg' : false; } }
 if (!function_exists('wp_parse_url')) { function wp_parse_url($u, $c = -1) { return parse_url($u, $c); } }
 function tt_require(string $file): void { if (file_exists(TT_STOREFRONT_DIR . $file)) require_once TT_STOREFRONT_DIR . $file; }
-foreach (['class-brand-roles.php', 'class-looks.php', 'class-schema.php', 'class-store.php', 'class-menu-source.php', 'class-renderer.php', 'class-routes.php'] as $f) tt_require($f);
+foreach (['class-brand-roles.php', 'class-looks.php', 'class-schema.php', 'class-store.php', 'class-menu-source.php', 'class-renderer.php', 'class-routes.php', 'class-cart.php'] as $f) tt_require($f);
 
 // WooCommerce doubles for the menu source (Task 4).
 $GLOBALS['terms'] = [];
@@ -50,3 +50,10 @@ if (!function_exists('wp_head')) { function wp_head() {} }
 if (!function_exists('wp_body_open')) { function wp_body_open() {} }
 if (!function_exists('wp_footer')) { function wp_footer() {} }
 if (!function_exists('status_header')) { function status_header($c) { $GLOBALS['status'] = $c; } }
+if (!function_exists('wp_create_nonce')) { function wp_create_nonce($a = -1) { return 'nonce-' . $a; } }
+if (!function_exists('rest_url')) { function rest_url($p = '') { return 'https://fixture.invalid/wp-json/' . ltrim($p, '/'); } }
+if (!function_exists('wc_get_cart_url')) { function wc_get_cart_url() { return 'https://fixture.invalid/cart/'; } }
+if (!function_exists('wc_get_checkout_url')) { function wc_get_checkout_url() { return 'https://fixture.invalid/checkout/'; } }
+if (!function_exists('is_cart')) { function is_cart() { return ($GLOBALS['wp_is']['woo'] ?? '') === 'cart'; } }
+if (!function_exists('is_checkout')) { function is_checkout() { return ($GLOBALS['wp_is']['woo'] ?? '') === 'checkout'; } }
+if (!function_exists('is_account_page')) { function is_account_page() { return ($GLOBALS['wp_is']['woo'] ?? '') === 'account'; } }

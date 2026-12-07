@@ -25,9 +25,10 @@ $heart = static function (array $it) use ($h): string {
 };
 $row = static function (array $it) use ($h, $allergens_on): string {
 	$sold = !empty($it['sold']);
+	$can = $h->can_add();
 	$tag = $sold ? '<span class="tag">' . $h->U('soldOutToday') . '</span>' : ($it['badge'] !== '' ? '<span class="tag tag--accent">' . $h->e($it['badge']) . '</span>' : '');
 	$alg = $allergens_on && $it['allergens'] ? '<span class="tag tag--warn">' . $h->e($h->ux('containsList', array('list' => strtolower(implode(', ', (array) $it['allergens']))))) . '</span>' : '';
-	$add = $sold ? '' : '<span class="item__add' . ($it['img'] ? '' : ' item__add--bare') . '" aria-hidden="true">' . $h->icon('plus') . '</span>';
+	$add = $sold || !$can ? '' : '<span class="item__add' . ($it['img'] ? '' : ' item__add--bare') . '" aria-hidden="true">' . $h->icon('plus') . '</span>';
 	return '<button type="button" class="item' . ($sold ? ' is-sold' : '') . '" data-action="item" data-id="' . $h->a($it['id']) . '" data-pid="' . (int) $it['pid'] . '"' . ($sold ? ' aria-disabled="true"' : '') . '>'
 		. '<span><span class="item__name">' . $h->e($it['name']) . '</span><span class="item__desc">' . $h->e($it['desc']) . '</span>'
 		. '<span class="item__foot"><span class="item__price">' . $h->money((int) $it['price']) . '</span>' . $tag . $alg . '</span></span>'
@@ -98,8 +99,8 @@ $note = $h->section('show.menu.allergens', static function () use ($h) {
 });
 
 /* Order panel: empty until the basket loads. */
-$pick = $h->items((array) $h->get('home.popular'))[0] ?? null;
-$side = '<div class="sbag__head"><h2>' . $h->U('yourOrder') . '</h2><span data-bag-count>' . $h->e($h->ux('itemsCount', array('n' => 0))) . '</span></div>'
+$pick = $h->can_add() ? ($h->items((array) $h->get('home.popular'))[0] ?? null) : null;
+$side = '<div class="sbag__head"><h2>' . $h->U('yourOrder') . '</h2><span data-bag-label>' . $h->e($h->ux('itemsCount', array('n' => 0))) . '</span></div>'
 	. '<button type="button" class="sbag__svc" data-action="open-time">' . $h->icon('bike') . '<span><b>' . $h->U('delivery') . '</b>' . $h->U('asap') . '</span><span class="link">' . $h->U('change') . '</span></button>'
 	. '<div class="sbag__empty"><span class="sbag__ic">' . $h->icon('bag') . '</span><p><b>' . $h->U('bagEmpty') . '</b>' . $h->U('bagEmptyText') . '</p>'
 	. ($pick ? '<button type="button" class="mini" data-action="quick" data-id="' . $h->a($pick['id']) . '" data-pid="' . (int) $pick['pid'] . '"><span class="mini__name">' . $h->e($h->ux('tryDish', array('name' => $pick['name']))) . '</span><span class="mini__row"><span class="num">' . $h->money((int) $pick['price']) . '</span>' . $h->icon('plus') . '</span></button>' : '')

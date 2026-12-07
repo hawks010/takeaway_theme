@@ -36,6 +36,9 @@ final class TT_Routes {
 		if (get_query_var('tt_view') === 'journal') {
 			return 'journal';
 		}
+		if ((function_exists('is_cart') && is_cart()) || (function_exists('is_checkout') && is_checkout()) || (function_exists('is_account_page') && is_account_page())) {
+			return 'woo';
+		}
 		if (is_front_page()) {
 			return 'home';
 		}
@@ -62,6 +65,10 @@ final class TT_Routes {
 		$args = array();
 		if ($view === 'journal') {
 			$args['slug'] = sanitize_title((string) get_query_var('tt_post'));
+		}
+		if ($view === 'woo') {
+			// The page's own content (WooCommerce blocks or shortcodes), rendered before wp_head so its assets enqueue.
+			$args['content'] = (string) apply_filters('the_content', (string) get_post_field('post_content', (int) get_queried_object_id()));
 		}
 		$html = TT_Renderer::page($view, $args);
 		if ($html === '') {

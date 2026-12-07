@@ -23,7 +23,7 @@ $promo = '';
 if (!empty($pr['on']) && !empty($pr['text']) && $view !== 'checkout' && $h->on('show.site.promo')) {
 	$promo = '<aside class="promo" id="promo" aria-label="' . $h->a($h->ux('promoLabel')) . '"><div class="promo__in"><span class="promo__spark" aria-hidden="true">✦</span><p class="promo__text">' . $h->T('promo.text')
 		. (!empty($pr['code']) ? ' <button type="button" class="promo__code" data-action="promo-copy" aria-label="' . $h->a($h->ux('copyCode', array('code' => $pr['code']))) . '">' . $h->e($pr['code']) . $h->icon('link') . '</button>' : '') . '</p>'
-		. (!empty($pr['link']) && $view !== 'menu' ? '<a class="promo__go" href="' . esc_url($pr['link'][0] === '#' ? $h->url(ltrim((string) $pr['link'], '#/')) : (string) $pr['link']) . '">' . ($h->str('promo.cta') !== '' ? $h->T('promo.cta') : $h->U('orderNow')) . ' ' . $h->arrow() . '</a>' : '')
+		. (!empty($pr['link']) && $view !== 'menu' ? '<a class="promo__go" href="' . esc_url($pr['link'][0] === '#' ? $h->url(ltrim((string) $pr['link'], '#/')) : (string) $pr['link']) . '">' . ($h->str('promo.cta') !== '' ? $h->T('promo.cta') : $h->U($h->cta_key())) . ' ' . $h->arrow() . '</a>' : '')
 		. '<button type="button" class="promo__x" data-action="promo-close" aria-label="' . $h->a($h->ux('hideOffer')) . '">' . $h->icon('close') . '</button></div></aside>';
 }
 
@@ -66,7 +66,7 @@ foreach (TT_Renderer::SOCIAL as $k => $l) {
 }
 $z = $h->zones();
 $panel = '<div class="navp" id="navPanel" role="dialog" aria-modal="true" aria-label="' . $h->a($h->ux('siteMenu')) . '" hidden><div class="navp__in">'
-	. '<div class="navp__quick" style="--i:0"><a class="navp__qa navp__qa--primary" href="' . esc_url($h->url('menu')) . '">' . $h->icon('bag') . '<span>' . $h->U('orderNow') . '</span></a>'
+	. '<div class="navp__quick" style="--i:0"><a class="navp__qa navp__qa--primary" href="' . esc_url($h->url('menu')) . '">' . $h->icon('bag') . '<span>' . $h->U($h->cta_key()) . '</span></a>'
 	. '<a class="navp__qa" href="' . esc_url($h->tel_href()) . '">' . $h->icon('phone') . '<span>' . $h->U('callUs') . '</span></a>'
 	. '<a class="navp__qa" href="' . esc_url($h->directions()) . '" target="_blank" rel="noopener noreferrer">' . $h->icon('pin') . '<span>' . $h->U('findUs') . '</span></a>'
 	. '<button type="button" class="navp__qa" data-action="share-native">' . $h->icon('share') . '<span>' . $h->U('share') . '</span></button></div>'
@@ -81,4 +81,7 @@ $panel = '<div class="navp" id="navPanel" role="dialog" aria-modal="true" aria-l
 
 $sprite = (string) file_get_contents(__DIR__ . '/sprite.svg');
 
-return $sprite . $promo . $header . $panel;
+/* Closed: no orders and no pre-orders right now (Takeaway OS decides). */
+$closed = $h->can_add() ? '' : '<div class="oclosed" role="status"><div class="oclosed__in">' . $h->icon('clock') . '<p><b>' . $h->U('closedCta') . '</b> ' . $h->e($h->status_text()) . '</p><a class="oclosed__go" href="' . esc_url($h->url('contact')) . '">' . $h->U('callUs') . '</a></div></div>';
+
+return $sprite . $promo . $header . $closed . $panel;

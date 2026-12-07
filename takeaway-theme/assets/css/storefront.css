@@ -1526,3 +1526,38 @@ body.is-playful[data-mood="dark"] { --inkshadow: var(--pop); }
 /* van photo: keep the hatch in view, not the queue */
 body[data-skin="van"] .hhp__bg img { object-position: 30% 50%; }
 @media (max-width: 720px) { body[data-skin="van"] .hhp__bg img { object-position: 24% 50%; } }
+
+/* ==========================================================================
+   Theme additions (not in the prototype): closed banner, allergen note,
+   and WooCommerce cart / checkout / account inside the storefront.
+   ========================================================================== */
+.oclosed { background: var(--text); color: var(--surface); }
+.oclosed__in { width: min(var(--wrap, 1240px), 100% - 32px); margin-inline: auto; display: flex; align-items: center; gap: 12px; padding: 10px 0; font-size: 15px; }
+.oclosed__in .i { width: 20px; height: 20px; flex: none; }
+.oclosed__in p { margin: 0; flex: 1; }
+.oclosed__go { color: inherit; font-weight: 700; text-underline-offset: 3px; white-space: nowrap; }
+.mnote { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 18px; padding: 12px 14px; border-radius: 14px; background: var(--surface-2); color: var(--text-2); font-size: 14.5px; line-height: 1.45; }
+.mnote .i { width: 18px; height: 18px; flex: none; margin-top: 1px; color: var(--accent-text); }
+.mnote a { color: var(--accent-text); font-weight: 650; text-underline-offset: 3px; }
+.item.is-sold { cursor: default; }
+
+.woo-shell { padding: clamp(32px, 6vw, 72px) 0; background: var(--surface); color: var(--text); }
+.woo-shell__in { max-width: 1120px; }
+.site--woo .woocommerce, .site--woo .wp-block-woocommerce-cart, .site--woo .wp-block-woocommerce-checkout { font-size: 16px; color: var(--text); }
+.site--woo h1, .site--woo h2, .site--woo h3, .site--woo .wc-block-components-title { font-family: var(--display); font-weight: var(--display-weight); letter-spacing: var(--display-track); text-transform: var(--display-case); line-height: 1.05; color: var(--text); }
+.site--woo a { color: var(--accent-text); }
+.site--woo input[type="text"], .site--woo input[type="email"], .site--woo input[type="tel"], .site--woo input[type="password"], .site--woo input[type="number"], .site--woo select, .site--woo textarea,
+.site--woo .wc-block-components-text-input input, .site--woo .wc-blocks-components-select__select { border: 1.5px solid var(--s-line); border-radius: 12px; background: var(--surface); color: var(--text); min-height: 48px; padding: 10px 14px; font: inherit; }
+.site--woo input:focus-visible, .site--woo select:focus-visible, .site--woo textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+.site--woo .button, .site--woo button.button, .site--woo .wc-block-components-button:not(.is-link), .site--woo #place_order, .site--woo .checkout-button {
+	display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 12px 24px; border: 0; border-radius: 999px;
+	background: var(--accent); color: var(--on-accent); font: inherit; font-weight: 750; text-decoration: none; cursor: pointer; transition: transform .2s var(--ease, ease), filter .2s; }
+.site--woo .button:hover, .site--woo .wc-block-components-button:not(.is-link):hover, .site--woo #place_order:hover { filter: brightness(1.06); transform: translateY(-1px); }
+.site--woo table.shop_table, .site--woo .wc-block-cart-items { border-collapse: collapse; width: 100%; border: 0; }
+.site--woo table.shop_table th, .site--woo table.shop_table td { padding: 14px 10px; border-bottom: 1px solid var(--s-line); text-align: left; }
+.site--woo .woocommerce-message, .site--woo .woocommerce-info, .site--woo .woocommerce-error, .site--woo .wc-block-components-notice-banner { border-radius: 14px; border: 0; background: var(--surface-2); color: var(--text); padding: 14px 18px; list-style: none; }
+.site--woo .woocommerce-error, .site--woo .wc-block-components-notice-banner.is-error { box-shadow: inset 4px 0 0 var(--err, #c62828); }
+.site--woo .wc-block-components-sidebar, .site--woo .cart-collaterals .cart_totals, .site--woo #order_review { background: var(--surface-2); border-radius: 20px; padding: clamp(16px, 2.4vw, 28px); }
+.site--woo .woocommerce-MyAccount-navigation ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.site--woo .woocommerce-MyAccount-navigation a { display: inline-block; padding: 8px 14px; border-radius: 999px; background: var(--surface-2); color: var(--text); text-decoration: none; font-weight: 600; }
+.site--woo .woocommerce-MyAccount-navigation .is-active a { background: var(--accent); color: var(--on-accent); }

@@ -35,6 +35,6 @@ return $h->wrap(
 	. $h->section('show.home.faq', static function () use ($h) { return $h->part('faq'); })
 	. $h->section('show.home.blog', static function () use ($h) { return $h->part('blog'); })
 	. $h->section('show.home.cta', static function () use ($h) {
-		return '<section class="cta"><div class="wrap cta__in"><h2>' . $h->U('ctaTitle') . '</h2><p>' . $h->U('ctaText') . '</p><a class="sbtn sbtn--dark" href="' . esc_url($h->url('menu')) . '">' . $h->U('orderNow') . ' ' . $h->arrow() . '</a></div></section>';
+		return '<section class="cta"><div class="wrap cta__in"><h2>' . $h->U('ctaTitle') . '</h2><p>' . $h->U('ctaText') . '</p><a class="sbtn sbtn--dark" href="' . esc_url($h->url('menu')) . '">' . $h->U($h->cta_key()) . ' ' . $h->arrow() . '</a></div></section>';
 	})
 );

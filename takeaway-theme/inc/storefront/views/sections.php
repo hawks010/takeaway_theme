@@ -22,7 +22,7 @@ $parts['pc_block'] = static function (bool $live = true) use ($h): string {
 		$tabs .= '<button type="button" data-action="pc-mode" data-mode="' . $mode . '" aria-pressed="' . ($mode === 'delivery' ? 'true' : 'false') . '">' . $h->icon($m[0]) . $h->U($m[1]) . '</button>';
 	}
 	return '<form class="pc" data-form="postcode" novalidate><div class="pc__tabs" role="group" aria-label="' . $h->a($h->ux('orderMethod')) . '">' . $tabs . '</div>'
-		. '<div class="pc__row"><label class="sr" for="pcIn">' . $h->U('yourPostcode') . '</label><input id="pcIn" name="pc" placeholder="' . $h->a($h->ux('enterPostcode')) . '" autocomplete="postal-code" value=""><button type="submit" class="sbtn sbtn--accent">' . $h->U('orderNow') . '</button></div>'
+		. '<div class="pc__row"><label class="sr" for="pcIn">' . $h->U('yourPostcode') . '</label><input id="pcIn" name="pc" placeholder="' . $h->a($h->ux('enterPostcode')) . '" autocomplete="postal-code" value=""><button type="submit" class="sbtn sbtn--accent">' . $h->U($h->cta_key()) . '</button></div>'
 		. ($live ? '<p class="pc__live"><i></i>' . $h->e($h->ux('times', array('pickup' => $h->range('pickup'), 'delivery' => $h->range('delivery')))) . '</p>' : '')
 		. '</form>';
 };
@@ -133,7 +133,7 @@ $parts['taster'] = static function () use ($h): string {
 		$cards .= '<button type="button" class="tcard' . ($i === 0 ? ' tcard--big' : '') . '" data-action="item" data-id="' . $h->a($it['id']) . '">'
 			. ($i < 3 ? '<span class="tcard__rank">' . $h->e($h->ux('rank', array('n' => $i + 1))) . '</span>' : '')
 			. '<span class="tcard__img">' . $h->img($h->cut($it), (string) $it['name']) . '</span><span class="tcard__body"><span class="tcard__name">' . $h->e($it['name']) . '</span><span class="tcard__meta">' . $h->money((int) $it['price']) . ($it['badge'] !== '' ? ' · ' . $h->e($it['badge']) : '') . '</span></span>'
-			. '<span class="tcard__add" aria-hidden="true">' . $h->icon('plus') . '</span><span class="sr">' . $h->U('viewOptions') . '</span></button>';
+			. ($h->can_add() ? '<span class="tcard__add" aria-hidden="true">' . $h->icon('plus') . '</span>' : '') . '<span class="sr">' . $h->U('viewOptions') . '</span></button>';
 	}
 	return '<section class="sec sec--taster"><div class="wrap"><div class="sec__head"><div>' . $h->T('home.tasterTitle', 'h2', 'sh2') . $h->T('home.tasterLede', 'p', 'slede') . '</div><a class="slink" href="' . esc_url($h->url('menu')) . '">' . $h->U('seeFullMenu') . ' ' . $h->arrow() . '</a></div>'
 		. '<div class="taster">' . $cards . '</div></div></section>';

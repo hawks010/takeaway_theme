@@ -40,7 +40,7 @@ $company = $h->ux('companyLine', array(
 $email = $h->str('biz.email');
 
 return '<footer class="sfoot">' . $h->motif('motif--foot') . '<div class="wrap">'
-	. '<div class="sfoot__top"><a class="sfoot__name" href="' . esc_url($h->url('')) . '">' . $h->e($name) . '</a><a class="sbtn sbtn--pop" href="' . esc_url($h->url('menu')) . '">' . $h->U('orderNow') . ' ' . $h->arrow() . '</a></div>'
+	. '<div class="sfoot__top"><a class="sfoot__name" href="' . esc_url($h->url('')) . '">' . $h->e($name) . '</a><a class="sbtn sbtn--pop" href="' . esc_url($h->url('menu')) . '">' . $h->U($h->cta_key()) . ' ' . $h->arrow() . '</a></div>'
 	. '<div class="sfoot__grid">'
 	. '<div><h2 class="sfoot__h">' . $h->U('visit') . '</h2>' . $h->T('biz.street', 'p') . '<p>' . $h->e($h->str('biz.town') . ' ' . $h->str('biz.postcode')) . '</p><p><a href="' . esc_url($h->tel_href()) . '">' . $h->e($h->str('biz.phone')) . '</a></p><p><a href="' . esc_url('mailto:' . $email) . '">' . $h->e($email) . '</a></p></div>'
 	. '<div><h2 class="sfoot__h">' . $h->U('openingHours') . '</h2><dl class="sfoot__hours">' . $hours . '</dl></div>'

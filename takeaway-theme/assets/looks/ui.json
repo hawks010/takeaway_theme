@@ -227,5 +227,19 @@
 	"tryDish": "Try the {name}",
 	"collectIn": "Collect in {range} min",
 	"deliveryFee": "Delivery {fee}",
-	"noAccount": "No account needed"
+	"noAccount": "No account needed",
+	"preorderNow": "Pre-order now",
+	"closedCta": "Not taking orders right now.",
+	"addedToBag": "{name} added to your bag",
+	"addFailed": "Sorry, that couldn’t be added. Please try again.",
+	"checkout": "Checkout",
+	"subtotal": "Subtotal",
+	"total": "Total",
+	"removeItem": "Remove {name}",
+	"oneMore": "One more {name}",
+	"oneFewer": "One fewer {name}",
+	"contactSent": "Thanks, {name}. We usually reply within a day.",
+	"contactFailed": "Something went wrong. Please call us instead.",
+	"fillRequired": "Please fill in your name, email and message.",
+	"copied": "Copied"
 }

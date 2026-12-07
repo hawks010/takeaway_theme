@@ -33,6 +33,8 @@ final class TT_Renderer {
 	public $view = 'home';
 	/** @var array */
 	public $args = array();
+	/** @var array{mode:string, open:bool, preorder:bool} */
+	public $ordering = array();
 	/** @var array<string, callable> */
 	private $parts = array();
 
@@ -42,6 +44,7 @@ final class TT_Renderer {
 		$this->brand = TT_Store::brand();
 		$this->edit = current_user_can('edit_theme_options');
 		$this->today = ((int) wp_date('N')) - 1;
+		$this->ordering = class_exists('TT_Cart') ? TT_Cart::state() : array('mode' => 'open', 'open' => true, 'preorder' => false);
 	}
 
 	/** Render a whole page: promo, header, the view (which includes the footer) and the panels. */
@@ -356,6 +359,18 @@ final class TT_Renderer {
 			return rtrim(rtrim(sprintf('%.6F', $v), '0'), '.');
 		};
 		return '<iframe class="map" title="' . $this->a($this->ux('mapTitle', array('name' => $this->brand['name']))) . '" loading="lazy" src="' . esc_url('https://www.openstreetmap.org/export/embed.html?bbox=' . $f($lng - 0.012) . '%2C' . $f($lat - 0.006) . '%2C' . $f($lng + 0.012) . '%2C' . $f($lat + 0.006) . '&layer=mapnik&marker=' . $f($lat) . '%2C' . $f($lng)) . '"></iframe>';
+	}
+
+	/* ---------- Ordering state ---------- */
+
+	/** False when the shop takes no orders at all (closed, no pre-orders). */
+	public function can_add(): bool {
+		return $this->ordering['mode'] !== 'closed';
+	}
+
+	/** The ui key for the main order call to action. */
+	public function cta_key(): string {
+		return $this->ordering['mode'] === 'preorder' ? 'preorderNow' : 'orderNow';
 	}
 
 	/* ---------- Sub-page helpers (site.js 348-366) ---------- */
