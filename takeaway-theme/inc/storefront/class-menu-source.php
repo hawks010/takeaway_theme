@@ -1,0 +1,148 @@
+<?php
+/**
+ * The menu the looks render, read from WooCommerce products in the prototype's item shape.
+ * Takeaway OS product meta supplies badges, allergens and the hero word; `_tt_cut_id` is an
+ * optional cut-out image used by the stage hero.
+ */
+
+defined('ABSPATH') || exit;
+
+final class TT_Menu_Source {
+	/** @var array<string, array>|null keyed by item id (product slug) */
+	private static $items = null;
+	/** @var array|null */
+	private static $cats = null;
+
+	public static function flush(): void {
+		self::$items = null;
+		self::$cats = null;
+	}
+
+	/** @return array<int, array{0:string,1:string,2:string}> [slug, name, description], categories with items only. */
+	public static function cats(): array {
+		if (self::$cats === null) {
+			$used = array();
+			foreach (self::items() as $it) {
+				$used[$it['cat']] = true;
+			}
+			self::$cats = array();
+			foreach (self::terms() as $t) {
+				if (isset($used[$t->slug])) {
+					self::$cats[] = array((string) $t->slug, (string) $t->name, wp_strip_all_tags((string) $t->description));
+				}
+			}
+		}
+		return self::$cats;
+	}
+
+	/** @return array<string, array> */
+	public static function items(): array {
+		if (self::$items !== null) {
+			return self::$items;
+		}
+		self::$items = array();
+		if (!function_exists('wc_get_products')) {
+			return self::$items;
+		}
+		$slugs = array();
+		foreach (self::terms() as $t) {
+			$slugs[(int) $t->term_id] = (string) $t->slug;
+		}
+		$limits = class_exists('TTOS_Settings') && TTOS_Settings::module_enabled('inventory_lite');
+		$products = wc_get_products(array('status' => 'publish', 'limit' => -1, 'orderby' => 'menu_order', 'order' => 'ASC'));
+		foreach ((array) $products as $p) {
+			$id = (string) $p->get_slug();
+			if ($id === '' || isset(self::$items[$id])) {
+				continue;
+			}
+			$cat = '';
+			foreach ((array) $p->get_category_ids() as $cid) {
+				if (isset($slugs[(int) $cid])) {
+					$cat = $slugs[(int) $cid];
+					break;
+				}
+			}
+			$desc = wp_strip_all_tags((string) $p->get_short_description());
+			if ($desc === '') {
+				$desc = wp_strip_all_tags((string) $p->get_description());
+			}
+			$badges = array_values(array_filter(array_map('trim', explode(',', (string) $p->get_meta('_ttos_badges')))));
+			$word = trim((string) $p->get_meta('_tt_hero_word'));
+			$over = $limits && $p->managing_stock() && (int) $p->get_stock_quantity() <= 0 && !$p->backorders_allowed();
+			self::$items[$id] = array(
+				'id'        => $id,
+				'pid'       => (int) $p->get_id(),
+				'name'      => (string) $p->get_name(),
+				'cat'       => $cat,
+				'price'     => (int) round((float) $p->get_price() * 100),
+				'img'       => self::image((int) $p->get_image_id(), (string) $p->get_meta('_ttos_image_url')),
+				'cut'       => self::image((int) $p->get_meta('_tt_cut_id'), ''),
+				'desc'      => $desc,
+				'badge'     => $badges[0] ?? '',
+				'allergens' => self::allergens($p),
+				'word'      => $word !== '' ? $word : (string) $p->get_name(),
+				'sold'      => !$p->is_in_stock() || $over,
+			);
+		}
+		return self::$items;
+	}
+
+	public static function item(string $id): ?array {
+		return self::items()[$id] ?? null;
+	}
+
+	/** The stage hero needs a cut-out for every dish it will show. Sold-out dishes are skipped. */
+	public static function hero_ready(array $rotator): bool {
+		$shown = 0;
+		foreach ($rotator as $r) {
+			$it = self::item((string) ($r['id'] ?? ''));
+			if (!$it || $it['sold']) {
+				continue;
+			}
+			if ($it['cut'] === '') {
+				return false;
+			}
+			$shown++;
+		}
+		return $shown > 0;
+	}
+
+	private static function terms(): array {
+		if (!function_exists('get_terms')) {
+			return array();
+		}
+		$t = get_terms(array('taxonomy' => 'product_cat', 'hide_empty' => false, 'orderby' => 'term_order'));
+		return is_array($t) ? $t : array();
+	}
+
+	private static function image(int $id, string $fallback): string {
+		if ($id > 0) {
+			$url = wp_get_attachment_image_url($id, 'large');
+			if ($url) {
+				return (string) $url;
+			}
+		}
+		return $fallback !== '' ? esc_url_raw($fallback) : '';
+	}
+
+	/** Allergen labels: the ttos_allergen terms when present, else the _ttos_allergens list. */
+	private static function allergens($p): array {
+		if (function_exists('taxonomy_exists') && taxonomy_exists('ttos_allergen')) {
+			$names = wp_get_object_terms($p->get_id(), 'ttos_allergen', array('fields' => 'names'));
+			if (is_array($names) && $names) {
+				return array_values(array_map('strval', $names));
+			}
+		}
+		$raw = $p->get_meta('_ttos_allergens');
+		$list = is_array($raw) ? $raw : explode(',', (string) $raw);
+		$labels = class_exists('TTOS_WooCommerce') ? TTOS_WooCommerce::allergen_list() : array();
+		$out = array();
+		foreach ($list as $a) {
+			$a = trim((string) $a);
+			if ($a !== '') {
+				$out[] = $labels[$a] ?? $a;
+			}
+		}
+		return $out;
+	}
+}

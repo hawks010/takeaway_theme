@@ -24,4 +24,17 @@ if (!function_exists('wp_json_encode')) { function wp_json_encode($v, $f = 0) { 
 if (!function_exists('wp_get_attachment_image_url')) { function wp_get_attachment_image_url($id, $size = 'full') { return $id ? 'https://fixture.invalid/uploads/' . $id . '.jpg' : false; } }
 if (!function_exists('wp_parse_url')) { function wp_parse_url($u, $c = -1) { return parse_url($u, $c); } }
 function tt_require(string $file): void { if (file_exists(TT_STOREFRONT_DIR . $file)) require_once TT_STOREFRONT_DIR . $file; }
-foreach (['class-brand-roles.php', 'class-looks.php', 'class-schema.php', 'class-store.php'] as $f) tt_require($f);
+foreach (['class-brand-roles.php', 'class-looks.php', 'class-schema.php', 'class-store.php', 'class-menu-source.php'] as $f) tt_require($f);
+
+// WooCommerce doubles for the menu source (Task 4).
+$GLOBALS['terms'] = [];
+class TT_Fixture_Product extends WC_Product_Simple {
+	public $meta = [];
+	function __construct($id, array $data = [], array $meta = []) { parent::__construct($id); $this->data = array_merge($this->data, ['slug' => '', 'price' => '0', 'image_id' => 0, 'category_ids' => [], 'short_description' => '', 'description' => '', 'menu_order' => 0], $data); $this->meta = $meta; }
+	function is_in_stock() { return $this->data['stock_status'] !== 'outofstock'; }
+	function get_meta($k, $single = true) { return $this->meta[$k] ?? ''; }
+}
+function tt_product(int $id, array $data = [], array $meta = []): TT_Fixture_Product { return $GLOBALS['products'][$id] = new TT_Fixture_Product($id, $data, $meta); }
+function tt_term(int $id, string $slug, string $name, string $desc = ''): void { $GLOBALS['terms'][$id] = (object) ['term_id' => $id, 'slug' => $slug, 'name' => $name, 'description' => $desc]; }
+if (!function_exists('wc_get_products')) { function wc_get_products($args = []) { $rows = array_values(array_filter($GLOBALS['products'] ?? [], fn($p) => ($p->data['status'] ?? 'publish') === 'publish')); usort($rows, fn($a, $b) => $a->data['menu_order'] <=> $b->data['menu_order'] ?: $a->id <=> $b->id); return $rows; } }
+if (!function_exists('get_terms')) { function get_terms($args = []) { return array_values($GLOBALS['terms']); } }

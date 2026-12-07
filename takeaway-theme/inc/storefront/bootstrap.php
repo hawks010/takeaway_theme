@@ -10,3 +10,4 @@ require_once __DIR__ . '/class-brand-roles.php';
 require_once __DIR__ . '/class-looks.php';
 require_once __DIR__ . '/class-schema.php';
 require_once __DIR__ . '/class-store.php';
+require_once __DIR__ . '/class-menu-source.php';
