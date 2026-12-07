@@ -1,0 +1,192 @@
+<?php
+/**
+ * The content schema: every editable string, image, list, colour and show/hide toggle of a look.
+ *
+ * Built by walking the `site` and `ui` of all looks, so a field that one look leaves empty
+ * (no reels yet, no blog posts) can still be filled in. Defaults come from the chosen look.
+ * Keys are dot paths; list items use `*` (home.reels.*.caption).
+ */
+
+defined('ABSPATH') || exit;
+
+final class TT_Schema {
+	const CAP = 'edit_theme_options';
+
+	const IMAGE_KEYS = '/^(img|hero|heroBg|aboutImg\d*|logo|shopImg)$/';
+	const IMAGE_EXT = '/\.(webp|jpe?g|png|gif|svg|avif)(\?.*)?$/i';
+
+	/**
+	 * Sections and optional elements that can be hidden, in the order the home, menu, about
+	 * and contact views render them, then the parts shared by every page.
+	 * Value: true (shown by default) or a site path whose content decides the default.
+	 */
+	const SECTIONS = array(
+		'show.home.hero'          => true,
+		'show.home.rotator'       => true,
+		'show.home.sticker'       => true,
+		'show.home.hero_reviews'  => true,
+		'show.home.proof'         => true,
+		'show.home.marquee'       => 'home.marquee',
+		'show.home.van'           => 'biz.van',
+		'show.home.taster'        => true,
+		'show.home.reels'         => 'home.reels',
+		'show.home.reviews'       => 'home.reviews',
+		'show.home.story'         => true,
+		'show.home.history'       => 'history',
+		'show.home.location'      => true,
+		'show.home.zones'         => 'biz.zones',
+		'show.home.faq'           => 'faq',
+		'show.home.blog'          => 'biz.blog',
+		'show.home.cta'           => true,
+		'show.menu.popular'       => true,
+		'show.menu.search'        => true,
+		'show.menu.allergens'     => true,
+		'show.about.story'        => true,
+		'show.about.history'      => 'history',
+		'show.about.values'       => 'about.values',
+		'show.about.quote'        => 'about.quote',
+		'show.about.visit'        => true,
+		'show.contact.form'       => true,
+		'show.contact.cards'      => true,
+		'show.contact.faq'        => 'faq',
+		'show.site.promo'         => 'promo.on',
+		'show.site.socials'       => true,
+		'show.site.hygiene'       => 'biz.hygiene',
+		'show.site.apps'          => true,
+		'show.site.partners'      => true,
+		'show.site.map'           => true,
+		'show.site.ratings'       => true,
+	);
+
+	/** @var array<string, array>|null union of field shapes across all looks */
+	private static $shape = null;
+
+	/** @return array<string, array{type:string,label:string,group:string,default:mixed,cap:string}> */
+	public static function fields(string $look): array {
+		$def = TT_Looks::get($look);
+		if (!$def) {
+			return array();
+		}
+		$out = array();
+		foreach (self::shape() as $path => $f) {
+			if ($f['type'] === 'list' || strpos($path, '*') === false) {
+				$f['default'] = strpos($path, 'ui.') === 0
+					? ($def['ui'][substr($path, 3)] ?? '')
+					: self::dig($def['site'], $path);
+			} else {
+				$f['default'] = null;
+			}
+			$out[$path] = $f;
+		}
+
+		$b = $def['brand'];
+		$out['brand.name'] = self::field('text', 'Business name', 'brand', (string) ($b['name'] ?? ''));
+		$out['brand.logo'] = self::field('image', 'Logo', 'brand', $b['logo'] ?? '');
+		$out['brand.brand'] = self::field('colour', 'Brand colour', 'brand', (string) ($b['brand'] ?? ''));
+		$out['brand.pop'] = self::field('colour', 'Second colour', 'brand', (string) ($b['pop'] ?? ''));
+		$out['brand.mood'] = self::field('choice', 'Background mood', 'brand', (string) ($b['mood'] ?? 'light'), array_keys(TT_Brand_Roles::MOODS));
+		$out['brand.font'] = self::field('choice', 'Headline font', 'brand', (string) ($b['font'] ?? 'bricolage'), array_keys(TT_Brand_Roles::FONTS));
+		foreach (TT_Brand_Roles::OVERRIDABLE as $role) {
+			$out['brand.overrides.' . $role] = self::field('colour', 'Colour for ' . trim(str_replace('-', ' ', $role)), 'brand', '');
+		}
+		foreach (self::SECTIONS as $key => $rule) {
+			$out[$key] = self::field('toggle', 'Show ' . self::label(substr($key, 5)), 'show', self::section_default($def['site'], $rule));
+		}
+		return $out;
+	}
+
+	/** Default for a show toggle: true, or whether the look has content at the given path. */
+	public static function section_default(array $site, $rule): bool {
+		if ($rule === true) {
+			return true;
+		}
+		$v = self::dig($site, (string) $rule);
+		return is_array($v) ? count($v) > 0 : !empty($v) && $v !== '0';
+	}
+
+	/** The schema key for a concrete path: numeric segments become `*`. */
+	public static function key_for(string $path): string {
+		return (string) preg_replace('/(^|\.)\d+(?=\.|$)/', '$1*', $path);
+	}
+
+	/** Read a dot path from a nested array. */
+	public static function dig(array $data, string $path) {
+		$cur = $data;
+		foreach (explode('.', $path) as $seg) {
+			if (!is_array($cur) || !array_key_exists($seg, $cur)) {
+				return null;
+			}
+			$cur = $cur[$seg];
+		}
+		return $cur;
+	}
+
+	private static function shape(): array {
+		if (self::$shape === null) {
+			self::$shape = array();
+			foreach (TT_Looks::all() as $look) {
+				self::walk($look['site'], '', '');
+				foreach ((array) ($look['ui'] ?? array()) as $k => $v) {
+					self::walk($v, 'ui.' . $k, (string) $k);
+				}
+			}
+		}
+		return self::$shape;
+	}
+
+	private static function walk($v, string $path, string $key): void {
+		if (is_array($v) && $v !== array() && array_keys($v) !== range(0, count($v) - 1)) {
+			foreach ($v as $k => $x) {
+				self::walk($x, $path === '' ? (string) $k : $path . '.' . $k, (string) $k);
+			}
+			return;
+		}
+		if ($v === array()) {
+			return; // Empty in this look: another look supplies the shape.
+		}
+		if (is_array($v)) {
+			self::put($path, 'list', $key);
+			foreach ($v as $x) {
+				self::walk($x, $path . '.*', $key);
+			}
+			return;
+		}
+		if (is_bool($v)) {
+			$type = 'toggle';
+		} elseif (is_int($v) || is_float($v)) {
+			$type = 'number';
+		} elseif (preg_match(self::IMAGE_KEYS, $key) || (is_string($v) && preg_match(self::IMAGE_EXT, $v))) {
+			$type = 'image';
+		} else {
+			$type = is_string($v) && mb_strlen($v) > 80 ? 'textarea' : 'text';
+		}
+		self::put($path, $type, $key);
+	}
+
+	private static function put(string $path, string $type, string $key): void {
+		$prev = self::$shape[$path]['type'] ?? null;
+		// A field is a textarea if any look needs one; an image stays an image.
+		if ($prev === 'image' || $prev === 'list' || ($prev === 'textarea' && $type === 'text')) {
+			return;
+		}
+		$group = strpos($path, 'ui.') === 0 ? 'ui' : explode('.', $path)[0];
+		self::$shape[$path] = self::field($type, self::label($path), $group, null);
+	}
+
+	private static function field(string $type, string $label, string $group, $default, ?array $options = null): array {
+		$f = array('type' => $type, 'label' => $label, 'group' => $group, 'default' => $default, 'cap' => self::CAP);
+		if ($options !== null) {
+			$f['options'] = $options;
+		}
+		return $f;
+	}
+
+	private static function label(string $path): string {
+		$parts = array_values(array_filter(explode('.', $path), static function ($s) {
+			return $s !== '*' && !ctype_digit($s);
+		}));
+		$last = (string) end($parts);
+		$words = strtolower(trim((string) preg_replace('/([a-z])([A-Z0-9])/', '$1 $2', str_replace('_', ' ', $last))));
+		return ucfirst($words !== '' ? $words : $path);
+	}
+}

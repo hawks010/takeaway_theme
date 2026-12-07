@@ -1,0 +1,12 @@
+<?php
+/**
+ * Storefront looks: the 17 prototype looks rebuilt on real WooCommerce and Takeaway OS data.
+ * Nothing changes on the front end until a look is applied (option ttos_storefront.look).
+ */
+
+defined('ABSPATH') || exit;
+
+require_once __DIR__ . '/class-brand-roles.php';
+require_once __DIR__ . '/class-looks.php';
+require_once __DIR__ . '/class-schema.php';
+require_once __DIR__ . '/class-store.php';
