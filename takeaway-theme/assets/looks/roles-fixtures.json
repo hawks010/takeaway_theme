@@ -98,10 +98,7 @@
 			"--display-track": "-0.01em",
 			"--display-weight": "400",
 			"--cw": "0.5",
-			"--display-lh": "0.95",
-			"--motif-size": "200px",
-			"--strip-size": "40px 26px",
-			"--strip-h": "26px"
+			"--display-lh": "0.95"
 		}
 	},
 	"italian": {
@@ -135,10 +132,7 @@
 			"--display-track": "0",
 			"--display-weight": "400",
 			"--cw": "0.5",
-			"--display-lh": "1.08",
-			"--motif-size": "200px",
-			"--strip-size": "24px 24px",
-			"--strip-h": "24px"
+			"--display-lh": "1.08"
 		}
 	},
 	"pizza": {
@@ -172,10 +166,7 @@
 			"--display-track": "-0.01em",
 			"--display-weight": "400",
 			"--cw": "0.62",
-			"--display-lh": "0.95",
-			"--motif-size": "200px",
-			"--strip-size": "32px 22px",
-			"--strip-h": "22px"
+			"--display-lh": "0.95"
 		}
 	},
 	"diner": {
@@ -209,10 +200,7 @@
 			"--display-track": "-0.01em",
 			"--display-weight": "400",
 			"--cw": "0.66",
-			"--display-lh": "0.88",
-			"--motif-size": "200px",
-			"--strip-size": "24px 24px",
-			"--strip-h": "24px"
+			"--display-lh": "0.88"
 		}
 	},
 	"chippy": {
@@ -246,10 +234,7 @@
 			"--display-track": "0",
 			"--display-weight": "400",
 			"--cw": "0.52",
-			"--display-lh": "0.95",
-			"--motif-size": "200px",
-			"--strip-size": "32px 24px",
-			"--strip-h": "24px"
+			"--display-lh": "0.95"
 		}
 	},
 	"cafe": {
@@ -283,10 +268,7 @@
 			"--display-track": "0",
 			"--display-weight": "400",
 			"--cw": "0.44",
-			"--display-lh": "1",
-			"--motif-size": "200px",
-			"--strip-size": "20px 20px",
-			"--strip-h": "20px"
+			"--display-lh": "1"
 		}
 	},
 	"bubble": {
@@ -320,10 +302,7 @@
 			"--display-track": "0",
 			"--display-weight": "400",
 			"--cw": "0.62",
-			"--display-lh": "0.92",
-			"--motif-size": "200px",
-			"--strip-size": "20px 20px",
-			"--strip-h": "20px"
+			"--display-lh": "0.92"
 		}
 	},
 	"pub": {
@@ -357,10 +336,7 @@
 			"--display-track": "0",
 			"--display-weight": "400",
 			"--cw": "0.56",
-			"--display-lh": "0.98",
-			"--motif-size": "200px",
-			"--strip-size": "40px 20px",
-			"--strip-h": "20px"
+			"--display-lh": "0.98"
 		}
 	},
 	"kebab": {
@@ -394,10 +370,7 @@
 			"--display-track": "0.01em",
 			"--display-weight": "400",
 			"--cw": "0.53",
-			"--display-lh": "0.8",
-			"--motif-size": "200px",
-			"--strip-size": "32px 22px",
-			"--strip-h": "22px"
+			"--display-lh": "0.8"
 		}
 	},
 	"mixed": {
@@ -431,10 +404,7 @@
 			"--display-track": "-0.03em",
 			"--display-weight": "800",
 			"--cw": "0.58",
-			"--display-lh": "0.86",
-			"--motif-size": "200px",
-			"--strip-size": "24px 24px",
-			"--strip-h": "24px"
+			"--display-lh": "0.86"
 		}
 	},
 	"african": {
@@ -468,10 +438,7 @@
 			"--display-track": "-0.015em",
 			"--display-weight": "400",
 			"--cw": "0.58",
-			"--display-lh": "0.98",
-			"--motif-size": "200px",
-			"--strip-size": "40px 20px",
-			"--strip-h": "20px"
+			"--display-lh": "0.98"
 		}
 	},
 	"chicken": {
@@ -505,10 +472,7 @@
 			"--display-track": "-0.01em",
 			"--display-weight": "400",
 			"--cw": "0.66",
-			"--display-lh": "0.88",
-			"--motif-size": "200px",
-			"--strip-size": "24px 24px",
-			"--strip-h": "24px"
+			"--display-lh": "0.88"
 		}
 	},
 	"van": {
@@ -542,10 +506,7 @@
 			"--display-track": "0.01em",
 			"--display-weight": "400",
 			"--cw": "0.4",
-			"--display-lh": "0.9",
-			"--motif-size": "200px",
-			"--strip-size": "40px 20px",
-			"--strip-h": "20px"
+			"--display-lh": "0.9"
 		}
 	},
 	"neon": {
@@ -579,10 +540,7 @@
 			"--display-track": "0",
 			"--display-weight": "400",
 			"--cw": "0.52",
-			"--display-lh": "0.95",
-			"--motif-size": "200px",
-			"--strip-size": "40px 20px",
-			"--strip-h": "20px"
+			"--display-lh": "0.95"
 		}
 	},
 	"chinese": {
@@ -616,10 +574,7 @@
 			"--display-track": "-0.02em",
 			"--display-weight": "700",
 			"--cw": "0.56",
-			"--display-lh": "0.96",
-			"--motif-size": "200px",
-			"--strip-size": "40px 20px",
-			"--strip-h": "20px"
+			"--display-lh": "0.96"
 		}
 	},
 	"edge-yellow-cream": {

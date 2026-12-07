@@ -358,9 +358,6 @@
 		"--display-track": "0",
 		"--display-weight": "400",
 		"--cw": "0.62",
-		"--display-lh": "0.92",
-		"--motif-size": "200px",
-		"--strip-size": "20px 20px",
-		"--strip-h": "20px"
+		"--display-lh": "0.92"
 	}
 }

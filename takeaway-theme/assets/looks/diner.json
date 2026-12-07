@@ -395,9 +395,6 @@
 		"--display-track": "-0.01em",
 		"--display-weight": "400",
 		"--cw": "0.66",
-		"--display-lh": "0.88",
-		"--motif-size": "200px",
-		"--strip-size": "24px 24px",
-		"--strip-h": "24px"
+		"--display-lh": "0.88"
 	}
 }

@@ -42,7 +42,7 @@ await pg.evaluate(() => localStorage.clear());
 
 const readVars = () => {
 	const s = document.body.style, o = {};
-	for (let i = 0; i < s.length; i++) { const k = s[i]; if (k.startsWith('--') && !['--motif', '--strip'].includes(k)) o[k] = s.getPropertyValue(k).trim(); }
+	for (let i = 0; i < s.length; i++) { const k = s[i]; if (k.startsWith('--') && !/^--(motif|strip)/.test(k)) o[k] = s.getPropertyValue(k).trim(); }
 	return o;
 };
 const keys = await pg.evaluate(() => window.TS_PRESET_LIST.map(([k, l]) => [k, l]));

@@ -451,9 +451,6 @@
 		"--display-track": "0.01em",
 		"--display-weight": "400",
 		"--cw": "0.4",
-		"--display-lh": "0.9",
-		"--motif-size": "200px",
-		"--strip-size": "40px 20px",
-		"--strip-h": "20px"
+		"--display-lh": "0.9"
 	}
 }
