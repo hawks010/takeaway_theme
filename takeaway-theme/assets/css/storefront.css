@@ -1561,3 +1561,49 @@ body[data-skin="van"] .hhp__bg img { object-position: 30% 50%; }
 .site--woo .woocommerce-MyAccount-navigation ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .site--woo .woocommerce-MyAccount-navigation a { display: inline-block; padding: 8px 14px; border-radius: 999px; background: var(--surface-2); color: var(--text); text-decoration: none; font-weight: 600; }
 .site--woo .woocommerce-MyAccount-navigation .is-active a { background: var(--accent); color: var(--on-accent); }
+
+/* Paid Takeaway OS features (Task 8). Built from the look's role variables so every look styles them. */
+.fx-points { display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; padding: 14px; border-radius: 16px; background: var(--surface-2); color: var(--text); font-size: 14px; line-height: 1.4; }
+.fx-points .i { width: 20px; height: 20px; flex: none; color: var(--accent-text); }
+.fx-points p { margin: 0; display: grid; gap: 4px; }
+.fx-points a { color: var(--accent-text); font-weight: 650; text-underline-offset: 3px; }
+.fx-stamps { background: var(--hero-bg); color: var(--on-hero); position: relative; overflow: hidden; }
+.fx-stamps__in { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(24px, 4vw, 56px); align-items: center; }
+.fx-stamps .sh2, .fx-stamps .slede, .fx-stamps .eyebrow { color: inherit; }
+.fx-stamps__card { display: grid; gap: 14px; padding: clamp(18px, 3vw, 28px); border-radius: 24px; background: var(--surface); color: var(--text); }
+.fx-stamps__card .mloy__dots, .fx-rewards .mloy__dots { display: flex; flex-wrap: wrap; gap: 8px; }
+.fx-stamps__card .mloy__dots i, .fx-rewards .mloy__dots i { width: 34px; height: 34px; border-radius: 50%; border: 2px dashed var(--s-line); }
+.fx-stamps__card .mloy__dots i.on, .fx-rewards .mloy__dots i.on { border: 0; background: var(--accent); box-shadow: inset 0 0 0 6px color-mix(in srgb, var(--on-accent) 30%, transparent); }
+.fx-deals { margin: 0 0 28px; }
+.fx-deals__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.fx-deal { display: grid; border-radius: 20px; overflow: hidden; background: var(--surface-2); color: var(--text); }
+.fx-deal__img img { width: 100%; aspect-ratio: 16 / 10; object-fit: contain; background: var(--surface); }
+.fx-deal__body { display: grid; gap: 10px; padding: 16px; }
+.fx-deal__body h3 { margin: 0; font-family: var(--display); font-weight: var(--display-weight); text-transform: var(--display-case); letter-spacing: var(--display-track); }
+.fx-deal__body p { margin: 0; color: var(--text-2); }
+.fx-deal__price { font-size: 20px; }
+.fx-deal__form { display: grid; gap: 10px; }
+.fx-deal__pick { display: grid; gap: 4px; font-size: 14px; font-weight: 600; }
+.fx-deal__pick select { min-height: 44px; border-radius: 12px; border: 1.5px solid var(--s-line); background: var(--surface); color: var(--text); padding: 8px 12px; font: inherit; }
+.fx-allergens { display: grid; gap: 8px; margin: 0 0 16px; }
+.fx-allergens__k { margin: 0; font-size: 14px; font-weight: 650; color: var(--text-2); }
+.fx-allergens__chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.fx-allergens .chip[aria-pressed="true"] { background: var(--text); color: var(--surface); }
+.item__left { white-space: nowrap; }
+.fx-zones__in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: start; }
+.fx-zones__check { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.fx-zones__check input { flex: 1 1 180px; min-height: 52px; border-radius: 999px; border: 1.5px solid var(--s-line); padding: 0 18px; font: inherit; background: var(--surface); color: var(--text); text-transform: uppercase; }
+.fx-zones__out { flex-basis: 100%; margin: 4px 0 0; min-height: 1.4em; font-weight: 600; }
+.fx-zones__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.fx-zones__list li { display: grid; gap: 2px; padding: 14px 16px; border-radius: 16px; background: var(--surface-2); }
+.fx-zones__list span { color: var(--text-2); font-size: 14.5px; }
+.fx-offers__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-top: 22px; }
+.fx-offer { display: grid; border-radius: 24px; overflow: hidden; background: var(--pop); color: var(--on-pop); }
+.fx-offer__img img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.fx-offer__body { display: grid; gap: 10px; padding: 20px; align-content: start; }
+.fx-offer__body h3 { margin: 0; font-family: var(--display); font-weight: var(--display-weight); text-transform: var(--display-case); letter-spacing: var(--display-track); font-size: clamp(22px, 2.4vw, 30px); line-height: 1.02; }
+.fx-offer__text p { margin: 0; }
+.fx-rewards { display: grid; gap: 16px; }
+.fx-rewards__card { padding: 20px; border-radius: 20px; background: var(--surface-2); }
+.fx-rewards__big { margin: 0; font-family: var(--display); font-size: 48px; line-height: 1; color: var(--accent-text); }
+@media (max-width: 760px) { .fx-stamps__in, .fx-zones__in { grid-template-columns: 1fr; } }

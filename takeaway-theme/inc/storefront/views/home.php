@@ -28,10 +28,13 @@ return $h->wrap(
 	. $marquee
 	. $h->section('show.home.van', static function () use ($h) { return $h->part('van'); })
 	. $h->section('show.home.taster', static function () use ($h) { return $h->part('taster'); })
+	. $h->feature('promo_engine', 'offers')
 	. $h->part('reels')
 	. $h->section('show.home.story', static function () use ($h) { return $h->part('story'); })
+	. $h->feature('stamp_cards', 'stamps')
 	. $h->section('show.home.history', static function () use ($h) { return $h->part('history'); })
 	. $h->section('show.home.location', static function () use ($h) { return $h->part('location'); })
+	. $h->feature('advanced_zones', 'zones')
 	. $h->section('show.home.faq', static function () use ($h) { return $h->part('faq'); })
 	. $h->section('show.home.blog', static function () use ($h) { return $h->part('blog'); })
 	. $h->section('show.home.cta', static function () use ($h) {

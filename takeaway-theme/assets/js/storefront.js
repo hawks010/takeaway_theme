@@ -107,7 +107,7 @@
 			let shown = 0;
 			$$('.iw', sec).forEach(w => {
 				const it = $('.item', w), text = it.textContent.toLowerCase(), tag = ($('.tag--accent', it) || {}).textContent || '';
-				const ok = (!F.q || text.includes(F.q)) && (!F.diet || DIETS[F.diet].includes(tag)) && (!F.fav || fv.has(it.dataset.id)) && (F.cat === 'all' || F.cat === sec.dataset.cat);
+				const ok = (!F.q || text.includes(F.q)) && (!F.diet || DIETS[F.diet].includes(tag)) && (!F.fav || fv.has(it.dataset.id)) && (F.cat === 'all' || F.cat === sec.dataset.cat) && !w.classList.contains('is-allergen-hidden');
 				w.hidden = !ok; if (ok) shown++;
 			});
 			sec.hidden = !shown;

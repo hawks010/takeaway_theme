@@ -1,0 +1,26 @@
+<?php
+/**
+ * Delivery zones (module: advanced_zones). Fee and minimum per area, and a postcode check
+ * (assets/js/features/zones.js) that matches the same prefixes checkout uses.
+ *
+ * @var TT_Renderer $h
+ */
+
+defined('ABSPATH') || exit;
+
+$zones = TT_Features_Front::zones();
+if (!$zones) {
+	return '';
+}
+$rows = '';
+$data = array();
+foreach ($zones as $z) {
+	$fee = $h->money((int) round($z['fee'] * 100));
+	$min = $h->money((int) round($z['min'] * 100));
+	$rows .= '<li><b>' . $h->e($z['name']) . '</b><span>' . $h->e(implode(', ', $z['prefixes'])) . '</span><span>' . $h->e($h->ux('zoneFee', array('fee' => $fee))) . ' · ' . $h->e($h->ux('zoneMin', array('min' => $min)))
+		. ($z['free'] > 0 ? ' · ' . $h->e($h->ux('zoneFree', array('free' => $h->money((int) round($z['free'] * 100))))) : '') . '</span></li>';
+	$data[] = array('name' => $z['name'], 'prefixes' => array_values($z['prefixes']), 'fee' => $fee, 'min' => $min);
+}
+return '<section class="sec fx-zones"><div class="wrap fx-zones__in"><div><h2 class="sh2">' . $h->U('zonesTitle') . '</h2><p class="slede">' . $h->U('zonesLede') . '</p>'
+	. '<form class="fx-zones__check" data-zones="' . $h->a(wp_json_encode($data)) . '" data-found="' . $h->a($h->ux('zoneFound')) . '" data-none="' . $h->a($h->ux('zoneNone')) . '"><label class="sr" for="fxPc">' . $h->U('yourPostcode') . '</label><input id="fxPc" name="pc" autocomplete="postal-code" placeholder="' . $h->a($h->ux('enterPostcode')) . '"><button type="submit" class="sbtn sbtn--accent">' . $h->U('checkPostcode') . '</button><p class="fx-zones__out" role="status"></p></form></div>'
+	. '<ul class="fx-zones__list">' . $rows . '</ul></div></section>';

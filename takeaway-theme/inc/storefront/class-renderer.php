@@ -113,6 +113,21 @@ final class TT_Renderer {
 		return is_string($out) ? $out : '';
 	}
 
+	/** A paid-feature block from views/features/, or '' when its module or show toggle is off. */
+	public function feature(string $module, string $file, ...$args): string {
+		if (!class_exists('TT_Features_Front') || !TT_Features_Front::on($module) || !preg_match('/^[a-z-]+$/', $file)) {
+			return '';
+		}
+		$path = __DIR__ . '/views/features/' . $file . '.php';
+		if (!is_file($path)) {
+			return '';
+		}
+		$h = $this;
+		$fargs = $args;
+		$out = include $path;
+		return is_string($out) ? $out : '';
+	}
+
 	/** A named block from views/sections.php. */
 	public function part(string $part, ...$args): string {
 		if (!$this->parts) {

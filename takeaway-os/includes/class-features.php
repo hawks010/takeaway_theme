@@ -34,6 +34,12 @@ final class TTOS_Features {
         add_action('ttos_kitchen_status_changed', array(__CLASS__, 'order_status_integrations'), 20, 4);
         add_action('woocommerce_order_status_completed', array(__CLASS__, 'award_rewards'), 20, 1);
         add_action('woocommerce_cart_calculate_fees', array(__CLASS__, 'apply_advanced_zone_fee'), 30);
+        add_action('woocommerce_cart_calculate_fees', array(__CLASS__, 'redeem_points'), 40);
+        add_action('woocommerce_checkout_update_order_review', array(__CLASS__, 'read_points_choice'));
+        add_action('woocommerce_review_order_before_payment', array(__CLASS__, 'points_control'));
+        add_action('woocommerce_checkout_order_processed', array(__CLASS__, 'spend_points'), 20, 1);
+        add_action('woocommerce_cart_totals_after_order_total', array(__CLASS__, 'earn_line'));
+        add_action('woocommerce_review_order_after_order_total', array(__CLASS__, 'earn_line'));
         add_action('woocommerce_after_checkout_validation', array(__CLASS__, 'validate_advanced_zone_checkout'), 20, 2);
 
         add_action('init', array(__CLASS__, 'account_endpoint'));
@@ -539,7 +545,7 @@ final class TTOS_Features {
     private static function money($amount): string { return function_exists('wc_price') ? wp_strip_all_tags(wc_price((float) $amount)) : '£' . number_format((float) $amount, 2); }
     private static function decimal($value): string { return function_exists('wc_format_decimal') ? wc_format_decimal($value) : number_format((float) $value, 2, '.', ''); }
 
-    private static function meal_deals(): array {
+    public static function meal_deals(): array {
         $deals = get_option('ttos_meal_deals', array());
         return is_array($deals) ? $deals : array();
     }
@@ -695,7 +701,7 @@ final class TTOS_Features {
             'cash' => $summary['cash'], 'vat' => $summary['tax']);
     }
 
-    private static function delivery_rules(): array {
+    public static function delivery_rules(): array {
         $raw = (string) self::get('advanced_zones', 'rules'); $rules = array();
         foreach (preg_split('/\r\n|\r|\n/', $raw) as $line) {
             $line = trim($line); if ($line === '') continue; $p = array_map('trim', explode('|', $line)); if (count($p) < 5) continue;
@@ -746,6 +752,77 @@ final class TTOS_Features {
         $ledger[] = array('email'=>$email,'points'=>$points,'note'=>$note,'time'=>time()); update_option('ttos_loyalty_ledger', array_slice($ledger, -1000), false);
     }
 
+    /* ---------- Points redemption (loyalty) ---------- */
+
+    private static function session() {
+        return function_exists('WC') && WC() && !empty(WC()->session) ? WC()->session : null;
+    }
+
+    /** The signed-in customer's email; guests have no points to spend. */
+    private static function customer_email(): string {
+        if (!function_exists('is_user_logged_in') || !is_user_logged_in()) return '';
+        return strtolower((string) wp_get_current_user()->user_email);
+    }
+
+    /** Points the customer can spend on this cart, and the discount in pence. */
+    public static function points_offer(float $subtotal): array {
+        $email = self::customer_email();
+        $rate = max(0, (int) self::get('loyalty', 'redeem_rate_pence'));
+        $balance = $email !== '' ? max(0, self::loyalty_balance($email)) : 0;
+        if (!$rate || !$balance) return array('points' => 0, 'pence' => 0);
+        $pence = min($balance * $rate, (int) round($subtotal * 100));
+        return array('points' => (int) ceil($pence / $rate), 'pence' => $pence);
+    }
+
+    /** Applies "Use my points" as a negative fee, capped at the subtotal. */
+    public static function redeem_points($cart): void {
+        $session = self::session();
+        if (!$session || !$cart) return;
+        $session->set('ttos_points_used', 0);
+        if (!TTOS_Settings::module_enabled('loyalty') || (string) $session->get('ttos_use_points') !== '1') return;
+        $offer = self::points_offer((float) $cart->get_subtotal());
+        if ($offer['pence'] <= 0) return;
+        $cart->add_fee(__('Points discount', 'takeaway-os'), -$offer['pence'] / 100, false);
+        $session->set('ttos_points_used', $offer['points']);
+    }
+
+    /** Classic checkout posts its fields on every totals refresh. */
+    public static function read_points_choice($post_data): void {
+        $session = self::session(); if (!$session) return;
+        parse_str((string) $post_data, $fields);
+        $session->set('ttos_use_points', !empty($fields['ttos_use_points']) ? '1' : '');
+    }
+
+    public static function points_control(): void {
+        if (!TTOS_Settings::module_enabled('loyalty') || !function_exists('WC') || !WC()->cart) return;
+        $offer = self::points_offer((float) WC()->cart->get_subtotal());
+        if ($offer['pence'] <= 0) return;
+        $session = self::session();
+        $on = $session && (string) $session->get('ttos_use_points') === '1';
+        echo '<p class="ttos-points form-row"><label class="checkbox"><input type="checkbox" class="input-checkbox update_totals_on_change" name="ttos_use_points" value="1"' . ($on ? ' checked' : '') . '> '
+            . esc_html(sprintf(__('Use %1$s points (save %2$s)', 'takeaway-os'), number_format_i18n($offer['points']), self::money($offer['pence'] / 100))) . '</label></p>';
+    }
+
+    /** Takes the spent points off the balance once the order exists. Runs once per order. */
+    public static function spend_points($order_id): void {
+        $session = self::session();
+        $used = $session ? (int) $session->get('ttos_points_used') : 0;
+        $order = function_exists('wc_get_order') ? wc_get_order((int) $order_id) : null;
+        if (!$order || $used <= 0 || $order->get_meta('_ttos_points_spent')) return;
+        $email = self::customer_email(); if ($email === '') return;
+        self::ledger_add($email, -$used, 'Redeemed on order #' . (int) $order_id);
+        $order->update_meta_data('_ttos_points_spent', $used); $order->save();
+        $session->set('ttos_use_points', ''); $session->set('ttos_points_used', 0);
+    }
+
+    /** "You'll earn N points" on the basket and checkout totals. */
+    public static function earn_line(): void {
+        if (!TTOS_Settings::module_enabled('loyalty') || !function_exists('WC') || !WC()->cart) return;
+        $points = (int) floor((float) WC()->cart->get_total('edit') * (float) self::get('loyalty', 'points_per_pound'));
+        if ($points <= 0) return;
+        echo '<tr class="ttos-earn"><th>' . esc_html__('Points', 'takeaway-os') . '</th><td>' . esc_html(sprintf(_n('You’ll earn %s point', 'You’ll earn %s points', $points, 'takeaway-os'), number_format_i18n($points))) . '</td></tr>';
+    }
+
     public static function loyalty_balance(string $email): int {
         $ledger = get_option('ttos_loyalty_ledger', array()); $balance = 0; if (is_array($ledger)) foreach ($ledger as $row) if (($row['email'] ?? '') === strtolower($email)) $balance += (int) ($row['points'] ?? 0); return $balance;
     }
@@ -778,7 +855,22 @@ final class TTOS_Features {
     }
 
     public static function account_endpoint(): void { add_rewrite_endpoint('takeaway-rewards', EP_ROOT | EP_PAGES); }
-    public static function account_rewards_endpoint(): void { echo do_shortcode('[takeaway_rewards]'); }
+    /** My account > Rewards. Themes can override myaccount/takeaway-rewards.php; the shortcode is the fallback. */
+    public static function account_rewards_endpoint(): void {
+        $tpl = function_exists('locate_template') ? locate_template(array('woocommerce/myaccount/takeaway-rewards.php')) : '';
+        if ($tpl && is_user_logged_in()) {
+            $user = wp_get_current_user(); $email = strtolower($user->user_email); $stamps = get_option('ttos_stamp_cards', array());
+            $ttos_rewards = array(
+                'loyalty' => TTOS_Settings::module_enabled('loyalty'), 'stamps_on' => TTOS_Settings::module_enabled('stamp_cards'),
+                'balance' => max(0, self::loyalty_balance($email)), 'per_pound' => (float) self::get('loyalty','points_per_pound'), 'rate' => (int) self::get('loyalty','redeem_rate_pence'),
+                'stamps' => is_array($stamps) ? (int) ($stamps[$email]['count'] ?? 0) : 0, 'target' => max(1, (int) self::get('loyalty','stamp_target')),
+                'coupon' => is_array($stamps) ? (string) ($stamps[$email]['last_coupon'] ?? '') : '',
+            );
+            include $tpl;
+            return;
+        }
+        echo do_shortcode('[takeaway_rewards]');
+    }
 
     public static function cron_schedules(array $schedules): array {
         $schedules['ttos_every_five_minutes'] = array('interval' => 300, 'display' => 'Every five minutes for Takeaway OS');

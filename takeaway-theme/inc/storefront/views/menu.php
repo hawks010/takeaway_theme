@@ -26,12 +26,13 @@ $heart = static function (array $it) use ($h): string {
 $row = static function (array $it) use ($h, $allergens_on): string {
 	$sold = !empty($it['sold']);
 	$can = $h->can_add();
+	$left = !$sold && !empty($it['left']) && TT_Features_Front::on('inventory_lite') ? '<span class="tag tag--warn item__left">' . $h->e($h->ux('onlyLeft', array('n' => (int) $it['left']))) . '</span>' : '';
 	$tag = $sold ? '<span class="tag">' . $h->U('soldOutToday') . '</span>' : ($it['badge'] !== '' ? '<span class="tag tag--accent">' . $h->e($it['badge']) . '</span>' : '');
 	$alg = $allergens_on && $it['allergens'] ? '<span class="tag tag--warn">' . $h->e($h->ux('containsList', array('list' => strtolower(implode(', ', (array) $it['allergens']))))) . '</span>' : '';
 	$add = $sold || !$can ? '' : '<span class="item__add' . ($it['img'] ? '' : ' item__add--bare') . '" aria-hidden="true">' . $h->icon('plus') . '</span>';
-	return '<button type="button" class="item' . ($sold ? ' is-sold' : '') . '" data-action="item" data-id="' . $h->a($it['id']) . '" data-pid="' . (int) $it['pid'] . '"' . ($sold ? ' aria-disabled="true"' : '') . '>'
+	return '<button type="button" class="item' . ($sold ? ' is-sold' : '') . '" data-action="item" data-id="' . $h->a($it['id']) . '" data-pid="' . (int) $it['pid'] . '" data-allergens="' . $h->a(implode(' ', (array) $it['allergens'])) . '"' . ($sold ? ' aria-disabled="true"' : '') . '>'
 		. '<span><span class="item__name">' . $h->e($it['name']) . '</span><span class="item__desc">' . $h->e($it['desc']) . '</span>'
-		. '<span class="item__foot"><span class="item__price">' . $h->money((int) $it['price']) . '</span>' . $tag . $alg . '</span></span>'
+		. '<span class="item__foot"><span class="item__price">' . $h->money((int) $it['price']) . '</span>' . $tag . $left . $alg . '</span></span>'
 		. ($it['img'] ? '<span class="item__thumb">' . $h->img($it['img']) . $add . '</span>' : $add)
 		. '<span class="sr">' . $h->e($sold ? $h->ux('soldOutSr') : $h->ux('viewOptions')) . '</span></button>';
 };
@@ -61,15 +62,17 @@ if ($sections === '') {
 
 /* Loyalty card (Stamp Cards module). */
 $loyalty = '';
-if ((class_exists('TTOS_Settings') && TTOS_Settings::module_enabled('stamp_cards')) || !empty($h->args['club'])) {
-	$st = (int) ($h->args['stamps'] ?? 0);
+if (TT_Features_Front::on('stamp_cards')) {
+	$stampcard = TT_Features_Front::stamps();
+	$target = $stampcard['target'];
+	$st = isset($h->args['stamps']) ? min((int) $h->args['stamps'], $target) : $stampcard['count'];
 	$dots = '';
-	for ($i = 0; $i < 8; $i++) {
+	for ($i = 0; $i < $target; $i++) {
 		$dots .= '<i' . ($i < $st ? ' class="on"' : '') . '></i>';
 	}
 	$reward = $h->str('order.stamp') !== '' ? $h->str('order.stamp') : $h->ux('order');
 	$loyalty = '<div class="mloy">' . $h->motif('motif--card') . '<p class="mloy__k">' . $h->icon('gift') . $h->U('loyaltyCard') . '</p><div class="mloy__dots" aria-hidden="true">' . $dots . '</div>'
-		. '<p class="mloy__t"><b>' . $h->e($h->ux('stampsLabel', array('n' => $st))) . '.</b> ' . $h->e($h->ux('stampsLeft', array('n' => 8 - $st, 'reward' => $reward))) . '</p></div>';
+		. '<p class="mloy__t"><b>' . $h->e($h->ux('stampsLabel', array('n' => $st, 'target' => $target))) . '.</b> ' . $h->e($st >= $target ? $h->ux('cardFull') : $h->ux('stampsLeft', array('n' => $target - $st, 'reward' => $reward))) . '</p></div>';
 }
 
 /* Popular shelf. */
@@ -118,13 +121,15 @@ return '<section class="mhero"><div class="wrap mhero__in"><div class="mhero__co
 	. '<div class="mhero__art" aria-hidden="true"><span class="mhero__disc"></span>' . ($hero_img !== '' ? '<img src="' . esc_url($hero_img) . '" alt="" fetchpriority="high"' . ($h->edit ? ' data-edit-img="menuPage.hero"' : '') . '>' : '') . '</div></div></section>'
 	. '<div class="mlay">'
 	. '<aside class="mrail" aria-label="' . $h->a($h->ux('menuSections')) . '"><div class="mrail__in"><p class="mrail__h">' . $h->U('onTheMenu') . '</p>'
-	. '<button type="button" class="mrail__link" data-action="cat" data-cat="all" aria-current="true">' . $h->U('everything') . '<span>' . count($items) . '</span></button>' . $rail . $loyalty . '</div></aside>'
+	. '<button type="button" class="mrail__link" data-action="cat" data-cat="all" aria-current="true">' . $h->U('everything') . '<span>' . count($items) . '</span></button>' . $rail . $h->feature('loyalty', 'points') . $loyalty . '</div></aside>'
 	. '<div class="mlay__main"><div class="mobile-service"><div class="seg" role="group" aria-label="' . $h->a($h->ux('orderMethod')) . '"><span class="seg__thumb" aria-hidden="true"></span>'
 	. '<button type="button" data-seg="method" data-value="delivery" aria-pressed="true">' . $h->icon('bike') . $h->U('delivery') . '</button>'
 	. '<button type="button" data-seg="method" data-value="collection" aria-pressed="false">' . $h->icon('store') . $h->U('collection') . '</button></div>'
 	. '<button type="button" class="time-chip" data-action="open-time">' . $h->icon('clock') . '<span>' . $h->U('asap') . '</span></button></div>'
 	. $shelf
+	. $h->feature('meal_deals', 'deals')
 	. '<div class="mtools"><div class="cats__filters" role="group" aria-label="' . $h->a($h->ux('filters')) . '"><button type="button" class="chip chip--fav" data-action="fav-only" aria-pressed="false">' . $h->icon('heart') . $h->U('favourites') . '<span class="chip__n" data-fav-count>0</span></button>' . $chips . '</div>' . $search . '</div>'
+	. $h->feature('allergen_filters', 'allergens')
 	. $note
 	. '<nav class="cats" aria-label="' . $h->a($h->ux('menuSections')) . '"><div class="cats__inner"><div class="cats__list"><button type="button" class="pill" data-action="cat" data-cat="all" aria-current="true">' . $h->U('everything') . '</button>' . $pills . '</div></div></nav>'
 	. '<div class="menu">' . $sections . '</div></div>'

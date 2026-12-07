@@ -70,7 +70,7 @@ class FixtureOrder {
 $base=dirname(__DIR__,2).'/takeaway-os/includes/';
 foreach(['settings','site-content','operations','production','retention','dashboard-rest','admin','oauth-connectors','features','accounting','woocommerce','analytics','onboarding','activator','packages'] as $f) if(is_file($base.'class-'.$f.'.php'))require_once $base.'class-'.$f.'.php';
 function invoke_private($class,$name,...$args){$m=new ReflectionMethod($class,$name);$m->setAccessible(true);return $m->invoke(null,...$args);}
-function reset_fixture(){ $GLOBALS['options']=[];$GLOBALS['notices']=[];$GLOBALS['orders']=[];$GLOBALS['queries']=[];$GLOBALS['meta']=[];$GLOBALS['users']=[];$GLOBALS['events']=[];$GLOBALS['mails']=[];$_POST=[];$GLOBALS['permission']=true;$GLOBALS['caps']=[];$GLOBALS['registered_hooks']=[];$GLOBALS['actions']=[];$GLOBALS['products']=[];
+function reset_fixture(){ $GLOBALS['wc']=null;$GLOBALS['current_user']=null;$GLOBALS['options']=[];$GLOBALS['notices']=[];$GLOBALS['orders']=[];$GLOBALS['queries']=[];$GLOBALS['meta']=[];$GLOBALS['users']=[];$GLOBALS['events']=[];$GLOBALS['mails']=[];$_POST=[];$GLOBALS['permission']=true;$GLOBALS['caps']=[];$GLOBALS['registered_hooks']=[];$GLOBALS['actions']=[];$GLOBALS['products']=[];
  $GLOBALS['options']['timezone_string']='Europe/London';
  $days=[];foreach(['monday','tuesday','wednesday','thursday','friday','saturday','sunday'] as $d)$days[$d]=['closed'=>'0','open'=>'00:00','close'=>'23:59'];
  $GLOBALS['options']['ttos_site_content']=['opening_times'=>['days'=>$days,'override'=>'normal','temporary_closure'=>'0']];
@@ -79,7 +79,7 @@ function esc_url($s){return $s;}
 function home_url($s=''){return 'https://fixture.invalid'.$s;}
 
 class WooCommerce {}
-function WC(){return (object)['session'=>null];}
+function WC(){return $GLOBALS['wc'] ?? (object)['session'=>null];}
 function wc_get_order($id){foreach($GLOBALS['orders'] as $o)if($o->id===$id)return $o;return false;}
 function do_action($hook,...$args){$GLOBALS['actions'][]=array_merge([$hook],$args);}
 function wc_get_order_status_name($status){return $status;}

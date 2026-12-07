@@ -82,6 +82,7 @@ final class TT_Menu_Source {
 				'allergens' => self::allergens($p),
 				'word'      => $word !== '' ? $word : (string) $p->get_name(),
 				'sold'      => !$p->is_in_stock() || $over,
+				'left'      => $limits && $p->managing_stock() && !$over && (int) $p->get_stock_quantity() > 0 && (int) $p->get_stock_quantity() <= 5 ? (int) $p->get_stock_quantity() : 0,
 			);
 		}
 		return self::$items;

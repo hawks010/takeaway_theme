@@ -67,7 +67,7 @@ test('Every section has a show toggle', function () {
 	}
 	$order = array_map(fn($k) => explode('.', $k)[1], array_keys(TT_Schema::SECTIONS));
 	$views = array_values(array_unique($order));
-	eq($views, ['home', 'menu', 'about', 'contact', 'site'], 'render order');
+	eq($views, ['home', 'menu', 'about', 'contact', 'features', 'site'], 'render order');
 });
 
 test('Takeaway OS business details win, and edits write through', function () {

@@ -25,7 +25,7 @@ if (!function_exists('wp_json_encode')) { function wp_json_encode($v, $f = 0) { 
 if (!function_exists('wp_get_attachment_image_url')) { function wp_get_attachment_image_url($id, $size = 'full') { return $id ? 'https://fixture.invalid/uploads/' . $id . '.jpg' : false; } }
 if (!function_exists('wp_parse_url')) { function wp_parse_url($u, $c = -1) { return parse_url($u, $c); } }
 function tt_require(string $file): void { if (file_exists(TT_STOREFRONT_DIR . $file)) require_once TT_STOREFRONT_DIR . $file; }
-foreach (['class-brand-roles.php', 'class-looks.php', 'class-schema.php', 'class-store.php', 'class-menu-source.php', 'class-renderer.php', 'class-routes.php', 'class-cart.php'] as $f) tt_require($f);
+foreach (['class-brand-roles.php', 'class-looks.php', 'class-schema.php', 'class-store.php', 'class-menu-source.php', 'class-renderer.php', 'class-routes.php', 'class-cart.php', 'class-features-front.php'] as $f) tt_require($f);
 
 // WooCommerce doubles for the menu source (Task 4).
 $GLOBALS['terms'] = [];
