@@ -106,7 +106,21 @@
 				"Halal meat",
 				"Vegetarian dishes"
 			],
-			"blog": true
+			"blog": true,
+			"facilities": [
+				"Step-free access",
+				"Card, cash and contactless",
+				"Collection counter",
+				"Free parking behind the shop",
+				"Halal certified"
+			],
+			"company": {
+				"legal": "Tamarind House Ltd",
+				"no": "40699737",
+				"vat": "GB 494 8979 32",
+				"office": "214 Ladypool Road, Birmingham B13 9JA"
+			},
+			"shopImg": "curry-shop"
 		},
 		"home": {
 			"word": "Slow-cooked",
@@ -192,7 +206,13 @@
 			"aboutText": "Nani opened Tamarind House in 1968 with recipes she brought from Amritsar. Today her grandchildren run the pass, and the spice tins haven’t moved.",
 			"aboutImg": "curry-feast.webp",
 			"aboutImg2": "curry-close.webp",
-			"locTitle": "Find us on Ladypool Road."
+			"locTitle": "Find us on Ladypool Road.",
+			"popular": [
+				"butter",
+				"saag",
+				"rogan",
+				"samosas"
+			]
 		},
 		"about": {
 			"title": "Three generations, one kitchen.",
@@ -314,7 +334,27 @@
 					"Mild is warm and fragrant. Medium has a gentle kick. Hot means business."
 				]
 			}
-		]
+		],
+		"story": {
+			"quote": "Cook it slowly, and cook it like your family is eating it.",
+			"by": "Nani",
+			"dish": "butter",
+			"cap": "Nani’s butter chicken",
+			"steps": []
+		},
+		"order": {
+			"fee": 295,
+			"min": 1500,
+			"pickup": [
+				20,
+				25
+			],
+			"delivery": [
+				35,
+				45
+			],
+			"stamp": "order"
+		}
 	},
 	"menu": {
 		"categories": [

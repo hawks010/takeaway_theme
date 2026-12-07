@@ -32,6 +32,8 @@ final class TT_Store {
 		'biz.social.tiktok'    => array('social_links', 'tiktok'),
 		'biz.map.lat'          => array('contact_map', 'lat'),
 		'biz.map.lng'          => array('contact_map', 'lng'),
+		'biz.company.no'       => array('business_info', 'company_number'),
+		'biz.company.vat'      => array('business_info', 'vat_number'),
 	);
 
 	const DAYS = array('monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday');

@@ -111,7 +111,21 @@
 				"Vegetarian options",
 				"Vegan options"
 			],
-			"blog": false
+			"blog": false,
+			"facilities": [
+				"Step-free access",
+				"Card, cash and contactless",
+				"Collection counter",
+				"Seats for 20",
+				"Tram stop nearby"
+			],
+			"company": {
+				"legal": "Firebrick Pizza Ltd",
+				"no": "17813487",
+				"vat": "GB 604 6941 88",
+				"office": "7 Tib Street, Manchester M4 1LS"
+			},
+			"shopImg": "pizza-shop"
 		},
 		"home": {
 			"word": "Margherita",
@@ -166,7 +180,13 @@
 			"aboutText": "Two friends, one second-hand wood oven and a sourdough starter called Kevin. We’ve been feeding him every day since 2016.",
 			"aboutImg": "pizza-bg.jpg",
 			"aboutImg2": "",
-			"locTitle": "Come and see us."
+			"locTitle": "Come and see us.",
+			"popular": [
+				"margherita",
+				"hothoney",
+				"nduja",
+				"doughballs"
+			]
 		},
 		"about": {
 			"title": "Kevin the starter is eight years old.",
@@ -212,7 +232,40 @@
 			"title": "Say hello.",
 			"lede": "Questions about allergens, a big order or just want to say thanks? We read everything."
 		},
-		"posts": []
+		"posts": [],
+		"story": {
+			"quote": "Forty-eight hours for the dough, ninety seconds in the fire.",
+			"by": "Dan & Priya",
+			"dish": "hothoney",
+			"cap": "Hot honey, the one that started it",
+			"steps": [
+				[
+					"2015",
+					"Two mates buy a second-hand wood oven"
+				],
+				[
+					"2016",
+					"Firebrick opens on Tib Street"
+				],
+				[
+					"Today",
+					"Kevin the starter still gets fed daily"
+				]
+			]
+		},
+		"order": {
+			"fee": 250,
+			"min": 1200,
+			"pickup": [
+				12,
+				18
+			],
+			"delivery": [
+				25,
+				35
+			],
+			"stamp": "pizza"
+		}
 	},
 	"menu": {
 		"categories": [

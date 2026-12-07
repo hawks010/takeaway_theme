@@ -111,7 +111,20 @@
 			"diet": [
 				"Vegetarian dishes"
 			],
-			"blog": false
+			"blog": false,
+			"facilities": [
+				"Step-free access",
+				"Card, cash and contactless",
+				"Collection counter",
+				"Outdoor tables"
+			],
+			"company": {
+				"legal": "Kyma Grill Ltd",
+				"no": "65453457",
+				"vat": "GB 488 1741 36",
+				"office": "48 Queens Road, Leicester LE2 1TU"
+			},
+			"shopImg": "greek-shop"
 		},
 		"home": {
 			"word": "Souvlaki",
@@ -166,7 +179,13 @@
 			"aboutText": "Yiannis and Maria opened Kyma in 2004 with his mother’s recipes and a charcoal grill shipped from Crete. Their son Nikos runs the pass now.",
 			"aboutImg": "greek-bg.jpg",
 			"aboutImg2": "",
-			"locTitle": "Come and see us."
+			"locTitle": "Come and see us.",
+			"popular": [
+				"gyros",
+				"kleftiko",
+				"halloumi",
+				"loukoumades"
+			]
 		},
 		"about": {
 			"title": "Grilled over real charcoal, every time.",
@@ -212,7 +231,40 @@
 			"title": "Say hello.",
 			"lede": "Questions about allergens, a big order or just want to say thanks? We read everything."
 		},
-		"posts": []
+		"posts": [],
+		"story": {
+			"quote": "If the charcoal isn’t roaring, the grill isn’t ready.",
+			"by": "Yiannis",
+			"dish": "kleftiko",
+			"cap": "Mum’s kleftiko, six hours slow",
+			"steps": [
+				[
+					"Chania",
+					"Yiannis learns the grill at his mother’s side"
+				],
+				[
+					"2004",
+					"Kyma opens on Queens Road"
+				],
+				[
+					"Today",
+					"Their son Nikos runs the pass"
+				]
+			]
+		},
+		"order": {
+			"fee": 250,
+			"min": 1200,
+			"pickup": [
+				15,
+				20
+			],
+			"delivery": [
+				30,
+				40
+			],
+			"stamp": "gyros"
+		}
 	},
 	"menu": {
 		"categories": [

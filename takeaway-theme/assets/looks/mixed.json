@@ -113,7 +113,21 @@
 				"Halal meat",
 				"Vegetarian options"
 			],
-			"blog": false
+			"blog": false,
+			"facilities": [
+				"Step-free access",
+				"Card, cash and contactless",
+				"Collection counter",
+				"Open late",
+				"Halal certified"
+			],
+			"company": {
+				"legal": "Late Plate Ltd",
+				"no": "21084816",
+				"vat": "GB 627 5934 28",
+				"office": "28 Wellington Street, Luton LU1 2QH"
+			},
+			"shopImg": "mixed-shop"
 		},
 		"home": {
 			"word": "Pizza",
@@ -168,7 +182,13 @@
 			"aboutText": "Ali and Kev opened Late Plate in 2015 so their mates would stop arguing about takeaway. Pizza oven, burger grill and wing fryer, all in one kitchen.",
 			"aboutImg": "mixed-bg.jpg",
 			"aboutImg2": "",
-			"locTitle": "Come and see us."
+			"locTitle": "Come and see us.",
+			"popular": [
+				"pepperoni",
+				"double",
+				"wings",
+				"loaded"
+			]
 		},
 		"about": {
 			"title": "Everyone gets what they want.",
@@ -214,7 +234,40 @@
 			"title": "Say hello.",
 			"lede": "Questions about allergens, a big order or just want to say thanks? We read everything."
 		},
-		"posts": []
+		"posts": [],
+		"story": {
+			"quote": "No more arguing about what to order. Have the lot.",
+			"by": "Ali & Kev",
+			"dish": "double",
+			"cap": "Double bacon, Kev’s favourite",
+			"steps": [
+				[
+					"2015",
+					"Ali and Kev open Late Plate"
+				],
+				[
+					"2017",
+					"The pizza oven arrives"
+				],
+				[
+					"Today",
+					"Burgers, wings and pizza from one kitchen"
+				]
+			]
+		},
+		"order": {
+			"fee": 200,
+			"min": 1000,
+			"pickup": [
+				10,
+				15
+			],
+			"delivery": [
+				25,
+				35
+			],
+			"stamp": "meal"
+		}
 	},
 	"menu": {
 		"categories": [

@@ -110,7 +110,21 @@
 			"diet": [
 				"Vegetarian options"
 			],
-			"blog": false
+			"blog": false,
+			"facilities": [
+				"Step-free access",
+				"Card, cash and contactless",
+				"Collection counter",
+				"Dog friendly",
+				"Eat on the harbour wall"
+			],
+			"company": {
+				"legal": "Golden Haddock Ltd",
+				"no": "93620999",
+				"vat": "GB 235 3468 36",
+				"office": "3 Pier Road, Whitby YO21 3PU"
+			},
+			"shopImg": "chippy-shop"
 		},
 		"home": {
 			"word": "Haddock",
@@ -165,7 +179,13 @@
 			"aboutText": "Grandad Albert opened in 1956 with a coal-fired range. We fry on gas now, but the batter recipe hasn’t changed a gram.",
 			"aboutImg": "chippy-bg.jpg",
 			"aboutImg2": "",
-			"locTitle": "Come and see us."
+			"locTitle": "Come and see us.",
+			"popular": [
+				"haddock",
+				"sausage",
+				"peas",
+				"scampi"
+			]
 		},
 		"about": {
 			"title": "Albert’s batter, unchanged since 1956.",
@@ -211,7 +231,40 @@
 			"title": "Say hello.",
 			"lede": "Questions about allergens, a big order or just want to say thanks? We read everything."
 		},
-		"posts": []
+		"posts": [],
+		"story": {
+			"quote": "Batter’s like the sea. You don’t mess with it.",
+			"by": "Albert",
+			"dish": "sausage",
+			"cap": "Saturday night special",
+			"steps": [
+				[
+					"1956",
+					"Grandad Albert fires up a coal range"
+				],
+				[
+					"1989",
+					"His son Brian takes the fryers"
+				],
+				[
+					"Today",
+					"Same batter recipe, to the gram"
+				]
+			]
+		},
+		"order": {
+			"fee": 200,
+			"min": 1000,
+			"pickup": [
+				10,
+				15
+			],
+			"delivery": [
+				25,
+				35
+			],
+			"stamp": "fish supper"
+		}
 	},
 	"menu": {
 		"categories": [

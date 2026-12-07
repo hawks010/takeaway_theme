@@ -112,7 +112,21 @@
 				"Halal meat",
 				"Vegetarian options"
 			],
-			"blog": false
+			"blog": false,
+			"facilities": [
+				"Step-free access",
+				"Card, cash and contactless",
+				"Collection counter",
+				"Open late",
+				"Halal certified"
+			],
+			"company": {
+				"legal": "Ember Kebab House Ltd",
+				"no": "21420414",
+				"vat": "GB 809 9427 65",
+				"office": "61 Far Gosford Street, Coventry CV1 5DZ"
+			},
+			"shopImg": "kebab-shop"
 		},
 		"home": {
 			"word": "Doner",
@@ -167,7 +181,13 @@
 			"aboutText": "Mehmet opened Ember in 2009 with a charcoal grill from Adana and a stone oven he built himself. The spit has been turning ever since.",
 			"aboutImg": "kebab-bg.jpg",
 			"aboutImg2": "",
-			"locTitle": "Come and see us."
+			"locTitle": "Come and see us.",
+			"popular": [
+				"doner",
+				"mixed",
+				"shish",
+				"chillicheese"
+			]
 		},
 		"about": {
 			"title": "Real charcoal. Real bread.",
@@ -213,7 +233,40 @@
 			"title": "Say hello.",
 			"lede": "Questions about allergens, a big order or just want to say thanks? We read everything."
 		},
-		"posts": []
+		"posts": [],
+		"story": {
+			"quote": "Charcoal, not gas. You can taste the difference in one bite.",
+			"by": "Mehmet",
+			"dish": "mixed",
+			"cap": "The mixed grill, Adana style",
+			"steps": [
+				[
+					"2009",
+					"Mehmet brings a charcoal grill from Adana"
+				],
+				[
+					"2010",
+					"He builds the stone oven himself"
+				],
+				[
+					"Today",
+					"The spit has never stopped turning"
+				]
+			]
+		},
+		"order": {
+			"fee": 200,
+			"min": 1000,
+			"pickup": [
+				10,
+				15
+			],
+			"delivery": [
+				25,
+				35
+			],
+			"stamp": "kebab"
+		}
 	},
 	"menu": {
 		"categories": [

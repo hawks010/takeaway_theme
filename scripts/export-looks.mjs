@@ -60,7 +60,28 @@ for (const [k, label] of keys) {
 			glyphs: (window.TS_DOODLES || {})[k] || [], sketch: !!(window.TS_SKETCH || {})[k],
 			skinVars: (window.TS_SKINS || {})[k] || {},
 			flags: { sparks: document.body.classList.contains('has-sparks'), playful: document.body.classList.contains('is-playful'), heroInk: document.body.dataset.heroInk },
-			site,
+			site: (() => {
+				// Content the prototype keeps in code (TS_STORY, FAC, company(), defaults) becomes editable site data.
+				const FAC = {
+		burger: ['Parking on the high street'], curry: ['Free parking behind the shop', 'Halal certified'], greek: ['Outdoor tables'], italian: ['Dog friendly', 'Outdoor tables'],
+		pizza: ['Seats for 20', 'Tram stop nearby'], diner: ['Seats for 30', 'Kids menu'], chippy: ['Dog friendly', 'Eat on the harbour wall'], cafe: ['Free Wi-Fi', 'Dog friendly', 'Baby changing'],
+		bubble: ['Free Wi-Fi', 'Seats for 12'], pub: ['Dog friendly', 'Beer garden', 'Free parking'], kebab: ['Open late', 'Halal certified'], mixed: ['Open late', 'Halal certified'],
+		african: ['Halal certified', 'Seats for 10'], chicken: ['Halal certified', 'Open late'], van: ['Free parking on the square', 'Card only'], neon: ['Seats for 16', 'Free Wi-Fi', 'Open late'], chinese: ['Seats for 12']
+	};
+				const b = site.biz, scot = /^(AB|DD|DG|EH|FK|G|HS|IV|KA|KW|KY|ML|PA|PH|TD|ZE)\d/i.test((b.postcode || '').trim());
+				if (b.facilities == null) { const extra = FAC[k] || []; b.facilities = ['Step-free access', extra.includes('Card only') ? null : 'Card, cash and contactless', 'Collection counter', ...extra].filter(Boolean); }
+				if (b.company == null) {
+					const n = brand.name.replace(/^The\s+/i, ''); let h = 7; for (const ch of n) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+					b.company = { legal: n.replace(/[^\w &'.-]/g, '').trim() + ' Ltd', no: scot ? 'SC' + String(100000 + h % 899999) : String(10000000 + h % 89999999), vat: 'GB ' + String(100000000 + (h * 7) % 899999999).replace(/(\d{3})(\d{4})(\d{2})/, '$1 $2 $3'), office: b.street + ', ' + b.town + ' ' + b.postcode };
+				}
+				if (b.shopImg == null) b.shopImg = k + '-shop';
+				site.home.popular = m.popular || [];
+				if (site.home.heroStyle === 'bento' && !site.home.bentoSticker) site.home.bentoSticker = 'Fried twice';
+				const st = (window.TS_STORY || {})[k] || {};
+				site.story = { quote: st.quote || '', by: st.by || '', dish: st.dish || '', cap: st.cap || '', steps: st.steps || [] };
+				site.order = { fee: m.fee, min: m.min, pickup: m.pickup, delivery: m.delivery, stamp: m.stamp || 'order' };
+				return site;
+			})(),
 			menu: { categories: m.categories, popular: m.popular || [], items: m.items, fee: m.fee, min: m.min, pickup: m.pickup, delivery: m.delivery, prefix: m.prefix, stamp: m.stamp },
 		};
 	}, [k, label]);
@@ -80,6 +101,7 @@ for (const [name, br] of Object.entries(EDGE)) {
 	const brand = await pg.evaluate(() => JSON.parse(localStorage.getItem('tsu-site-v1')).burger.brand);
 	fixtures[name] = { brand, vars: await pg.evaluate(readVars) };
 }
+writeFileSync(join(out, 'glyphs.json'), JSON.stringify(await pg.evaluate(() => window.TS_GLYPHS || {}), null, '\t'));
 writeFileSync(join(out, 'roles-fixtures.json'), JSON.stringify(fixtures, null, '\t'));
 await b.close();
 

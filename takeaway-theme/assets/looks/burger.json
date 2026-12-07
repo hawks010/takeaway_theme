@@ -104,7 +104,20 @@
 			"diet": [
 				"Vegetarian options"
 			],
-			"blog": true
+			"blog": true,
+			"facilities": [
+				"Step-free access",
+				"Card, cash and contactless",
+				"Collection counter",
+				"Parking on the high street"
+			],
+			"company": {
+				"legal": "Stack & Sear Ltd",
+				"no": "28335804",
+				"vat": "GB 588 3504 26",
+				"office": "12 High Street, Buckingham MK18 1AA"
+			},
+			"shopImg": "burger-shop"
 		},
 		"home": {
 			"word": "Smashed",
@@ -190,7 +203,13 @@
 			"aboutText": "Jo’s dad Ray started flipping burgers on Buckingham market in 1987. In 2019 we moved his flat-top into the High Street shop, and it’s still the two of us on it most nights.",
 			"aboutImg": "burger-spread.webp",
 			"aboutImg2": "burger-close.webp",
-			"locTitle": "Come and grab it hot."
+			"locTitle": "Come and grab it hot.",
+			"popular": [
+				"double",
+				"chicken",
+				"fries",
+				"halloumi"
+			]
 		},
 		"about": {
 			"title": "Two people, one flat-top, zero shortcuts.",
@@ -309,7 +328,27 @@
 					"Big orders are our favourite. Give us a ring a day ahead and we’ll stagger the cook so everything lands hot."
 				]
 			}
-		]
+		],
+		"story": {
+			"quote": "Fresh beef, a hot flat-top and no shortcuts. Dad’s rules still stand.",
+			"by": "Jo",
+			"dish": "double",
+			"cap": "The Double Stack, Ray’s way",
+			"steps": []
+		},
+		"order": {
+			"fee": 250,
+			"min": 1000,
+			"pickup": [
+				15,
+				20
+			],
+			"delivery": [
+				30,
+				40
+			],
+			"stamp": "order"
+		}
 	},
 	"menu": {
 		"categories": [

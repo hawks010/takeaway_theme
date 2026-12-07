@@ -1,0 +1,66 @@
+<?php
+/**
+ * Stage hero: a big word, the owner's hero photo and a rotator of menu cut-outs.
+ * Port of the stage branch of site.js home() 290-313. Falls back to one slide when a rotator
+ * dish has no cut-out (TT_Menu_Source::hero_ready).
+ *
+ * @var TT_Renderer $h
+ */
+
+defined('ABSPATH') || exit;
+
+$name = (string) $h->brand['name'];
+$rotator = array_values(array_filter((array) $h->get('home.rotator'), 'is_array'));
+$slides = array();
+if ($h->on('show.home.rotator') && TT_Menu_Source::hero_ready($rotator)) {
+	foreach ($rotator as $i => $r) {
+		$it = TT_Menu_Source::item((string) ($r['id'] ?? ''));
+		if ($it && !$it['sold']) {
+			$slides[] = array_merge($it, array('word' => ($r['word'] ?? '') !== '' ? (string) $r['word'] : $it['name'], 'path' => 'home.rotator.' . $i . '.word', 'img' => $h->cut($it)));
+		}
+	}
+}
+if (!$slides) {
+	$first = $h->items((array) $h->get('home.popular'))[0] ?? null;
+	$slides[] = array('id' => $first['id'] ?? '', 'name' => $h->ux('signatureDish', array('name' => $name)), 'word' => $h->str('home.word'), 'path' => 'home.word', 'price' => (int) ($first['price'] ?? 0), 'badge' => '', 'img' => '');
+}
+$multi = count($slides) > 1;
+$len = 4;
+foreach ($slides as $x) {
+	$len = max($len, mb_strlen((string) $x['word']));
+}
+
+$words = '';
+$stage = '';
+$thumbs = '';
+foreach ($slides as $i => $x) {
+	$words .= '<span class="hh__w' . ($i === 0 ? ' is-on' : '') . '"' . $h->de($x['path']) . '>' . $h->e($x['word']) . '</span>';
+	$sticker = '';
+	if ($h->on('show.home.sticker')) {
+		$label = $i === 0 ? '<span' . $h->de('home.sticker') . '>' . $h->e($h->str('home.sticker')) . '</span>' : $h->e(($x['badge'] !== '' ? $x['badge'] . ' · ' : '') . $h->money((int) $x['price']));
+		$sticker = '<button type="button" class="sticker" data-action="item" data-id="' . $h->a($x['id']) . '"' . ($i ? ' tabindex="-1"' : '') . ' aria-label="' . $h->a($h->ux('addToBagLabel', array('name' => $x['name'], 'price' => $h->money((int) $x['price'])))) . '">' . $label . '<i aria-hidden="true">' . $h->icon('plus') . '</i></button>';
+	}
+	$stage .= '<div class="hh__slide' . ($i === 0 ? ' is-on' : '') . '" role="group" aria-roledescription="slide" aria-label="' . $h->a($x['name']) . '"' . ($i ? ' aria-hidden="true"' : '') . '>'
+		. ($i === 0 ? $h->PH('home.hero', 'hh__food', true, (string) $x['name']) : '<figure class="ph hh__food"><img src="' . esc_url((string) $x['img']) . '" alt="' . $h->a($x['name']) . '" loading="lazy" decoding="async"></figure>')
+		. ($x['price'] ? '<span class="hoval" aria-hidden="true"><small>' . $h->U('from') . '</small>' . $h->money((int) $x['price']) . '</span>' : '')
+		. '<span class="hsparks" aria-hidden="true"><i></i><i></i><i></i></span><span class="spk spk--food" aria-hidden="true"></span>'
+		. $sticker . '</div>';
+	if ($multi) {
+		$thumbs .= '<button type="button" class="hh__thumb" role="tab" data-action="hero-go" data-i="' . $i . '" aria-selected="' . ($i === 0 ? 'true' : 'false') . '" aria-label="' . $h->a($x['name']) . '"><img src="' . esc_url($i === 0 ? $h->src($h->get('home.hero')) : (string) $x['img']) . '" alt="" loading="lazy"><svg class="hh__ring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5"/></svg></button>';
+	}
+}
+$z = $h->zones();
+$spin = $h->e(implode(' ✦ ', array_fill(0, 3, $h->ux('orderNow'))) . ' ✦');
+
+return '<section class="hh hh--intro"><div class="hh__in wrap" style="--len:' . (int) $len . '">'
+	. '<span class="hh__card" aria-hidden="true"></span><div class="hh__word" aria-hidden="' . ($multi ? 'true' : 'false') . '">' . $words . '</div>'
+	. '<div class="hh__stage" aria-roledescription="carousel" aria-label="' . $h->a($h->ux('signatureDishes')) . '">' . $stage
+	. ($multi ? '<div class="hh__thumbs" role="tablist" aria-label="' . $h->a($h->ux('chooseDish')) . '">' . $thumbs . '</div>' : '')
+	. '</div>'
+	. '<div class="hh__copy"><div class="hh__text">'
+	. '<a class="spin" href="' . esc_url($h->url('menu')) . '" aria-label="' . $h->a($h->ux('orderNow')) . '"><svg viewBox="0 0 120 120" aria-hidden="true"><path id="spinPath" fill="none" d="M60 60m-45 0a45 45 0 1 1 90 0a45 45 0 1 1-90 0"/><text><textPath href="#spinPath" textLength="280" lengthAdjust="spacing">' . $spin . '</textPath></text></svg><span class="spin__core">' . $h->arrow() . '</span></a>'
+	. $h->T('home.title', 'h1', 'hh__title') . $h->T('home.lede', 'p', 'hh__lede')
+	. '<p class="hh__status"><i></i>' . $h->e($h->status_text()) . ($z ? '<span> · ' . $h->e($h->ux('deliveringTo', array('zones' => implode(', ', $z)))) . '</span>' : '') . '</p>'
+	. $h->part('hero_apps') . '</div></div>'
+	. '<div class="hh__order">' . $h->part('hero_reviews') . $h->part('hero_also', true) . '<div class="hh__dock">' . $h->part('pc_block', true) . $h->part('proof') . '</div></div>'
+	. '</div></section>';

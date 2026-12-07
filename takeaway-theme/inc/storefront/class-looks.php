@@ -34,7 +34,7 @@ final class TT_Looks {
 
 	public static function get(string $key): ?array {
 		static $cache = array();
-		if (!preg_match('/^[a-z0-9-]+$/', $key) || in_array($key, array('roles-fixtures', 'ui'), true)) {
+		if (!preg_match('/^[a-z0-9-]+$/', $key) || in_array($key, array('roles-fixtures', 'ui', 'glyphs'), true)) {
 			return null;
 		}
 		if (!array_key_exists($key, $cache)) {
