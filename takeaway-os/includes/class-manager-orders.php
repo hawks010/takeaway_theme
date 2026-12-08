@@ -52,6 +52,11 @@ final class TTOS_Manager_Orders {
         return '';
     }
 
+    public static function display_postcode(string $postcode): string {
+        $compact = TTOS_Delivery_ETA::normalise_postcode($postcode);
+        return strlen($compact) >= 5 ? substr($compact, 0, -3) . ' ' . substr($compact, -3) : $compact;
+    }
+
     public static function row($order): array {
         $date = $order->get_date_created();
         $stage = TTOS_WooCommerce::kitchen_status($order);
@@ -75,7 +80,7 @@ final class TTOS_Manager_Orders {
             'total' => $order->get_total(),
             'currency' => $order->get_currency(),
             'customer' => sanitize_text_field((string) ($order->get_shipping_first_name() ?: $order->get_billing_first_name())),
-            'postcode' => $postcode !== '' ? TTOS_Delivery_ETA::normalise_postcode($postcode) : '',
+            'postcode' => $postcode !== '' ? self::display_postcode($postcode) : '',
             'due' => ($due = TTOS_WooCommerce::active_prep_due($order)) ? wp_date('H:i', $due) : '',
             'driver' => $driver_id ? array('id' => $driver_id, 'name' => TTOS_Drivers::driver_name($driver_id)) : null,
             'eta' => $eta,

@@ -26,7 +26,9 @@ final class TTOS_Lock {
     public static function acquire(string $key, int $wait = 2): bool {
         global $wpdb;
         $result = $wpdb->get_var($wpdb->prepare('SELECT GET_LOCK(%s, %d)', self::db_name($key), max(0, $wait)));
-        if ($result !== null && $result !== false) {
+        // MySQL answers '1' (got it) or '0' (busy). Anything else, such as NULL or the
+        // '1=1' the SQLite integration returns, means there is no real lock: use the row.
+        if ($result === '1' || $result === 1 || $result === '0' || $result === 0) {
             if ((string) $result !== '1') return false;
             self::$held[$key] = 'db';
             return true;

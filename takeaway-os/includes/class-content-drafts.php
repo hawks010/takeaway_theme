@@ -148,7 +148,10 @@ final class TTOS_Content_Drafts {
     }
 
     public static function read(WP_REST_Request $request) {
-        $section = (string) $request->get_param('section');
+        return self::section_response((string) $request->get_param('section'));
+    }
+
+    private static function section_response(string $section) {
         $schema = self::schema()[$section] ?? null;
         if (!$schema) return self::invalid(__('Choose a content section.', 'takeaway-os'));
         $draft = self::draft($section);
@@ -197,7 +200,7 @@ final class TTOS_Content_Drafts {
         } finally {
             TTOS_Lock::release('content');
         }
-        return self::read(new WP_REST_Request(array('section' => $section)));
+        return self::section_response($section);
     }
 
     private static function apply(string $section, string $action, WP_REST_Request $request) {

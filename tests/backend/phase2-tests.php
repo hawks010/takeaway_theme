@@ -355,3 +355,19 @@ test('Menu reorder on a later page keeps positions after earlier pages', functio
     eq(p2_status(TTOS_Manager_Menu::reorder(new WP_REST_Request(['ids' => [22, 21], 'start' => 25]))), 200);
     eq([$b->data['menu_order'], $a->data['menu_order']], [260, 270]);
 });
+test('Lock falls back when the database fakes GET_LOCK (SQLite answers 1=1)', function () {
+    $GLOBALS['get_lock'] = '1=1';
+    eq(TTOS_Lock::acquire('order-5', 0), true);
+    eq(TTOS_Lock::acquire('order-5', 0), false, 'the fallback row really holds the lock');
+    TTOS_Lock::release('order-5');
+});
+test('Desk shows postcodes the way people write them', function () {
+    eq(TTOS_Manager_Orders::display_postcode('bh13ab'), 'BH1 3AB');
+    eq(TTOS_Manager_Orders::display_postcode('SW1A 1AA'), 'SW1A 1AA');
+    eq(TTOS_Manager_Orders::display_postcode('BH1'), 'BH1');
+});
+test('Plugin code never passes an array as the WP_REST_Request method (real WordPress fatals)', function () {
+    foreach (glob(dirname(__DIR__, 2) . '/takeaway-os/includes/*.php') as $file) {
+        check(!preg_match('/new\s+WP_REST_Request\s*\(\s*(array\s*\(|\[)/', file_get_contents($file)), basename($file));
+    }
+});

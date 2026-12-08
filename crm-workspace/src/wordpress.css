@@ -195,9 +195,9 @@
 #ttos-manager-root .tm-danger:hover:not(:disabled) { background: var(--tm-error-bg); color: var(--tm-error); }
 #ttos-manager-root .tm-disabled { opacity: .55; cursor: default; }
 #ttos-manager-root .tm-check { display: flex !important; align-items: center; gap: 8px; min-height: 44px; font-weight: 550; }
-#ttos-manager-root .tm-check input { width: 20px; height: 20px; min-height: 0; margin: 0; flex: none; }
+#ttos-manager-root .tm-check input[type="checkbox"] { width: 20px; height: 20px; min-height: 0; margin: 0; flex: none; }
 #ttos-manager-root .tm-inline-select { display: inline-flex; align-items: center; gap: 8px; font-weight: 650; }
-#ttos-manager-root :is(.tm-inline-select select, .tm-desk-actions input, .tm-desk-driver select, .tm-menu-groups input, .tm-menu-groups select, .tm-content-fields :is(input, select, textarea), .tm-menu-fields textarea) {
+#ttos-manager-root :is(.tm-inline-select select, .tm-desk-actions input, .tm-desk-driver select, .tm-menu-groups input:not([type="checkbox"]), .tm-menu-groups select, .tm-content-fields :is(input:not([type="checkbox"]), select, textarea), .tm-menu-fields textarea) {
   box-sizing: border-box; min-height: 44px; margin: 0; font-size: 16px; max-width: 100%;
   background: var(--tm-surface); color: var(--tm-ink); border: 1px solid var(--tm-muted); border-radius: 6px;
 }
@@ -227,9 +227,9 @@
 
 /* ---------- Today ---------- */
 #ttos-manager-root .tm-today-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 16px; margin-top: 12px; }
-#ttos-manager-root .tm-today-pause { display: grid; align-content: start; justify-items: start; gap: 10px; padding: 12px; border: 1px solid var(--tm-line); border-radius: 6px; }
+#ttos-manager-root .tm-today-pause { align-self: start; display: grid; align-content: start; justify-items: start; gap: 10px; padding: 12px; border: 1px solid var(--tm-line); border-radius: 6px; }
 #ttos-manager-root .tm-today-pause p { color: var(--tm-muted); }
-#ttos-manager-root .tm-today-override { display: grid; justify-items: start; gap: 10px; padding: 12px; border: 1px solid var(--tm-line); border-radius: 6px; }
+#ttos-manager-root .tm-today-override { align-self: start; display: grid; justify-items: start; gap: 10px; padding: 12px; border: 1px solid var(--tm-line); border-radius: 6px; }
 #ttos-manager-root .tm-today-override fieldset { display: grid; gap: 4px; width: 100%; margin: 0; padding: 0; border: 0; }
 #ttos-manager-root .tm-today-override legend { margin-bottom: 6px; font-weight: 650; }
 #ttos-manager-root .tm-choice { display: flex; align-items: flex-start; gap: 10px; padding: 8px; border-radius: 6px; cursor: pointer; }
