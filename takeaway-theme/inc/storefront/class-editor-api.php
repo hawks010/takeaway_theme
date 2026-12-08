@@ -1,0 +1,240 @@
+<?php
+/**
+ * REST API for the storefront editor (tt/v1/storefront/editor).
+ *
+ * Every write is a draft in the shared Takeaway OS drafts engine: the storefront look edits,
+ * plus the Business details and Social links drafts the Manager also edits. Publish, discard
+ * and restore act on those together, so the storefront and the Manager never disagree.
+ * Cookie-authenticated requests need the wp_rest nonce (WordPress checks it); every route also
+ * needs TT_Schema::can_edit() and an applied look.
+ */
+
+defined('ABSPATH') || exit;
+
+final class TT_Editor_API {
+	const NS = 'tt/v1';
+	const ROUTE = '/storefront/editor';
+	/** Drafts the editor shows and publishes together. */
+	const SECTIONS = array('storefront', 'business_info', 'social_links');
+	/** Wide display faces owners may not pick (Sonny, 2026-12-06). */
+	const WIDE_FONTS = array('rubikmono');
+	const BUTTONS = array('pill', 'rounded', 'square');
+
+	public static function init(): void {
+		add_action('rest_api_init', array(__CLASS__, 'routes'));
+	}
+
+	public static function routes(): void {
+		$perm = array(__CLASS__, 'permission');
+		$rev = array('type' => 'string', 'pattern' => '^[0-9a-f]{64}$', 'required' => true);
+		register_rest_route(self::NS, self::ROUTE, array(
+			'methods' => WP_REST_Server::READABLE, 'permission_callback' => $perm, 'callback' => array(__CLASS__, 'state'),
+		));
+		$post = static function (string $cb, array $args = array()) use ($perm, $rev) {
+			return array('methods' => WP_REST_Server::CREATABLE, 'permission_callback' => $perm, 'callback' => array(__CLASS__, $cb), 'args' => array('revision' => $rev) + $args);
+		};
+		register_rest_route(self::NS, self::ROUTE . '/field', $post('field', array(
+			'path' => array('type' => 'string', 'required' => true, 'maxLength' => 160),
+			'value' => array('required' => true),
+		)));
+		register_rest_route(self::NS, self::ROUTE . '/order', $post('order', array(
+			'page' => array('type' => 'string', 'enum' => array('home'), 'required' => true),
+			'keys' => array('type' => 'array', 'required' => true, 'items' => array('type' => 'string')),
+		)));
+		register_rest_route(self::NS, self::ROUTE . '/publish', $post('publish'));
+		register_rest_route(self::NS, self::ROUTE . '/discard', $post('discard'));
+		register_rest_route(self::NS, self::ROUTE . '/restore', $post('restore', array(
+			'history_id' => array('type' => 'string', 'required' => true, 'maxLength' => 64),
+		)));
+	}
+
+	public static function permission(): bool {
+		return TT_Schema::can_edit() && TT_Store::look() !== null && class_exists('TTOS_Content_Drafts');
+	}
+
+	/** Everything the editor panels need, from the draft view. */
+	public static function state(): WP_REST_Response {
+		$look = (array) TT_Store::look();
+		$parts = TT_Store::draft_parts();
+		$brand = TT_Store::brand_from($parts['brand']);
+		$history = TTOS_Content_Drafts::state('storefront');
+		$saved = array();
+		foreach (self::SECTIONS as $s) {
+			$d = is_array($history) && $s === 'storefront' ? $history : TTOS_Content_Drafts::state($s);
+			if (!is_wp_error($d) && $d['draft'] !== null) {
+				$saved[] = $d['draft_saved_at'];
+			}
+		}
+		$show = array();
+		foreach (TT_Schema::SECTIONS as $key => $rule) {
+			$show[] = array(
+				'key'   => $key,
+				'group' => explode('.', $key)[1],
+				'label' => self::show_label($key),
+				'on'    => array_key_exists($key, $parts['show']) ? (bool) $parts['show'][$key] : TT_Schema::section_default(TT_Store::site(), $rule),
+			);
+		}
+		$saved_order = isset($parts['order']['home']) && is_array($parts['order']['home']) ? $parts['order']['home'] : array();
+		$order = array_values(array_unique(array_merge(array_intersect($saved_order, TT_Schema::HOME_SECTIONS), TT_Schema::HOME_SECTIONS)));
+		return self::response(array(
+			'look'      => array('key' => (string) ($look['key'] ?? ''), 'label' => (string) ($look['label'] ?? '')),
+			'brand'     => array(
+				'name' => (string) ($brand['name'] ?? ''), 'logo' => $brand['logo'] ?? '', 'brand' => (string) ($brand['brand'] ?? ''),
+				'pop' => (string) ($brand['pop'] ?? ''), 'mood' => (string) ($brand['mood'] ?? 'light'), 'font' => (string) ($brand['font'] ?? ''),
+				'button' => (string) ($brand['button'] ?? 'pill'),
+			),
+			'fonts'     => self::fonts(),
+			'moods'     => array_map(static function ($k, $m) { return array('key' => $k, 'label' => $m['label']); }, array_keys(TT_Brand_Roles::MOODS), TT_Brand_Roles::MOODS),
+			'buttons'   => self::BUTTONS,
+			'contrast'  => self::contrast($brand),
+			'show'      => $show,
+			'order'     => $order,
+			'revision'  => self::revision(),
+			'draft'     => array('has_draft' => (bool) $saved, 'saved_at' => $saved ? max($saved) : ''),
+			'history'   => is_wp_error($history) ? array() : $history['history'],
+			'preview_url' => add_query_arg(array('ttos_preview' => wp_create_nonce('ttos_preview')), home_url('/')),
+			'exit_url'  => home_url('/'),
+		));
+	}
+
+	public static function field(WP_REST_Request $request) {
+		$path = (string) $request->get_param('path');
+		$value = $request->get_param('value');
+		if ($path === 'brand.font' && in_array($value, self::WIDE_FONTS, true)) {
+			return self::error('tt_bad_value', 'That font is not available for owners.', 400);
+		}
+		return self::write($request, static function () use ($path, $value) {
+			return TT_Store::set($path, $value, true);
+		});
+	}
+
+	public static function order(WP_REST_Request $request) {
+		$keys = (array) $request->get_param('keys');
+		return self::write($request, static function () use ($keys) {
+			return TT_Store::set('order.home', $keys, true);
+		});
+	}
+
+	public static function publish(WP_REST_Request $request) {
+		return self::write($request, static function () {
+			$any = false;
+			foreach (self::SECTIONS as $s) {
+				if (TTOS_Content_Drafts::draft_values($s) !== null) {
+					$r = TTOS_Content_Drafts::publish($s);
+					if (is_wp_error($r)) {
+						return $r;
+					}
+					$any = true;
+				}
+			}
+			return $any ? true : new WP_Error('tt_nothing', 'There are no changes to publish.');
+		});
+	}
+
+	public static function discard(WP_REST_Request $request) {
+		return self::write($request, static function () {
+			foreach (self::SECTIONS as $s) {
+				TTOS_Content_Drafts::discard($s);
+			}
+			return true;
+		});
+	}
+
+	public static function restore(WP_REST_Request $request) {
+		$id = (string) $request->get_param('history_id');
+		return self::write($request, static function () use ($id) {
+			return TTOS_Content_Drafts::restore('storefront', $id);
+		});
+	}
+
+	/* ---------- Internals ---------- */
+
+	/** Lock, check the revision, run the change, answer with the fresh state. */
+	private static function write(WP_REST_Request $request, callable $change) {
+		if (!TTOS_Lock::acquire('content')) {
+			return self::error('tt_busy', 'Someone else is saving. Try again in a moment.', 423);
+		}
+		try {
+			if (!hash_equals(self::revision(), (string) $request->get_param('revision'))) {
+				return self::error('tt_stale', 'This page changed in another window. Reload to see the latest version.', 409);
+			}
+			$r = $change();
+			if (is_wp_error($r)) {
+				$status = in_array($r->get_error_code(), array('tt_forbidden'), true) ? 403 : ($r->get_error_code() === 'ttos_content_invalid' ? (int) (($r->get_error_data()['status'] ?? 400)) : 400);
+				return self::error($r->get_error_code(), $r->get_error_message(), $status);
+			}
+		} finally {
+			TTOS_Lock::release('content');
+		}
+		TT_Store::flush();
+		return self::state();
+	}
+
+	/** One revision over every draft the editor touches. */
+	private static function revision(): string {
+		$parts = array();
+		foreach (self::SECTIONS as $s) {
+			$parts[] = TTOS_Content_Drafts::current_revision($s);
+		}
+		return hash('sha256', implode('|', $parts));
+	}
+
+	private static function fonts(): array {
+		$out = array();
+		foreach (TT_Brand_Roles::FONTS as $key => $f) {
+			if (!in_array($key, self::WIDE_FONTS, true)) {
+				$out[] = array('key' => $key, 'label' => $f['label'], 'css' => $f['css']);
+			}
+		}
+		return $out;
+	}
+
+	/** Contrast of the main text and colour pairs after automatic correction. */
+	private static function contrast(array $brand): array {
+		$v = TT_Brand_Roles::vars($brand, (string) ($brand['font'] ?? ''), (array) ($brand['overrides'] ?? array()));
+		$rows = array(
+			array('Text on your page background', '--text', '--surface', 4.5),
+			array('Text on your brand colour', '--on-accent', '--accent', 4.5),
+			array('Text on your second colour', '--on-pop', '--pop', 4.5),
+			array('Brand-coloured text on the page', '--accent-text', '--surface', 4.5),
+			array('Highlight text on the hero', '--hero-pop-text', '--hero-bg', 4.5),
+		);
+		$out = array();
+		foreach ($rows as $r) {
+			list($label, $fg, $bg, $min) = $r;
+			$ratio = round(TT_Brand_Roles::contrast((string) $v[$fg], (string) $v[$bg]), 2);
+			$out[] = array('label' => $label, 'fg' => $v[$fg], 'bg' => $v[$bg], 'ratio' => $ratio, 'ok' => $ratio >= $min);
+		}
+		$out[] = array(
+			'label' => 'Brand colour shown as text', 'fg' => $v['--accent-text'], 'bg' => $v['--surface'],
+			'ratio' => round(TT_Brand_Roles::contrast((string) $v['--accent-text'], (string) $v['--surface']), 2), 'ok' => true,
+			'adjusted' => strtolower((string) $v['--accent-text']) !== strtolower((string) $v['--accent']),
+		);
+		return $out;
+	}
+
+	private static function show_label(string $key): string {
+		$names = array(
+			'hero' => 'Hero', 'rotator' => 'Dish rotator', 'sticker' => 'Price sticker', 'hero_reviews' => 'Hero reviews', 'proof' => 'Ratings strip',
+			'marquee' => 'Scrolling banner', 'van' => 'Find the van', 'taster' => 'Menu taster', 'reels' => 'Reels', 'reviews' => 'Reviews',
+			'story' => 'Our story', 'history' => 'Then and now', 'location' => 'Find us', 'zones' => 'Delivery areas', 'faq' => 'Good to know',
+			'blog' => 'Journal', 'cta' => 'Closing call to order', 'popular' => 'Popular dishes', 'search' => 'Menu search', 'allergens' => 'Allergen notes',
+			'values' => 'What we stand for', 'quote' => 'Quote', 'visit' => 'Visit us', 'form' => 'Contact form', 'cards' => 'Contact cards',
+			'points' => 'Points', 'stamps' => 'Stamp card', 'deals' => 'Meal deals', 'stock' => 'Stock left', 'offers' => 'Offers',
+			'promo' => 'Promo bar', 'socials' => 'Social links', 'hygiene' => 'Hygiene rating', 'apps' => 'App buttons', 'partners' => 'Delivery partners',
+			'map' => 'Map', 'ratings' => 'Ratings',
+		);
+		$leaf = (string) substr((string) strrchr($key, '.'), 1);
+		return $names[$leaf] ?? ucfirst(str_replace('_', ' ', $leaf));
+	}
+
+	private static function error(string $code, string $message, int $status): WP_Error {
+		return new WP_Error($code, $message, array('status' => $status));
+	}
+
+	private static function response(array $data): WP_REST_Response {
+		$r = new WP_REST_Response($data);
+		$r->header('Cache-Control', 'private, no-store, max-age=0');
+		return $r;
+	}
+}

@@ -97,3 +97,107 @@ test('Section order follows the saved order and ignores unknown keys', function 
 	eq(TT_Store::order('home', $default), ['faq', 'taster', 'van', 'story']);
 	TTOS_Content_Drafts::stop_preview();
 });
+
+/* ---------- Editor REST API ---------- */
+
+function tt_api(string $action, array $body = []) {
+	if ($action === 'state') return TT_Editor_API::state();
+	$body += ['revision' => TT_Editor_API::state()->data['revision']];
+	return TT_Editor_API::$action(new WP_REST_Request($body));
+}
+function tt_status($r) { return is_wp_error($r) ? ($r->get_error_data()['status'] ?? 0) : $r->get_status(); }
+
+test('Editor API refuses people who cannot edit', function () {
+	tt_editor_site();
+	check(TT_Editor_API::permission() === true, 'managers can edit');
+	$GLOBALS['caps'] = ['ttos_manage_settings' => false, 'edit_theme_options' => false];
+	check(TT_Editor_API::permission() === false, 'other roles cannot');
+	$GLOBALS['caps'] = [];
+	$GLOBALS['options'][TT_Store::OPTION] = ['look' => ''];
+	TT_Store::flush();
+	check(TT_Editor_API::permission() === false, 'no look, no editor');
+});
+
+test('Editor API saves to the draft and reports the new revision', function () {
+	tt_editor_site();
+	$before = tt_api('state')->data;
+	eq($before['draft']['has_draft'], false);
+	$r = tt_api('field', ['path' => 'home.title', 'value' => 'Late-night smash']);
+	eq(tt_status($r), 200);
+	check($r->data['revision'] !== $before['revision'], 'revision moves on');
+	eq($r->data['draft']['has_draft'], true);
+	eq(TT_Store::value('home.title'), 'Burgers worth crossing town for.', 'live unchanged');
+	eq($r->get_headers()['Cache-Control'] ?? '', 'private, no-store, max-age=0');
+});
+
+test('Stale revision is refused', function () {
+	tt_editor_site();
+	$r = TT_Editor_API::field(new WP_REST_Request(['path' => 'home.title', 'value' => 'x', 'revision' => str_repeat('a', 64)]));
+	eq(tt_status($r), 409);
+	eq(TTOS_Content_Drafts::draft_values('storefront'), null);
+});
+
+test('Hostile values are refused and nothing is saved', function () {
+	tt_editor_site();
+	$GLOBALS['images'] = [501];
+	foreach ([
+		['home.hero', 'https://evil.example/x.jpg'],
+		['home.hero', 777],
+		['brand.brand', 'red; background:url(x)'],
+		['no.such.path', 'x'],
+		['home.reels.60.caption', 'x'],
+		['brand.font', 'comic-sans'],
+	] as [$path, $value]) {
+		eq(tt_status(tt_api('field', ['path' => $path, 'value' => $value])), 400, "$path refused");
+	}
+	eq(TTOS_Content_Drafts::draft_values('storefront'), null, 'nothing saved');
+	eq(tt_status(tt_api('field', ['path' => 'home.hero', 'value' => 501])), 200, 'a real image is fine');
+});
+
+test('Owner font list leaves out wide fonts', function () {
+	tt_editor_site();
+	$keys = array_column(tt_api('state')->data['fonts'], 'key');
+	check(!in_array('rubikmono', $keys, true), 'no Rubik Mono One');
+	check(in_array('bricolage', $keys, true) && count($keys) > 10, 'the rest are offered');
+	eq(tt_status(tt_api('field', ['path' => 'brand.font', 'value' => 'rubikmono'])), 400, 'and cannot be saved');
+});
+
+test('Contrast report covers the brand colour pairs', function () {
+	tt_editor_site();
+	$report = tt_api('state')->data['contrast'];
+	check(count($report) >= 4, 'pairs reported');
+	foreach ($report as $row) {
+		check(isset($row['label'], $row['ratio'], $row['ok']), 'row shape');
+		check($row['ratio'] >= 1 && $row['ratio'] <= 21, 'ratio in range');
+	}
+});
+
+test('Publish, discard and restore go through the shared engine', function () {
+	tt_editor_site();
+	tt_api('field', ['path' => 'home.title', 'value' => 'Version two']);
+	tt_api('field', ['path' => 'biz.phone', 'value' => '01202 555000']);
+	eq(tt_status(tt_api('publish')), 200);
+	TT_Store::flush();
+	eq(TT_Store::value('home.title'), 'Version two');
+	eq(TTOS_Site_Content::get('business_info')['phone'], '01202 555000', 'business draft published with it');
+	$state = tt_api('state')->data;
+	eq(count($state['history']), 1);
+	eq(tt_status(tt_api('restore', ['history_id' => $state['history'][0]['id']])), 200);
+	eq(TT_Store::draft_parts()['site']['home.title'] ?? null, null, 'restored version had no title edit');
+	check(TTOS_Content_Drafts::draft_values('storefront') !== null, 'restore makes a draft');
+	tt_api('field', ['path' => 'biz.phone', 'value' => '01202 555999']);
+	eq(tt_status(tt_api('discard')), 200);
+	eq(TTOS_Content_Drafts::draft_values('storefront'), null);
+	eq(TTOS_Content_Drafts::draft_values('business_info'), null, 'discard clears every draft the editor shows');
+});
+
+test('Editor routes are registered with the editor permission', function () {
+	tt_editor_site();
+	TT_Editor_API::routes();
+	foreach (['', '/field', '/order', '/publish', '/discard', '/restore'] as $r) {
+		$route = $GLOBALS['routes']['tt/v1/storefront/editor' . $r] ?? null;
+		check($route !== null, "route $r");
+		$defs = isset($route['methods']) ? [$route] : $route;
+		foreach ($defs as $d) eq($d['permission_callback'], ['TT_Editor_API', 'permission']);
+	}
+});

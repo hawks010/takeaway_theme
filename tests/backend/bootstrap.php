@@ -92,7 +92,7 @@ function wc_get_orders($args=[]) {
 }
 class WP_REST_Server { const READABLE = 'GET'; const CREATABLE = 'POST'; }
 class WP_REST_Request { private $data; function __construct($data=[]) {$this->data=$data;} function get_param($k){return $this->data[$k]??null;} function get_json_params(){return $this->data;} }
-class WP_REST_Response { public $data; public $status; public $headers=[]; function __construct($data,$status=200){$this->data=$data;$this->status=$status;} function header($key,$value){$this->headers[$key]=$value;} function get_data(){return $this->data;} function get_status(){return $this->status;} }
+class WP_REST_Response { public $data; public $status; public $headers=[]; function __construct($data,$status=200){$this->data=$data;$this->status=$status;} function header($key,$value){$this->headers[$key]=$value;} function get_data(){return $this->data;} function get_status(){return $this->status;} function get_headers(){return $this->headers;} }
 class WP_Error {
 	public $code; public $message; public $data; public $errors = [];
 	function __construct($code, $message, $data = null) { $this->code = $code; $this->message = $message; $this->data = $data; $this->errors[$code][] = $message; }
@@ -115,7 +115,7 @@ class FixtureOrder {
 $base=dirname(__DIR__,2).'/takeaway-os/includes/';
 foreach(['platform','feature-registry','settings','site-content','operations','atomic-option','customer-profiles','production','retention','dashboard-rest','admin','oauth-connectors','features','accounting','woocommerce','analytics','onboarding','activator','packages','manager-preview','manager-menu','manager-launch','growth-drafts','drivers','delivery-eta','lock','manager-today','manager-orders','content-drafts'] as $f) if(is_file($base.'class-'.$f.'.php'))require_once $base.'class-'.$f.'.php';
 function invoke_private($class,$name,...$args){$m=new ReflectionMethod($class,$name);return $m->invoke(null,...$args);}
-function reset_fixture(){ $GLOBALS['filters']=[];$GLOBALS['wc']=null;$GLOBALS['current_user']=null;$GLOBALS['options']=[];$GLOBALS['notices']=[];$GLOBALS['orders']=[];$GLOBALS['queries']=[];$GLOBALS['meta']=[];$GLOBALS['users']=[];$GLOBALS['events']=[];$GLOBALS['mails']=[];$_POST=[];$GLOBALS['permission']=true;$GLOBALS['caps']=[];$GLOBALS['registered_hooks']=[];$GLOBALS['actions']=[];$GLOBALS['products']=[];
+function reset_fixture(){ unset($GLOBALS['images']);$GLOBALS['filters']=[];$GLOBALS['wc']=null;$GLOBALS['current_user']=null;$GLOBALS['options']=[];$GLOBALS['notices']=[];$GLOBALS['orders']=[];$GLOBALS['queries']=[];$GLOBALS['meta']=[];$GLOBALS['users']=[];$GLOBALS['events']=[];$GLOBALS['mails']=[];$_POST=[];$GLOBALS['permission']=true;$GLOBALS['caps']=[];$GLOBALS['registered_hooks']=[];$GLOBALS['actions']=[];$GLOBALS['products']=[];
  $GLOBALS['options']['timezone_string']='Europe/London';
  $days=[];foreach(['monday','tuesday','wednesday','thursday','friday','saturday','sunday'] as $d)$days[$d]=['closed'=>'0','open'=>'00:00','close'=>'23:59'];
  $GLOBALS['options']['ttos_site_content']=['opening_times'=>['days'=>$days,'override'=>'normal','temporary_closure'=>'0']];

@@ -129,7 +129,9 @@ test('Unknown paths, wrong types and missing caps are rejected', function () {
 	check(is_wp_error(TT_Store::set('home.hero', 'https://evil.example/x.jpg')), 'off-site image');
 	check(is_wp_error(TT_Store::set('show.home.reels', 'yes please')), 'bad toggle');
 	check(is_wp_error(TT_Store::set('brand.overrides.--evil', '#000000')), 'unknown override role');
+	$GLOBALS['images'] = [42];
 	check(TT_Store::set('home.hero', 42) === true, 'attachment id');
+	check(is_wp_error(TT_Store::set('home.hero', 43)), 'an id that is not an image');
 	check(TT_Store::set('home.hero', 'https://fixture.invalid/uploads/x.jpg') === true, 'on-site url');
 	check(TT_Store::set('home.title', '<b>Hi</b> there') === true);
 	eq(TT_Store::site()['home']['title'], 'Hi there', 'text is sanitised');

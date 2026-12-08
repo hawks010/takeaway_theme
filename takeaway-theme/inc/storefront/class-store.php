@@ -141,11 +141,15 @@ final class TT_Store {
 
 	/** @return array{name:string,logo:mixed,brand:string,pop:string,mood:string,font:string,overrides:array} */
 	public static function brand(): array {
+		return self::brand_from(self::data()['brand']);
+	}
+
+	/** Brand with the given brand edits over the look defaults (the editor uses draft edits). */
+	public static function brand_from(array $edits): array {
 		$look = self::look();
 		if (!$look) {
 			return array();
 		}
-		$edits = self::data()['brand'];
 		$b = array_merge(array('name' => '', 'logo' => null, 'brand' => '', 'pop' => '', 'mood' => 'light', 'font' => 'bricolage'), $look['brand']);
 		$b['overrides'] = array();
 		foreach ($edits as $k => $v) {
@@ -534,7 +538,11 @@ final class TT_Store {
 	/** An attachment ID, a URL on this site, or one of the theme's bundled look images. */
 	private static function clean_image($value) {
 		if (is_int($value) || (is_string($value) && ctype_digit($value))) {
-			return (int) $value > 0 ? (int) $value : null;
+			$id = (int) $value;
+			if ($id <= 0 || (function_exists('wp_attachment_is_image') && !wp_attachment_is_image($id))) {
+				return null; // Only real images from the media library.
+			}
+			return $id;
 		}
 		if (!is_string($value)) {
 			return null;

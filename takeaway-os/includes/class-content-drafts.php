@@ -192,6 +192,12 @@ final class TTOS_Content_Drafts {
     }
 
     private static function section_response(string $section) {
+        $state = self::state($section);
+        return is_wp_error($state) ? $state : self::response($state);
+    }
+
+    /** A section's published values, draft, revision and history, as the Manager sees them. */
+    public static function state(string $section) {
         $offered = self::sections();
         if (!isset($offered[$section])) return self::invalid(__('Choose a content section.', 'takeaway-os'));
         $external = self::external()[$section] ?? null;
@@ -215,7 +221,7 @@ final class TTOS_Content_Drafts {
                 }
             });
         }
-        return self::response(array(
+        return array(
             'section' => $section,
             'label' => $schema['label'],
             'fields' => $schema['fields'],
@@ -229,7 +235,12 @@ final class TTOS_Content_Drafts {
             'history' => $history,
             'images' => (object) $images,
             'preview_url' => add_query_arg(array('ttos_preview' => wp_create_nonce('ttos_preview')), home_url('/')),
-        ));
+        );
+    }
+
+    /** The revision a writer must send back; exposed for the storefront editor. */
+    public static function current_revision(string $section): string {
+        return self::revision($section);
     }
 
     public static function write(WP_REST_Request $request) {
@@ -259,19 +270,9 @@ final class TTOS_Content_Drafts {
             case 'publish':
                 return self::publish($section);
             case 'discard':
-                unset($drafts[$section]);
-                update_option(self::DRAFTS, $drafts, false);
-                return true;
+                return self::discard($section);
             case 'restore':
-                $id = (string) $request->get_param('history_id');
-                foreach (self::history()[$section] ?? array() as $entry) {
-                    if (hash_equals((string) $entry['id'], $id)) {
-                        $drafts[$section] = array('values' => $entry['values'], 'saved_at' => time(), 'author' => get_current_user_id());
-                        update_option(self::DRAFTS, $drafts, false);
-                        return true;
-                    }
-                }
-                return self::invalid(__('That version is no longer in the history.', 'takeaway-os'), 404);
+                return self::restore($section, (string) $request->get_param('history_id'));
         }
         return self::invalid(__('Choose save, publish, discard or restore.', 'takeaway-os'));
     }
@@ -305,6 +306,27 @@ final class TTOS_Content_Drafts {
         $drafts[$section] = array('values' => $clean, 'saved_at' => time(), 'author' => get_current_user_id());
         update_option(self::DRAFTS, $drafts, false);
         return true;
+    }
+
+    /** Throw away a section's draft. Callers check permission and lock. */
+    public static function discard(string $section): bool {
+        $drafts = self::drafts();
+        unset($drafts[$section]);
+        update_option(self::DRAFTS, $drafts, false);
+        return true;
+    }
+
+    /** Make a published version from the history the draft again. Callers check permission and lock. */
+    public static function restore(string $section, string $id) {
+        foreach (self::history()[$section] ?? array() as $entry) {
+            if (hash_equals((string) $entry['id'], $id)) {
+                $drafts = self::drafts();
+                $drafts[$section] = array('values' => $entry['values'], 'saved_at' => time(), 'author' => get_current_user_id());
+                update_option(self::DRAFTS, $drafts, false);
+                return true;
+            }
+        }
+        return self::invalid(__('That version is no longer in the history.', 'takeaway-os'), 404);
     }
 
     /** Publish a section's draft and keep the version it replaces. Callers check permission and lock. */

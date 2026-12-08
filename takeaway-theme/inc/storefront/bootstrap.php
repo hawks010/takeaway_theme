@@ -18,9 +18,11 @@ require_once __DIR__ . '/class-features-front.php';
 require_once __DIR__ . '/class-site-guard.php';
 require_once __DIR__ . '/class-cli.php';
 require_once __DIR__ . '/class-admin.php';
+require_once __DIR__ . '/class-editor-api.php';
 
 add_filter('ttos_content_external_sections', array('TT_Store', 'external_section'));
 TT_Storefront_Admin::init();
 TT_Routes::init();
+TT_Editor_API::init();
 TT_Cart::init();
 TT_Features_Front::init();
