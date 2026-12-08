@@ -138,8 +138,8 @@ class WC_Product_Simple {
  function get_id(){return $this->id;} function is_type($v){return $this->data['type']===$v;}
  function backorders_allowed(){return $this->data['backorders']!=='no';}
  function managing_stock(){return $this->data['manage_stock'];}
- function update_meta_data($k,$v){$this->data[$k]=$v;}
- function save(){if(!$this->id)$this->id=count($GLOBALS['products'])+1;$GLOBALS['products'][$this->id]=$this;return $this->id;}
+ function update_meta_data($k,$v){$this->data['meta'][$k]=$v;} function get_meta($k,$single=true,$ctx='view'){return $this->data['meta'][$k]??'';}
+ function save(){$this->data['saves']=($this->data['saves']??0)+1;if(!$this->id)$this->id=count($GLOBALS['products'])+1;$GLOBALS['products'][$this->id]=$this;return $this->id;}
 }
 
 function remove_action(...$args) {}
@@ -159,3 +159,7 @@ function is_user_logged_in(){return !empty($GLOBALS['logged_in']);}
 function rawurlencode_deep($v){return rawurlencode($v);}
 require_once dirname(__DIR__,2).'/takeaway-theme/inc/feature-surfaces.php';
 function wp_json_encode($v,$f=0){return json_encode($v,$f);}
+function get_terms($args=[]){$t=is_array($args)?($args['taxonomy']??''):$args;return $GLOBALS['terms'][$t]??[];}
+function wp_attachment_is_image($id){return in_array((int)$id,$GLOBALS['images']??[],true);}
+function wp_get_attachment_image_url($id,$size='thumbnail'){return wp_attachment_is_image($id)?'https://fixture.invalid/img/'.$id.'.jpg':false;}
+function wp_set_object_terms($id,$terms,$tax,$append=false){$GLOBALS['object_terms'][$id][$tax]=$terms;return $terms;}

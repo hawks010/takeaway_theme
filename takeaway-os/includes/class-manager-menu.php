@@ -28,10 +28,71 @@ final class TTOS_Manager_Menu {
                     'revision' => array('type' => 'string', 'pattern' => '^[0-9a-f]{64}$', 'required' => true),
                     'name' => array('type' => 'string', 'maxLength' => 200),
                     'price' => array('type' => 'string', 'maxLength' => 32),
+                    'sale_price' => array('type' => 'string', 'maxLength' => 32),
                     'available' => array('type' => 'boolean'),
+                    'description' => array('type' => 'string', 'maxLength' => 4000),
+                    'category_ids' => array('type' => 'array', 'items' => array('type' => 'integer'), 'maxItems' => 20),
+                    'image_id' => array('type' => 'integer', 'minimum' => 0),
+                    'allergens' => array('type' => 'array', 'items' => array('type' => 'string'), 'maxItems' => 30),
+                    'option_groups' => array('type' => 'array', 'maxItems' => 20),
+                    'sort_order' => array('type' => 'integer'),
+                    'hidden' => array('type' => 'boolean'),
+                    'limited_qty' => array('type' => 'string', 'maxLength' => 6),
+                    'spice' => array('type' => 'string', 'maxLength' => 2),
+                    'badges' => array('type' => 'string', 'maxLength' => 120),
                 ),
             ),
         ));
+        register_rest_route('ttos/v1', self::ROUTE . '/categories', array(
+            'methods' => WP_REST_Server::READABLE,
+            'permission_callback' => $permission,
+            'callback' => array(__CLASS__, 'categories'),
+        ));
+        register_rest_route('ttos/v1', self::ROUTE . '/order', array(
+            'methods' => WP_REST_Server::CREATABLE,
+            'permission_callback' => $permission,
+            'callback' => array(__CLASS__, 'reorder'),
+            'args' => array('ids' => array('type' => 'array', 'items' => array('type' => 'integer'), 'required' => true, 'maxItems' => 200)),
+        ));
+    }
+
+    /** @return array<int,array{id:int,name:string,count:int}> */
+    private static function category_list(): array {
+        $terms = get_terms(array('taxonomy' => 'product_cat', 'hide_empty' => false, 'orderby' => 'name'));
+        $out = array();
+        if (is_array($terms)) foreach ($terms as $term) {
+            $out[] = array('id' => (int) $term->term_id, 'name' => (string) $term->name, 'count' => (int) $term->count);
+        }
+        return $out;
+    }
+
+    public static function categories() {
+        return self::response(array('categories' => self::category_list()));
+    }
+
+    public static function reorder(WP_REST_Request $request) {
+        if (!TTOS_WooCommerce::active()) return self::unavailable();
+        $ids = array_values(array_unique(array_map('intval', (array) $request->get_param('ids'))));
+        $products = array();
+        foreach ($ids as $id) {
+            $product = wc_get_product($id);
+            if (!self::included($product)) return self::invalid('ids', __('One of these items is no longer on the menu. Reload and try again.', 'takeaway-os'));
+            $products[] = $product;
+        }
+        if (!TTOS_Lock::acquire('menu-order')) {
+            return new WP_Error('ttos_menu_busy', __('The menu order is being saved. Try again shortly.', 'takeaway-os'), array('status' => 423));
+        }
+        try {
+            foreach ($products as $index => $product) {
+                $position = ($index + 1) * 10;
+                if ((int) $product->get_menu_order('edit') === $position) continue;
+                $product->set_menu_order($position);
+                $product->save();
+            }
+        } finally {
+            TTOS_Lock::release('menu-order');
+        }
+        return self::response(array('ids' => $ids));
     }
 
     public static function read(WP_REST_Request $request) {
@@ -66,15 +127,11 @@ final class TTOS_Manager_Menu {
 
     public static function save(WP_REST_Request $request) {
         if (!TTOS_WooCommerce::active()) return self::unavailable();
-        global $wpdb;
         $id = (int) $request->get_param('id');
-        // Serialize preview writes to the same WooCommerce product until its new revision is visible.
-        $lock = 'ttos-menu-' . substr(hash('sha256', DB_NAME . '|' . $wpdb->posts . '|' . $id), 0, 48);
-        $acquired = (string) $wpdb->get_var($wpdb->prepare('SELECT GET_LOCK(%s, 2)', $lock));
-        if ($acquired === '0') {
+        // Serialize writes to the same WooCommerce product until its new revision is visible.
+        if (!TTOS_Lock::acquire('menu-' . $id)) {
             return new WP_Error('ttos_menu_busy', __('This item is being saved. Try again shortly.', 'takeaway-os'), array('status' => 423));
         }
-        if ($acquired !== '1') return self::unavailable();
         try {
             $product = wc_get_product($id);
             if (!self::included($product)) return self::missing();
@@ -84,15 +141,16 @@ final class TTOS_Manager_Menu {
             }
             $changes = self::changes($request, $item);
             if (is_wp_error($changes)) return $changes;
-            if (isset($changes['name'])) $product->set_name($changes['name']);
-            if (isset($changes['price'])) $product->set_regular_price($changes['price']);
-            if (isset($changes['available'])) $product->set_stock_status($changes['available'] ? 'instock' : 'outofstock');
+            self::apply($product, $changes);
             if ($changes && !$product->save()) return self::unavailable();
+            if (isset($changes['allergens']) && taxonomy_exists('ttos_allergen')) {
+                wp_set_object_terms($product->get_id(), $changes['allergens'], 'ttos_allergen', false);
+            }
             return self::response(array('item' => self::item($product)));
         } catch (Throwable $error) {
             return self::unavailable();
         } finally {
-            $wpdb->get_var($wpdb->prepare('SELECT RELEASE_LOCK(%s)', $lock));
+            TTOS_Lock::release('menu-' . $id);
         }
     }
 
@@ -128,7 +186,111 @@ final class TTOS_Manager_Menu {
             }
             if ($available !== ($item['stock'] === 'instock')) $changes['available'] = $available;
         }
+        $details = $item['details'];
+        $sale = $request->get_param('sale_price');
+        if ($sale !== null) {
+            if (!$item['price_editable']) return self::invalid('sale_price', __('This item has a scheduled sale. Edit it in the WooCommerce product editor.', 'takeaway-os'));
+            if ($sale !== '') {
+                if (!preg_match('/\A[0-9]{1,12}(?:\.[0-9]{1,' . max(1, wc_get_price_decimals()) . '})?\z/', $sale)) {
+                    return self::invalid('sale_price', __('Enter a sale price of zero or more, or leave it empty.', 'takeaway-os'));
+                }
+                $sale = wc_format_decimal($sale, wc_get_price_decimals());
+                $base = $changes['price'] ?? $item['price'];
+                if ($base !== '' && (float) $sale >= (float) $base) return self::invalid('sale_price', __('The sale price must be lower than the base price.', 'takeaway-os'));
+            }
+            if ($sale !== $details['sale_price']) $changes['sale_price'] = $sale;
+        }
+        $description = $request->get_param('description');
+        if ($description !== null) {
+            $description = wp_kses_post($description);
+            if ($description !== $details['description']) $changes['description'] = $description;
+        }
+        $categories = $request->get_param('category_ids');
+        if ($categories !== null) {
+            $known = array_column(self::category_list(), 'id');
+            $categories = array_values(array_unique(array_map('intval', (array) $categories)));
+            if (array_diff($categories, $known)) return self::invalid('category_ids', __('Choose an existing menu category.', 'takeaway-os'));
+            if ($categories !== $details['category_ids']) $changes['category_ids'] = $categories;
+        }
+        $image = $request->get_param('image_id');
+        if ($image !== null) {
+            $image = (int) $image;
+            if ($image > 0 && !wp_attachment_is_image($image)) return self::invalid('image_id', __('Choose an image from the media library.', 'takeaway-os'));
+            if ($image !== (int) ($details['image']['id'] ?? 0)) $changes['image_id'] = $image;
+        }
+        $allergens = $request->get_param('allergens');
+        if ($allergens !== null) {
+            $known = array_keys(TTOS_WooCommerce::allergen_list());
+            $allergens = array_values(array_intersect(array_unique(array_map('sanitize_key', (array) $allergens)), $known));
+            if ($allergens !== $details['allergens']) $changes['allergens'] = $allergens;
+        }
+        $groups = $request->get_param('option_groups');
+        if ($groups !== null) {
+            $json = TTOS_WooCommerce::sanitise_option_groups(wp_json_encode(array_values((array) $groups)));
+            if ($json !== wp_json_encode($details['option_groups'])) $changes['option_groups'] = $json;
+        }
+        $sort = $request->get_param('sort_order');
+        if ($sort !== null && (int) $sort !== $details['sort_order']) $changes['sort_order'] = (int) $sort;
+        $hidden = $request->get_param('hidden');
+        if ($hidden !== null && (bool) $hidden !== !$item['published']) $changes['hidden'] = (bool) $hidden;
+        $limit = $request->get_param('limited_qty');
+        if ($limit !== null) {
+            if ($limit !== '' && !ctype_digit((string) $limit)) return self::invalid('limited_qty', __('Enter how many are left as a whole number, or leave it empty.', 'takeaway-os'));
+            $limit = $limit === '' ? '' : (string) (int) $limit;
+            if ($limit !== $details['limited_qty']) $changes['limited_qty'] = $limit;
+        }
+        foreach (array('spice' => 2, 'badges' => 120) as $field => $max) {
+            $value = $request->get_param($field);
+            if ($value === null) continue;
+            $value = substr(sanitize_text_field($value), 0, $max);
+            if ($value !== $details[$field]) $changes[$field] = $value;
+        }
         return $changes;
+    }
+
+    private static function apply($product, array $changes): void {
+        if (isset($changes['name'])) $product->set_name($changes['name']);
+        if (isset($changes['price'])) $product->set_regular_price($changes['price']);
+        if (array_key_exists('sale_price', $changes)) $product->set_sale_price($changes['sale_price']);
+        if (isset($changes['description'])) {
+            $product->set_description($changes['description']);
+            $product->set_short_description($changes['description']);
+        }
+        if (isset($changes['category_ids'])) $product->set_category_ids($changes['category_ids']);
+        if (isset($changes['image_id'])) $product->set_image_id($changes['image_id']);
+        if (isset($changes['allergens'])) $product->update_meta_data('_ttos_allergens', implode(',', $changes['allergens']));
+        if (isset($changes['option_groups'])) $product->update_meta_data('_ttos_option_groups', $changes['option_groups']);
+        if (isset($changes['sort_order'])) $product->set_menu_order($changes['sort_order']);
+        if (isset($changes['hidden'])) $product->set_status($changes['hidden'] ? 'draft' : 'publish');
+        if (array_key_exists('limited_qty', $changes)) {
+            $qty = $changes['limited_qty'] === '' ? null : (int) $changes['limited_qty'];
+            $product->set_manage_stock($qty !== null);
+            $product->set_stock_quantity($qty);
+            $product->set_stock_status($qty !== null && $qty < 1 ? 'outofstock' : 'instock');
+        }
+        if (isset($changes['available'])) $product->set_stock_status($changes['available'] ? 'instock' : 'outofstock');
+        foreach (array('spice', 'badges') as $field) {
+            if (isset($changes[$field])) $product->update_meta_data('_ttos_' . $field, $changes[$field]);
+        }
+        if ($changes) $product->update_meta_data('_ttos_menu_item', '1');
+    }
+
+    private static function details($product): array {
+        $image_id = (int) $product->get_image_id('edit');
+        $allergens = array_values(array_filter(array_map('sanitize_key', explode(',', (string) $product->get_meta('_ttos_allergens', true, 'edit')))));
+        $groups = json_decode((string) $product->get_meta('_ttos_option_groups', true, 'edit'), true);
+        return array(
+            'description' => (string) $product->get_description('edit'),
+            'sale_price' => (string) $product->get_sale_price('edit'),
+            'category_ids' => array_values(array_map('intval', (array) $product->get_category_ids('edit'))),
+            'image' => $image_id ? array('id' => $image_id, 'url' => (string) wp_get_attachment_image_url($image_id, 'thumbnail')) : null,
+            'allergens' => $allergens,
+            'option_groups' => is_array($groups) ? $groups : array(),
+            'sort_order' => (int) $product->get_menu_order('edit'),
+            'limited_qty' => $product->get_manage_stock('edit') ? (string) (int) $product->get_stock_quantity('edit') : '',
+            'spice' => (string) $product->get_meta('_ttos_spice', true, 'edit'),
+            'badges' => (string) $product->get_meta('_ttos_badges', true, 'edit'),
+        );
     }
 
     private static function included($product): bool {
@@ -149,9 +311,11 @@ final class TTOS_Manager_Menu {
             'stock' => $stock,
             'published' => $product->get_status('edit') === 'publish',
             'editable' => $editable,
-            'price_editable' => $editable && $sale_price === '' && !$sale_start && !$sale_end,
+            // Sale prices are edited here now; only a scheduled sale stays in the WooCommerce editor.
+            'price_editable' => $editable && !$sale_start && !$sale_end,
             'availability_editable' => $editable && !$product->get_manage_stock('edit')
                 && $product->get_backorders('edit') === 'no' && in_array($stock, array('instock', 'outofstock'), true),
+            'details' => self::details($product),
         );
         $revision = array($item, $product->get_type(), $sale_price, $sale_start ? $sale_start->getTimestamp() : null,
             $sale_end ? $sale_end->getTimestamp() : null, $product->get_manage_stock('edit'), $product->get_backorders('edit'),

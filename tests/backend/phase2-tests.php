@@ -163,3 +163,85 @@ test('Desk action route needs the update capability', function () {
     $GLOBALS['caps'] = ['ttos_update_orders' => true];
     eq(call_user_func($route['permission_callback']), true);
 });
+
+/* ---------- Menu editing ---------- */
+function menu_product($id, array $data = []) {
+    $p = new WC_Product_Simple($id);
+    $p->data = array_merge($p->data, ['name' => "Item $id", 'regular_price' => '8.50', 'description' => '', 'menu_order' => 0], $data);
+    $GLOBALS['products'][$id] = $p;
+    return $p;
+}
+function menu_save(array $body) {
+    $item = TTOS_Manager_Menu::read(new WP_REST_Request(['id' => $body['id']]))->data['item'];
+    return TTOS_Manager_Menu::save(new WP_REST_Request($body + ['revision' => $item['revision']]));
+}
+test('Menu item read carries the full details an owner edits', function () {
+    $p = menu_product(5, ['description' => 'Crispy', 'image_id' => 70, 'category_ids' => [3], 'menu_order' => 20]);
+    $p->data['meta'] = ['_ttos_allergens' => 'milk,eggs', '_ttos_option_groups' => '[{"name":"Size","type":"single","required":true,"min":1,"max":1,"options":[{"label":"Large","price":"2.00","default":false,"sold_out":false}]}]', '_ttos_spice' => '2'];
+    $GLOBALS['images'] = [70];
+    $d = TTOS_Manager_Menu::read(new WP_REST_Request(['id' => 5]))->data['item']['details'];
+    eq($d['description'], 'Crispy');
+    eq($d['category_ids'], [3]);
+    eq($d['image'], ['id' => 70, 'url' => 'https://fixture.invalid/img/70.jpg']);
+    eq($d['allergens'], ['milk', 'eggs']);
+    eq($d['option_groups'][0]['name'], 'Size');
+    eq($d['sort_order'], 20);
+    eq($d['spice'], '2');
+});
+test('Menu save updates description, category, image, allergens and option groups', function () {
+    $GLOBALS['terms']['product_cat'] = [(object) ['term_id' => 3, 'name' => 'Mains', 'count' => 1], (object) ['term_id' => 4, 'name' => 'Sides', 'count' => 0]];
+    $GLOBALS['images'] = [71];
+    $p = menu_product(6);
+    $r = menu_save(['id' => 6, 'description' => 'Hand-cut', 'category_ids' => [4], 'image_id' => 71,
+        'allergens' => ['milk', 'nuts', 'made-up'], 'option_groups' => [['name' => 'Dips', 'type' => 'multiple', 'options' => [['label' => 'Garlic', 'price' => '0.5']]]],
+        'sort_order' => 30, 'spice' => '1', 'badges' => 'New']);
+    eq(p2_status($r), 200);
+    eq($p->data['description'], 'Hand-cut');
+    eq($p->data['category_ids'], [4]);
+    eq($p->data['image_id'], 71);
+    eq($p->data['menu_order'], 30);
+    eq($p->data['meta']['_ttos_allergens'], 'milk,nuts', 'unknown allergen slugs are dropped');
+    eq(json_decode($p->data['meta']['_ttos_option_groups'], true)[0]['options'][0]['price'], '0.50');
+    eq($r->data['item']['details']['allergens'], ['milk', 'nuts']);
+});
+test('Menu save rejects an unknown category and a non-image attachment', function () {
+    $GLOBALS['terms']['product_cat'] = [(object) ['term_id' => 3, 'name' => 'Mains', 'count' => 1]];
+    menu_product(7);
+    eq(p2_status(menu_save(['id' => 7, 'category_ids' => [99]])), 400);
+    eq(p2_status(menu_save(['id' => 7, 'image_id' => 500])), 400);
+});
+test('Menu save sets and clears the sale price and keeps it when not sent', function () {
+    $p = menu_product(8);
+    eq(p2_status(menu_save(['id' => 8, 'sale_price' => '6.00'])), 200);
+    eq($p->data['sale_price'], '6.00');
+    eq(p2_status(menu_save(['id' => 8, 'name' => 'Renamed'])), 200);
+    eq($p->data['sale_price'], '6.00', 'an untouched sale price is kept');
+    eq(p2_status(menu_save(['id' => 8, 'sale_price' => ''])), 200);
+    eq($p->data['sale_price'], '');
+    eq(p2_status(menu_save(['id' => 8, 'sale_price' => '99.00'])), 400, 'sale above the base price');
+});
+test('Menu save can hide an item and limit how many are left', function () {
+    $p = menu_product(9);
+    eq(p2_status(menu_save(['id' => 9, 'hidden' => true, 'limited_qty' => '4'])), 200);
+    eq($p->data['status'], 'draft');
+    eq($p->data['manage_stock'], true);
+    eq($p->data['stock_quantity'], 4);
+    eq(p2_status(menu_save(['id' => 9, 'hidden' => false, 'limited_qty' => ''])), 200);
+    eq($p->data['status'], 'publish');
+    eq($p->data['manage_stock'], false);
+});
+test('Menu details are part of the revision so a stale edit is refused', function () {
+    $p = menu_product(10);
+    $rev = TTOS_Manager_Menu::read(new WP_REST_Request(['id' => 10]))->data['item']['revision'];
+    $p->data['description'] = 'Changed in WooCommerce';
+    eq(p2_status(TTOS_Manager_Menu::save(new WP_REST_Request(['id' => 10, 'revision' => $rev, 'description' => 'Mine']))), 409);
+});
+test('Menu categories and ordering', function () {
+    $GLOBALS['terms']['product_cat'] = [(object) ['term_id' => 3, 'name' => 'Mains', 'count' => 2]];
+    eq(TTOS_Manager_Menu::categories()->data['categories'], [['id' => 3, 'name' => 'Mains', 'count' => 2]]);
+    $a = menu_product(11); $b = menu_product(12);
+    $r = TTOS_Manager_Menu::reorder(new WP_REST_Request(['ids' => [12, 11]]));
+    eq(p2_status($r), 200);
+    eq([$b->data['menu_order'], $a->data['menu_order']], [10, 20]);
+    eq(p2_status(TTOS_Manager_Menu::reorder(new WP_REST_Request(['ids' => [12, 404]]))), 400);
+});
