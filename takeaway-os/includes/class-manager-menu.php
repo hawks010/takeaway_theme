@@ -52,7 +52,10 @@ final class TTOS_Manager_Menu {
             'methods' => WP_REST_Server::CREATABLE,
             'permission_callback' => $permission,
             'callback' => array(__CLASS__, 'reorder'),
-            'args' => array('ids' => array('type' => 'array', 'items' => array('type' => 'integer'), 'required' => true, 'maxItems' => 200)),
+            'args' => array(
+                'ids' => array('type' => 'array', 'items' => array('type' => 'integer'), 'required' => true, 'maxItems' => 200),
+                'start' => array('type' => 'integer', 'minimum' => 0, 'default' => 0),
+            ),
         ));
     }
 
@@ -73,6 +76,7 @@ final class TTOS_Manager_Menu {
     public static function reorder(WP_REST_Request $request) {
         if (!TTOS_WooCommerce::active()) return self::unavailable();
         $ids = array_values(array_unique(array_map('intval', (array) $request->get_param('ids'))));
+        $start = max(0, (int) $request->get_param('start'));
         $products = array();
         foreach ($ids as $id) {
             $product = wc_get_product($id);
@@ -84,7 +88,7 @@ final class TTOS_Manager_Menu {
         }
         try {
             foreach ($products as $index => $product) {
-                $position = ($index + 1) * 10;
+                $position = ($start + $index + 1) * 10;
                 if ((int) $product->get_menu_order('edit') === $position) continue;
                 $product->set_menu_order($position);
                 $product->save();
@@ -110,8 +114,7 @@ final class TTOS_Manager_Menu {
                 'status' => array('publish', 'draft'),
                 'limit' => self::PAGE_SIZE,
                 'page' => $page,
-                'orderby' => 'ID',
-                'order' => 'ASC',
+                'orderby' => array('menu_order' => 'ASC', 'ID' => 'ASC'),
                 'paginate' => true,
             ));
             return self::response(array(

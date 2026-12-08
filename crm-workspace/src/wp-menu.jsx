@@ -1,41 +1,103 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ImagePlus, Plus, Trash2 } from 'lucide-react';
 import { managerRequest, useManagerRead } from './wp-request.js';
+import { changedKeys, classifyFailure, withParams } from './desk.js';
 
-function menuUrl(endpoint, params) {
-  const url = new URL(endpoint);
-  for (const [key, value] of Object.entries(params)) url.searchParams.set(key, String(value));
-  return url.href;
-}
+const allergens = [
+  ['celery', 'Celery'], ['cereals-gluten', 'Gluten'], ['crustaceans', 'Crustaceans'], ['eggs', 'Eggs'], ['fish', 'Fish'],
+  ['lupin', 'Lupin'], ['milk', 'Milk'], ['molluscs', 'Molluscs'], ['mustard', 'Mustard'], ['nuts', 'Nuts'],
+  ['peanuts', 'Peanuts'], ['sesame', 'Sesame'], ['soya', 'Soya'], ['sulphites', 'Sulphites'],
+];
+const spice = [['', 'None'], ['1', 'Mild'], ['2', 'Medium'], ['3', 'Hot']];
 
 function itemDraft(item) {
-  return { name: item.name, price: item.price, available: item.stock === 'instock' };
+  const d = item.details ?? {};
+  return {
+    name: item.name, price: item.price, sale_price: d.sale_price ?? '', available: item.stock === 'instock',
+    hidden: !item.published, description: d.description ?? '', category_ids: d.category_ids ?? [],
+    image_id: d.image?.id ?? 0, allergens: d.allergens ?? [], option_groups: d.option_groups ?? [],
+    limited_qty: d.limited_qty ?? '', spice: d.spice ?? '', badges: d.badges ?? '',
+  };
 }
 
-function MenuItem({ initial, config, currency, money }) {
+export function pickImage(onPick) {
+  const media = window.wp?.media;
+  if (!media) return false;
+  const frame = media({ title: 'Choose a photo', library: { type: 'image' }, multiple: false, button: { text: 'Use this photo' } });
+  frame.on('select', () => {
+    const chosen = frame.state().get('selection').first()?.toJSON();
+    if (chosen) onPick({ id: chosen.id, url: chosen.sizes?.thumbnail?.url ?? chosen.url });
+  });
+  frame.open();
+  return true;
+}
+
+function OptionGroups({ groups, onChange, currency }) {
+  const update = (index, patch) => onChange(groups.map((group, i) => i === index ? { ...group, ...patch } : group));
+  const updateOption = (index, optionIndex, patch) => update(index, {
+    options: groups[index].options.map((option, i) => i === optionIndex ? { ...option, ...patch } : option),
+  });
+  return (
+    <fieldset className="tm-menu-groups">
+      <legend>Choices and extras</legend>
+      <p className="tm-help">Use a single-choice group for sizes, and a multiple-choice group for extras and dips.</p>
+      {groups.map((group, index) => (
+        <div className="tm-menu-group" key={index}>
+          <div className="tm-menu-group-head">
+            <label>Group name<input value={group.name} maxLength={80} onChange={event => update(index, { name: event.target.value })} /></label>
+            <label>Customers pick
+              <select value={group.type} onChange={event => update(index, { type: event.target.value })}>
+                <option value="single">One</option>
+                <option value="multiple">Any number</option>
+              </select>
+            </label>
+            <label className="tm-check"><input type="checkbox" checked={!!group.required} onChange={event => update(index, { required: event.target.checked })} /> Required</label>
+            <button type="button" className="tm-button tm-icon" aria-label={'Remove group ' + (group.name || index + 1)}
+              onClick={() => onChange(groups.filter((_, i) => i !== index))}><Trash2 size={16} aria-hidden="true" /></button>
+          </div>
+          <ul className="tm-menu-options">
+            {group.options.map((option, optionIndex) => (
+              <li key={optionIndex}>
+                <label>Choice<input value={option.label} maxLength={80} onChange={event => updateOption(index, optionIndex, { label: event.target.value })} /></label>
+                <label>Extra ({currency})<input value={option.price} inputMode="decimal" maxLength={10} onChange={event => updateOption(index, optionIndex, { price: event.target.value })} /></label>
+                <label className="tm-check"><input type="checkbox" checked={!!option.sold_out} onChange={event => updateOption(index, optionIndex, { sold_out: event.target.checked })} /> Sold out</label>
+                <button type="button" className="tm-button tm-icon" aria-label={'Remove ' + (option.label || 'choice')}
+                  onClick={() => update(index, { options: group.options.filter((_, i) => i !== optionIndex) })}><Trash2 size={16} aria-hidden="true" /></button>
+              </li>
+            ))}
+          </ul>
+          <button type="button" className="tm-button" onClick={() => update(index, { options: [...group.options, { label: '', price: '0', default: false, sold_out: false }] })}>
+            <Plus size={16} aria-hidden="true" /> Add choice
+          </button>
+        </div>
+      ))}
+      <button type="button" className="tm-button" onClick={() => onChange([...groups, { name: '', type: 'multiple', required: false, min: 0, max: 99, options: [] }])}>
+        <Plus size={16} aria-hidden="true" /> Add group
+      </button>
+    </fieldset>
+  );
+}
+
+function MenuItem({ initial, config, currency, money, categories, position, onMove }) {
   const [item, setItem] = useState(initial);
   const [draft, setDraft] = useState(() => itemDraft(initial));
+  const [image, setImage] = useState(initial.details?.image ?? null);
   const [pending, setPending] = useState('');
   const [notice, setNotice] = useState(null);
   const [conflict, setConflict] = useState(false);
   const request = useRef(null);
   const noticeId = 'tm-menu-notice-' + item.id;
-  useEffect(() => () => {
-    request.current?.abort();
-    request.current = null;
-  }, []);
+  useEffect(() => () => request.current?.abort(), []);
 
-  const fields = itemDraft(item);
+  const saved = itemDraft(item);
   const changes = {};
-  if (draft.name !== fields.name) changes.name = draft.name;
-  if (item.price_editable && draft.price !== fields.price) changes.price = draft.price;
-  if (item.availability_editable && draft.available !== fields.available) changes.available = draft.available;
-  const nativeLink = menuUrl(config.menuUrl, { product_id: item.id });
-
-  function change(key, value) {
-    setDraft(previous => ({ ...previous, [key]: value }));
-    if (!conflict) setNotice(null);
+  for (const key of changedKeys(saved, draft)) {
+    if (key === 'available' && !item.availability_editable) continue;
+    if ((key === 'price' || key === 'sale_price') && !item.price_editable) continue;
+    changes[key] = draft[key];
   }
+  const change = (key, value) => { setDraft(previous => ({ ...previous, [key]: value })); if (!conflict) setNotice(null); };
+  const toggleIn = (key, value) => change(key, draft[key].includes(value) ? draft[key].filter(v => v !== value) : [...draft[key], value]);
 
   async function update(reload = false) {
     if (request.current) return;
@@ -44,80 +106,97 @@ function MenuItem({ initial, config, currency, money }) {
     setPending(reload ? 'Loading saved item…' : 'Saving item…');
     setNotice(null);
     try {
-      const endpoint = reload ? menuUrl(config.menuEndpoint, { id: item.id }) : config.menuEndpoint;
-      const body = reload ? null : { id: item.id, revision: item.revision, ...changes };
-      const data = await managerRequest(endpoint, config.nonce, body, controller);
-      if (request.current !== controller) return;
+      const endpoint = reload ? withParams(config.menuEndpoint, { id: item.id }) : config.menuEndpoint;
+      const data = await managerRequest(endpoint, config.nonce, reload ? null : { id: item.id, revision: item.revision, ...changes }, controller);
       setItem(data.item);
       setDraft(itemDraft(data.item));
+      setImage(data.item.details?.image ?? null);
       setConflict(false);
-      setNotice({ message: reload ? 'Saved item loaded.' : 'Menu item saved.' });
+      setNotice({ message: reload ? 'Saved item loaded.' : 'Saved. The menu shows this now.' });
     } catch (error) {
-      if (request.current !== controller) return;
-      if (error.status === 409) setConflict(true);
-      setNotice({
-        error: true,
-        field: error.field,
-        message: error.name === 'AbortError' ? 'The request timed out. Reload the saved item to check its current values.' : error.message,
-      });
+      const kind = classifyFailure(error);
+      if (kind === 'conflict') setConflict(true);
+      setNotice({ error: true, field: error.field, message: kind === 'offline' ? 'Not saved. The connection dropped. Reload the saved item to check it.' : error.message });
     } finally {
-      if (request.current === controller) {
-        request.current = null;
-        setPending('');
-      }
+      request.current = null;
+      setPending('');
     }
   }
 
-  function fieldError(key) {
-    return notice?.field === key ? { 'aria-invalid': true, 'aria-describedby': noticeId } : {};
-  }
-
+  const invalid = key => notice?.field === key ? { 'aria-invalid': true, 'aria-describedby': noticeId } : {};
   const stock = { instock: 'Available', outofstock: 'Sold out', onbackorder: 'On backorder' };
   return (
     <li>
       <details className="tm-menu-item">
         <summary>
+          {image?.url ? <img className="tm-menu-thumb" src={image.url} alt="" width="40" height="40" /> : <span className="tm-menu-thumb" aria-hidden="true" />}
           <strong>{item.name || 'Untitled product'}</strong>
           <span>{item.current_price !== '' && money(item.current_price, currency)}</span>
-          <span className="tm-tag">{item.published ? stock[item.stock] || 'Check stock' : 'Draft'}</span>
+          <span className="tm-tag">{item.published ? stock[item.stock] || 'Check stock' : 'Hidden'}</span>
         </summary>
         {item.editable ? (
           <form className="tm-menu-form" aria-label={'Edit ' + item.name} onSubmit={event => { event.preventDefault(); update(); }}>
+            <div className="tm-menu-move">
+              <button type="button" className="tm-button" disabled={!!pending || position.first} onClick={() => onMove(-1)}><ArrowUp size={16} aria-hidden="true" /> Move up</button>
+              <button type="button" className="tm-button" disabled={!!pending || position.last} onClick={() => onMove(1)}><ArrowDown size={16} aria-hidden="true" /> Move down</button>
+            </div>
             <fieldset className="tm-menu-fields" disabled={!!pending}>
-              <legend>Edit menu item</legend>
-              <label>
-                Display name
-                <input value={draft.name} required maxLength={200} {...fieldError('name')}
-                  onChange={event => change('name', event.target.value)} />
-              </label>
+              <legend>Item</legend>
+              <label>Display name<input value={draft.name} required maxLength={200} {...invalid('name')} onChange={event => change('name', event.target.value)} /></label>
               {item.price_editable ? (
-                <label>
-                  Base price ({currency})
-                  <input value={draft.price} inputMode="decimal" maxLength={32} {...fieldError('price')}
-                    onChange={event => change('price', event.target.value)} />
-                </label>
-              ) : <p>Manage sale pricing in the native Menu Builder.</p>}
-              {item.availability_editable ? (
-                <label>
-                  Availability
-                  <select value={draft.available ? 'available' : 'sold-out'} {...fieldError('available')}
-                    onChange={event => change('available', event.target.value === 'available')}>
+                <>
+                  <label>Price ({currency})<input value={draft.price} inputMode="decimal" maxLength={32} {...invalid('price')} onChange={event => change('price', event.target.value)} /></label>
+                  <label>Sale price ({currency})<input value={draft.sale_price} inputMode="decimal" maxLength={32} placeholder="No sale" {...invalid('sale_price')} onChange={event => change('sale_price', event.target.value)} /></label>
+                </>
+              ) : <p>This item has a scheduled sale. Edit its prices in the WooCommerce product editor.</p>}
+              {item.availability_editable && (
+                <label>Availability
+                  <select value={draft.available ? 'available' : 'sold-out'} onChange={event => change('available', event.target.value === 'available')}>
                     <option value="available">Available</option>
-                    <option value="sold-out">Sold out</option>
+                    <option value="sold-out">Sold out today</option>
                   </select>
                 </label>
-              ) : <p>Availability follows the product’s WooCommerce stock and backorder settings.</p>}
+              )}
+              <label>Number left<input value={draft.limited_qty} inputMode="numeric" maxLength={6} placeholder="No limit" {...invalid('limited_qty')} onChange={event => change('limited_qty', event.target.value.replace(/\D/g, ''))} /></label>
+              <label>Spice<select value={draft.spice} onChange={event => change('spice', event.target.value)}>{spice.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
+              <label>Badge<input value={draft.badges} maxLength={120} placeholder="For example: New" onChange={event => change('badges', event.target.value)} /></label>
+              <label className="tm-check"><input type="checkbox" checked={draft.hidden} onChange={event => change('hidden', event.target.checked)} /> Hide from the menu</label>
+              <label className="tm-span">Description<textarea rows={3} maxLength={4000} value={draft.description} onChange={event => change('description', event.target.value)} /></label>
             </fieldset>
+            <fieldset className="tm-menu-photo" disabled={!!pending}>
+              <legend>Photo</legend>
+              {image?.url ? <img src={image.url} alt="" width="96" height="96" /> : <p className="tm-help">No photo yet.</p>}
+              <div className="tm-actions">
+                <button type="button" className="tm-button" {...invalid('image_id')} onClick={() => {
+                  if (!pickImage(picked => { setImage(picked); change('image_id', picked.id); })) setNotice({ error: true, message: 'The media library is not available on this screen.' });
+                }}><ImagePlus size={16} aria-hidden="true" /> {image ? 'Change photo' : 'Choose photo'}</button>
+                {image && <button type="button" className="tm-button" onClick={() => { setImage(null); change('image_id', 0); }}>Remove photo</button>}
+              </div>
+            </fieldset>
+            {categories.length > 0 && (
+              <fieldset className="tm-menu-checks" disabled={!!pending} {...invalid('category_ids')}>
+                <legend>Categories</legend>
+                {categories.map(category => (
+                  <label key={category.id} className="tm-check"><input type="checkbox" checked={draft.category_ids.includes(category.id)} onChange={() => toggleIn('category_ids', category.id)} /> {category.name}</label>
+                ))}
+              </fieldset>
+            )}
+            <fieldset className="tm-menu-checks" disabled={!!pending}>
+              <legend>Allergens</legend>
+              {allergens.map(([slug, label]) => (
+                <label key={slug} className="tm-check"><input type="checkbox" checked={draft.allergens.includes(slug)} onChange={() => toggleIn('allergens', slug)} /> {label}</label>
+              ))}
+            </fieldset>
+            <OptionGroups groups={draft.option_groups} currency={currency} onChange={groups => change('option_groups', groups)} />
             <div className="tm-actions">
               <button className="tm-button tm-primary" disabled={!!pending || conflict || !Object.keys(changes).length}>Save item</button>
               <button className="tm-button" type="button" disabled={!!pending} onClick={() => update(true)}>Reload saved item</button>
-              <a href={nativeLink}>Open in native Menu Builder</a>
             </div>
             <p role="status">{pending || (!notice?.error && notice?.message)}</p>
             {notice?.error && <p role="alert" id={noticeId}>{notice.message}</p>}
           </form>
         ) : (
-          <p className="tm-menu-form">This product type is managed in the WooCommerce product editor.</p>
+          <p className="tm-menu-form">This item has variations. Edit it in the WooCommerce product editor. <a href={withParams(config.menuUrl, { product_id: item.id })}>Open the editor</a></p>
         )}
       </details>
     </li>
@@ -126,37 +205,59 @@ function MenuItem({ initial, config, currency, money }) {
 
 export function Menu({ config, money }) {
   const [target, setTarget] = useState({ page: 1 });
-  const result = useManagerRead(menuUrl(config.menuEndpoint, { page: target.page }), config.nonce, target, 'GET');
+  const result = useManagerRead(withParams(config.menuEndpoint, { page: target.page }), config.nonce, target, 'GET');
+  const categoriesResult = useManagerRead(config.menuCategories || config.menuEndpoint, config.nonce, 'categories', 'GET');
+  const [order, setOrder] = useState(null);
+  const [orderNotice, setOrderNotice] = useState('');
   const data = result?.data;
+  useEffect(() => setOrder(data ? data.items : null), [data]);
+  const categories = categoriesResult?.data?.categories ?? [];
+
+  async function move(index, step) {
+    const next = [...order];
+    const [moved] = next.splice(index, 1);
+    next.splice(index + step, 0, moved);
+    setOrder(next);
+    setOrderNotice('Saving menu order…');
+    try {
+      await managerRequest(config.menuOrder, config.nonce, { ids: next.map(item => item.id), start: (data.page - 1) * 25 }, new AbortController());
+      setOrderNotice(`${moved.name} moved ${step < 0 ? 'up' : 'down'}.`);
+    } catch (error) {
+      setOrder(order);
+      setOrderNotice(classifyFailure(error) === 'offline' ? 'Order not saved. The connection dropped.' : error.message);
+    }
+  }
+
   return (
     <section className="tm-panel" aria-labelledby="tm-menu-title">
       <div className="tm-heading-row">
         <div>
-          <h2 id="tm-menu-title">Menu Builder</h2>
-          <p>Update item details in your WooCommerce catalogue.</p>
+          <h2 id="tm-menu-title">Menu</h2>
+          <p>Edit dishes, photos, prices, allergens and choices. Changes show on the menu straight away.</p>
         </div>
-        <a className="tm-button" href={config.menuUrl}>Native Menu Builder</a>
+        <a className="tm-button" href={config.menuUrl}>Classic menu builder</a>
       </div>
+      <p className="tm-visually-hidden" role="status">{orderNotice}</p>
       {!result && <p role="status" className="tm-empty">Loading menu…</p>}
       {result?.error && <p role="alert" className="tm-message">
         {result.error} <button type="button" className="tm-button" onClick={() => setTarget({ ...target })}>Try again</button>
       </p>}
-      {data && (
+      {order && (
         <>
-          {data.items.length ? (
+          {order.length ? (
             <ul className="tm-menu-list" aria-label="Menu items">
-              {data.items.map(item => <MenuItem key={item.id} initial={item} config={config} currency={data.currency} money={money} />)}
+              {order.map((item, index) => (
+                <MenuItem key={item.id} initial={item} config={config} currency={data.currency} money={money} categories={categories}
+                  position={{ first: index === 0 && data.page === 1, last: index === order.length - 1 && !data.has_more }}
+                  onMove={step => { if (index + step >= 0 && index + step < order.length) move(index, step); }} />
+              ))}
             </ul>
-          ) : <p className="tm-empty">No menu items on this page.</p>}
+          ) : <p className="tm-empty">No menu items yet. Add your first dish in the classic menu builder.</p>}
           {(data.page > 1 || data.has_more) && (
             <nav className="tm-pages" aria-label="Menu pages">
-              <button className="tm-button" disabled={data.page === 1} onClick={() => setTarget({ page: data.page - 1 })}>
-                <ArrowLeft size={16} aria-hidden="true" /> Previous
-              </button>
+              <button className="tm-button" disabled={data.page === 1} onClick={() => setTarget({ page: data.page - 1 })}><ArrowLeft size={16} aria-hidden="true" /> Previous</button>
               <span>Page {data.page}</span>
-              <button className="tm-button" disabled={!data.has_more} onClick={() => setTarget({ page: data.page + 1 })}>
-                Next <ArrowRight size={16} aria-hidden="true" />
-              </button>
+              <button className="tm-button" disabled={!data.has_more} onClick={() => setTarget({ page: data.page + 1 })}>Next <ArrowRight size={16} aria-hidden="true" /></button>
             </nav>
           )}
         </>

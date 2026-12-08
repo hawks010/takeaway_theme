@@ -350,3 +350,8 @@ test('Order received page shows nothing for collection or when the estimate is s
     $GLOBALS['options']['ttos_settings'] = ['modules' => ['delivery_eta' => false]];
     ob_start(); TTOS_Delivery_ETA::thankyou_line(42); eq(ob_get_clean(), '');
 });
+test('Menu reorder on a later page keeps positions after earlier pages', function () {
+    $a = menu_product(21); $b = menu_product(22);
+    eq(p2_status(TTOS_Manager_Menu::reorder(new WP_REST_Request(['ids' => [22, 21], 'start' => 25]))), 200);
+    eq([$b->data['menu_order'], $a->data['menu_order']], [260, 270]);
+});

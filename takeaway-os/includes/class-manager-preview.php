@@ -49,6 +49,7 @@ final class TTOS_Manager_Preview {
         if (!self::is_screen($hook) || !self::permission()) return;
         $js = self::ASSETS . 'manager.js';
         $css = self::ASSETS . 'manager.css';
+        if (function_exists('wp_enqueue_media')) wp_enqueue_media();
         wp_enqueue_style('ttos-manager-preview', TTOS_URL . $css, array(), (string) filemtime(TTOS_DIR . $css));
         wp_enqueue_script('ttos-manager-preview', TTOS_URL . $js, array(), (string) filemtime(TTOS_DIR . $js), true);
     }
@@ -65,9 +66,12 @@ final class TTOS_Manager_Preview {
             <?php if (TTOS_Manager_Menu::permission()): ?>
                 data-menu-endpoint="<?php echo esc_url(rest_url('ttos/v1' . TTOS_Manager_Menu::ROUTE)); ?>"
                 data-menu-url="<?php echo esc_url(admin_url('admin.php?page=takeaway-os-menu')); ?>"
+                data-menu-categories="<?php echo esc_url(rest_url('ttos/v1' . TTOS_Manager_Menu::ROUTE . '/categories')); ?>"
+                data-menu-order="<?php echo esc_url(rest_url('ttos/v1' . TTOS_Manager_Menu::ROUTE . '/order')); ?>"
             <?php endif; ?>
             <?php if (self::website_permission()): ?>
                 data-today-pause-url="<?php echo esc_url(admin_url('admin.php?page=takeaway-os-production#safety')); ?>"
+                data-content-endpoint="<?php echo esc_url(rest_url('ttos/v1' . TTOS_Content_Drafts::ROUTE)); ?>"
                 data-website-endpoint="<?php echo esc_url(rest_url('ttos/v1' . self::WEBSITE_ROUTE)); ?>"
                 data-website-branding-url="<?php echo esc_url(admin_url('admin.php?page=takeaway-os-settings')); ?>"
                 data-website-content-url="<?php echo esc_url(admin_url('admin.php?page=takeaway-os-site-content&tab=homepage')); ?>"
