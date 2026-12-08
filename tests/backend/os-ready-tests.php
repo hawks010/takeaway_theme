@@ -33,7 +33,7 @@ test('Registry covers every module in the add-on catalogue', function () {
 });
 test('Every feature declares a status, tier and at least one surface', function () {
     foreach (TTOS_Feature_Registry::definitions() as $key => $f) {
-        check(in_array($f['status'], ['ready', 'early_access', 'roadmap'], true), "$key status");
+        check(in_array($f['status'], ['ready', 'roadmap'], true), "$key status");
         check(in_array($f['tier'], ['core', 'addon'], true), "$key tier");
         check(!empty($f['surfaces']), "$key has no surfaces");
     }
@@ -56,14 +56,16 @@ test('Add-ons default off and follow their switch', function () {
     $GLOBALS['options']['ttos_settings'] = ['modules' => ['meal_deals' => true]];
     eq(TTOS_Feature_Registry::enabled('meal_deals'), true);
 });
-test('Early-access integrations cannot be switched on by an owner setting', function () {
+test('Integrations are ready and follow the owner switch with no release flag', function () {
+    foreach (['sms_updates', 'printer', 'epos_connector', 'kds_pro'] as $k) {
+        eq(TTOS_Feature_Registry::get($k)['status'], 'ready', "$k is ready");
+        eq(TTOS_Feature_Registry::enabled($k), false, "$k defaults off like every add-on");
+    }
     $GLOBALS['options']['ttos_settings'] = ['modules' => ['sms_updates' => true, 'printer' => true, 'epos_connector' => true, 'kds_pro' => true]];
-    foreach (['sms_updates', 'printer', 'epos_connector', 'kds_pro'] as $k) eq(TTOS_Feature_Registry::enabled($k), false, "$k must wait for provider proof");
+    foreach (['sms_updates', 'printer', 'epos_connector', 'kds_pro'] as $k) eq(TTOS_Feature_Registry::enabled($k), true, "$k switches on");
 });
-test('Early-access integrations turn on only with the Inkfire release flag', function () {
-    $GLOBALS['options']['ttos_settings'] = ['modules' => ['printer' => true]];
-    $GLOBALS['options']['ttos_early_access_released'] = ['printer' => true];
-    eq(TTOS_Feature_Registry::enabled('printer'), true);
+test('No feature is held back in early access', function () {
+    foreach (TTOS_Feature_Registry::definitions() as $key => $f) check($f['status'] !== 'early_access', "$key is early access");
 });
 test('A surface is visible only when every feature owning it is on', function () {
     eq(TTOS_Feature_Registry::surface_visible('nav.meal_deals'), false);

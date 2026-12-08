@@ -66,7 +66,7 @@
 
 - **`content_manager` reads as off on a fresh install,** because the existing settings defaults store it as `false`, although the catalogue calls it "CORE INCLUDED". I didn't change the defaults. Decide whether it should default on.
 - **`allergen_filters` and `promo_engine` are marked `ready`** so current shops keep them, though the catalogue says "PRO PARTIAL". The spec (§8) still requires them to be finished in phase 5.
-- **Early-access integrations now need a release flag,** so a shop that had `printer` or `sms_updates` switched on will lose them until Inkfire sets `ttos_early_access_released`. That's deliberate (spec §8). Flag any pilot site that relies on them.
+- **Superseded after this check was written:** the early-access release flag was removed (Sonny, 8 Dec 2026). SMS, printer, KDS Pro and EPOS are `ready` and follow the owner switch, so pilot sites keep them. See the phase 2 handoff.
 - **Changed tracker and desk text:** "Estimated arrival 19:55–20:05" on the tracker, and "Predicted arrival … (fixed time)" on the desk card. The checkout page doesn't show the window yet. It's only stored on the order, and display is planned for phase 2.
 - **The homepage hero still has a "sit-down meal" booking note** (`template-parts/home/hero.php`). Dine-in is out of scope; I left it for the storefront phase.
 - **Window rounding:** the window starts at the estimate rounded down to 5 minutes. That's slightly optimistic, but always contains the estimate.

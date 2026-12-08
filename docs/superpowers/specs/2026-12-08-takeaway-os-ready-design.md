@@ -48,14 +48,14 @@ Each feature declares:
 - `label`
 - `group` (core, ordering, growth, operations, social, integration)
 - `tier` (core / add-on)
-- `status` (ready / early access / roadmap)
+- `status` (ready / roadmap)
 - `requires` (other features or capabilities)
 - `surfaces`: a list of public surface IDs it owns. Examples: `nav.meal_deals`, `account.rewards_panel`, `shortcode.takeaway_rewards`, `endpoint.takeaway-rewards`, `checkout.loyalty_redeem`, `home.reviews`, `page.meal-deals`.
 
 API:
 - `TTOS_Feature_Registry::enabled( $key ): bool` — the switch is on, the feature is not `roadmap`, and all `requires` are met.
 - `TTOS_Feature_Registry::surface_visible( $surface_id ): bool` — true only when every feature owning that surface is enabled. The exception is shared rewards surfaces (`account.rewards`, `nav.rewards`, `page.rewards`, `shortcode.takeaway_rewards`), which show when **any** owner is on, so loyalty or stamp cards alone is enough. A surface no feature claims is always visible.
-- Early-access integrations also need an Inkfire release flag in `ttos_early_access_released[key]`. An owner switching them on is not enough.
+- There is no early-access state (decision, 8 Dec 2026). Every built feature is ready and follows its switch. Integrations (SMS, printer, enhanced KDS, EPOS) show "Setup required" until their provider details are filled in, but the switch itself is never blocked.
 - `ttos_feature_enabled( $key )` and `ttos_surface_visible( $id )` are global helpers the theme calls, guarded with `function_exists` so the theme still works without the plugin.
 - Filter `ttos_feature_enabled` for tests and one-off overrides.
 - The REST endpoint `GET /ttos/v1/features` returns the public registry: keys, labels, status and enabled. Manager and the wizard read it.
@@ -90,7 +90,7 @@ The back office is everything the owner, manager and kitchen use. Native WordPre
 | **Customers** | Directory, profile, history, paid spend after refunds, tags, notes, consent, export, erasure (as accepted now). CRM Pro segments and campaigns show only when CRM Pro is on. |
 | **Reviews and social** | See §7. |
 | **Analytics** | See §5. |
-| **Add-ons** | One screen listing every registry feature with status (Included / Off / On / Setup required / Early access / Roadmap). Authorised owner or Inkfire switches. Shows exactly what turning it on adds to the site. |
+| **Add-ons** | One screen listing every registry feature with status (Included / Off / On / Setup required / Roadmap). Authorised owner or Inkfire switches. Shows exactly what turning it on adds to the site. |
 | **Staff and roles** | Owner, manager, kitchen and **driver** roles, each limited to what it needs. Owners invite and remove staff. |
 | **Settings and launch** | Business identity, services, delivery rules, payments status, email status and launch health. Inkfire-only items are hidden from owners. |
 
@@ -212,7 +212,7 @@ Feature `reviews` (core, ready) and feature `social` (core, ready). No paid APIs
 - [ ] Every add-on in the registry has a written contract: what it adds (surfaces, settings, screens, jobs), which data it owns, what happens when it is switched off (hidden, data kept), and its tests.
 - [ ] Turning each add-on on and off works from the Add-ons screen. The front end changes immediately, with caches purged.
 - [ ] **Ready add-ons** (must be fully working): loyalty points (including redemption at checkout — `redeem_rate_pence` is currently unused), stamp cards, meal deal builder, CRM Pro, advanced delivery zones, Inventory Lite, Analytics Pro, accounting CSV, allergen filters, promo engine.
-- [ ] **Integration add-ons** (SMS, printer, enhanced KDS, EPOS): stay "early access" until a provider sandbox proves deduplication, retries, failure visibility and a manual fallback. Until then they cannot be switched on by owners.
+- [ ] **Integration add-ons** (SMS, printer, enhanced KDS, EPOS): ready and switchable (no early access). Phase 5 proves deduplication, retries and failure visibility with a provider sandbox and shows "Setup required" until provider details exist.
 - [ ] Entitlement (who has paid) is separate from the switch, and not enforced by a hidden button. That is out of scope here beyond "only Inkfire or an authorised owner can switch".
 
 ## 9. Setup and rebrand wizard ("Set")

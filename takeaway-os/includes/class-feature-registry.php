@@ -46,10 +46,10 @@ final class TTOS_Feature_Registry {
             'analytics_pro' => $f('Analytics Pro', 'operations', 'addon', 'ready', array('admin.analytics_pro')),
             'promo_engine' => $f('Promo engine', 'growth', 'addon', 'ready', array('checkout.promotions', 'admin.promotions')),
             // Integrations: wait for provider proof and an Inkfire release flag.
-            'sms_updates' => $f('SMS updates', 'integration', 'addon', 'early_access', array('checkout.sms_opt_in', 'admin.sms')),
-            'printer' => $f('Kitchen printer', 'integration', 'addon', 'early_access', array('admin.printer')),
-            'kds_pro' => $f('Kitchen Display Pro', 'integration', 'addon', 'early_access', array('admin.kds_pro')),
-            'epos_connector' => $f('EPOS connector', 'integration', 'addon', 'early_access', array('admin.epos')),
+            'sms_updates' => $f('SMS updates', 'integration', 'addon', 'ready', array('checkout.sms_opt_in', 'admin.sms')),
+            'printer' => $f('Kitchen printer', 'integration', 'addon', 'ready', array('admin.printer')),
+            'kds_pro' => $f('Kitchen Display Pro', 'integration', 'addon', 'ready', array('admin.kds_pro')),
+            'epos_connector' => $f('EPOS connector', 'integration', 'addon', 'ready', array('admin.epos')),
             // Roadmap: never on in this release.
             'multi_location' => $f('Multi-location', 'operations', 'addon', 'roadmap', array('admin.locations')),
             'qr_ordering' => $f('QR table ordering', 'ordering', 'addon', 'roadmap', array('menu.table_ordering')),
@@ -67,10 +67,6 @@ final class TTOS_Feature_Registry {
         if ($def === null || $def['status'] === 'roadmap') return false;
         $modules = class_exists('TTOS_Settings') ? TTOS_Settings::modules() : (array) (get_option('ttos_settings', array())['modules'] ?? array());
         $on = array_key_exists($key, $modules) ? !empty($modules[$key]) : $def['tier'] === 'core';
-        if ($on && $def['status'] === 'early_access') {
-            $released = (array) get_option('ttos_early_access_released', array());
-            $on = !empty($released[$key]);
-        }
         if ($on) {
             foreach ($def['requires'] as $needed) {
                 if (!self::enabled($needed)) { $on = false; break; }
