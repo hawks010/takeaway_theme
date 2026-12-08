@@ -30,10 +30,16 @@ final class TT_Storefront_Admin {
 		add_action('load-' . $hook, array(__CLASS__, 'save'));
 	}
 
-	public static function admin_bar(WP_Admin_Bar $bar): void {
-		if (TT_Store::look() && TT_Schema::can_edit()) {
-			$bar->add_node(array('id' => self::PAGE, 'title' => __('Edit storefront', 'takeaway-theme'), 'href' => self::url()));
+	/** Edit storefront opens the on-page editor (the home page from wp-admin, the current page on the site). */
+	public static function admin_bar($bar): void {
+		if (!TT_Store::look() || !TT_Schema::can_edit()) {
+			return;
 		}
+		$on_site = !is_admin() && class_exists('TT_Routes') && TT_Routes::view() !== '';
+		$href = class_exists('TT_Editor_API') && class_exists('TTOS_Content_Drafts')
+			? TT_Editor_API::edit_url($on_site ? remove_query_arg(array('ttos_preview', 'tt_edit')) : home_url('/'))
+			: self::url();
+		$bar->add_node(array('id' => self::PAGE, 'title' => __('Edit storefront', 'takeaway-theme'), 'href' => $href));
 	}
 
 	public static function save(): void {

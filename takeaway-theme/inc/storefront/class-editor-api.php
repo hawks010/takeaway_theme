@@ -22,6 +22,45 @@ final class TT_Editor_API {
 
 	public static function init(): void {
 		add_action('rest_api_init', array(__CLASS__, 'routes'));
+		add_action('wp_enqueue_scripts', array(__CLASS__, 'enqueue'), 23);
+	}
+
+	/** Edit mode: a manager's draft preview with tt_edit=1. */
+	public static function editing(): bool {
+		return isset($_GET['tt_edit']) && $_GET['tt_edit'] === '1' && class_exists('TTOS_Content_Drafts') && TTOS_Content_Drafts::previewing() && TT_Schema::can_edit();
+	}
+
+	/** A link that opens $url in edit mode: a draft preview with the editor switched on. */
+	public static function edit_url(string $url): string {
+		return add_query_arg(array('ttos_preview' => wp_create_nonce('ttos_preview'), 'tt_edit' => '1'), $url);
+	}
+
+	/** The editor loads only for people who can edit, only on storefront pages. */
+	public static function enqueue(): void {
+		if (!class_exists('TT_Routes') || TT_Routes::view() === '' || !self::permission()) {
+			return;
+		}
+		$ver = defined('TTHEME_VERSION') ? TTHEME_VERSION : null;
+		$uri = trailingslashit(get_template_directory_uri());
+		$editing = self::editing();
+		if ($editing && current_user_can('upload_files')) {
+			wp_enqueue_media();
+		}
+		wp_enqueue_style('tt-storefront-editor', $uri . 'assets/css/storefront-editor.css', array('tt-storefront'), $ver);
+		wp_enqueue_script('tt-storefront-editor', $uri . 'assets/js/storefront-editor.js', array(), $ver, array('in_footer' => true, 'strategy' => 'defer'));
+		$nonce = wp_create_nonce('ttos_preview');
+		$here = remove_query_arg(array('ttos_preview', 'tt_edit'));
+		wp_add_inline_script('tt-storefront-editor', 'window.TT_EDITOR=' . wp_json_encode(array(
+			'rest'       => esc_url_raw(rest_url(self::NS . self::ROUTE)),
+			'nonce'      => wp_create_nonce('wp_rest'),
+			'editing'    => $editing,
+			'previewing' => TTOS_Content_Drafts::previewing() && !$editing,
+			'editUrl'    => self::edit_url($here),
+			'previewUrl' => add_query_arg(array('ttos_preview' => $nonce), $here),
+			'exitUrl'    => $here,
+			'canUpload'  => current_user_can('upload_files'),
+			'managerUrl' => admin_url('admin.php?page=takeaway-os-manager-preview'),
+		)) . ';', 'before');
 	}
 
 	public static function routes(): void {
@@ -87,6 +126,7 @@ final class TT_Editor_API {
 			'moods'     => array_map(static function ($k, $m) { return array('key' => $k, 'label' => $m['label']); }, array_keys(TT_Brand_Roles::MOODS), TT_Brand_Roles::MOODS),
 			'buttons'   => self::BUTTONS,
 			'contrast'  => self::contrast($brand),
+			'vars'      => TT_Brand_Roles::vars($brand, (string) ($brand['font'] ?? ''), (array) ($brand['overrides'] ?? array())),
 			'show'      => $show,
 			'order'     => $order,
 			'revision'  => self::revision(),

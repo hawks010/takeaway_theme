@@ -89,6 +89,9 @@ final class TT_Renderer {
 		$site_view = in_array($view, array('home', 'about', 'contact', 'journal', 'legal'), true);
 		$flags = (array) ($look['flags'] ?? array());
 		$cls = array('tt-storefront');
+		if (class_exists('TT_Editor_API') && TT_Editor_API::editing()) {
+			$cls[] = 'is-editing';
+		}
 		if ($site_view) {
 			$cls[] = 'is-site';
 			$cls[] = 'is-hero';

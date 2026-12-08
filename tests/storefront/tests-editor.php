@@ -238,3 +238,12 @@ test('Section markers and edit hooks are only for editors', function () {
 	check(strpos($html, 'data-edit') === false, 'no edit hooks for customers');
 	check(strpos($html, 'ph__swap') === false, 'no Replace photo links for customers');
 });
+
+test('Edit storefront in the admin bar opens the on-page editor', function () {
+	tt_editor_site();
+	$url = TT_Editor_API::edit_url(home_url('/'));
+	check(strpos($url, 'tt_edit=1') !== false && strpos($url, 'ttos_preview=') !== false, 'edit link is a draft preview in edit mode');
+	$bar = new class { public $nodes = []; public function add_node($n) { $this->nodes[$n['id']] = $n; } };
+	TT_Storefront_Admin::admin_bar($bar);
+	check(strpos($bar->nodes['takeaway-storefront']['href'] ?? '', 'tt_edit=1') !== false, 'admin bar opens the page editor');
+});
