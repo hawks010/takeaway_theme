@@ -305,7 +305,7 @@ final class TTOS_Features {
     }
 
     private static function module_badge(string $slug): string {
-        return TTOS_Settings::module_enabled($slug) ? '<span class="ttos-good">Enabled</span>' : '<span class="ttos-warn">Locked/off</span>';
+        return TTOS_Feature_Registry::enabled($slug) ? '<span class="ttos-good">Enabled</span>' : '<span class="ttos-warn">Locked/off</span>';
     }
 
     private static function feature_matrix(array $modules): void {
@@ -600,7 +600,7 @@ final class TTOS_Features {
     }
 
     public static function shortcode_meal_deals(): string {
-        if (!TTOS_Settings::module_enabled('meal_deals') || !TTOS_WooCommerce::active()) return '<div class="ttos-front-card">Meal deals are not enabled yet.</div>';
+        if (!TTOS_Feature_Registry::surface_visible('shortcode.takeaway_meal_deals') || !TTOS_WooCommerce::active()) return '';
         $deals = array_filter(self::meal_deals(), function($d){ return !empty($d['active']) && !empty($d['product_id']); });
         ob_start(); echo '<div class="ttos-meal-deals"><h2>Meal deals</h2><div class="ttos-product-grid">';
         foreach ($deals as $deal) {
@@ -715,7 +715,7 @@ final class TTOS_Features {
     }
 
     public static function apply_advanced_zone_fee($cart): void {
-        if (!TTOS_Settings::module_enabled('advanced_zones') || is_admin() && !defined('DOING_AJAX') || !$cart) return;
+        if (!TTOS_Feature_Registry::enabled('advanced_zones') || is_admin() && !defined('DOING_AJAX') || !$cart) return;
         if (self::current_fulfilment_method() !== 'delivery') return;
         $postcode = WC()->customer ? WC()->customer->get_shipping_postcode() : ''; $zone = self::zone_for_postcode($postcode); if (!$zone) return;
         $subtotal = (float) $cart->get_subtotal(); if ($zone['free'] > 0 && $subtotal >= $zone['free']) return;
@@ -723,7 +723,7 @@ final class TTOS_Features {
     }
 
     public static function validate_advanced_zone_checkout(array $data, $errors): void {
-        if (!TTOS_Settings::module_enabled('advanced_zones') || !function_exists('WC')) return;
+        if (!TTOS_Feature_Registry::enabled('advanced_zones') || !function_exists('WC')) return;
         if (self::current_fulfilment_method() !== 'delivery') return;
         $postcode = TTOS_Operations::checkout_delivery_postcode($data);
         $zone = self::zone_for_postcode($postcode); if (!$zone) return;
@@ -732,12 +732,12 @@ final class TTOS_Features {
     }
 
     public static function award_rewards(int $order_id): void {
-        if (!TTOS_Settings::module_enabled('loyalty') && !TTOS_Settings::module_enabled('stamp_cards')) return;
+        if (!TTOS_Feature_Registry::enabled('loyalty') && !TTOS_Feature_Registry::enabled('stamp_cards')) return;
         $order = wc_get_order($order_id); if (!$order || $order->get_meta('_ttos_rewards_awarded')) return;
         $email = strtolower($order->get_billing_email()); if (!$email) return;
         $points = (int) floor((float) $order->get_total() * (float) self::get('loyalty','points_per_pound'));
-        if (TTOS_Settings::module_enabled('loyalty')) self::ledger_add($email, $points, 'Order #' . $order_id);
-        if (TTOS_Settings::module_enabled('stamp_cards')) self::add_stamp($email, $order_id);
+        if (TTOS_Feature_Registry::enabled('loyalty')) self::ledger_add($email, $points, 'Order #' . $order_id);
+        if (TTOS_Feature_Registry::enabled('stamp_cards')) self::add_stamp($email, $order_id);
         $order->update_meta_data('_ttos_rewards_awarded', '1'); $order->save();
     }
 
@@ -772,12 +772,13 @@ final class TTOS_Features {
     }
 
     public static function shortcode_rewards(): string {
+        if (!TTOS_Feature_Registry::surface_visible('shortcode.takeaway_rewards')) return '';
         if (!is_user_logged_in()) return '<div class="ttos-front-card"><h2>Rewards</h2><p>Please log in to view your rewards.</p></div>';
         $user = wp_get_current_user(); $email = strtolower($user->user_email); $balance = self::loyalty_balance($email); $stamps = get_option('ttos_stamp_cards', array()); $count = is_array($stamps) ? (int) ($stamps[$email]['count'] ?? 0) : 0; $target = max(1, (int) self::get('loyalty','stamp_target'));
         return '<div class="ttos-front-card"><h2>Your rewards</h2><p><strong>' . esc_html((string) $balance) . '</strong> points</p><p>Stamp card: ' . esc_html((string) $count) . ' / ' . esc_html((string) $target) . '</p></div>';
     }
 
-    public static function account_endpoint(): void { add_rewrite_endpoint('takeaway-rewards', EP_ROOT | EP_PAGES); }
+    public static function account_endpoint(): void { if (!TTOS_Feature_Registry::surface_visible('account.rewards')) return; add_rewrite_endpoint('takeaway-rewards', EP_ROOT | EP_PAGES); }
     public static function account_rewards_endpoint(): void { echo do_shortcode('[takeaway_rewards]'); }
 
     public static function cron_schedules(array $schedules): array {
@@ -981,15 +982,15 @@ final class TTOS_Features {
         }
         $payload = self::order_payload($order, $event);
         $sent = false;
-        if (TTOS_Settings::module_enabled('printer')) {
+        if (TTOS_Feature_Registry::enabled('printer')) {
             self::post_webhook('printer', self::get('printer'), $payload, 'manual', true);
             $sent = true;
         }
-        if (TTOS_Settings::module_enabled('epos_connector')) {
+        if (TTOS_Feature_Registry::enabled('epos_connector')) {
             self::post_webhook('epos', self::get('epos'), $payload, 'manual', true);
             $sent = true;
         }
-        if (TTOS_Settings::module_enabled('sms_updates')) {
+        if (TTOS_Feature_Registry::enabled('sms_updates')) {
             self::send_order_sms($order, TTOS_WooCommerce::kitchen_status($order));
             $sent = true;
         }
@@ -1001,15 +1002,15 @@ final class TTOS_Features {
 
     public static function order_created_integrations($order_id, $order = null): void {
         $order = $order ?: wc_get_order($order_id); if (!$order) return; $payload = self::order_payload($order, 'new_order');
-        if (TTOS_Settings::module_enabled('printer') && self::get('printer','send_on_new_order') === '1') self::post_webhook('printer', self::get('printer'), $payload, 'new_order', true);
-        if (TTOS_Settings::module_enabled('epos_connector') && self::get('epos','send_on_new_order') === '1') self::post_webhook('epos', self::get('epos'), $payload, 'new_order', true);
+        if (TTOS_Feature_Registry::enabled('printer') && self::get('printer','send_on_new_order') === '1') self::post_webhook('printer', self::get('printer'), $payload, 'new_order', true);
+        if (TTOS_Feature_Registry::enabled('epos_connector') && self::get('epos','send_on_new_order') === '1') self::post_webhook('epos', self::get('epos'), $payload, 'new_order', true);
     }
 
     public static function order_status_integrations(int $order_id, string $old_status, string $new_status, $order): void {
         if (!$order) return; $payload = self::order_payload($order, 'status_changed'); $payload['old_status'] = $old_status; $payload['new_status'] = $new_status;
-        if (TTOS_Settings::module_enabled('printer') && self::get('printer','send_on_status_change') === '1') self::post_webhook('printer', self::get('printer'), $payload, 'status_changed', true);
-        if (TTOS_Settings::module_enabled('epos_connector') && self::get('epos','send_on_status_change') === '1') self::post_webhook('epos', self::get('epos'), $payload, 'status_changed', true);
-        if (TTOS_Settings::module_enabled('sms_updates')) self::send_order_sms($order, $new_status);
+        if (TTOS_Feature_Registry::enabled('printer') && self::get('printer','send_on_status_change') === '1') self::post_webhook('printer', self::get('printer'), $payload, 'status_changed', true);
+        if (TTOS_Feature_Registry::enabled('epos_connector') && self::get('epos','send_on_status_change') === '1') self::post_webhook('epos', self::get('epos'), $payload, 'status_changed', true);
+        if (TTOS_Feature_Registry::enabled('sms_updates')) self::send_order_sms($order, $new_status);
     }
 
     private static function post_webhook(string $type, array $settings, array $payload, string $context = 'live', bool $queue_on_fail = true): bool {
@@ -1076,9 +1077,9 @@ final class TTOS_Features {
             'customer' => array('name'=>'Test Customer','phone'=>'07123456789','email'=>'test@example.com'),
             'items' => array(array('name'=>'Test burger','qty'=>1,'total'=>'8.50','meta'=>array(array('key'=>'Sauce','value'=>'Garlic'))), array('name'=>'Chips','qty'=>1,'total'=>'4.00','meta'=>array())),
         );
-        if (TTOS_Settings::module_enabled('printer')) self::post_webhook('printer', self::get('printer'), $payload, 'test', true);
-        if (TTOS_Settings::module_enabled('epos_connector')) self::post_webhook('epos', self::get('epos'), $payload, 'test', true);
-        if (!TTOS_Settings::module_enabled('printer') && !TTOS_Settings::module_enabled('epos_connector')) self::log('test', 'No printer or EPOS module enabled for test payload.');
+        if (TTOS_Feature_Registry::enabled('printer')) self::post_webhook('printer', self::get('printer'), $payload, 'test', true);
+        if (TTOS_Feature_Registry::enabled('epos_connector')) self::post_webhook('epos', self::get('epos'), $payload, 'test', true);
+        if (!TTOS_Feature_Registry::enabled('printer') && !TTOS_Feature_Registry::enabled('epos_connector')) self::log('test', 'No printer or EPOS module enabled for test payload.');
     }
 
     public static function shortcode_home_blocks(): string {

@@ -29,7 +29,7 @@ $stamp_count = is_array($stamps) ? (int) ($stamps[$email]['count'] ?? 0) : 0;
 $stamp_progress = min(100, max(0, (int) round(($stamp_count / $stamp_target) * 100)));
 
 $deal_cards = array();
-$saved_deals = get_option('ttos_meal_deals', array());
+$saved_deals = ttheme_surface_visible('menu.meal_deals') ? get_option('ttos_meal_deals', array()) : array();
 if (is_array($saved_deals)) {
     foreach ($saved_deals as $deal) {
         if (empty($deal['active'])) {
@@ -137,6 +137,7 @@ $is_protected_account = array_intersect(array('administrator', 'shop_manager'), 
             </div>
         </section>
 
+        <?php if (ttheme_surface_visible('account.rewards')) : ?>
         <aside class="tt-account-panel tt-account-rewards">
             <div class="tt-account-panel-head">
                 <p class="tt-account-kicker"><?php esc_html_e('Rewards', 'takeaway-theme'); ?></p>
@@ -148,6 +149,7 @@ $is_protected_account = array_intersect(array('administrator', 'shop_manager'), 
             <p><?php echo esc_html(sprintf(__('%1$d of %2$d stamps toward your next reward.', 'takeaway-theme'), $stamp_count, $stamp_target)); ?></p>
             <a href="<?php echo esc_url(function_exists('wc_get_account_endpoint_url') ? wc_get_account_endpoint_url('takeaway-rewards') : tt_menu_url()); ?>"><?php esc_html_e('View rewards', 'takeaway-theme'); ?></a>
         </aside>
+        <?php endif; ?>
 
         <section class="tt-account-panel tt-account-upsells">
             <div class="tt-account-panel-head">

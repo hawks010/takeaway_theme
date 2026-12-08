@@ -1,0 +1,25 @@
+:root { color-scheme: dark; --bg: #111111; --card: #1d1d1f; --line: #333336; --text: #f5f5f7; --muted: #b8b8bd; --go: #34c759; --go-ink: #04210c; --focus: #ffd60a; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding: env(safe-area-inset-top) 16px calc(24px + env(safe-area-inset-bottom)); }
+.drv-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 20px 0 8px; }
+.drv-shop { margin: 0; color: var(--muted); font-size: 15px; }
+h1 { margin: 0; font-size: 28px; line-height: 1.1; }
+.drv-logout { color: var(--muted); font-size: 15px; padding: 12px 0; }
+.drv-status { color: var(--muted); font-size: 15px; margin: 4px 0 16px; min-height: 1.45em; }
+.drv-list { display: grid; gap: 14px; }
+.drv-card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px; display: grid; gap: 6px; }
+.drv-card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.drv-id { font-size: 20px; }
+.drv-stage { color: var(--muted); font-size: 15px; text-align: right; }
+.drv-card p { margin: 0; overflow-wrap: anywhere; }
+.drv-eta { font-weight: 700; font-size: 19px; }
+.drv-eta:empty, .drv-notes:empty { display: none; }
+.drv-notes { color: var(--muted); }
+.drv-money { font-weight: 600; }
+.drv-links { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+.drv-btn { display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 14px; border: 1px solid var(--line); background: transparent; color: var(--text); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+.drv-primary { margin-top: 4px; min-height: 60px; background: var(--go); color: var(--go-ink); border-color: var(--go); font-size: 19px; }
+.drv-primary[hidden] { display: none; }
+.drv-btn:disabled { opacity: .55; cursor: progress; }
+.drv-btn:focus-visible, .drv-logout:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) { .drv-btn { transition: transform .12s ease; } .drv-btn:active { transform: scale(.98); } }

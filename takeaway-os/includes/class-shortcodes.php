@@ -43,7 +43,7 @@ final class TTOS_Shortcodes {
         }
         $show_search    = self::sc('menu_page', 'show_search', '1') === '1';
         $show_dietary   = self::sc('menu_page', 'show_dietary_filters', '1') === '1';
-        $show_allergens = self::sc('menu_page', 'show_allergen_filters', '1') === '1' && taxonomy_exists('ttos_allergen') && TTOS_Settings::module_enabled('allergen_filters');
+        $show_allergens = self::sc('menu_page', 'show_allergen_filters', '1') === '1' && taxonomy_exists('ttos_allergen') && TTOS_Feature_Registry::enabled('allergen_filters');
         $show_sticky    = self::sc('menu_page', 'show_sticky_basket', '1') === '1';
         $empty_mode     = (string) self::sc('menu_page', 'empty_categories', 'hide');
         $is_manager     = current_user_can('ttos_manage_menu');
@@ -460,13 +460,15 @@ final class TTOS_Shortcodes {
             }
             $timeline = '<ol class="ttos-tracker-timeline" aria-label="' . esc_attr__('Order progress', 'takeaway-os') . '">' . $timeline . '</ol>';
         }
+        $eta_line = class_exists('TTOS_Delivery_ETA') ? TTOS_Delivery_ETA::tracker_line($order) : '';
         $payment = '';
         if (isset($steps[$stage]) && !TTOS_WooCommerce::has_recorded_payment($order)) {
             $payment = '<p class="ttos-tracker-detail">' . esc_html__('Payment awaiting confirmation.', 'takeaway-os') . '</p>';
         }
         return '<section class="ttos-front-card ttos-tracker-result ttos-tracker-result--found" aria-labelledby="ttos-tracker-order"><h3 id="ttos-tracker-order">'
             . esc_html(sprintf(__('Order #%d', 'takeaway-os'), $order->get_id())) . '</h3><p class="ttos-tracker-status">' . esc_html($status) . '</p>'
-            . ($requested !== '' ? '<p class="ttos-tracker-detail">' . esc_html($requested) . '</p>' : '') . $payment . $timeline
+            . ($requested !== '' ? '<p class="ttos-tracker-detail">' . esc_html($requested) . '</p>' : '')
+            . ($eta_line !== '' ? '<p class="ttos-tracker-detail ttos-tracker-eta">' . esc_html($eta_line) . '</p>' : '') . $payment . $timeline
             . '<a class="ttos-order-btn ttos-tracker-refresh" href="' . esc_url(TTOS_WooCommerce::order_tracking_url($order)) . '">'
             . esc_html__('Refresh status', 'takeaway-os') . '</a></section>';
     }
@@ -710,7 +712,7 @@ final class TTOS_Shortcodes {
                 echo '</div>';
             } else echo '<p>No orders yet.</p>';
         }
-        if (TTOS_Settings::module_enabled('loyalty') && class_exists('TTOS_Features')) echo do_shortcode('[takeaway_rewards]');
+        if (TTOS_Feature_Registry::enabled('loyalty') && class_exists('TTOS_Features')) echo do_shortcode('[takeaway_rewards]');
         self::sticky_cart_bar();
         echo '</div>';
         return ob_get_clean();

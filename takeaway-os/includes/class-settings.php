@@ -242,6 +242,11 @@ final class TTOS_Settings {
         return (array) self::get('modules');
     }
 
+    /**
+     * Whether the stored switch is on. This is storage only: use
+     * TTOS_Feature_Registry::enabled() to decide what the site shows, because
+     * it also applies core defaults, early-access and roadmap rules.
+     */
     public static function module_enabled(string $slug): bool {
         $modules = self::modules();
         return !empty($modules[$slug]);

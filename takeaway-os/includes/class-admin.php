@@ -1667,6 +1667,11 @@ final class TTOS_Admin {
         wp_send_json_success(array('message' => $result['message'], 'html' => self::order_board_html($context, $method, $timing), 'counts' => self::order_board_counts($method, $timing)));
     }
 
+    /** Locked stage change shared by the Order Desk, kitchen and driver page. */
+    public static function transition_order(array $request): array {
+        return self::submit_order_action($request);
+    }
+
     private static function submit_order_action(array $request): array {
         $order_id = absint(wp_unslash($request['order_id'] ?? 0));
         if (!$order_id || !TTOS_WooCommerce::active()) {
@@ -1677,6 +1682,9 @@ final class TTOS_Admin {
         $note = sanitize_textarea_field(wp_unslash($request['kitchen_note'] ?? ''));
         $resend = !empty($request['resend_integrations']);
         $expected_stage = sanitize_key(wp_unslash($request['expected_stage'] ?? ''));
+        if (!empty($request['assign_driver']) && class_exists('TTOS_Drivers')) {
+            return TTOS_Drivers::assign($order_id, absint(wp_unslash($request['driver_id'] ?? 0)));
+        }
 
         // Both native submit paths must check and save the same order serially.
         global $wpdb;
@@ -1855,6 +1863,14 @@ final class TTOS_Admin {
             echo '</li>';
         }
         echo '</ul>';
+        if ($fulfilment === 'delivery' && class_exists('TTOS_Drivers')) {
+            $driver_id = (int) $order->get_meta('_ttos_driver_id');
+            if ($driver_id && TTOS_Feature_Registry::surface_visible('desk.assign_driver')) echo '<div class="ttos-order-driver">Driver: ' . esc_html(TTOS_Drivers::driver_name($driver_id)) . '</div>';
+            if (TTOS_Feature_Registry::surface_visible('desk.eta') && !in_array($status, array('completed', 'cancelled', 'refunded', 'failed'), true)) {
+                $eta = TTOS_Delivery_ETA::for_order($order);
+                if ($eta) echo '<div class="ttos-order-eta">Predicted arrival ' . esc_html($eta['label']) . ($eta['source'] === 'fixed' ? ' (fixed time)' : '') . '</div>';
+            }
+        }
         if ($order->get_customer_note()) echo '<div class="ttos-order-note">Customer note: ' . esc_html($order->get_customer_note()) . '</div>';
         $kitchen_note = (string) $order->get_meta('_ttos_kitchen_note');
         if ($kitchen_note) echo '<div class="ttos-order-note ttos-kitchen-note">Kitchen note: ' . esc_html($kitchen_note) . '</div>';
@@ -1885,6 +1901,15 @@ final class TTOS_Admin {
             }
         } elseif ($status === 'ttos-out') {
             echo '<button class="ttos-mini" name="status" value="completed">Delivered / done</button>';
+        }
+        if (class_exists('TTOS_Drivers') && TTOS_Drivers::can_assign($order)) {
+            $drivers = TTOS_Drivers::drivers();
+            if ($drivers) {
+                $current = (int) $order->get_meta('_ttos_driver_id');
+                echo '<span class="ttos-driver-assign"><label><span class="screen-reader-text">Driver for order #' . esc_html((string) $order_id) . '</span><select name="driver_id"><option value="0">No driver</option>';
+                foreach ($drivers as $driver_id => $name) echo '<option value="' . esc_attr((string) $driver_id) . '"' . selected($current, $driver_id, false) . '>' . esc_html($name) . '</option>';
+                echo '</select></label><button class="ttos-mini" name="assign_driver" value="1" formnovalidate>Assign driver</button></span>';
+            }
         }
         echo '<button class="ttos-mini ttos-button-dark" name="resend_integrations" value="1" formnovalidate>Re-send</button>';
         echo '<details class="ttos-order-details"><summary>Kitchen note</summary><textarea name="kitchen_note" rows="2" placeholder="Internal note, e.g. call customer, no salad, check payment.">' . esc_textarea((string) $order->get_meta('_ttos_kitchen_note')) . '</textarea><button class="ttos-mini" name="status" value="" formnovalidate>Save note</button></details>';
@@ -2191,7 +2216,7 @@ final class TTOS_Admin {
     }
 
     private static function campaign_builder_panel(): void {
-        $enabled = TTOS_Settings::module_enabled('promo_engine') || TTOS_Settings::module_enabled('crm_pro');
+        $enabled = TTOS_Feature_Registry::enabled('promo_engine') || TTOS_Feature_Registry::enabled('crm_pro');
         echo '<section class="ttos-card"><h2>Direct-order campaign builder ' . ($enabled ? '<span class="ttos-good">Enabled</span>' : '<span class="ttos-warn">Add-on off</span>') . '</h2><p class="ttos-muted">Creates a WooCommerce coupon restricted to the chosen customer segment. You can then use the email list for SMS/email follow-up without handing customer data to aggregators.</p>';
         echo '<form method="post" class="ttos-grid ttos-grid-3">';
         wp_nonce_field('ttos_create_customer_campaign');
@@ -2325,8 +2350,8 @@ final class TTOS_Admin {
         $range = TTOS_Analytics::range($preset, $from, $to);
         $report = TTOS_Analytics::report($range['start'], $range['end']);
         $summary = $report['summary'];
-        $analytics_on = TTOS_Settings::module_enabled('analytics_pro');
-        $accounting_on = TTOS_Settings::module_enabled('accounting');
+        $analytics_on = TTOS_Feature_Registry::enabled('analytics_pro');
+        $accounting_on = TTOS_Feature_Registry::enabled('accounting');
 
         echo '<section class="ttos-card ttos-report-filter"><form method="get" class="ttos-grid ttos-grid-4"><input type="hidden" name="page" value="takeaway-os-reports">';
         echo '<label>Date range<select name="ttos_range"><option value="today" ' . selected($preset, 'today', false) . '>Today</option><option value="yesterday" ' . selected($preset, 'yesterday', false) . '>Yesterday</option><option value="7days" ' . selected($preset, '7days', false) . '>Last 7 days</option><option value="30days" ' . selected($preset, '30days', false) . '>Last 30 days</option><option value="month" ' . selected($preset, 'month', false) . '>This month</option><option value="custom" ' . selected($preset, 'custom', false) . '>Custom</option></select></label>';

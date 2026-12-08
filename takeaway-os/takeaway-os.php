@@ -7,8 +7,10 @@
  * Author:            Inkfire
  * Author URI:        https://inkfire.co.uk
  * Text Domain:       takeaway-os
- * Requires at least: 6.4
- * Requires PHP:      7.4
+ * Requires at least: 7.2
+ * Requires PHP:      8.2
+ * Requires Plugins:  woocommerce
+ * WC requires at least: 11.3
  */
 
 defined('ABSPATH') || exit;
@@ -19,8 +21,17 @@ define('TTOS_DIR', plugin_dir_path(__FILE__));
 define('TTOS_URL', plugin_dir_url(__FILE__));
 define('TTOS_BASENAME', plugin_basename(__FILE__));
 
+require_once TTOS_DIR . 'includes/class-platform.php';
+if (version_compare(PHP_VERSION, TTOS_Platform::MIN_PHP, '<')) {
+    add_action('admin_notices', static function () {
+        TTOS_Platform::admin_notice(array('php' => sprintf('Takeaway OS needs PHP %s or newer. This server runs PHP %s.', TTOS_Platform::MIN_PHP, PHP_VERSION)));
+    });
+    return;
+}
+
 $ttos_files = array(
     'includes/class-settings.php',
+    'includes/class-feature-registry.php',
     'includes/class-packages.php',
     'includes/class-admin-shell.php',
     'includes/class-site-content.php',
@@ -55,6 +66,8 @@ $ttos_files = array(
     'includes/class-manager-menu.php',
     'includes/class-manager-launch.php',
     'includes/class-growth-drafts.php',
+    'includes/class-drivers.php',
+    'includes/class-delivery-eta.php',
     'includes/class-schema.php',
 );
 
@@ -72,8 +85,16 @@ add_action('before_woocommerce_init', function () {
 });
 
 add_action('plugins_loaded', function () {
+    $ttos_platform_failures = TTOS_Platform::current_failures();
+    if ($ttos_platform_failures) {
+        add_action('admin_notices', static function () use ($ttos_platform_failures) {
+            TTOS_Platform::admin_notice($ttos_platform_failures);
+        });
+        return;
+    }
     TTOS_Activator::maybe_upgrade();
     TTOS_Settings::hooks();
+    TTOS_Feature_Registry::hooks();
     TTOS_Site_Content::hooks();
     TTOS_Public_UI::hooks();
     TTOS_Plugin_Checker::hooks();
@@ -97,4 +118,6 @@ add_action('plugins_loaded', function () {
     TTOS_Manager_Preview::hooks();
     TTOS_Customer_Privacy::hooks();
     TTOS_Schema::hooks();
+    TTOS_Drivers::hooks();
+    TTOS_Delivery_ETA::hooks();
 });

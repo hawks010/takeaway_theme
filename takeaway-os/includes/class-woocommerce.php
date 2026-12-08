@@ -224,7 +224,11 @@ final class TTOS_WooCommerce {
     }
 
     public static function account_menu_items(array $items): array {
+        if (!TTOS_Feature_Registry::surface_visible('account.rewards')) return $items;
+        $logout = $items['customer-logout'] ?? null;
+        unset($items['customer-logout']);
         $items['takeaway-rewards'] = __('Rewards', 'takeaway-os');
+        if ($logout !== null) $items['customer-logout'] = $logout;
         return $items;
     }
 

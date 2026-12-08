@@ -14,7 +14,7 @@ final class TTOS_Growth_Drafts {
         return TTOS_Manager_Preview::customer_permission()
             && current_user_can('ttos_manage_settings')
             && TTOS_WooCommerce::active()
-            && TTOS_Settings::module_enabled('crm_pro')
+            && TTOS_Feature_Registry::enabled('crm_pro')
             && apply_filters('ttos_growth_drafts_entitled', false) === true;
     }
 

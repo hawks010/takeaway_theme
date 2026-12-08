@@ -83,7 +83,7 @@ if ($is_menu) :
     if (function_exists('wc_print_notices')) wc_print_notices();
     if ($intro !== '') echo '<div class="tt-menu-intro">' . wp_kses_post(wpautop($intro)) . '</div>';
     echo do_shortcode('[takeaway_menu]');
-    if (shortcode_exists('takeaway_meal_deals')) {
+    if (shortcode_exists('takeaway_meal_deals') && ttheme_surface_visible('menu.meal_deals')) {
         echo do_shortcode('[takeaway_meal_deals]');
     }
     if ($footer_text !== '') echo '<div class="tt-menu-help">' . wp_kses_post(wpautop($footer_text)) . '</div>';

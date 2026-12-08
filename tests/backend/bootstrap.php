@@ -12,6 +12,8 @@ function wp_cache_delete($key, $group = '') {}
 function get_current_user_id() { return $GLOBALS['user_id'] ?? 12; }
 class FixtureOptionTable {
  public $options = 'wp_options';
+ public $posts = 'wp_posts';
+ public function get_var($query) { return '1'; }
  public $last_error = '';
  public function prepare($sql, ...$args) { return [$sql, $args]; }
  public function get_row($query) {
@@ -101,7 +103,7 @@ class FixtureOrder {
  function is_paid(){return in_array($this->status,['processing','completed'],true)&&$this->paid;} function get_date_paid(){return $this->paid?new FixtureDate('2026-01-01'):null;}
 }
 $base=dirname(__DIR__,2).'/takeaway-os/includes/';
-foreach(['settings','site-content','operations','atomic-option','customer-profiles','production','retention','dashboard-rest','admin','oauth-connectors','features','accounting','woocommerce','analytics','onboarding','activator','packages','manager-preview','manager-menu','manager-launch','growth-drafts'] as $f) if(is_file($base.'class-'.$f.'.php'))require_once $base.'class-'.$f.'.php';
+foreach(['platform','feature-registry','settings','site-content','operations','atomic-option','customer-profiles','production','retention','dashboard-rest','admin','oauth-connectors','features','accounting','woocommerce','analytics','onboarding','activator','packages','manager-preview','manager-menu','manager-launch','growth-drafts','drivers','delivery-eta'] as $f) if(is_file($base.'class-'.$f.'.php'))require_once $base.'class-'.$f.'.php';
 function invoke_private($class,$name,...$args){$m=new ReflectionMethod($class,$name);$m->setAccessible(true);return $m->invoke(null,...$args);}
 function reset_fixture(){ $GLOBALS['options']=[];$GLOBALS['notices']=[];$GLOBALS['orders']=[];$GLOBALS['queries']=[];$GLOBALS['meta']=[];$GLOBALS['users']=[];$GLOBALS['events']=[];$GLOBALS['mails']=[];$_POST=[];$GLOBALS['permission']=true;$GLOBALS['caps']=[];$GLOBALS['registered_hooks']=[];$GLOBALS['actions']=[];$GLOBALS['products']=[];
  $GLOBALS['options']['timezone_string']='Europe/London';
@@ -145,3 +147,13 @@ function is_admin(){return true;}
 function wp_doing_ajax(){return false;}
 function admin_url($path=''){return 'https://fixture.invalid/wp-admin/'.$path;}
 function wp_safe_redirect($url){throw new RuntimeException('Unexpected redirect to '.$url);}
+
+// Phase 1 (os-ready) test doubles.
+if(!defined('DB_NAME'))define('DB_NAME','fixture');
+$GLOBALS['http_responses']=[];$GLOBALS['http_requests']=[];$GLOBALS['transients']=[];
+function wp_remote_get($url,$args=[]){$GLOBALS['http_requests'][$url]=$args;return $GLOBALS['http_responses'][$url]??new WP_Error('http','offline');}
+function wp_remote_retrieve_response_code($r){return is_array($r)?$r['status']:0;}
+function wp_remote_retrieve_body($r){return is_array($r)?$r['body']:'';}
+function is_user_logged_in(){return !empty($GLOBALS['logged_in']);}
+function rawurlencode_deep($v){return rawurlencode($v);}
+require_once dirname(__DIR__,2).'/takeaway-theme/inc/feature-surfaces.php';

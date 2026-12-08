@@ -11,6 +11,7 @@ require_once TTHEME_DIR . '/inc/setup.php';
 require_once TTHEME_DIR . '/inc/enqueue.php';
 require_once TTHEME_DIR . '/inc/performance.php';
 require_once TTHEME_DIR . '/inc/template-helpers.php';
+require_once TTHEME_DIR . '/inc/feature-surfaces.php';
 require_once TTHEME_DIR . '/inc/plugin-checklist.php';
 require_once TTHEME_DIR . '/inc/contact.php';
 require_once TTHEME_DIR . '/inc/account.php';
@@ -122,7 +123,7 @@ function ttheme_page_url(string $key, string $fallback = '/'): string {
 function ttheme_fallback_nav(string $location = 'primary'): void {
     $keys = $location === 'footer'
         ? array('menu' => 'Menu', 'delivery' => 'Delivery', 'allergens' => 'Allergens', 'account' => 'My Account')
-        : array('menu' => 'Menu', 'meal_deals' => 'Meal Deals', 'rewards' => 'Rewards', 'contact' => 'Contact');
+        : ttheme_primary_nav_keys();
     echo '<ul class="tt-fallback-nav">';
     foreach ($keys as $key => $label) {
         $url = ttheme_page_url($key, '/' . str_replace('_', '-', $key) . '/');
@@ -132,6 +133,9 @@ function ttheme_fallback_nav(string $location = 'primary'): void {
 }
 
 // Remove the home-page item from the primary registered nav (logo already links home).
+// Hide menu links to feature pages whose Takeaway OS feature is switched off.
+add_filter('wp_nav_menu_objects', 'ttheme_filter_feature_menu_items', 5);
+
 add_filter('wp_nav_menu_objects', function (array $items, $args): array {
     if (!isset($args->theme_location) || $args->theme_location !== 'primary') return $items;
     $home = trailingslashit(home_url('/'));

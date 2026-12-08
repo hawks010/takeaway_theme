@@ -296,6 +296,8 @@ test('Growth returns newest drafts as JSON arrays across pages', function () {
 test('Owner export and profile handlers are not trapped by CRM redirect',function(){$GLOBALS['caps']['manage_options']=false;foreach(['admin-post.php','profile.php','upload.php'] as $page){$GLOBALS['pagenow']=$page;TTOS_Admin::crm_mode_redirect();}});
 test('Legacy forced-off flags migrate once without becoming permanent locks',function(){$GLOBALS['options']['ttos_settings']=['modules'=>['printer'=>true,'loyalty'=>true]];invoke_private('TTOS_Activator','migrate_legacy_module_selection','1.3.12');eq(TTOS_Settings::module_enabled('printer'),false);eq(TTOS_Settings::module_enabled('loyalty'),true);$m=TTOS_Settings::modules();$m['printer']=true;TTOS_Settings::update_section('modules',$m);invoke_private('TTOS_Activator','migrate_legacy_module_selection','1.3.12');eq(TTOS_Settings::module_enabled('printer'),true);});
 test('Legacy orders CSV reads beyond order 1000',function(){for($i=1;$i<=1205;$i++)$GLOBALS['orders'][]=new FixtureOrder($i,'export@example.test');$orders=iterator_to_array(invoke_private('TTOS_Features','exportable_orders'));eq(count($orders),1205);eq(end($orders)->get_id(),1205);});
+require __DIR__.'/os-ready-tests.php';
+function reset_os_ready(){$GLOBALS['http_responses']=[];$GLOBALS['http_requests']=[];$GLOBALS['transients']=[];$GLOBALS['user_id']=12;$GLOBALS['logged_in']=false;}
 $passed=0;$failed=0;
-foreach($tests as $name=>$fn){reset_fixture();try{$fn();echo "PASS $name\n";$passed++;}catch(Throwable $e){echo "FAIL $name: {$e->getMessage()}\n";$failed++;}}
+foreach($tests as $name=>$fn){reset_fixture();reset_os_ready();try{$fn();echo "PASS $name\n";$passed++;}catch(Throwable $e){echo "FAIL $name: {$e->getMessage()}\n";$failed++;}}
 echo "RESULT $passed passed, $failed failed, ".count($tests)." tests\n";exit($failed?1:0);
