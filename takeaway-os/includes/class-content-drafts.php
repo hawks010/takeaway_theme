@@ -121,16 +121,18 @@ final class TTOS_Content_Drafts {
         return $out;
     }
 
-    /** Sections offered on this site: form sections not replaced by an external one, then the external ones. */
+    /** Sections offered on this site: the external ones first (they replace the main page), then form sections not replaced. */
     public static function sections(): array {
         $external = self::external();
         $replaced = array();
-        foreach ($external as $def) $replaced = array_merge($replaced, $def['replaces']);
         $out = array();
+        foreach ($external as $key => $def) {
+            $replaced = array_merge($replaced, $def['replaces']);
+            $out[$key] = array('label' => $def['label'], 'external' => true);
+        }
         foreach (self::schema() as $key => $def) {
             if (!in_array($key, $replaced, true)) $out[$key] = array('label' => $def['label'], 'external' => false);
         }
-        foreach ($external as $key => $def) $out[$key] = array('label' => $def['label'], 'external' => true);
         return $out;
     }
 
@@ -147,7 +149,7 @@ final class TTOS_Content_Drafts {
                 'methods' => WP_REST_Server::READABLE,
                 'permission_callback' => $permission,
                 'callback' => array(__CLASS__, 'read'),
-                'args' => array('section' => $section),
+                'args' => array('section' => array('type' => 'string', 'pattern' => '^[a-z_]*$', 'default' => '')),
             ),
             array(
                 'methods' => WP_REST_Server::CREATABLE,
@@ -187,8 +189,11 @@ final class TTOS_Content_Drafts {
         return new WP_Error('ttos_content_invalid', $message, array('status' => $status));
     }
 
+    /** With no section named, the first one offered: Homepage on form sites, Storefront on look sites. */
     public static function read(WP_REST_Request $request) {
-        return self::section_response((string) $request->get_param('section'));
+        $section = (string) $request->get_param('section');
+        if ($section === '') $section = (string) array_key_first(self::sections());
+        return self::section_response($section);
     }
 
     private static function section_response(string $section) {

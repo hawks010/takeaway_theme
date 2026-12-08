@@ -348,7 +348,7 @@ final class TT_Store {
 			'read'       => static function () { return self::parts(self::published()); },
 			'write'      => array(__CLASS__, 'publish_parts'),
 			'sanitize'   => array(__CLASS__, 'sanitize_parts'),
-			'editor_url' => add_query_arg(array('ttos_preview' => wp_create_nonce('ttos_preview'), 'tt_edit' => '1'), home_url('/')),
+			'editor_url' => TT_Editor_API::edit_url(home_url('/')),
 			'replaces'   => array('homepage', 'banner', 'footer'),
 		);
 		return $sections;

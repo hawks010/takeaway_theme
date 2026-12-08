@@ -3,6 +3,7 @@ import { ExternalLink, ImagePlus, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { managerRequest } from './wp-request.js';
 import { changedKeys, classifyFailure, withParams } from './desk.js';
 import { pickImage } from './wp-menu.jsx';
+import { contentMode, externalStatus } from './content.js';
 
 function Field({ field, value, onChange, images, setImage, id }) {
   const common = { id, value: value ?? '', onChange: event => onChange(event.target.value) };
@@ -64,7 +65,9 @@ function ListField({ field, value, onChange, images, setImage }) {
 }
 
 export function Content({ config }) {
-  const [section, setSection] = useState('homepage');
+  // '' asks the server for the first section offered: Homepage, or Storefront on look sites.
+  const [section, setSection] = useState('');
+  const loaded = useRef('');
   const [data, setData] = useState(null);
   const [values, setValues] = useState(null);
   const [images, setImages] = useState({});
@@ -73,6 +76,7 @@ export function Content({ config }) {
   const controller = useRef(null);
 
   function accept(next) {
+    if (next.section && next.section !== section) { loaded.current = next.section; setSection(next.section); }
     setData(next);
     setValues(next.draft ?? next.published);
     setImages(next.images ?? {});
@@ -99,10 +103,16 @@ export function Content({ config }) {
     }
   }
 
-  useEffect(() => { setData(null); call(null, 'Loading'); return () => controller.current?.abort(); }, [section]);
+  useEffect(() => {
+    if (section !== '' && section === loaded.current) { loaded.current = ''; return undefined; }
+    setData(null); call(null, 'Loading');
+    return () => controller.current?.abort();
+  }, [section]);
 
+  const mode = contentMode(data);
   const base = data ? (data.draft ?? data.published) : {};
-  const dirty = data && values ? changedKeys(base, values).length > 0 : false;
+  const dirty = mode === 'form' && values ? changedKeys(base, values).length > 0 : false;
+  const status = mode === 'external' ? externalStatus(data) : null;
   const write = (action, extra = {}) => call({ section, action, revision: data.revision, ...extra }, {
     save_draft: 'Saving draft', publish: 'Publishing', discard: 'Discarding draft', restore: 'Restoring',
   }[action]);
@@ -124,13 +134,40 @@ export function Content({ config }) {
             if (dirty && !window.confirm('You have unsaved changes. Leave this section without saving?')) return;
             setSection(event.target.value);
           }}>
-            {Object.entries(data?.sections ?? { homepage: 'Homepage' }).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+            {!data?.sections && <option value={section}>Loading…</option>}
+            {Object.entries(data?.sections ?? {}).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
           </select>
         </label>
       </div>
       {!data && !notice && <p className="tm-empty" role="status">Loading content…</p>}
       {notice?.error && !data && <p className="tm-message" role="alert">{notice.text} <button type="button" className="tm-button" onClick={() => call(null, 'Loading')}>Try again</button></p>}
-      {data && values && (
+      {mode === 'external' && (
+        <div className="tm-content-form">
+          <p className="tm-content-state">
+            <span className="tm-tag" data-tone={status.tone}>{status.label}</span>
+            {status.detail && <span> {status.detail}</span>}
+          </p>
+          <p className="tm-help">Words, photos, sections and branding for this look are changed on the page itself. Changes there are saved as a draft here, so you can publish or throw them away from either place.</p>
+          <div className="tm-actions tm-content-actions">
+            <a className="tm-button tm-primary" href={status.editorUrl} target="_blank" rel="noopener">
+              <ExternalLink size={16} aria-hidden="true" /> Edit on the storefront
+            </a>
+            <a className={'tm-button' + (status.canPublish ? '' : ' tm-disabled')} aria-disabled={!status.canPublish} href={status.canPublish ? data.preview_url : undefined}
+              target="_blank" rel="noopener" onClick={event => { if (!status.canPublish) event.preventDefault(); }}>
+              <ExternalLink size={16} aria-hidden="true" /> Preview draft
+            </a>
+            <button type="button" className="tm-button" disabled={!!busy || !status.canPublish}
+              onClick={async () => { if (await write('publish')) setNotice({ text: 'Published. Visitors now see these changes.' }); }}>Publish</button>
+            {status.canPublish && <button type="button" className="tm-button" disabled={!!busy}
+              onClick={() => { if (window.confirm('Throw this draft away? The published version stays as it is.')) write('discard'); }}>Discard draft</button>}
+            <button type="button" className="tm-button" disabled={!!busy} onClick={() => call(null, 'Loading')}>Refresh</button>
+            {notice?.conflict && <button type="button" className="tm-button" onClick={() => call(null, 'Loading')}>Reload</button>}
+          </div>
+          <p role="status">{busy && busy !== 'Loading' ? busy + '…' : !notice?.error && notice?.text}</p>
+          {notice?.error && <p role="alert" className="tm-error-text">{notice.text}</p>}
+        </div>
+      )}
+      {mode === 'form' && values && (
         <form className="tm-content-form" onSubmit={event => { event.preventDefault(); saveDraft(); }}>
           <p className="tm-content-state">
             <span className="tm-tag" data-tone={data.draft ? 'preparing' : 'ready'}>{data.draft ? 'Draft not published' : 'Published'}</span>

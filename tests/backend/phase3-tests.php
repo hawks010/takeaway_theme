@@ -81,3 +81,13 @@ test('Preview overlays only form sections, never external ones', function () {
     TTOS_Content_Drafts::maybe_start_preview();
     check(!array_key_exists('storefront', TTOS_Site_Content::get()), 'storefront is not a site content section');
 });
+
+test('Content opens on the first section offered when none is named', function () {
+    eq(content_read('')['section'], 'homepage', 'form sites open on Homepage');
+    p3_register_external();
+    $first = content_read('');
+    eq($first['section'], 'storefront', 'look sites open on Storefront');
+    eq($first['external'], true);
+    check($first['editor_url'] !== '', 'external sections link to their editor');
+    check(!isset($first['sections']['homepage']), 'replaced sections are not offered');
+});
