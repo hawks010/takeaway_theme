@@ -9,7 +9,7 @@ h1 { margin: 0; font-size: 28px; line-height: 1.1; }
 .drv-list { display: grid; gap: 14px; }
 .drv-card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px; display: grid; gap: 6px; }
 .drv-card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-.drv-id { font-size: 20px; }
+.drv-id { font-size: 20px; white-space: nowrap; }
 .drv-stage { color: var(--muted); font-size: 15px; text-align: right; }
 .drv-card p { margin: 0; overflow-wrap: anywhere; }
 .drv-eta { font-weight: 700; font-size: 19px; }

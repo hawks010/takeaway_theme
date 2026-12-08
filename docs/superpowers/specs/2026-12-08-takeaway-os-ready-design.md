@@ -54,7 +54,8 @@ Each feature declares:
 
 API:
 - `TTOS_Feature_Registry::enabled( $key ): bool` — the switch is on, the feature is not `roadmap`, and all `requires` are met.
-- `TTOS_Feature_Registry::surface_visible( $surface_id ): bool` — true only when every feature owning that surface is enabled. A surface no feature claims is always visible.
+- `TTOS_Feature_Registry::surface_visible( $surface_id ): bool` — true only when every feature owning that surface is enabled. The exception is shared rewards surfaces (`account.rewards`, `nav.rewards`, `page.rewards`, `shortcode.takeaway_rewards`), which show when **any** owner is on, so loyalty or stamp cards alone is enough. A surface no feature claims is always visible.
+- Early-access integrations also need an Inkfire release flag in `ttos_early_access_released[key]`. An owner switching them on is not enough.
 - `ttos_feature_enabled( $key )` and `ttos_surface_visible( $id )` are global helpers the theme calls, guarded with `function_exists` so the theme still works without the plugin.
 - Filter `ttos_feature_enabled` for tests and one-off overrides.
 - The REST endpoint `GET /ttos/v1/features` returns the public registry: keys, labels, status and enabled. Manager and the wizard read it.
