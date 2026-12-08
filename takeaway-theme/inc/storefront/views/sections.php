@@ -1,0 +1,379 @@
+<?php
+/**
+ * Home sections and shared blocks. Ports of site.js: storyBlock() 323, history() 332, locDetails() 339,
+ * locMedia() 187, blogTeaser() 347, vanSection() 362, faqSection() 482, pcBlock() 271,
+ * heroReviews() 224, heroAlso() 214, heroApps() 213 and socialPanel() 559.
+ *
+ * @var TT_Renderer $h
+ */
+
+defined('ABSPATH') || exit;
+
+$name = static function () use ($h): string {
+	return (string) $h->brand['name'];
+};
+
+$parts = array();
+
+/* Postcode / collection picker in the hero dock. storefront.js handles the switch and the check. */
+$parts['pc_block'] = static function (bool $live = true) use ($h): string {
+	$tabs = '';
+	foreach (array('delivery' => array('bike', 'delivery'), 'collection' => array('store', 'collection')) as $mode => $m) {
+		$tabs .= '<button type="button" data-action="pc-mode" data-mode="' . $mode . '" aria-pressed="' . ($mode === 'delivery' ? 'true' : 'false') . '">' . $h->icon($m[0]) . $h->U($m[1]) . '</button>';
+	}
+	if (!$h->can_add()) {
+		return '<a class="sbtn sbtn--accent" href="' . esc_url($h->url('menu')) . '">' . $h->U('seeFullMenu') . '</a>';
+	}
+	return '<form class="pc" data-form="postcode" method="get" action="' . esc_url($h->url('menu')) . '"><div class="pc__tabs" role="group" aria-label="' . $h->a($h->ux('orderMethod')) . '">' . $tabs . '</div>'
+		. '<div class="pc__row"><label class="sr" for="pcIn">' . $h->U('yourPostcode') . '</label><input id="pcIn" placeholder="' . $h->a($h->ux('enterPostcode')) . '" autocomplete="postal-code" value=""><button type="submit" class="sbtn sbtn--accent">' . $h->U($h->cta_key()) . '</button></div>'
+		. ($live ? '<p class="pc__live"><i></i>' . $h->e($h->ux('times', array('pickup' => $h->range('pickup'), 'delivery' => $h->range('delivery')))) . '</p>' : '')
+		. '</form>';
+};
+
+/* Tripadvisor and hygiene proof under the dock. */
+$parts['proof'] = static function () use ($h): string {
+	if (!$h->on('show.home.proof')) {
+		return '';
+	}
+	$ta = $h->on('show.site.ratings') ? '<span class="proof">' . $h->icon('tripadvisor') . '<b>' . $h->e($h->str('biz.ta.rating')) . '</b> ' . $h->e($h->ux('taProof', array('count' => $h->str('biz.ta.count')))) . '</span>' : '';
+	$hy = $h->on('show.site.hygiene') ? '<span class="proof proof--fhrs"><b>' . ($h->is_scot() ? $h->U('pass') : $h->e($h->str('biz.hygiene'))) . '</b> ' . $h->U('foodHygiene') . '</span>' : '';
+	return '<div class="hh__proof">' . $ta . $hy . '</div>';
+};
+
+/* Google rating card with rotating reviews. */
+$parts['hero_reviews'] = static function () use ($h): string {
+	if (!$h->on('show.home.hero_reviews')) {
+		return '';
+	}
+	$rv = array_values(array_filter((array) $h->get('home.reviews'), 'is_array'));
+	$faces = '';
+	foreach (array_slice($rv, 0, 3) as $r) {
+		$faces .= '<i>' . $h->e(mb_substr((string) ($r['name'] ?? ''), 0, 1)) . '</i>';
+	}
+	$quotes = '';
+	foreach ($rv as $i => $r) {
+		$quotes .= '<span class="hrev__q' . ($i === 0 ? ' is-on' : '') . '"' . ($i ? ' aria-hidden="true"' : '') . '><q>' . $h->e($r['text'] ?? '') . '</q><cite>' . $h->e(($r['name'] ?? '') . ' · ' . ($r['src'] ?? '')) . '</cite></span>';
+	}
+	$rating = $h->str('biz.google.rating');
+	$count = $h->str('biz.google.count');
+	return '<button type="button" class="hrev" data-action="jump" data-to="reviews">'
+		. '<span class="hrev__top"><span class="hrev__faces" aria-hidden="true">' . $faces . '<i>+</i></span>'
+		. '<span class="hrev__score"><b>' . $h->e($rating) . '</b>' . $h->stars(5) . '<small>' . $h->e($h->ux('googleCount', array('count' => $count))) . '</small></span></span>'
+		. '<span class="hrev__quotes">' . $quotes . '</span></button>';
+};
+
+$apps = static function () use ($h): string {
+	if (!$h->on('show.site.apps')) {
+		return '';
+	}
+	$a = (array) $h->get('biz.apps');
+	return (!empty($a['ios']) ? '<a class="appb" href="' . esc_url((string) $a['ios']) . '" target="_blank" rel="noopener">' . $h->icon('apple') . '<span><small>' . $h->U('appStoreSmall') . '</small>' . $h->U('appStore') . '</span></a>' : '')
+		. (!empty($a['android']) ? '<a class="appb" href="' . esc_url((string) $a['android']) . '" target="_blank" rel="noopener">' . $h->icon('gplay') . '<span><small>' . $h->U('googlePlaySmall') . '</small>' . $h->U('googlePlay') . '</span></a>' : '');
+};
+$partners = static function (string $cls = '') use ($h): string {
+	if (!$h->on('show.site.partners')) {
+		return '';
+	}
+	$out = '';
+	foreach (TT_Renderer::PARTNERS as $k => $p) {
+		$url = (string) ($h->get('biz.partners.' . $k) ?? '');
+		if ($url !== '') {
+			$out .= '<a class="partner" href="' . esc_url($url) . '" target="_blank" rel="noopener' . $cls . '" style="--pc:' . $p[1] . '"><i' . ($cls ? ' aria-hidden="true"' : '') . '></i>' . $h->U('partner' . ucfirst($k)) . '</a>';
+		}
+	}
+	return $out;
+};
+
+$parts['hero_apps'] = static function () use ($h, $apps): string {
+	$a = $apps();
+	return $a !== '' ? '<div class="happs">' . $a . '</div>' : '';
+};
+
+/* "Also on": delivery apps and the shop's own apps. Empty links are hidden. */
+$parts['hero_also'] = static function (bool $only_partners = true) use ($h, $apps, $partners): string {
+	$p = $partners();
+	$a = $only_partners ? '' : $apps();
+	if ($p === '' && $a === '') {
+		return '';
+	}
+	return '<div class="halso">' . ($a !== '' ? '<div class="halso__row">' . $a . '</div>' : '')
+		. ($p !== '' ? '<div class="halso__row"><span class="halso__lbl">' . $h->U('alsoOn') . '</span>' . $p . '</div>' : '') . '</div>';
+};
+
+/* Street food van: where the van is and whether the hatch is open. */
+$parts['van'] = static function () use ($h): string {
+	$v = $h->get('biz.van');
+	if (!is_array($v)) {
+		return '';
+	}
+	$t = $h->today_hours();
+	$mins = (int) wp_date('G') * 60 + (int) wp_date('i');
+	$to_m = static function (string $x): int {
+		$p = array_map('intval', explode(':', $x . ':0'));
+		return $p[0] * 60 + $p[1];
+	};
+	$open = false;
+	if ($t[1] !== '' && $t[2] !== '') {
+		$a = $to_m($t[1]);
+		$b = $to_m($t[2]);
+		$open = $b <= $a ? ($mins >= $a || $mins < $b) : ($mins >= $a && $mins < $b);
+	}
+	$status = $open ? $h->ux('vanOpen') : ($t[1] !== '' ? $h->ux('vanOpensAt', array('time' => $t[1])) : $h->ux('vanOff'));
+	$week = '';
+	foreach ((array) ($v['week'] ?? array()) as $w) {
+		$w = array_values((array) $w);
+		$week .= '<li><b>' . $h->e($w[0] ?? '') . '</b><span>' . $h->e($w[1] ?? '') . '</span><small>' . $h->e($w[2] ?? '') . '</small></li>';
+	}
+	return '<section class="sec van"><div class="wrap van__in"><div class="van__live' . ($open ? ' is-open' : '') . '"><p class="van__status"><i></i>' . $h->e($status) . '</p><h2 class="sh2">' . $h->U('findVan') . '</h2><p class="van__spot">' . $h->icon('pin') . '<span><b>' . $h->T('biz.van.spot', 'span') . '</b>' . $h->T('biz.van.look', 'span') . '</span></p><a class="sbtn sbtn--pop" href="' . esc_url($h->directions()) . '" target="_blank" rel="noopener">' . $h->U('directions') . ' ' . $h->arrow() . '</a></div>'
+		. '<ol class="van__week">' . $week . '</ol>'
+		. '<div class="van__steps"><h3>' . $h->U('skipQueue') . '</h3><ol><li><b>1</b>' . $h->U('vanStep1') . '</li><li><b>2</b>' . $h->U('vanStep2') . '</li><li><b>3</b>' . $h->U('vanStep3') . '</li></ol><a class="sbtn sbtn--accent" href="' . esc_url($h->url('menu')) . '">' . $h->U('orderAhead') . ' ' . $h->arrow() . '</a></div></div></section>';
+};
+
+/* Tonight's favourites. */
+$parts['taster'] = static function () use ($h): string {
+	$cards = '';
+	foreach ($h->items((array) $h->get('home.popular')) as $i => $it) {
+		$cards .= '<button type="button" class="tcard' . ($i === 0 ? ' tcard--big' : '') . '" data-action="item" data-id="' . $h->a($it['id']) . '"' . ($h->can_add() ? '' : ' disabled aria-disabled="true"') . '>'
+			. ($i < 3 ? '<span class="tcard__rank">' . $h->e($h->ux('rank', array('n' => $i + 1))) . '</span>' : '')
+			. '<span class="tcard__img">' . $h->img($h->cut($it), (string) $it['name']) . '</span><span class="tcard__body"><span class="tcard__name">' . $h->e($it['name']) . '</span><span class="tcard__meta">' . $h->money((int) $it['price']) . ($it['badge'] !== '' ? ' · ' . $h->e($it['badge']) : '') . '</span></span>'
+			. ($h->can_add() ? '<span class="tcard__add" aria-hidden="true">' . $h->icon('plus') . '</span>' : '') . ($h->can_add() ? '<span class="sr">' . $h->U('viewOptions') . '</span>' : '') . '</button>';
+	}
+	return '<section class="sec sec--taster"><div class="wrap"><div class="sec__head"><div>' . $h->T('home.tasterTitle', 'h2', 'sh2') . $h->T('home.tasterLede', 'p', 'slede') . '</div><a class="slink" href="' . esc_url($h->url('menu')) . '">' . $h->U('seeFullMenu') . ' ' . $h->arrow() . '</a></div>'
+		. '<div class="taster">' . $cards . '</div></div></section>';
+};
+
+/* Reels shelf and the reviews grid share one section. */
+$parts['reels'] = static function () use ($h): string {
+	$reels = $h->on('show.home.reels') ? array_values(array_filter((array) $h->get('home.reels'), 'is_array')) : array();
+	$reviews = $h->on('show.home.reviews') ? array_values(array_filter((array) $h->get('home.reviews'), 'is_array')) : array();
+	if (!$reels && !$reviews) {
+		return '';
+	}
+	$r_html = '';
+	foreach ($reels as $i => $r) {
+		$handle = (string) ($r['handle'] ?? '');
+		$r_html .= '<article class="reel" style="--d:' . ($i * 1.3) . 's">' . $h->PH('home.reels.' . $i . '.img', 'reel__img')
+			. '<div class="reel__bar"><i></i></div><div class="reel__top"><span class="reel__av">' . $h->e(mb_strtoupper(mb_substr($handle, 1, 1))) . '</span>' . $h->T('home.reels.' . $i . '.handle') . '</div>'
+			. '<div class="reel__foot">' . $h->T('home.reels.' . $i . '.caption', 'p') . '<span class="reel__views">' . $h->icon('play') . $h->T('home.reels.' . $i . '.views') . ' ' . $h->U('views') . '</span></div></article>';
+	}
+	$v_html = '';
+	foreach ($reviews as $i => $r) {
+		$v_html .= '<figure class="review">' . $h->stars(5) . $h->T('home.reviews.' . $i . '.text', 'blockquote') . '<figcaption>' . $h->T('home.reviews.' . $i . '.name', 'b') . ' · ' . $h->e($r['src'] ?? '') . '</figcaption></figure>';
+	}
+	$has = (bool) $reels;
+	return '<section class="sec sec--reels' . ($has ? '' : ' sec--noreels') . '"><div class="wrap"><div class="sec__head"><div>' . ($has ? $h->T('home.reelsTitle', 'h2', 'sh2') . $h->T('home.reelsLede', 'p', 'slede') : '') . '</div><div class="shelf__nav"' . ($has ? '' : ' hidden') . '><button type="button" data-action="reels" data-dir="-1" aria-label="' . $h->a($h->ux('scrollBack')) . '">' . $h->icon('back') . '</button><button type="button" data-action="reels" data-dir="1" aria-label="' . $h->a($h->ux('scrollForward')) . '">' . $h->icon('chev') . '</button></div></div></div>'
+		. ($has ? '<div class="reels" id="reels" tabindex="0" role="region" aria-label="' . $h->a($h->str('home.reelsTitle')) . '">' . $r_html . '</div>' : '')
+		. ($v_html !== '' ? '<div class="wrap"><div class="reviews" id="reviews">' . $v_html . '</div></div>' : '')
+		. '</section>';
+};
+
+/* Story at a glance: a since stamp, a signature-dish polaroid, milestones and the founder's words. */
+$parts['story'] = static function () use ($h, $name): string {
+	$st = (array) $h->get('story');
+	$steps = '';
+	if (!$h->get('history') && !empty($st['steps'])) {
+		foreach ((array) $st['steps'] as $i => $s) {
+			$steps .= '<li><b' . $h->de('story.steps.' . $i . '.0') . '>' . $h->e($s[0] ?? '') . '</b><span' . $h->de('story.steps.' . $i . '.1') . '>' . $h->e($s[1] ?? '') . '</span></li>';
+		}
+		$steps = '<ol class="story__steps">' . $steps . '</ol>';
+	}
+	$d = !empty($st['dish']) ? TT_Menu_Source::item((string) $st['dish']) : null;
+	$pol = !$h->get('home.aboutImg2') && $d && $d['img'] !== '' ? '<figure class="story__pol" aria-hidden="true"><img src="' . esc_url($d['img']) . '" alt="" loading="lazy" decoding="async"><figcaption>' . $h->e(($st['cap'] ?? '') !== '' ? $st['cap'] : $d['name']) . '</figcaption></figure>' : '';
+	$stamp = $h->str('biz.since') !== '' ? '<span class="story__stamp" aria-hidden="true"><small>' . $h->U('since') . '</small><b>' . $h->e($h->str('biz.since')) . '</b></span>' : '';
+	$quote = !empty($st['quote']) ? '<blockquote class="story__quote"><p>“' . $h->T('story.quote') . '”</p><footer' . $h->de('story.by') . '>' . $h->e($st['by'] ?? '') . '</footer></blockquote>' : '';
+	return '<section class="sec"><div class="wrap story"><div class="story__media">' . $h->PH('home.aboutImg', 'story__img', false, $h->ux('tableOfDishes', array('name' => $name())))
+		. ($h->get('home.aboutImg2') ? $h->PH('home.aboutImg2', 'story__close', false, $h->ux('closeUpDish')) : '') . $pol . $stamp . '</div>'
+		. '<div class="story__copy"><p class="eyebrow">' . $h->U('ourStory') . '</p>' . $h->T('home.aboutTitle', 'h2', 'sh2') . $h->T('home.aboutText', 'p', 'slede') . $steps . $quote . '<a class="sbtn sbtn--ghost" href="' . esc_url($h->url('about')) . '">' . $h->U('readOurStory') . ' ' . $h->arrow() . '</a></div></div></section>';
+};
+
+/* Then and now. Old photos are always shown in black and white (CSS). */
+$parts['history'] = static function () use ($h): string {
+	$hs = $h->get('history');
+	if (!is_array($hs)) {
+		return '';
+	}
+	$pic = static function (string $k) use ($h, $hs): string {
+		return '<div class="hist__pic hist__pic--' . $k . '">' . $h->T('history.' . $k . '.year', 'span', 'hist__yr') . $h->PH('history.' . $k . '.img', 'hist__img', false, (string) ($hs[$k]['caption'] ?? '')) . $h->T('history.' . $k . '.caption', 'p', 'hist__cap') . '</div>';
+	};
+	$line = '';
+	foreach ((array) ($hs['steps'] ?? array()) as $i => $s) {
+		$line .= '<li>' . $h->T('history.steps.' . $i . '.0', 'b') . $h->T('history.steps.' . $i . '.1') . '</li>';
+	}
+	return '<section class="hist"><div class="wrap"><div class="hist__head"><p class="eyebrow">' . $h->U('thenAndNow') . '</p>' . $h->T('history.title', 'h2', 'sh2') . $h->T('history.lede', 'p', 'slede') . '</div>'
+		. '<div class="hist__pair">' . $pic('then') . $pic('now') . '</div>'
+		. '<ol class="hist__line">' . $line . '</ol></div></section>';
+};
+
+/* Address, phone, hours, delivery areas and facilities. Shared by home, about and contact. */
+$parts['loc_details'] = static function () use ($h): string {
+	$t = $h->today;
+	$hours = '';
+	foreach ($h->hours() as $i => $row) {
+		$row = array_values((array) $row);
+		$hours .= '<div' . ($i === $t ? ' class="is-today"' : '') . '><dt>' . $h->e($row[0] ?? '') . ($i === $t ? ' <em>' . $h->U('today') . '</em>' : '') . '</dt><dd>' . $h->e($h->hours_text($row)) . '</dd></div>';
+	}
+	$zones = '';
+	if ($h->on('show.home.zones') && $h->zones()) {
+		foreach ($h->zones() as $z) {
+			$zones .= '<b>' . $h->e($z) . '</b>';
+		}
+		$zones = '<p class="zones"><span>' . $h->U('weDeliverTo') . '</span>' . $zones . '</p>';
+	}
+	$facs = '';
+	foreach ((array) $h->get('biz.facilities') as $i => $f) {
+		if (is_string($f) && trim($f) !== '') {
+			$facs .= '<li>' . $h->icon('check') . '<span' . $h->de('biz.facilities.' . $i) . '>' . $h->e(trim($f)) . '</span></li>';
+		}
+	}
+	return '<div class="loc__cards"><div class="loc__card">' . $h->icon('pin') . '<div><b>' . $h->e($h->str('biz.street')) . '</b><span>' . $h->e($h->str('biz.town') . ' ' . $h->str('biz.postcode')) . '</span><a class="slink" href="' . esc_url($h->directions()) . '" target="_blank" rel="noopener">' . $h->U('getDirections') . ' ' . $h->arrow() . '</a></div></div>'
+		. '<div class="loc__card">' . $h->icon('phone') . '<div><b><a href="' . esc_url($h->tel_href()) . '">' . $h->e($h->str('biz.phone')) . '</a></b><span>' . $h->U('callToOrder') . '</span></div></div></div>'
+		. '<dl class="hours">' . $hours . '</dl>'
+		. $zones
+		. '<div class="visit"><ul class="facs" aria-label="' . $h->a($h->ux('atTheShop')) . '">' . $facs . '</ul>' . $h->hygiene_badge() . '</div>';
+};
+
+$parts['loc_media'] = static function () use ($h, $name): string {
+	$shop = $h->get('biz.shopImg');
+	return '<div class="loc__media">' . ($shop ? '<div class="loc__shop">' . $h->PH('biz.shopImg', 'loc__shopimg', false, $h->ux('shopfrontAlt', array('name' => $name(), 'street' => $h->str('biz.street')))) . '<span class="loc__look">' . $h->icon('store') . $h->U('lookForSign') . '</span></div>' : '')
+		. ($h->on('show.site.map') ? '<div class="loc__map">' . $h->map_frame() . '</div>' : '') . '</div>';
+};
+
+$parts['location'] = static function () use ($h): string {
+	return '<section class="sec sec--tint"><div class="wrap loc"><div class="loc__copy"><p class="eyebrow">' . $h->U('visitOrOrder') . '</p>' . $h->T('home.locTitle', 'h2', 'sh2') . $h->part('loc_details') . '</div>' . $h->part('loc_media') . '</div></section>';
+};
+
+/* FAQ: generated answers from live details, then the owner's own questions. */
+$hours_summary = static function () use ($h): string {
+	$hs = $h->hours();
+	$days = array();
+	foreach ($hs as $r) {
+		$days[] = (string) ($r[0] ?? '');
+	}
+	$out = array();
+	$n = count($hs);
+	for ($i = 0; $i < $n; $i++) {
+		$j = $i;
+		while ($j < $n - 1 && ($hs[$j + 1][1] ?? '') === ($hs[$i][1] ?? '') && ($hs[$j + 1][2] ?? '') === ($hs[$i][2] ?? '')) {
+			$j++;
+		}
+		$span = $j > $i ? $days[$i] . ' ' . $h->ux($j > $i + 1 ? 'dayRangeTo' : 'dayRangeAnd') . ' ' . $days[$j] : $days[$i];
+		$out[] = $span . ' ' . (!empty($hs[$i][1]) ? $hs[$i][1] . '–' . ($hs[$i][2] ?? '') : $h->ux('closedLower'));
+		$i = $j;
+	}
+	return implode(', ', $out) . '.';
+};
+
+$parts['faq'] = static function () use ($h, $name, $hours_summary): string {
+	$z = $h->zones();
+	$fee = $h->money((int) $h->order('fee'));
+	$min = $h->money((int) $h->order('min'));
+	$auto = array();
+	if ($z) {
+		$auto[] = array($h->ux('faqAreasQ'), $h->ux('faqAreasA', array('street' => $h->str('biz.street'), 'town' => $h->str('biz.town'), 'zones' => implode(', ', $z), 'fee' => $fee, 'min' => $min, 'delivery' => $h->range('delivery'))));
+	}
+	$auto[] = array($h->ux('faqHoursQ'), $hours_summary());
+	$auto[] = array($h->ux('faqCollectQ'), $h->ux('faqCollectA', array('pickup' => $h->range('pickup'), 'address' => $h->address())));
+
+	$cuisine = array_values(array_filter((array) $h->get('biz.cuisine'), 'is_string'));
+	$kind = (string) ($cuisine[0] ?? $h->ux('food'));
+	$kind = preg_match('/s$/', $kind) ? strtolower(substr($kind, 0, -1)) : $kind;
+	$summary = $h->ux('summary', array(
+		'name'    => $name(),
+		'a'       => $h->ux(preg_match('/^[aeiou]/i', $kind) ? 'articleAn' : 'articleA'),
+		'kind'    => $kind,
+		'address' => $h->address(),
+		'since'   => $h->str('biz.since') !== '' ? $h->ux('cookingSince', array('year' => $h->str('biz.since'))) : '',
+		'ways'    => $z ? $h->ux('deliveryToOr', array('zones' => implode(', ', $z))) : '',
+		'rating'  => $h->str('biz.google.rating'),
+		'count'   => $h->str('biz.google.count'),
+		'hygiene' => $h->is_scot() ? $h->ux('hygPassSentence') : $h->ux('hygStarSentence', array('n' => $h->str('biz.hygiene'))),
+	));
+
+	$cats = TT_Menu_Source::cats();
+	$mains = array();
+	if ($cats) {
+		foreach (TT_Menu_Source::items() as $it) {
+			if ($it['cat'] === $cats[0][0]) {
+				$mains[] = (int) $it['price'];
+			}
+		}
+	}
+	$t = $h->today_hours();
+	$facts = array(
+		array('factCuisine', implode(', ', $cuisine)),
+		array('factPrice', $h->str('biz.price') . ($mains ? ' · ' . $h->ux('mainsFrom', array('price' => $h->money(min($mains)))) : '')),
+		array('factDelivery', implode(', ', $z) . ' · ' . $h->ux('minutes', array('range' => $h->range('delivery')))),
+		array('factCollection', $h->ux('readyIn', array('range' => $h->range('pickup')))),
+		array('today', $t[1] !== '' ? $h->hours_text($t) : $h->ux('closed')),
+		array('factRating', $h->ux('ratingFact', array('rating' => $h->str('biz.google.rating'), 'count' => $h->str('biz.google.count')))),
+		array('foodHygiene', $h->hyg_words()),
+	);
+	$diet = array_values(array_filter((array) $h->get('biz.diet'), 'is_string'));
+	if ($diet) {
+		$facts[] = array('factDietary', implode(', ', $diet));
+	}
+	$dl = '';
+	foreach ($facts as $f) {
+		$dl .= '<div><dt>' . $h->U($f[0]) . '</dt><dd>' . $h->e($f[1]) . '</dd></div>';
+	}
+	$q = static function (array $qa, int $i, string $path = '') use ($h): string {
+		return '<details class="faq__q"' . ($i === 0 ? ' open' : '') . '><summary><span' . ($path !== '' ? $h->de($path . '.0') : '') . '>' . $h->e($qa[0] ?? '') . '</span><i aria-hidden="true"></i></summary><p' . ($path !== '' ? $h->de($path . '.1') : '') . '>' . $h->e($qa[1] ?? '') . '</p></details>';
+	};
+	$list = '';
+	foreach ($auto as $i => $qa) {
+		$list .= $q($qa, $i);
+	}
+	foreach (array_values((array) $h->get('faq')) as $i => $qa) {
+		$list .= $q(array_values((array) $qa), count($auto) + $i, 'faq.' . $i);
+	}
+	return '<section class="sec faq" id="faq"><div class="wrap faq__in"><div class="faq__aside"><p class="eyebrow">' . $h->U('goodToKnow') . '</p><h2 class="sh2">' . $h->U('faqTitle') . '</h2><p class="faq__sum">' . $h->e($summary) . '</p>'
+		. '<dl class="facts">' . $dl . '</dl></div>'
+		. '<div class="faq__list">' . $list . '</div></div></section>';
+};
+
+/* From the kitchen: the latest journal posts. */
+$parts['blog'] = static function () use ($h): string {
+	$posts = array_values(array_filter((array) $h->get('posts'), 'is_array'));
+	if (!$posts || !$h->get('biz.blog')) {
+		return '';
+	}
+	$cards = '';
+	foreach ($posts as $i => $p) {
+		$cards .= '<a class="post" href="' . esc_url($h->url('blog') . rawurlencode((string) ($p['slug'] ?? '')) . '/') . '"><span class="post__img">' . $h->img($h->src($p['img'] ?? '')) . '</span>' . $h->T('posts.' . $i . '.date', 'span', 'post__date') . $h->T('posts.' . $i . '.title', 'span', 'post__title') . $h->T('posts.' . $i . '.excerpt', 'span', 'post__ex') . '</a>';
+	}
+	return '<section class="sec sec--blog"><div class="wrap"><div class="sec__head"><div><h2 class="sh2">' . $h->U('fromKitchen') . '</h2><p class="slede">' . $h->U('fromKitchenLede') . '</p></div><a class="slink" href="' . esc_url($h->url('blog')) . '">' . $h->U('allPosts') . ' ' . $h->arrow() . '</a></div><div class="posts">' . $cards . '</div></div></section>';
+};
+
+/* Social panel in the header. storefront.js opens it. */
+$parts['social_panel'] = static function () use ($h, $name, $partners): string {
+	$n = $name();
+	$card = static function (string $href, string $ic, string $title, string $sub) use ($h): string {
+		return '<a class="socp__card" href="' . esc_url($href) . '" target="_blank" rel="noopener noreferrer" aria-label="' . $h->a($h->ux('opensNewTab', array('name' => $title))) . '"><span class="socp__icon" aria-hidden="true">' . $h->icon($ic) . '</span><span class="socp__copy"><strong>' . $h->e($title) . '</strong><span>' . $h->e($sub) . '</span></span><span class="socp__arrow" aria-hidden="true">↗</span></a>';
+	};
+	$cards = '';
+	if ($h->on('show.site.socials')) {
+		foreach (TT_Renderer::SOCIAL as $k => $label) {
+			$url = (string) ($h->get('biz.social.' . $k) ?? '');
+			if ($url !== '') {
+				$cards .= $card($url, $k, $h->ux('soc' . ucfirst($k)), $h->ux('soc' . ucfirst($k) . 'Sub'));
+			}
+		}
+	}
+	if ($h->on('show.site.ratings')) {
+		if ($h->str('biz.google.rating') !== '') {
+			$cards .= $card('https://www.google.com/maps/search/?api=1&query=' . rawurlencode($n . ' ' . $h->address()), 'google', $h->ux('googleReviews'), $h->ux('starsCount', array('rating' => $h->str('biz.google.rating'), 'count' => $h->str('biz.google.count'))));
+		}
+		if ($h->str('biz.tripadvisor') !== '') {
+			$cards .= $card($h->str('biz.tripadvisor'), 'tripadvisor', $h->ux('tripadvisor'), $h->ux('ratingCount', array('rating' => $h->str('biz.ta.rating'), 'count' => $h->str('biz.ta.count'))));
+		}
+	}
+	$p = $partners(' noreferrer');
+	$url = home_url('/');
+	return '<div class="socp__head"><div><p class="socp__eyebrow">' . $h->e($h->ux('elsewhere', array('name' => $n))) . '</p><h2 id="socTitle">' . $h->U('followKitchen') . '</h2></div><button type="button" class="socp__close" data-action="close-social" aria-label="' . $h->a($h->ux('closeSocial')) . '">' . $h->icon('close') . '</button></div>'
+		. '<p class="socp__intro">' . $h->U('socIntro') . '</p>'
+		. '<nav class="socp__grid" aria-label="' . $h->a($h->ux('socialLinksOf', array('name' => $n))) . '">' . $cards . '</nav>'
+		. ($p !== '' ? '<div class="socp__also"><span>' . $h->U('alsoOn') . '</span>' . $p . '</div>' : '')
+		. '<div class="socp__share"><span>' . $h->e($h->ux('shareName', array('name' => $n))) . '</span><div><button type="button" class="socp__sbtn" data-action="share-native">' . $h->icon('share') . '<span>' . $h->U('share') . '</span></button><a class="socp__sbtn" href="' . esc_url('https://wa.me/?text=' . rawurlencode($n . ' – ' . $url)) . '" target="_blank" rel="noopener noreferrer">' . $h->icon('whatsapp') . '<span>' . $h->U('whatsapp') . '</span></a><button type="button" class="socp__sbtn" data-action="share-copy">' . $h->icon('link') . '<span>' . $h->U('copyLink') . '</span></button></div></div>';
+};
+
+return $parts;

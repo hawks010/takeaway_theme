@@ -1,0 +1,575 @@
+{
+	"key": "curry",
+	"label": "Curry house",
+	"skin": "curry",
+	"brand": {
+		"name": "Tamarind House",
+		"logo": null,
+		"brand": "#1f6a4f",
+		"pop": "#e9a23b",
+		"mood": "cream",
+		"font": "orlando"
+	},
+	"heroStyle": "photo",
+	"glyphs": [
+		"flame",
+		"leaf"
+	],
+	"sketch": false,
+	"skinVars": {},
+	"flags": {
+		"sparks": false,
+		"playful": false,
+		"heroInk": "light"
+	},
+	"site": {
+		"biz": {
+			"street": "214 Ladypool Road",
+			"town": "Birmingham",
+			"postcode": "B13 9JA",
+			"phone": "0121 000 0000",
+			"email": "hello@tamarindhouse.example",
+			"map": {
+				"lat": 52.4479,
+				"lng": -1.8786
+			},
+			"hours": [
+				[
+					"Monday",
+					"17:00",
+					"22:30"
+				],
+				[
+					"Tuesday",
+					"17:00",
+					"22:30"
+				],
+				[
+					"Wednesday",
+					"17:00",
+					"22:30"
+				],
+				[
+					"Thursday",
+					"17:00",
+					"22:30"
+				],
+				[
+					"Friday",
+					"17:00",
+					"23:30"
+				],
+				[
+					"Saturday",
+					"16:00",
+					"23:30"
+				],
+				[
+					"Sunday",
+					"16:00",
+					"22:00"
+				]
+			],
+			"zones": "B13, B12, B14, B11",
+			"social": {
+				"instagram": "https://www.instagram.com/",
+				"tiktok": "https://www.tiktok.com/",
+				"facebook": "https://www.facebook.com/"
+			},
+			"tripadvisor": "https://www.tripadvisor.co.uk/",
+			"apps": {
+				"ios": "https://apps.apple.com/",
+				"android": "https://play.google.com/"
+			},
+			"partners": {
+				"deliveroo": "https://deliveroo.co.uk/",
+				"justeat": "https://www.just-eat.co.uk/",
+				"ubereats": ""
+			},
+			"google": {
+				"rating": "4.7",
+				"count": "2,086"
+			},
+			"ta": {
+				"rating": "4.5",
+				"count": "540"
+			},
+			"hygiene": "5",
+			"cuisine": [
+				"Indian",
+				"Punjabi",
+				"Curry"
+			],
+			"price": "££",
+			"since": "1968",
+			"diet": [
+				"Halal meat",
+				"Vegetarian dishes"
+			],
+			"blog": true,
+			"facilities": [
+				"Step-free access",
+				"Card, cash and contactless",
+				"Collection counter",
+				"Free parking behind the shop",
+				"Halal certified"
+			],
+			"company": {
+				"legal": "Tamarind House Ltd",
+				"no": "40699737",
+				"vat": "GB 494 8979 32",
+				"office": "214 Ladypool Road, Birmingham B13 9JA"
+			},
+			"shopImg": "curry-shop"
+		},
+		"home": {
+			"word": "Slow-cooked",
+			"title": "Family recipes, cooked low and slow since 1968.",
+			"lede": "Our own spice blends, ground every week. Butter chicken that’s been simmering since lunchtime. Delivered across south Birmingham.",
+			"hero": "curry-cut.webp?v=2",
+			"rotator": [
+				{
+					"id": "butter",
+					"word": "Butter Chicken"
+				},
+				{
+					"id": "saag",
+					"word": "Saag Paneer"
+				},
+				{
+					"id": "rogan",
+					"word": "Rogan Josh"
+				},
+				{
+					"id": "samosas",
+					"word": "Samosas"
+				}
+			],
+			"sticker": "House favourite · £11.50",
+			"heroStyle": "photo",
+			"heroBg": "curry-herobg.jpg",
+			"marquee": "Spices ground every week ✦ Family recipes since 1968 ✦ Halal ✦ Order direct, no app fees",
+			"tasterTitle": "Tonight’s favourites",
+			"tasterLede": "Start here. You can thank us later.",
+			"reelsTitle": "Seen it on your feed?",
+			"reelsLede": "Birmingham’s food creators can’t keep away. Neither can their followers.",
+			"reels": [
+				{
+					"img": "curry-b",
+					"handle": "@brumfoodie",
+					"views": "540K",
+					"caption": "This saag paneer has no business being this good."
+				},
+				{
+					"img": "curry-photo.jpg",
+					"handle": "@curry.mile.diaries",
+					"views": "1.1M",
+					"caption": "Butter chicken ranking: we have a new number one."
+				},
+				{
+					"img": "curry-c",
+					"handle": "@spiceandsoul",
+					"views": "96K",
+					"caption": "Lamb rogan josh, fall-apart tender."
+				},
+				{
+					"img": "curry-d",
+					"handle": "@samosasunday",
+					"views": "310K",
+					"caption": "Crunch level: maximum."
+				},
+				{
+					"img": "spread.jpg",
+					"handle": "@feedthefamily",
+					"views": "72K",
+					"caption": "Friday feast for six, under £60."
+				}
+			],
+			"reviews": [
+				{
+					"name": "Amira S.",
+					"src": "Google",
+					"text": "Tastes like my nan’s. Generous portions and it arrives piping hot."
+				},
+				{
+					"name": "Tom W.",
+					"src": "Tripadvisor",
+					"text": "Best butter chicken in Birmingham, and I’ve tried a lot of them."
+				},
+				{
+					"name": "Priya M.",
+					"src": "Google",
+					"text": "Lovely family who really care. The naan is out of this world."
+				}
+			],
+			"aboutTitle": "Three generations, one kitchen.",
+			"aboutText": "Nani opened Tamarind House in 1968 with recipes she brought from Amritsar. Today her grandchildren run the pass, and the spice tins haven’t moved.",
+			"aboutImg": "curry-feast.webp",
+			"aboutImg2": "curry-close.webp",
+			"locTitle": "Find us on Ladypool Road.",
+			"popular": [
+				"butter",
+				"saag",
+				"rogan",
+				"samosas"
+			]
+		},
+		"about": {
+			"title": "Three generations, one kitchen.",
+			"lede": "A family curry house on Ladypool Road since 1968.",
+			"img": "curry-photo.jpg",
+			"story": "Nani arrived in Birmingham with a tin of spices and a notebook of recipes. In 1968 she opened Tamarind House with twelve dishes. Most of them are still on the menu.",
+			"story2": "We still roast and grind our spices every week, and we still cook the way she taught us: slowly, and for people we care about.",
+			"values": [
+				[
+					"Ground every week",
+					"Whole spices, roasted and ground in-house."
+				],
+				[
+					"Halal, always",
+					"All meat from certified local suppliers."
+				],
+				[
+					"Made for sharing",
+					"Portions sized for families, not for photos."
+				]
+			],
+			"quote": "Cook it like you’re feeding family, because you are.",
+			"quoteBy": "Nani, founder"
+		},
+		"faq": [
+			[
+				"Is your meat halal?",
+				"Yes. All of our meat is halal, from certified local suppliers in Birmingham."
+			],
+			[
+				"Can you make a dish milder or hotter?",
+				"Yes. Every curry is cooked to order, so choose your spice level when you add it to your bag, mild, medium or hot."
+			],
+			[
+				"Do you cater for parties and big family orders?",
+				"Yes. A few curries, rice and breads to share will feed most families. For parties, call us at least a day ahead and we will put a menu together with you."
+			],
+			[
+				"How do I check allergens?",
+				"Every dish on our menu lists its allergens. Save your allergens in your account and we flag anything that contains them. If you are unsure, call us before you order."
+			],
+			[
+				"Why order direct instead of through an app?",
+				"Ordering direct means no app service fees for you, the full price goes to our family kitchen, and you earn points on every order."
+			]
+		],
+		"promo": {
+			"on": true,
+			"text": "Tuesday feast night: 15% off collection orders over £25",
+			"code": "TUESFEAST",
+			"link": "#/menu",
+			"cta": "Order now"
+		},
+		"history": {
+			"title": "From Nani’s kitchen to yours.",
+			"lede": "Nearly sixty years on Ladypool Road, and the spice tins haven’t moved.",
+			"then": {
+				"img": "curry-then.webp",
+				"year": "1968",
+				"caption": "Nani on opening day, Ladypool Road, 1968."
+			},
+			"now": {
+				"img": "curry-now.webp",
+				"year": "Today",
+				"caption": "Nani with the grandchildren who run the pass now."
+			},
+			"steps": [
+				[
+					"1968",
+					"Nani opens with twelve dishes and a tin of spices from Amritsar."
+				],
+				[
+					"1984",
+					"The clay tandoor goes in. The naan has never been better."
+				],
+				[
+					"2015",
+					"Her grandchildren join the kitchen, one by one."
+				],
+				[
+					"Today",
+					"Spices still roasted and ground every Monday morning."
+				]
+			]
+		},
+		"contact": {
+			"title": "Get in touch.",
+			"lede": "Catering for a wedding or Eid party, an allergy question, or feedback on last night’s order. We’d love to hear from you."
+		},
+		"posts": [
+			{
+				"slug": "our-spice-blends",
+				"title": "What goes into our garam masala",
+				"date": "18 November 2026",
+				"img": "curry-b",
+				"excerpt": "Eleven spices, a cast-iron pan and Nani’s notebook.",
+				"body": [
+					"Our garam masala starts with whole spices, roasted in a dry pan until they crackle.",
+					"We grind a fresh batch every Monday morning."
+				]
+			},
+			{
+				"slug": "catering",
+				"title": "Catering your celebration",
+				"date": "2 November 2026",
+				"img": "spread.jpg",
+				"excerpt": "From twenty guests to two hundred: how we plan it.",
+				"body": [
+					"We’ve catered weddings, Eid parties and office lunches for over twenty years."
+				]
+			},
+			{
+				"slug": "spice-guide",
+				"title": "Mild, medium or hot?",
+				"date": "15 October 2026",
+				"img": "curry-c",
+				"excerpt": "A friendly guide to our spice levels.",
+				"body": [
+					"Mild is warm and fragrant. Medium has a gentle kick. Hot means business."
+				]
+			}
+		],
+		"story": {
+			"quote": "Cook it slowly, and cook it like your family is eating it.",
+			"by": "Nani",
+			"dish": "butter",
+			"cap": "Nani’s butter chicken",
+			"steps": []
+		},
+		"menuPage": {
+			"lede": "Slow-cooked Indian favourites, fresh from our kitchen to your table.",
+			"area": "B13",
+			"hero": "curry-a-cut"
+		},
+		"order": {
+			"fee": 295,
+			"min": 1500,
+			"pickup": [
+				20,
+				25
+			],
+			"delivery": [
+				35,
+				45
+			],
+			"stamp": "order"
+		}
+	},
+	"menu": {
+		"categories": [
+			[
+				"curries",
+				"House curries",
+				"Every curry made with our own spice blends, mild to hot."
+			],
+			[
+				"starters",
+				"Starters"
+			],
+			[
+				"breads",
+				"Rice and breads"
+			],
+			[
+				"drinks",
+				"Drinks"
+			]
+		],
+		"popular": [
+			"butter",
+			"saag",
+			"rogan",
+			"samosas"
+		],
+		"items": [
+			{
+				"id": "butter",
+				"name": "Butter Chicken",
+				"cat": "curries",
+				"price": 1150,
+				"img": "curry-a",
+				"desc": "Charred chicken in a silky tomato, fenugreek and butter sauce.",
+				"tag": "House favourite",
+				"allergens": [
+					"Milk",
+					"Nuts"
+				],
+				"choice": [
+					"Spice level",
+					"Mild",
+					"Medium",
+					"Hot"
+				],
+				"extras": [
+					[
+						"Make it a meal",
+						450,
+						"Basmati rice and a garlic naan"
+					],
+					[
+						"Add garlic naan",
+						295
+					]
+				]
+			},
+			{
+				"id": "saag",
+				"name": "Saag Paneer",
+				"cat": "curries",
+				"price": 1050,
+				"img": "curry-b",
+				"desc": "Golden paneer, slow-cooked spinach and toasted cumin.",
+				"tag": "Vegetarian",
+				"allergens": [
+					"Milk"
+				],
+				"choice": [
+					"Spice level",
+					"Mild",
+					"Medium",
+					"Hot"
+				],
+				"extras": [
+					[
+						"Make it a meal",
+						450,
+						"Basmati rice and a garlic naan"
+					],
+					[
+						"Add garlic naan",
+						295
+					]
+				]
+			},
+			{
+				"id": "rogan",
+				"name": "Lamb Rogan Josh",
+				"cat": "curries",
+				"price": 1295,
+				"img": "curry-c",
+				"desc": "Slow-cooked lamb, Kashmiri chilli and fragrant whole spices.",
+				"allergens": [],
+				"choice": [
+					"Spice level",
+					"Medium",
+					"Hot"
+				],
+				"extras": [
+					[
+						"Make it a meal",
+						450,
+						"Basmati rice and a garlic naan"
+					],
+					[
+						"Add steamed basmati",
+						275
+					]
+				]
+			},
+			{
+				"id": "dal",
+				"name": "Dal Makhani",
+				"cat": "curries",
+				"price": 875,
+				"desc": "Silky black lentils simmered overnight with butter and tomatoes.",
+				"tag": "Vegetarian",
+				"allergens": [
+					"Milk"
+				],
+				"sold": true
+			},
+			{
+				"id": "samosas",
+				"name": "Punjabi Samosas",
+				"cat": "starters",
+				"price": 495,
+				"img": "curry-d",
+				"desc": "Two crisp potato and pea samosas with coriander chutney.",
+				"tag": "Vegan",
+				"allergens": [
+					"Gluten"
+				]
+			},
+			{
+				"id": "naan",
+				"name": "Garlic Naan",
+				"cat": "breads",
+				"price": 295,
+				"desc": "Soft tandoor bread brushed with garlic butter.",
+				"allergens": [
+					"Gluten",
+					"Milk"
+				]
+			},
+			{
+				"id": "rice",
+				"name": "Steamed Basmati",
+				"cat": "breads",
+				"price": 275,
+				"desc": "Fragrant long-grain rice.",
+				"allergens": []
+			},
+			{
+				"id": "lassi",
+				"name": "Mango lassi",
+				"cat": "drinks",
+				"price": 295,
+				"desc": "Alphonso mango and yoghurt.",
+				"allergens": [
+					"Milk"
+				]
+			},
+			{
+				"id": "chai",
+				"name": "Masala chai",
+				"cat": "drinks",
+				"price": 250,
+				"desc": "Spiced black tea with milk.",
+				"allergens": [
+					"Milk"
+				]
+			}
+		],
+		"fee": 295,
+		"min": 1500,
+		"pickup": [
+			20,
+			25
+		],
+		"delivery": [
+			35,
+			45
+		],
+		"prefix": "TH"
+	},
+	"vars": {
+		"--accent": "#1f6a4f",
+		"--on-accent": "#ffffff",
+		"--accent-ink": "#ffffff",
+		"--accent-text": "#1f6a4f",
+		"--pop": "#e9a23b",
+		"--on-pop": "#1d1d1f",
+		"--pop-ink": "#ba822f",
+		"--surface": "#fbf6ee",
+		"--surface-2": "#f3e9d8",
+		"--text": "#2b2118",
+		"--text-2": "#6b5a4a",
+		"--s-line": "rgba(43,33,24,.12)",
+		"--hero-bg": "#1f6a4f",
+		"--on-hero": "#ffffff",
+		"--hero-pop": "#eaa643",
+		"--hero-pop-text": "#f5d6a9",
+		"--display": "'Orlando', 'Avenir Next', 'Arial Black', sans-serif",
+		"--display-case": "none",
+		"--display-track": "-0.01em",
+		"--display-weight": "400",
+		"--cw": "0.61",
+		"--display-lh": "0.95"
+	}
+}

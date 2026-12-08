@@ -44,6 +44,7 @@ final class TTOS_Public_UI {
     /** Current page id with front-page mapping for targeting checks. */
     private static function current_page_id(): int {
         if (is_front_page()) return (int) get_option('page_on_front');
+        if (function_exists('is_shop') && is_shop()) return (int) wc_get_page_id('shop');
         return is_page() ? (int) get_queried_object_id() : 0;
     }
 

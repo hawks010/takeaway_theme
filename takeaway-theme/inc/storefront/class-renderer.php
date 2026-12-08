@@ -1,0 +1,495 @@
+<?php
+/**
+ * Server-side port of the prototype's site.js views. Same markup and class names, so the
+ * prototype CSS applies unchanged.
+ *
+ * Views only output content through these helpers:
+ *   T()       a site text path, with data-edit for editors
+ *   U()       interface microcopy from ui.*, with data-edit for editors
+ *   PH()      an image path, with data-edit-img and a Replace photo button for editors
+ *   section() a block that disappears when its show.* toggle is off
+ * That rule is what makes "every word is editable" and "everything can be hidden" testable.
+ */
+
+defined('ABSPATH') || exit;
+
+final class TT_Renderer {
+	const HYG = array('hyg0', 'hyg1', 'hyg2', 'hyg3', 'hyg4', 'hyg5');
+	const PARTNERS = array('deliveroo' => array('Deliveroo', '#00ccbc'), 'justeat' => array('Just Eat', '#ff8000'), 'ubereats' => array('Uber Eats', '#06c167'));
+	const SOCIAL = array('instagram' => 'Instagram', 'tiktok' => 'TikTok', 'facebook' => 'Facebook');
+	const GRILL = array('van', 'kebab', 'pizza', 'burger', 'diner', 'chicken', 'greek', 'mixed');
+
+	/** @var array */
+	public $look;
+	/** @var array */
+	public $site;
+	/** @var array */
+	public $brand;
+	/** @var bool */
+	public $edit;
+	/** @var int 0 = Monday */
+	public $today;
+	/** @var string */
+	public $view = 'home';
+	/** @var array */
+	public $args = array();
+	/** @var array{mode:string, open:bool, preorder:bool} */
+	public $ordering = array();
+	/** @var array<string, callable> */
+	private $parts = array();
+
+	public function __construct() {
+		$this->look = (array) TT_Store::look();
+		$this->site = TT_Store::site();
+		$this->brand = TT_Store::brand();
+		$this->edit = TT_Schema::can_edit();
+		$this->today = ((int) wp_date('N')) - 1;
+		$this->ordering = class_exists('TT_Cart') ? TT_Cart::state() : array('mode' => 'open', 'open' => true, 'preorder' => false);
+	}
+
+	/** Render a whole page: promo, header, the view (which includes the footer) and the panels. */
+	public static function page(string $view, array $args = array()): string {
+		if (!TT_Store::look()) {
+			return '';
+		}
+		$h = new self();
+		$h->view = $view;
+		$h->args = $args;
+		$body = $h->view_file($view);
+		return $h->view_file('chrome') . '<main id="app" tabindex="-1">' . $body . '</main>';
+	}
+
+	public static function journal_has_post(string $slug): bool {
+		$site = TT_Store::site();
+		if (empty($site['biz']['blog']) || !TT_Store::shown('show.home.blog')) {
+			return false;
+		}
+		foreach ((array) ($site['posts'] ?? array()) as $post) {
+			if (($post['slug'] ?? '') === $slug) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Attributes for the <body> tag of a storefront page. */
+	public static function body_attrs(string $view = 'home'): array {
+		$look = TT_Store::look();
+		if (!$look) {
+			return array();
+		}
+		$b = TT_Store::brand();
+		$vars = TT_Brand_Roles::vars($b, (string) $b['font'], (array) $b['overrides']);
+		$skin = array();
+		foreach ((array) ($look['skinVars'] ?? array()) as $k => $v) {
+			if (preg_match('/^--(motif|strip)[a-z-]*$/', (string) $k)) {
+				$skin[$k] = $v;
+			}
+		}
+		$site_view = in_array($view, array('home', 'about', 'contact', 'journal', 'legal'), true);
+		$flags = (array) ($look['flags'] ?? array());
+		$cls = array('tt-storefront');
+		if ($site_view) {
+			$cls[] = 'is-site';
+			$cls[] = 'is-hero';
+		}
+		if (!empty($flags['sparks'])) {
+			$cls[] = 'has-sparks';
+		}
+		if (!empty($flags['playful'])) {
+			$cls[] = 'is-playful';
+		}
+		$promo = (array) (TT_Store::site()['promo'] ?? array());
+		if (!empty($promo['on']) && !empty($promo['text']) && TT_Store::shown('show.site.promo') && $view !== 'checkout') {
+			$cls[] = 'has-promo';
+		}
+		return array(
+			'class'         => $cls,
+			'data-preset'   => (string) $look['key'],
+			'data-skin'     => (string) $look['skin'],
+			'data-mood'     => (string) $b['mood'],
+			'data-hero-ink' => TT_Brand_Roles::on_color((string) $vars['--accent']) === '#ffffff' ? 'light' : 'dark',
+			'style'         => TT_Brand_Roles::style_attr(array_merge($vars, $skin)),
+			'theme-color'   => (string) $vars['--surface'],
+		);
+	}
+
+	/* ---------- Views ---------- */
+
+	public function view_file(string $name): string {
+		$file = __DIR__ . '/views/' . $name . '.php';
+		if (!preg_match('/^[a-z-]+$/', $name) || !is_file($file)) {
+			return '';
+		}
+		$h = $this;
+		$out = include $file;
+		return is_string($out) ? $out : '';
+	}
+
+	/** A paid-feature block from views/features/, or '' when its module or show toggle is off. */
+	public function feature(string $module, string $file, ...$args): string {
+		if (!class_exists('TT_Features_Front') || !TT_Features_Front::on($module) || !preg_match('/^[a-z-]+$/', $file)) {
+			return '';
+		}
+		$path = __DIR__ . '/views/features/' . $file . '.php';
+		if (!is_file($path)) {
+			return '';
+		}
+		$h = $this;
+		$fargs = $args;
+		$out = include $path;
+		return is_string($out) ? $out : '';
+	}
+
+	/** A named block from views/sections.php. */
+	public function part(string $part, ...$args): string {
+		if (!$this->parts) {
+			$this->parts = self::load_parts($this);
+		}
+		return isset($this->parts[$part]) ? (string) call_user_func_array($this->parts[$part], $args) : '';
+	}
+
+	private static function load_parts(self $h): array {
+		return (array) include __DIR__ . '/views/sections.php';
+	}
+
+	/** The page wrapper: the look's site div, the view, then the footer. */
+	public function wrap(string $inner, string $cls = ''): string {
+		return '<div class="site site--' . $this->a($this->look['skin']) . ($cls !== '' ? ' ' . $this->a($cls) : '') . '">' . $inner . $this->view_file('footer') . '</div>';
+	}
+
+	/* ---------- Content helpers ---------- */
+
+	public function on(string $show_key): bool {
+		return TT_Store::shown($show_key);
+	}
+
+	public function section(string $show_key, callable $render): string {
+		return $this->on($show_key) ? (string) $render() : '';
+	}
+
+	public function get(string $path) {
+		return TT_Schema::dig($this->site, $path);
+	}
+
+	public function str(string $path): string {
+		$v = $this->get($path);
+		return is_scalar($v) ? (string) $v : '';
+	}
+
+	/** Site text with data-edit for editors. */
+	public function T(string $path, string $tag = 'span', string $cls = ''): string {
+		return '<' . $tag . ($cls !== '' ? ' class="' . $this->a($cls) . '"' : '') . $this->de($path) . '>' . $this->e($this->str($path)) . '</' . $tag . '>';
+	}
+
+	/** data-edit attribute for a site path, editors only. */
+	public function de(string $path): string {
+		return $this->edit ? ' data-edit="' . $this->a($path) . '"' : '';
+	}
+
+	/** Plain interface string, placeholders filled. Not escaped. */
+	public function ux(string $key, array $vars = array()): string {
+		$s = TT_Store::ui($key);
+		if ($vars) {
+			$s = (string) preg_replace_callback('/\{(\w+)\}/', static function ($m) use ($vars) {
+				return array_key_exists($m[1], $vars) ? (string) $vars[$m[1]] : $m[0];
+			}, $s);
+		}
+		return $s;
+	}
+
+	/** Escaped interface string. Editors get a data-edit wrapper when it has no placeholders. */
+	public function U(string $key, array $vars = array()): string {
+		$s = $this->e($this->ux($key, $vars));
+		return $this->edit && !$vars ? '<span data-edit="ui.' . $this->a($key) . '">' . $s . '</span>' : $s;
+	}
+
+	public function e($s): string {
+		return esc_html((string) $s);
+	}
+
+	public function a($s): string {
+		return esc_attr((string) $s);
+	}
+
+	/** An image value (bundled look image, attachment ID or URL) as a URL. */
+	public function src($n): string {
+		if (is_int($n) || (is_string($n) && ctype_digit($n) && $n !== '')) {
+			return (string) wp_get_attachment_image_url((int) $n, 'large');
+		}
+		$n = is_string($n) ? trim($n) : '';
+		if ($n === '') {
+			return '';
+		}
+		if (preg_match('#^(https?:)?//#i', $n) || strpos($n, 'data:') === 0) {
+			return $n;
+		}
+		$base = defined('TT_LOOKS_URL') ? TT_LOOKS_URL : trailingslashit(get_template_directory_uri()) . 'assets/looks/';
+		return $base . 'img/' . (strpos($n, '.') !== false ? $n : $n . '.webp');
+	}
+
+	/** The cut-out of a menu item (its own, or the bundled "-cut" file), else its photo. */
+	public function cut(array $it): string {
+		return (string) ($it['cut'] ?: $it['img']);
+	}
+
+	/** A site image path as a figure. Editors get a Replace photo button. */
+	public function PH(string $path, string $cls = '', bool $eager = false, string $alt = ''): string {
+		$value = $this->get($path);
+		if (is_numeric($value) && function_exists('get_post_meta')) {
+			$stored_alt = (string) get_post_meta((int) $value, '_wp_attachment_image_alt', true);
+			if ($stored_alt !== '') {
+				$alt = $stored_alt;
+			}
+		}
+		return '<figure class="ph ' . $this->a($cls) . '"' . ($this->edit ? ' data-edit-img="' . $this->a($path) . '"' : '') . '><img src="' . esc_url($this->src($value)) . '" alt="' . $this->a($alt) . '"'
+			. ($eager ? ' fetchpriority="high"' : ' loading="lazy"') . ' decoding="async">'
+			. ($this->edit && class_exists('TT_Storefront_Admin') ? '<a class="ph__swap" href="' . esc_url(TT_Storefront_Admin::url($path)) . '">' . $this->icon('camera') . $this->U('replacePhoto') . '</a>' : '')
+			. '</figure>';
+	}
+
+	public function img(string $url, string $alt = ''): string {
+		return $url !== '' ? '<img src="' . esc_url($url) . '" alt="' . $this->a($alt) . '" loading="lazy" decoding="async">' : '';
+	}
+
+	public function icon(string $n): string {
+		return '<svg class="i" aria-hidden="true"><use href="#i-' . $this->a($n) . '"/></svg>';
+	}
+
+	public function arrow(): string {
+		return '<span class="arr" aria-hidden="true">' . $this->icon('chev') . '</span>';
+	}
+
+	public function stars(int $n): string {
+		return '<span class="stars" role="img" aria-label="' . $this->a($this->ux('starsLabel', array('n' => $n))) . '">' . str_repeat($this->icon('star'), 5) . '</span>';
+	}
+
+	public function money(int $pence): string {
+		return '£' . number_format($pence / 100, 2, '.', ',');
+	}
+
+	public function url(string $page = ''): string {
+		$map = array('menu' => 'menu', 'contact' => 'contact', 'account' => 'account', 'tracker' => 'tracker', 'privacy' => 'policy_privacy', 'terms' => 'policy_terms', 'refunds' => 'policy_refunds', 'allergens' => 'allergens', 'cookies' => 'policy_cookies');
+		if (isset($map[$page]) && class_exists('TTOS_Page_Manager') && method_exists('TTOS_Page_Manager', 'get_page_id') && function_exists('get_permalink')) {
+			$id = (int) TTOS_Page_Manager::get_page_id($map[$page]);
+			if ($id > 0) {
+				$link = get_permalink($id);
+				if ($link) {
+					return (string) $link;
+				}
+			}
+		}
+		$slugs = array('' => '', 'menu' => 'menu', 'about' => 'about', 'blog' => 'journal', 'contact' => 'contact', 'account' => 'my-account', 'privacy' => 'privacy-policy', 'terms' => 'terms-and-conditions', 'refunds' => 'refunds-cancellations', 'allergens' => 'allergen-information', 'cookies' => 'cookie-policy');
+		$slug = $slugs[$page] ?? sanitize_title($page);
+		return home_url($slug === '' ? '/' : '/' . $slug . '/');
+	}
+
+	public function legacy_home_section(string $part): string {
+		if (!function_exists('get_template_part') || !in_array($part, array('booking', 'newsletter'), true)) {
+			return '';
+		}
+		ob_start();
+		get_template_part('template-parts/home/' . $part);
+		return (string) ob_get_clean();
+	}
+
+	/* ---------- Business helpers ---------- */
+
+	public function hours(): array {
+		$h = $this->get('biz.hours');
+		return is_array($h) ? array_values($h) : array();
+	}
+
+	public function today_hours(): array {
+		$h = $this->hours()[$this->today] ?? array('', '', '');
+		return array((string) ($h[0] ?? ''), (string) ($h[1] ?? ''), (string) ($h[2] ?? ''));
+	}
+
+	public function hours_text(array $h): string {
+		return !empty($h[1]) && !empty($h[2]) ? $h[1] . '–' . $h[2] : $this->ux('closed');
+	}
+
+	/** "Open today 17:00–22:00" or "Closed today, order ahead". */
+	public function status_text(): string {
+		$t = $this->today_hours();
+		return $t[1] !== '' ? $this->ux('openToday') . ' ' . $this->hours_text($t) : $this->ux('closedToday');
+	}
+
+	public function zones(): array {
+		return array_values(array_filter((array) preg_split('/[\s,]+/', strtoupper($this->str('biz.zones')))));
+	}
+
+	public function address(): string {
+		return $this->str('biz.street') . ', ' . $this->str('biz.town') . ' ' . $this->str('biz.postcode');
+	}
+
+	public function tel_href(): string {
+		return 'tel:' . preg_replace('/[^\d+]/', '', $this->str('biz.phone'));
+	}
+
+	public function directions(): string {
+		return 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode((string) $this->brand['name'] . ' ' . $this->address());
+	}
+
+	public function is_scot(): bool {
+		return (bool) preg_match('/^(AB|DD|DG|EH|FK|G|HS|IV|KA|KW|KY|ML|PA|PH|TD|ZE)\d/i', trim($this->str('biz.postcode')));
+	}
+
+	public function order(string $key) {
+		return $this->get('order.' . $key);
+	}
+
+	/** "15–20" style range from site.order.{pickup|delivery}. */
+	public function range(string $key): string {
+		$r = (array) $this->order($key);
+		return (int) ($r[0] ?? 0) . '–' . (int) ($r[1] ?? 0);
+	}
+
+	/** Menu items for a list of ids, skipping missing and sold-out dishes. */
+	public function items(array $ids, bool $skip_sold = true): array {
+		$out = array();
+		foreach ($ids as $id) {
+			$it = TT_Menu_Source::item((string) $id);
+			if ($it && (!$skip_sold || !$it['sold'])) {
+				$out[] = $it;
+			}
+		}
+		return $out;
+	}
+
+	public function hygiene_badge(string $cls = ''): string {
+		if (!$this->on('show.site.hygiene')) {
+			return '';
+		}
+		$r = trim($this->str('biz.hygiene'));
+		$href = ' href="https://ratings.food.gov.uk/" target="_blank" rel="noopener"';
+		if ($this->is_scot()) {
+			$pass = !preg_match('/improve/i', $r);
+			return '<a class="fhrs fhrs--scot ' . $this->a($cls) . '"' . $href . '><span class="fhrs__k">' . $this->U('fhis') . '</span><span class="fhrs__res"><b>' . $this->U($pass ? 'pass' : 'improve') . '</b><small>' . $this->U('fss') . '</small></span></a>';
+		}
+		$n = max(0, min(5, (int) $r));
+		$scale = '';
+		for ($i = 0; $i <= 5; $i++) {
+			$scale .= '<i' . ($i === $n ? ' class="is-on"' : '') . '>' . $i . '</i>';
+		}
+		return '<a class="fhrs ' . $this->a($cls) . '"' . $href . '><span class="fhrs__k">' . $this->U('fhrs') . '</span><span class="fhrs__scale" aria-hidden="true">' . $scale . '</span><span class="sr">' . $this->e($this->ux('ratingOutOfFive', array('n' => $n))) . '</span><span class="fhrs__v">' . $this->U(self::HYG[$n]) . '</span></a>';
+	}
+
+	public function hyg_words(): string {
+		return $this->is_scot() ? $this->ux('hygWordsScot') : $this->ux('hygWords', array('n' => $this->str('biz.hygiene')));
+	}
+
+	public function socials(): string {
+		if (!$this->on('show.site.socials')) {
+			return '';
+		}
+		$s = (array) $this->get('biz.social');
+		$out = '';
+		foreach (self::SOCIAL as $k => $label) {
+			if (!empty($s[$k])) {
+				$out .= '<a class="soc" href="' . esc_url((string) $s[$k]) . '" target="_blank" rel="noopener" aria-label="' . $this->a($label) . '">' . $this->icon($k) . '</a>';
+			}
+		}
+		if ($this->str('biz.tripadvisor') !== '') {
+			$out .= '<a class="soc" href="' . esc_url($this->str('biz.tripadvisor')) . '" target="_blank" rel="noopener" aria-label="Tripadvisor">' . $this->icon('tripadvisor') . '</a>';
+		}
+		return $out;
+	}
+
+	public function map_frame(): string {
+		$lat = (float) $this->get('biz.map.lat');
+		$lng = (float) $this->get('biz.map.lng');
+		$f = static function ($v) {
+			return rtrim(rtrim(sprintf('%.6F', $v), '0'), '.');
+		};
+		return '<iframe class="map" title="' . $this->a($this->ux('mapTitle', array('name' => $this->brand['name']))) . '" loading="lazy" src="' . esc_url('https://www.openstreetmap.org/export/embed.html?bbox=' . $f($lng - 0.012) . '%2C' . $f($lat - 0.006) . '%2C' . $f($lng + 0.012) . '%2C' . $f($lat + 0.006) . '&layer=mapnik&marker=' . $f($lat) . '%2C' . $f($lng)) . '"></iframe>';
+	}
+
+	/* ---------- Ordering state ---------- */
+
+	/** False when the shop takes no orders at all (closed, no pre-orders). */
+	public function can_add(): bool {
+		return $this->ordering['mode'] !== 'closed';
+	}
+
+	/** The ui key for the main order call to action. */
+	public function cta_key(): string {
+		return $this->can_add() ? ($this->ordering['preorder'] ? 'preorderNow' : 'orderNow') : 'seeFullMenu';
+	}
+
+	/* ---------- Sub-page helpers (site.js 348-366) ---------- */
+
+	/** Cut-outs of the rotator dishes, for page art. */
+	public function dish_cuts(): array {
+		$out = array();
+		foreach ((array) $this->get('home.rotator') as $r) {
+			$it = is_array($r) ? TT_Menu_Source::item((string) ($r['id'] ?? '')) : null;
+			if ($it && $this->cut($it) !== '') {
+				$out[] = array('src' => $this->cut($it), 'name' => (string) $it['name']);
+			}
+		}
+		return $out;
+	}
+
+	/** A hand-drawn sketch layer, for looks that have them. */
+	public function sketch(int $n): string {
+		if (empty($this->look['sketch'])) {
+			return '';
+		}
+		return '<span class="sk" style="--sk:url(' . esc_url($this->src($this->look['key'] . '-s' . $n . '-cut')) . ')"></span>';
+	}
+
+	/** Dish cut-outs floating beside a page title. */
+	public function pg_art(int $n = 4): string {
+		if (!empty($this->look['sketch'])) {
+			return '<div class="pg-art pg-art--sketch" aria-hidden="true">' . $this->sketch(1) . '</div>';
+		}
+		$d = array_slice($this->dish_cuts(), 0, $n);
+		if (!$d) {
+			return '';
+		}
+		$out = '';
+		foreach ($d as $i => $x) {
+			$out .= '<span class="pg-art__d pg-art__d--' . ($i + 1) . '">' . $this->img($x['src']) . '</span>';
+		}
+		return '<div class="pg-art pg-art--' . count($d) . '" aria-hidden="true"><span class="pg-art__disc"></span>' . $out . '</div>';
+	}
+
+	/** The banded page header. */
+	public function pg_head(string $inner, ?string $art = null): string {
+		return '<section class="pg-hero pg-hero--band"><div class="wrap pg-band"><div class="pg-band__copy">' . $inner . '</div>' . ($art ?? $this->pg_art()) . '</div></section>';
+	}
+
+	/** The look's motif glyph as an inline SVG. */
+	public function motif(string $cls): string {
+		$glyphs = (array) ($this->look['glyphs'] ?? array());
+		$all = self::glyphs();
+		$g = (string) ($glyphs[0] ?? '');
+		if ($g === '' || empty($all[$g])) {
+			return '';
+		}
+		return '<svg class="motif ' . $this->a($cls) . '" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . self::safe_svg((string) $all[$g]) . '</svg>';
+	}
+
+	public static function glyphs(): array {
+		static $g = null;
+		if ($g === null) {
+			$file = TT_Looks::dir() . 'glyphs.json';
+			$g = is_readable($file) ? (array) json_decode((string) file_get_contents($file), true) : array();
+		}
+		return $g;
+	}
+
+	/** Glyphs ship with the theme; still, only allow plain shape elements. */
+	private static function safe_svg(string $svg): string {
+		return function_exists('wp_kses') ? wp_kses($svg, array(
+			'path' => array('d' => true, 'fill' => true, 'stroke' => true, 'stroke-width' => true),
+			'circle' => array('cx' => true, 'cy' => true, 'r' => true, 'fill' => true, 'stroke' => true),
+			'rect' => array('x' => true, 'y' => true, 'width' => true, 'height' => true, 'rx' => true, 'fill' => true),
+			'ellipse' => array('cx' => true, 'cy' => true, 'rx' => true, 'ry' => true, 'fill' => true),
+			'line' => array('x1' => true, 'y1' => true, 'x2' => true, 'y2' => true),
+			'polyline' => array('points' => true, 'fill' => true), 'polygon' => array('points' => true, 'fill' => true),
+			'g' => array('fill' => true, 'stroke' => true),
+		)) : (string) preg_replace('/<(?!\/?(path|circle|rect|ellipse|line|polyline|polygon|g)\b)[^>]*>|\son\w+="[^"]*"/i', '', $svg);
+	}
+}

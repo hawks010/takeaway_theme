@@ -1,0 +1,25 @@
+<?php
+/**
+ * Storefront looks: the 17 prototype looks rebuilt on real WooCommerce and Takeaway OS data.
+ * Nothing changes on the front end until a look is applied (option ttos_storefront.look).
+ */
+
+defined('ABSPATH') || exit;
+
+require_once __DIR__ . '/class-brand-roles.php';
+require_once __DIR__ . '/class-looks.php';
+require_once __DIR__ . '/class-schema.php';
+require_once __DIR__ . '/class-store.php';
+require_once __DIR__ . '/class-menu-source.php';
+require_once __DIR__ . '/class-renderer.php';
+require_once __DIR__ . '/class-routes.php';
+require_once __DIR__ . '/class-cart.php';
+require_once __DIR__ . '/class-features-front.php';
+require_once __DIR__ . '/class-site-guard.php';
+require_once __DIR__ . '/class-cli.php';
+require_once __DIR__ . '/class-admin.php';
+
+TT_Storefront_Admin::init();
+TT_Routes::init();
+TT_Cart::init();
+TT_Features_Front::init();

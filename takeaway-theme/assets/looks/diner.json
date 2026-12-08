@@ -1,0 +1,458 @@
+{
+	"key": "diner",
+	"label": "Burger joint",
+	"skin": "diner",
+	"brand": {
+		"name": "Red Line Burgers",
+		"logo": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2218%22%20fill%3D%22%237ee0c3%22%2F%3E%3Cg%20transform%3D%22translate(10%2010)%20scale(.9)%22%20fill%3D%22none%22%20stroke%3D%22%231d1d1f%22%20stroke-width%3D%223.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M24%204l5%2013h14l-11%209%204%2014-12-8-12%208%204-14L5%2017h14Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E",
+		"brand": "#e5243b",
+		"pop": "#7ee0c3",
+		"mood": "light",
+		"font": "snackback"
+	},
+	"heroStyle": "stage",
+	"glyphs": [
+		"star",
+		"peanut"
+	],
+	"sketch": true,
+	"skinVars": {
+		"--motif": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22200%22%20viewBox%3D%220%200%20200%20200%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20transform%3D%22translate(22%2022)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M24%204l5%2013h14l-11%209%204%2014-12-8-12%208%204-14L5%2017h14Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(118%20112)%20rotate(14%2028%2028)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M24%204c-8%200-11%208-6%2014-5%206-2%2016%206%2016s11-10%206-16c5-6%202-14-6-14Z%22%2F%3E%3Cpath%20d%3D%22M20%2012h1M27%2015h1M21%2026h1M27%2029h1%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M96%2026v14M89%2033h14M38%20154v12M32%20160h12%22%2F%3E%3Cg%20fill%3D%22black%22%20stroke%3D%22none%22%3E%3Ccircle%20cx%3D%22176%22%20cy%3D%2240%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%22104%22%20cy%3D%22186%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%22104%22%20r%3D%222.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\")",
+		"--motif-size": "200px",
+		"--strip": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M0%200h12v12H0zM12%2012h12v12H12z%22%20fill%3D%22black%22%20stroke%3D%22none%22%2F%3E%3C%2Fsvg%3E\")",
+		"--strip-size": "24px 24px",
+		"--strip-h": "24px"
+	},
+	"flags": {
+		"sparks": true,
+		"playful": true,
+		"heroInk": "light"
+	},
+	"site": {
+		"biz": {
+			"street": "102 Broad Street",
+			"town": "Reading",
+			"postcode": "RG1 2AP",
+			"phone": "0118 000 0000",
+			"email": "hello@redlineburgers.example",
+			"map": {
+				"lat": 51.4561,
+				"lng": -0.9743
+			},
+			"hours": [
+				[
+					"Monday",
+					"12:00",
+					"21:00"
+				],
+				[
+					"Tuesday",
+					"12:00",
+					"21:00"
+				],
+				[
+					"Wednesday",
+					"12:00",
+					"21:00"
+				],
+				[
+					"Thursday",
+					"12:00",
+					"22:00"
+				],
+				[
+					"Friday",
+					"12:00",
+					"22:00"
+				],
+				[
+					"Saturday",
+					"11:00",
+					"22:00"
+				],
+				[
+					"Sunday",
+					"11:00",
+					"20:00"
+				]
+			],
+			"zones": "RG1, RG2, RG30",
+			"social": {
+				"instagram": "https://www.instagram.com/",
+				"tiktok": "https://www.tiktok.com/",
+				"facebook": "https://www.facebook.com/"
+			},
+			"tripadvisor": "https://www.tripadvisor.co.uk/",
+			"apps": {
+				"ios": "https://apps.apple.com/",
+				"android": "https://play.google.com/"
+			},
+			"partners": {
+				"deliveroo": "https://deliveroo.co.uk/",
+				"justeat": "https://www.just-eat.co.uk/",
+				"ubereats": "https://www.ubereats.com/"
+			},
+			"google": {
+				"rating": "4.6",
+				"count": "3,480"
+			},
+			"ta": {
+				"rating": "4.5",
+				"count": "894"
+			},
+			"hygiene": "5",
+			"cuisine": [
+				"Burgers",
+				"American",
+				"Hot dogs"
+			],
+			"price": "£",
+			"since": "2012",
+			"diet": [
+				"Vegetarian options"
+			],
+			"blog": false,
+			"facilities": [
+				"Step-free access",
+				"Card, cash and contactless",
+				"Collection counter",
+				"Seats for 30",
+				"Kids menu"
+			],
+			"company": {
+				"legal": "Red Line Burgers Ltd",
+				"no": "50012113",
+				"vat": "GB 650 0847 34",
+				"office": "102 Broad Street, Reading RG1 2AP"
+			},
+			"shopImg": "diner-shop"
+		},
+		"home": {
+			"word": "Cheeseburger",
+			"title": "Fresh beef. Free toppings. Big bags of fries.",
+			"lede": "Two hand-pressed patties, any of fifteen toppings at no extra cost, and fries cooked twice in peanut oil. Wrapped in foil, packed in a paper bag, always too many fries.",
+			"hero": "diner-a-cut.webp",
+			"rotator": [
+				{
+					"id": "cheese",
+					"word": "Cheeseburger"
+				},
+				{
+					"id": "cajun",
+					"word": "Cajun Fries"
+				},
+				{
+					"id": "dog",
+					"word": "Hot Dog"
+				},
+				{
+					"id": "shake",
+					"word": "Shake"
+				}
+			],
+			"sticker": "Best seller · £9.95",
+			"heroStyle": "stage",
+			"heroBg": "diner-bg.jpg",
+			"marquee": "Never frozen ✦ 15 free toppings ✦ Fries cooked twice in peanut oil ✦ Order direct, no app fees",
+			"tasterTitle": "Tonight’s favourites",
+			"tasterLede": "The ones people order again and again.",
+			"reelsTitle": "What people are saying",
+			"reelsLede": "Real reviews from real regulars.",
+			"reels": [],
+			"reviews": [
+				{
+					"name": "Leon F.",
+					"src": "Google",
+					"text": "The fries portion is ridiculous in the best way. Burger was juicy and messy."
+				},
+				{
+					"name": "Hannah J.",
+					"src": "Tripadvisor",
+					"text": "Load it with everything, it’s free. Grilled onions and jalapeños, trust me."
+				},
+				{
+					"name": "Chris O.",
+					"src": "Google",
+					"text": "Order direct. Cheaper than the apps and it came in 20 minutes."
+				}
+			],
+			"aboutTitle": "Fresh beef, free toppings, no freezers.",
+			"aboutText": "We opened in 2012 with one rule: if it’s not fresh, it’s not on the grill. We don’t even own a freezer.",
+			"aboutImg": "diner-bg.jpg",
+			"aboutImg2": "",
+			"locTitle": "Come and see us.",
+			"popular": [
+				"cheese",
+				"cajun",
+				"dog",
+				"shake"
+			]
+		},
+		"about": {
+			"title": "We don’t own a freezer.",
+			"lede": "Red Line opened on Broad Street in 2012 with a grill, a fryer and one simple rule: everything fresh.",
+			"img": "diner-bg.jpg",
+			"story": "Patties are hand-pressed every morning, potatoes are cut in the shop and our fries take a bath in peanut oil twice.",
+			"story2": "Make it how you like it. Toppings are on us.",
+			"values": [
+				[
+					"Fresh, never frozen",
+					"Beef and potatoes delivered every morning."
+				],
+				[
+					"Free toppings",
+					"Fifteen of them. Go wild."
+				],
+				[
+					"Order direct",
+					"Same food, no app fees for you."
+				]
+			],
+			"quote": "Too many fries is the right amount.",
+			"quoteBy": "Andre, founder"
+		},
+		"promo": {
+			"on": true,
+			"text": "Free shake mix-ins all week",
+			"code": "MIXITUP",
+			"link": "#/menu",
+			"cta": "Order now"
+		},
+		"faq": [
+			[
+				"Do you cook in peanut oil?",
+				"Yes. Our fries are cooked in peanut oil and we have peanuts in store, so we are not safe for anyone with a peanut allergy."
+			],
+			[
+				"Are the toppings really free?",
+				"Yes. All fifteen toppings are free on every burger and dog."
+			]
+		],
+		"contact": {
+			"title": "Say hello.",
+			"lede": "Questions about allergens, a big order or just want to say thanks? We read everything."
+		},
+		"posts": [],
+		"story": {
+			"quote": "If it’s not fresh, it doesn’t go on the grill.",
+			"by": "Marcus",
+			"dish": "cajun",
+			"cap": "Cajun fries, hand cut",
+			"steps": [
+				[
+					"2012",
+					"Red Line opens on Broad Street"
+				],
+				[
+					"Day one",
+					"They sell the freezer"
+				],
+				[
+					"Today",
+					"Toppings are still free"
+				]
+			]
+		},
+		"menuPage": {
+			"lede": "Two hand-pressed patties, any of fifteen toppings at no extra cost, and fries cooked twice in peanut oil. Wrapped in foil, packed in a paper bag, always too many fries.",
+			"area": "RG1",
+			"hero": "diner-a-cut"
+		},
+		"order": {
+			"fee": 250,
+			"min": 1000,
+			"pickup": [
+				10,
+				15
+			],
+			"delivery": [
+				25,
+				35
+			],
+			"stamp": "burger"
+		}
+	},
+	"menu": {
+		"categories": [
+			[
+				"burgers",
+				"Burgers",
+				"Two fresh patties, any toppings you like, free."
+			],
+			[
+				"dogs",
+				"Hot dogs"
+			],
+			[
+				"fries",
+				"Fries"
+			],
+			[
+				"shakes",
+				"Shakes and drinks"
+			]
+		],
+		"popular": [
+			"cheese",
+			"cajun",
+			"dog",
+			"shake"
+		],
+		"items": [
+			{
+				"id": "cheese",
+				"name": "Cheeseburger",
+				"cat": "burgers",
+				"price": 995,
+				"desc": "Two hand-pressed patties, American cheese, wrapped in foil the way it should be.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Sesame"
+				],
+				"img": "diner-a",
+				"tag": "Best seller",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "cajun",
+				"name": "Cajun Fries",
+				"cat": "fries",
+				"price": 450,
+				"desc": "Fresh-cut potatoes, cooked twice in peanut oil, dusted with cajun spice.",
+				"allergens": [
+					"Peanuts"
+				],
+				"img": "diner-b",
+				"tag": "Vegan",
+				"extras": []
+			},
+			{
+				"id": "dog",
+				"name": "Bacon Cheese Dog",
+				"cat": "dogs",
+				"price": 850,
+				"desc": "All-beef dog split and grilled, crispy bacon, cheese and fried onions.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Mustard"
+				],
+				"img": "diner-c",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "shake",
+				"name": "Vanilla Shake",
+				"cat": "shakes",
+				"price": 525,
+				"desc": "Hand-spun with real vanilla. Add any mix-in free.",
+				"allergens": [
+					"Milk"
+				],
+				"img": "diner-d",
+				"extras": []
+			},
+			{
+				"id": "veggie",
+				"name": "Grilled Cheese Veggie",
+				"cat": "burgers",
+				"price": 795,
+				"desc": "Grilled peppers, mushrooms and two slices of cheese.",
+				"allergens": [
+					"Gluten",
+					"Milk"
+				],
+				"tag": "Vegetarian",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "little",
+				"name": "Little Fries",
+				"cat": "fries",
+				"price": 325,
+				"desc": "Still bigger than you think.",
+				"allergens": [
+					"Peanuts"
+				],
+				"tag": "Vegan",
+				"extras": []
+			},
+			{
+				"id": "soda",
+				"name": "Bottomless Soda",
+				"cat": "shakes",
+				"price": 295,
+				"desc": "Refill as many times as you like in store.",
+				"allergens": [],
+				"extras": []
+			}
+		],
+		"fee": 250,
+		"min": 1000,
+		"pickup": [
+			10,
+			15
+		],
+		"delivery": [
+			25,
+			35
+		],
+		"prefix": "RL",
+		"stamp": "burger"
+	},
+	"vars": {
+		"--accent": "#e5243b",
+		"--on-accent": "#ffffff",
+		"--accent-ink": "#ffffff",
+		"--accent-text": "#ca2034",
+		"--pop": "#7ee0c3",
+		"--on-pop": "#1d1d1f",
+		"--pop-ink": "#5ba18c",
+		"--surface": "#ffffff",
+		"--surface-2": "#f5f5f7",
+		"--text": "#1d1d1f",
+		"--text-2": "#5d5d63",
+		"--s-line": "rgba(0,0,0,.09)",
+		"--hero-bg": "#e5243b",
+		"--on-hero": "#ffffff",
+		"--hero-pop": "#8de4ca",
+		"--hero-pop-text": "#ffffff",
+		"--display": "'Snackback', 'Arial Black', sans-serif",
+		"--display-case": "uppercase",
+		"--display-track": "0",
+		"--display-weight": "400",
+		"--cw": "0.54",
+		"--display-lh": "0.92"
+	}
+}

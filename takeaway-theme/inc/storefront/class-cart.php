@@ -1,0 +1,61 @@
+<?php
+/**
+ * Basket and ordering state for the storefront. Takeaway OS decides whether the shop is open; the
+ * server already blocks add-to-cart when it is not (TTOS_Operations::validate_add_to_cart_window,
+ * TTOS_Production::block_add_to_cart_if_paused). This class only reflects that in the UI and hands
+ * storefront.js what it needs to use the WooCommerce Store API.
+ *
+ * @package TakeawayTheme
+ */
+
+defined('ABSPATH') || exit;
+
+final class TT_Cart {
+	/** Strings storefront.js writes into the page. */
+	const UI = array('itemsCount', 'itemCount', 'addedToBag', 'addFailed', 'checkout', 'subtotal', 'total', 'removeItem', 'oneMore', 'oneFewer', 'contactSent', 'contactFailed', 'fillRequired', 'copied', 'bagEmpty', 'bagEmptyText', 'openBag', 'openBagOne', 'fulfilmentFailed', 'invalidPostcode');
+
+	public static function init(): void {
+		add_action('wp_enqueue_scripts', array(__CLASS__, 'enqueue'), 21);
+	}
+
+	/** open | preorder | closed. Without Takeaway OS the shop counts as open. */
+	public static function state(): array {
+		$mode = 'open';
+		if (class_exists('TTOS_Operations')) {
+			$s = (array) TTOS_Operations::ordering_state('');
+			$mode = !empty($s['open']) ? 'open' : (!empty($s['preorder_required']) ? 'preorder' : 'closed');
+		}
+		return array('mode' => $mode, 'open' => $mode === 'open', 'preorder' => $mode === 'preorder');
+	}
+
+	/** window.TT_STORE. */
+	public static function config(): array {
+		$s = self::state();
+		$fulfilment = class_exists('TTOS_Operations') && method_exists('TTOS_Operations', 'available_fulfilment_methods') ? array(
+			'url' => home_url('/'),
+			'nonce' => wp_create_nonce('ttos_select_fulfilment'),
+			'method' => TTOS_Operations::current_checkout_method(),
+			'allowed' => TTOS_Operations::available_fulfilment_methods(),
+		) : null;
+		return array(
+			'fulfilment'  => $fulfilment,
+			'api'         => rest_url('wc/store/v1/'),
+			'nonce'       => wp_create_nonce('wc_store_api'),
+			'cartUrl'     => function_exists('wc_get_cart_url') ? wc_get_cart_url() : home_url('/cart/'),
+			'checkoutUrl' => function_exists('wc_get_checkout_url') ? wc_get_checkout_url() : home_url('/checkout/'),
+			'contact'     => admin_url('admin-ajax.php'),
+			'state'       => array('open' => $s['open'], 'preorder' => $s['preorder']),
+			'items'       => array_column(TT_Menu_Source::items(), 'pid', 'id'),
+			'ui'          => array_combine(self::UI, array_map(array('TT_Store', 'ui'), self::UI)),
+		);
+	}
+
+	public static function enqueue(): void {
+		if (!class_exists('TT_Routes') || TT_Routes::view() === '' || !TT_Store::look()) {
+			return;
+		}
+		$ver = defined('TTHEME_VERSION') ? TTHEME_VERSION : null;
+		wp_enqueue_script('tt-storefront', trailingslashit(get_template_directory_uri()) . 'assets/js/storefront.js', array(), $ver, array('in_footer' => true, 'strategy' => 'defer'));
+		wp_add_inline_script('tt-storefront', 'window.TT_STORE=' . wp_json_encode(self::config()) . ';', 'before');
+	}
+}

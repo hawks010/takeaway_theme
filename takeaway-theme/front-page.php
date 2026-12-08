@@ -8,6 +8,11 @@
 
 defined('ABSPATH') || exit;
 
+// A storefront look, when applied, renders the whole page.
+if (class_exists('TT_Routes') && TT_Routes::maybe_render('home')) {
+    return;
+}
+
 get_header();
 
 $tt_home_sections = apply_filters('tt_home_sections', array(

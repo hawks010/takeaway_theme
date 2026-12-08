@@ -1,0 +1,468 @@
+{
+	"key": "italian",
+	"label": "Italian trattoria",
+	"skin": "italian",
+	"brand": {
+		"name": "Nonna Rosa",
+		"logo": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2218%22%20fill%3D%22%23e8b04a%22%2F%3E%3Cg%20transform%3D%22translate(10%2010)%20scale(.9)%22%20fill%3D%22none%22%20stroke%3D%22%231d1d1f%22%20stroke-width%3D%223.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M24%2044C9%2033%208%2017%2024%204c16%2013%2015%2029%200%2040Z%22%2F%3E%3Cpath%20d%3D%22M24%2044V12%22%2F%3E%3Cpath%20d%3D%22M24%2024l-7-5M24%2032l7-5%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E",
+		"brand": "#7b1e2b",
+		"pop": "#e8b04a",
+		"mood": "cream",
+		"font": "pizarie"
+	},
+	"heroStyle": "photo",
+	"glyphs": [
+		"basil",
+		"tomato"
+	],
+	"sketch": true,
+	"skinVars": {
+		"--motif": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22200%22%20viewBox%3D%220%200%20200%20200%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20transform%3D%22translate(22%2022)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M24%2044C9%2033%208%2017%2024%204c16%2013%2015%2029%200%2040Z%22%2F%3E%3Cpath%20d%3D%22M24%2044V12%22%2F%3E%3Cpath%20d%3D%22M24%2024l-7-5M24%2032l7-5%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(118%20112)%20rotate(14%2028%2028)%20scale(1.15)%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2228%22%20r%3D%2215%22%2F%3E%3Cpath%20d%3D%22M24%2013V6M18%2014l6%203%206-3%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M96%2026v14M89%2033h14M38%20154v12M32%20160h12%22%2F%3E%3Cg%20fill%3D%22black%22%20stroke%3D%22none%22%3E%3Ccircle%20cx%3D%22176%22%20cy%3D%2240%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%22104%22%20cy%3D%22186%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%22104%22%20r%3D%222.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\")",
+		"--motif-size": "200px",
+		"--strip": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M0%200h12v12H0zM12%2012h12v12H12z%22%20fill%3D%22black%22%20stroke%3D%22none%22%2F%3E%3C%2Fsvg%3E\")",
+		"--strip-size": "24px 24px",
+		"--strip-h": "24px"
+	},
+	"flags": {
+		"sparks": false,
+		"playful": false,
+		"heroInk": "light"
+	},
+	"site": {
+		"biz": {
+			"street": "19 North Street",
+			"town": "Bristol",
+			"postcode": "BS3 1EN",
+			"phone": "0117 000 0000",
+			"email": "hello@nonnarosa.example",
+			"map": {
+				"lat": 51.4419,
+				"lng": -2.6032
+			},
+			"hours": [
+				[
+					"Monday",
+					"",
+					""
+				],
+				[
+					"Tuesday",
+					"16:30",
+					"22:00"
+				],
+				[
+					"Wednesday",
+					"16:30",
+					"22:00"
+				],
+				[
+					"Thursday",
+					"16:30",
+					"22:30"
+				],
+				[
+					"Friday",
+					"16:00",
+					"23:00"
+				],
+				[
+					"Saturday",
+					"12:00",
+					"23:00"
+				],
+				[
+					"Sunday",
+					"12:00",
+					"21:30"
+				]
+			],
+			"zones": "BS3, BS1, BS4",
+			"social": {
+				"instagram": "https://www.instagram.com/",
+				"tiktok": "https://www.tiktok.com/",
+				"facebook": "https://www.facebook.com/"
+			},
+			"tripadvisor": "https://www.tripadvisor.co.uk/",
+			"apps": {
+				"ios": "https://apps.apple.com/",
+				"android": "https://play.google.com/"
+			},
+			"partners": {
+				"deliveroo": "https://deliveroo.co.uk/",
+				"justeat": "https://www.just-eat.co.uk/",
+				"ubereats": ""
+			},
+			"google": {
+				"rating": "4.7",
+				"count": "932"
+			},
+			"ta": {
+				"rating": "4.5",
+				"count": "611"
+			},
+			"hygiene": "5",
+			"cuisine": [
+				"Italian",
+				"Pasta"
+			],
+			"price": "££",
+			"since": "1979",
+			"diet": [
+				"Vegetarian dishes"
+			],
+			"blog": false,
+			"facilities": [
+				"Step-free access",
+				"Card, cash and contactless",
+				"Collection counter",
+				"Dog friendly",
+				"Outdoor tables"
+			],
+			"company": {
+				"legal": "Nonna Rosa Ltd",
+				"no": "69974872",
+				"vat": "GB 159 8238 65",
+				"office": "19 North Street, Bristol BS3 1EN"
+			},
+			"shopImg": "italian-shop"
+		},
+		"home": {
+			"word": "Lasagne",
+			"title": "Pasta rolled by hand in the window since 1979.",
+			"lede": "Rosa’s lasagne, carbonara the Roman way and a tiramisù people drive across Bristol for. Cooked by her grandchildren, packed hot for your table.",
+			"hero": "italian-a-cut.webp",
+			"rotator": [
+				{
+					"id": "lasagne",
+					"word": "Lasagne"
+				},
+				{
+					"id": "carbonara",
+					"word": "Carbonara"
+				},
+				{
+					"id": "burrata",
+					"word": "Burrata"
+				},
+				{
+					"id": "tiramisu",
+					"word": "Tiramisù"
+				}
+			],
+			"sticker": "House favourite · £14.50",
+			"heroStyle": "photo",
+			"heroBg": "italian-bg.jpg",
+			"marquee": "Fresh pasta every morning ✦ Rosa’s recipes since 1979 ✦ No cream in the carbonara ✦ Order direct, no app fees",
+			"tasterTitle": "Tonight’s favourites",
+			"tasterLede": "The ones people order again and again.",
+			"reelsTitle": "What people are saying",
+			"reelsLede": "Real reviews from real regulars.",
+			"reels": [],
+			"reviews": [
+				{
+					"name": "Giulia M.",
+					"src": "Google",
+					"text": "Proper carbonara, no cream in sight. It tastes like Rome."
+				},
+				{
+					"name": "Tom H.",
+					"src": "Tripadvisor",
+					"text": "The lasagne is enormous and the tiramisù is the best in Bristol."
+				},
+				{
+					"name": "Priya K.",
+					"src": "Google",
+					"text": "Arrived hot, packed beautifully, and the focaccia was still warm."
+				}
+			],
+			"aboutTitle": "Rosa’s kitchen, three generations on.",
+			"aboutText": "Rosa came to Bristol from Bari in 1975 and opened on North Street four years later. Her grandchildren still roll the pasta in the window every morning.",
+			"aboutImg": "italian-bg.jpg",
+			"aboutImg2": "",
+			"locTitle": "Come and see us.",
+			"popular": [
+				"lasagne",
+				"carbonara",
+				"burrata",
+				"tiramisu"
+			]
+		},
+		"about": {
+			"title": "Rosa’s recipes, rolled by hand.",
+			"lede": "Nonna Rosa opened on North Street in 1979 with six tables and a pasta machine from Bari.",
+			"img": "italian-bg.jpg",
+			"story": "Her grandchildren Luca and Sofia run the kitchen now. The ragù still simmers for six hours and the pasta is still rolled in the window.",
+			"story2": "Good food takes time. We just make sure it gets to you hot.",
+			"values": [
+				[
+					"Fresh every morning",
+					"Pasta, focaccia and sauces made on site."
+				],
+				[
+					"Imported where it matters",
+					"Pecorino, guanciale and burrata from Italy."
+				],
+				[
+					"Order direct",
+					"Same food, no app fees for you."
+				]
+			],
+			"quote": "Never rush the ragù.",
+			"quoteBy": "Rosa, founder"
+		},
+		"promo": {
+			"on": true,
+			"text": "Sunday family feast: lasagne for four, £36",
+			"code": "FAMIGLIA",
+			"link": "#/menu",
+			"cta": "Order now"
+		},
+		"faq": [
+			[
+				"Do you have vegan options?",
+				"Yes. The focaccia and penne all’arrabbiata are vegan, and we can make most pasta without cheese."
+			],
+			[
+				"Can you cater a party?",
+				"Yes. We do trays of lasagne and pasta for 10 to 60 people. Call us two days ahead."
+			]
+		],
+		"contact": {
+			"title": "Say hello.",
+			"lede": "Questions about allergens, a big order or just want to say thanks? We read everything."
+		},
+		"posts": [],
+		"story": {
+			"quote": "No cream in the carbonara. Not in my kitchen, not ever.",
+			"by": "Rosa",
+			"dish": "carbonara",
+			"cap": "Rosa’s carbonara, the Roman way",
+			"steps": [
+				[
+					"1975",
+					"Rosa arrives in Bristol from Bari"
+				],
+				[
+					"1979",
+					"Opens on North Street"
+				],
+				[
+					"Today",
+					"Her grandchildren roll the pasta"
+				]
+			]
+		},
+		"menuPage": {
+			"lede": "Rosa’s lasagne, carbonara the Roman way and a tiramisù people drive across Bristol for. Cooked by her grandchildren, packed hot for your table.",
+			"area": "BS3",
+			"hero": "italian-a-cut"
+		},
+		"order": {
+			"fee": 295,
+			"min": 1500,
+			"pickup": [
+				20,
+				25
+			],
+			"delivery": [
+				35,
+				45
+			],
+			"stamp": "pasta"
+		}
+	},
+	"menu": {
+		"categories": [
+			[
+				"pasta",
+				"Fresh pasta",
+				"Rolled by hand every morning in the window."
+			],
+			[
+				"forno",
+				"From the oven"
+			],
+			[
+				"antipasti",
+				"Antipasti"
+			],
+			[
+				"dolci",
+				"Dolci and drinks"
+			]
+		],
+		"popular": [
+			"lasagne",
+			"carbonara",
+			"burrata",
+			"tiramisu"
+		],
+		"items": [
+			{
+				"id": "lasagne",
+				"name": "Nonna’s Lasagne",
+				"cat": "forno",
+				"price": 1450,
+				"desc": "Eight layers of fresh pasta, slow beef and pork ragù and béchamel.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg"
+				],
+				"img": "italian-a",
+				"tag": "House favourite",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "carbonara",
+				"name": "Spaghetti Carbonara",
+				"cat": "pasta",
+				"price": 1250,
+				"desc": "Egg yolk, pecorino, crisp guanciale and lots of black pepper. No cream.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg"
+				],
+				"img": "italian-b",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "burrata",
+				"name": "Burrata and Tomatoes",
+				"cat": "antipasti",
+				"price": 950,
+				"desc": "Puglian burrata, heritage tomatoes, basil and good olive oil.",
+				"allergens": [
+					"Milk"
+				],
+				"img": "italian-c",
+				"tag": "Vegetarian",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "tiramisu",
+				"name": "Tiramisù",
+				"cat": "dolci",
+				"price": 650,
+				"desc": "Rosa’s recipe since 1979. Espresso, mascarpone and Marsala.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg"
+				],
+				"img": "italian-d",
+				"extras": []
+			},
+			{
+				"id": "focaccia",
+				"name": "Rosemary Focaccia",
+				"cat": "antipasti",
+				"price": 450,
+				"desc": "Baked twice a day with sea salt and rosemary.",
+				"allergens": [
+					"Gluten"
+				],
+				"tag": "Vegan",
+				"extras": []
+			},
+			{
+				"id": "arrabbiata",
+				"name": "Penne all’Arrabbiata",
+				"cat": "pasta",
+				"price": 1050,
+				"desc": "Tomato, garlic and a proper kick of chilli.",
+				"allergens": [
+					"Gluten"
+				],
+				"tag": "Vegan",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "chinotto",
+				"name": "Chinotto",
+				"cat": "dolci",
+				"price": 250,
+				"desc": "Bittersweet Italian citrus soda.",
+				"allergens": [],
+				"extras": []
+			}
+		],
+		"fee": 295,
+		"min": 1500,
+		"pickup": [
+			20,
+			25
+		],
+		"delivery": [
+			35,
+			45
+		],
+		"prefix": "NR",
+		"stamp": "pasta"
+	},
+	"vars": {
+		"--accent": "#7b1e2b",
+		"--on-accent": "#ffffff",
+		"--accent-ink": "#ffffff",
+		"--accent-text": "#7b1e2b",
+		"--pop": "#e8b04a",
+		"--on-pop": "#1d1d1f",
+		"--pop-ink": "#b08638",
+		"--surface": "#fbf6ee",
+		"--surface-2": "#f3e9d8",
+		"--text": "#2b2118",
+		"--text-2": "#6b5a4a",
+		"--s-line": "rgba(43,33,24,.12)",
+		"--hero-bg": "#7b1e2b",
+		"--on-hero": "#ffffff",
+		"--hero-pop": "#e8b04a",
+		"--hero-pop-text": "#e8b04a",
+		"--display": "'Pizarie', 'Arial Black', sans-serif",
+		"--display-case": "none",
+		"--display-track": "0",
+		"--display-weight": "400",
+		"--cw": "0.45",
+		"--display-lh": "0.95"
+	}
+}

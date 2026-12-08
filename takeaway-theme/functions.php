@@ -18,6 +18,7 @@ require_once TTHEME_DIR . '/inc/account.php';
 require_once TTHEME_DIR . '/inc/amh-accessibility-toolkit.php';
 require_once TTHEME_DIR . '/inc/amh-accessibility-universal.php';
 require_once TTHEME_DIR . '/inc/back-to-top.php';
+require_once TTHEME_DIR . '/inc/storefront/bootstrap.php';
 
 // Live basket updates in the header via WooCommerce cart fragments.
 add_filter('woocommerce_add_to_cart_fragments', function (array $fragments): array {

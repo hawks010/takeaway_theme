@@ -1,0 +1,495 @@
+{
+	"key": "chinese",
+	"label": "Chinese takeaway",
+	"skin": "chinese",
+	"brand": {
+		"name": "Golden Lantern",
+		"logo": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2218%22%20fill%3D%22%23f2c14e%22%2F%3E%3Cg%20transform%3D%22translate(10%2010)%20scale(.9)%22%20fill%3D%22none%22%20stroke%3D%22%231d1d1f%22%20stroke-width%3D%223.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M10%2032a8%208%200%200%201%203-16%2011%2011%200%200%201%2021-3%209%209%200%200%201%204%2019Z%22%2F%3E%3Cpath%20d%3D%22M17%2026c2-3%206-3%208%200%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E",
+		"brand": "#a61e22",
+		"pop": "#f2c14e",
+		"mood": "cream",
+		"font": "davors"
+	},
+	"heroStyle": "photo",
+	"glyphs": [
+		"cloud",
+		"box"
+	],
+	"sketch": false,
+	"skinVars": {
+		"--motif": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22200%22%20viewBox%3D%220%200%20200%20200%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20transform%3D%22translate(22%2022)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M10%2032a8%208%200%200%201%203-16%2011%2011%200%200%201%2021-3%209%209%200%200%201%204%2019Z%22%2F%3E%3Cpath%20d%3D%22M17%2026c2-3%206-3%208%200%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(118%20112)%20rotate(14%2028%2028)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M9%2018h30l-4%2026H13Z%22%2F%3E%3Cpath%20d%3D%22M13%2018l5-11h12l5%2011%22%2F%3E%3Cpath%20d%3D%22M20%207c2%205%206%205%208%200%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M96%2026v14M89%2033h14M38%20154v12M32%20160h12%22%2F%3E%3Cg%20fill%3D%22black%22%20stroke%3D%22none%22%3E%3Ccircle%20cx%3D%22176%22%20cy%3D%2240%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%22104%22%20cy%3D%22186%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%22104%22%20r%3D%222.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\")",
+		"--motif-size": "200px",
+		"--strip": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2240%22%20height%3D%2220%22%20viewBox%3D%220%200%2040%2020%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%203l7%207-7%207-7-7Z%22%20fill%3D%22black%22%20stroke%3D%22none%22%2F%3E%3Cpath%20d%3D%22M0%201h40M0%2019h40%22%20stroke-width%3D%222%22%2F%3E%3C%2Fsvg%3E\")",
+		"--strip-size": "40px 20px",
+		"--strip-h": "20px"
+	},
+	"flags": {
+		"sparks": false,
+		"playful": false,
+		"heroInk": "light"
+	},
+	"site": {
+		"biz": {
+			"street": "12 Nelson Street",
+			"town": "Liverpool",
+			"postcode": "L1 5DN",
+			"phone": "0151 000 0000",
+			"email": "hello@goldenlantern.example",
+			"map": {
+				"lat": 53.4004,
+				"lng": -2.9803
+			},
+			"hours": [
+				[
+					"Monday",
+					"",
+					""
+				],
+				[
+					"Tuesday",
+					"16:30",
+					"22:00"
+				],
+				[
+					"Wednesday",
+					"16:30",
+					"22:00"
+				],
+				[
+					"Thursday",
+					"16:30",
+					"22:30"
+				],
+				[
+					"Friday",
+					"16:00",
+					"23:00"
+				],
+				[
+					"Saturday",
+					"12:00",
+					"23:00"
+				],
+				[
+					"Sunday",
+					"12:00",
+					"21:30"
+				]
+			],
+			"zones": "L1, L7, L8, L17",
+			"social": {
+				"instagram": "https://www.instagram.com/",
+				"tiktok": "https://www.tiktok.com/",
+				"facebook": "https://www.facebook.com/"
+			},
+			"tripadvisor": "https://www.tripadvisor.co.uk/",
+			"apps": {
+				"ios": "https://apps.apple.com/",
+				"android": "https://play.google.com/"
+			},
+			"partners": {
+				"deliveroo": "https://deliveroo.co.uk/",
+				"justeat": "https://www.just-eat.co.uk/",
+				"ubereats": ""
+			},
+			"google": {
+				"rating": "4.7",
+				"count": "1,746"
+			},
+			"ta": {
+				"rating": "4.5",
+				"count": "930"
+			},
+			"hygiene": "5",
+			"cuisine": [
+				"Chinese",
+				"Cantonese"
+			],
+			"price": "££",
+			"since": "1972",
+			"diet": [
+				"Vegetarian dishes"
+			],
+			"blog": false,
+			"facilities": [
+				"Step-free access",
+				"Card, cash and contactless",
+				"Collection counter",
+				"Seats for 12"
+			],
+			"company": {
+				"legal": "Golden Lantern Ltd",
+				"no": "78371143",
+				"vat": "GB 488 5978 94",
+				"office": "12 Nelson Street, Liverpool L1 5DN"
+			},
+			"shopImg": "chinese-shop"
+		},
+		"home": {
+			"word": "Salt & Pepper",
+			"title": "Cantonese cooking from Chinatown since 1972.",
+			"lede": "Wok-fired salt and pepper chicken, aromatic duck roasted in house and dim sum steamed to order. Three generations on Nelson Street.",
+			"hero": "chinese-a-cut.webp",
+			"rotator": [
+				{
+					"id": "saltpepper",
+					"word": "Salt & Pepper"
+				},
+				{
+					"id": "duck",
+					"word": "Crispy Duck"
+				},
+				{
+					"id": "chowmein",
+					"word": "Chow Mein"
+				},
+				{
+					"id": "dimsum",
+					"word": "Dim Sum"
+				}
+			],
+			"sticker": "Best seller · £8.95",
+			"heroStyle": "photo",
+			"heroBg": "chinese-bg.jpg",
+			"marquee": "Duck roasted in house ✦ Dim sum steamed to order ✦ Real wok hei ✦ Order direct, no app fees",
+			"tasterTitle": "Tonight’s favourites",
+			"tasterLede": "The ones people order again and again.",
+			"reelsTitle": "What people are saying",
+			"reelsLede": "Real reviews from real regulars.",
+			"reels": [],
+			"reviews": [
+				{
+					"name": "Wei C.",
+					"src": "Google",
+					"text": "Proper wok hei. The salt and pepper chicken is the best in Liverpool."
+				},
+				{
+					"name": "Sarah P.",
+					"src": "Tripadvisor",
+					"text": "The duck is roasted in house and you can tell. Pancakes were warm."
+				},
+				{
+					"name": "Mike D.",
+					"src": "Google",
+					"text": "Banquet for two fed three of us. Order direct, it’s cheaper."
+				}
+			],
+			"aboutTitle": "Three generations on Nelson Street.",
+			"aboutText": "Grandad Lau opened Golden Lantern in Liverpool’s Chinatown in 1972. His grandson Danny runs the woks now, and the duck still roasts in the same oven.",
+			"aboutImg": "chinese-bg.jpg",
+			"aboutImg2": "",
+			"locTitle": "Come and see us.",
+			"popular": [
+				"saltpepper",
+				"duck",
+				"chowmein",
+				"dimsum"
+			]
+		},
+		"about": {
+			"title": "The same roast oven since 1972.",
+			"lede": "Lau Wing opened Golden Lantern on Nelson Street in 1972, a few doors from the Chinatown arch.",
+			"img": "chinese-bg.jpg",
+			"story": "His grandson Danny runs the kitchen now. The duck still roasts in the original oven and the woks still run hot enough to singe your eyebrows.",
+			"story2": "Real Cantonese cooking is about heat and timing. We’ve had fifty years of practice.",
+			"values": [
+				[
+					"Roasted in house",
+					"Duck and char siu from our own oven."
+				],
+				[
+					"Real wok hei",
+					"High heat, cooked to order."
+				],
+				[
+					"Order direct",
+					"Same food, no app fees for you."
+				]
+			],
+			"quote": "Hot wok, fast hands, fresh food.",
+			"quoteBy": "Danny, head chef"
+		},
+		"promo": {
+			"on": true,
+			"text": "Free prawn crackers on orders over £25",
+			"code": "CRACKERS",
+			"link": "#/menu",
+			"cta": "Order now"
+		},
+		"faq": [
+			[
+				"Do you use MSG?",
+				"No. We season with soy, ginger, garlic and stock made in house."
+			],
+			[
+				"Do you have vegetarian dishes?",
+				"Yes. Salt and pepper tofu, egg fried rice and most stir-fries can be made vegetarian."
+			]
+		],
+		"contact": {
+			"title": "Say hello.",
+			"lede": "Questions about allergens, a big order or just want to say thanks? We read everything."
+		},
+		"posts": [],
+		"story": {
+			"quote": "The duck takes a day. You can’t rush a good duck.",
+			"by": "Grandad Lau",
+			"dish": "duck",
+			"cap": "Crispy duck, from Grandad’s oven",
+			"steps": [
+				[
+					"1972",
+					"Grandad Lau opens in Chinatown"
+				],
+				[
+					"1998",
+					"His son takes over the woks"
+				],
+				[
+					"Today",
+					"Grandson Danny, same duck oven"
+				]
+			]
+		},
+		"menuPage": {
+			"lede": "Wok-fired salt and pepper chicken, aromatic duck roasted in house and dim sum steamed to order. Three generations on Nelson Street.",
+			"area": "L1",
+			"hero": "chinese-a-cut"
+		},
+		"order": {
+			"fee": 250,
+			"min": 1500,
+			"pickup": [
+				15,
+				20
+			],
+			"delivery": [
+				30,
+				40
+			],
+			"stamp": "banquet"
+		}
+	},
+	"menu": {
+		"categories": [
+			[
+				"house",
+				"House specials",
+				"Cantonese classics from Chinatown since 1972."
+			],
+			[
+				"duck",
+				"Roast duck and meats"
+			],
+			[
+				"noodles",
+				"Rice and noodles"
+			],
+			[
+				"dimsum",
+				"Dim sum"
+			]
+		],
+		"popular": [
+			"saltpepper",
+			"duck",
+			"chowmein",
+			"dimsum"
+		],
+		"items": [
+			{
+				"id": "saltpepper",
+				"name": "Salt and Pepper Chicken",
+				"cat": "house",
+				"price": 895,
+				"desc": "Crispy chicken wok-tossed with chilli, garlic and spring onion.",
+				"allergens": [
+					"Gluten",
+					"Soya"
+				],
+				"img": "chinese-a",
+				"tag": "Best seller",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "duck",
+				"name": "Crispy Aromatic Duck",
+				"cat": "duck",
+				"price": 1695,
+				"desc": "Quarter duck, pancakes, cucumber, spring onion and hoisin.",
+				"allergens": [
+					"Gluten",
+					"Soya",
+					"Sesame"
+				],
+				"img": "chinese-b",
+				"tag": "House favourite",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "chowmein",
+				"name": "Chicken Chow Mein",
+				"cat": "noodles",
+				"price": 895,
+				"desc": "Wok-fried egg noodles with chicken, beansprouts and onion.",
+				"allergens": [
+					"Gluten",
+					"Egg",
+					"Soya"
+				],
+				"img": "chinese-c",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "dimsum",
+				"name": "Dim Sum Basket",
+				"cat": "dimsum",
+				"price": 795,
+				"desc": "Har gow and siu mai, steamed to order, with chilli oil.",
+				"allergens": [
+					"Gluten",
+					"Crustaceans",
+					"Soya"
+				],
+				"img": "chinese-d",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "friedrice",
+				"name": "Egg Fried Rice",
+				"cat": "noodles",
+				"price": 395,
+				"desc": "Wok-fried with egg and spring onion.",
+				"allergens": [
+					"Egg",
+					"Soya"
+				],
+				"tag": "Vegetarian",
+				"extras": []
+			},
+			{
+				"id": "tofu",
+				"name": "Salt and Pepper Tofu",
+				"cat": "house",
+				"price": 795,
+				"desc": "Silken tofu, crisp outside, soft inside.",
+				"allergens": [
+					"Soya"
+				],
+				"tag": "Vegan",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "banquet",
+				"name": "Banquet for Two",
+				"cat": "house",
+				"price": 3295,
+				"desc": "Ribs, duck, salt and pepper chicken, rice and chow mein.",
+				"allergens": [
+					"Gluten",
+					"Soya",
+					"Egg",
+					"Sesame"
+				],
+				"tag": "Feeds 2",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			}
+		],
+		"fee": 250,
+		"min": 1500,
+		"pickup": [
+			15,
+			20
+		],
+		"delivery": [
+			30,
+			40
+		],
+		"prefix": "GL",
+		"stamp": "banquet"
+	},
+	"vars": {
+		"--accent": "#a61e22",
+		"--on-accent": "#ffffff",
+		"--accent-ink": "#ffffff",
+		"--accent-text": "#a61e22",
+		"--pop": "#f2c14e",
+		"--on-pop": "#1d1d1f",
+		"--pop-ink": "#a58335",
+		"--surface": "#fbf6ee",
+		"--surface-2": "#f3e9d8",
+		"--text": "#2b2118",
+		"--text-2": "#6b5a4a",
+		"--s-line": "rgba(43,33,24,.12)",
+		"--hero-bg": "#a61e22",
+		"--on-hero": "#ffffff",
+		"--hero-pop": "#f2c14e",
+		"--hero-pop-text": "#f3c65c",
+		"--display": "'Davors', 'Avenir Next', 'Helvetica Neue', sans-serif",
+		"--display-case": "none",
+		"--display-track": "-0.02em",
+		"--display-weight": "700",
+		"--cw": "0.58",
+		"--display-lh": "0.9"
+	}
+}

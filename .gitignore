@@ -1,1 +1,4 @@
 /takeaway-os/assets/manager-preview/
+scripts/node_modules
+.superpowers/
+.DS_Store

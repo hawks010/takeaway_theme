@@ -1,0 +1,451 @@
+{
+	"key": "african",
+	"label": "West African kitchen",
+	"skin": "african",
+	"brand": {
+		"name": "Mama Jollof Kitchen",
+		"logo": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2218%22%20fill%3D%22%232bb673%22%2F%3E%3Cg%20transform%3D%22translate(10%2010)%20scale(.9)%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%223.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%2018l10-10%2010%2010%2010-10%2010%2010M4%2034l10-10%2010%2010%2010-10%2010%2010%22%2F%3E%3Cpath%20d%3D%22M24%2040l4%204-4%204-4-4Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E",
+		"brand": "#e85d04",
+		"pop": "#2bb673",
+		"mood": "pop",
+		"font": "delicio"
+	},
+	"heroStyle": "photo",
+	"glyphs": [
+		"zig",
+		"diamond"
+	],
+	"sketch": false,
+	"skinVars": {
+		"--motif": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22200%22%20viewBox%3D%220%200%20200%20200%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20transform%3D%22translate(22%2022)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M4%2018l10-10%2010%2010%2010-10%2010%2010M4%2034l10-10%2010%2010%2010-10%2010%2010%22%2F%3E%3Cpath%20d%3D%22M24%2040l4%204-4%204-4-4Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(118%20112)%20rotate(14%2028%2028)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M24%204l14%2020-14%2020-14-20Z%22%2F%3E%3Cpath%20d%3D%22M24%2014l7%2010-7%2010-7-10Z%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M96%2026v14M89%2033h14M38%20154v12M32%20160h12%22%2F%3E%3Cg%20fill%3D%22black%22%20stroke%3D%22none%22%3E%3Ccircle%20cx%3D%22176%22%20cy%3D%2240%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%22104%22%20cy%3D%22186%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%22104%22%20r%3D%222.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\")",
+		"--motif-size": "200px",
+		"--strip": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2240%22%20height%3D%2220%22%20viewBox%3D%220%200%2040%2020%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%203l7%207-7%207-7-7Z%22%20fill%3D%22black%22%20stroke%3D%22none%22%2F%3E%3Cpath%20d%3D%22M0%201h40M0%2019h40%22%20stroke-width%3D%222%22%2F%3E%3C%2Fsvg%3E\")",
+		"--strip-size": "40px 20px",
+		"--strip-h": "20px"
+	},
+	"flags": {
+		"sparks": true,
+		"playful": false,
+		"heroInk": "dark"
+	},
+	"site": {
+		"biz": {
+			"street": "84 Rye Lane",
+			"town": "London",
+			"postcode": "SE15 4RZ",
+			"phone": "020 7000 0000",
+			"email": "hello@mamajollofkitchen.example",
+			"map": {
+				"lat": 51.4697,
+				"lng": -0.0686
+			},
+			"hours": [
+				[
+					"Monday",
+					"",
+					""
+				],
+				[
+					"Tuesday",
+					"16:30",
+					"22:00"
+				],
+				[
+					"Wednesday",
+					"16:30",
+					"22:00"
+				],
+				[
+					"Thursday",
+					"16:30",
+					"22:30"
+				],
+				[
+					"Friday",
+					"16:00",
+					"23:00"
+				],
+				[
+					"Saturday",
+					"12:00",
+					"23:00"
+				],
+				[
+					"Sunday",
+					"12:00",
+					"21:30"
+				]
+			],
+			"zones": "SE15, SE22, SE5, SE4",
+			"social": {
+				"instagram": "https://www.instagram.com/",
+				"tiktok": "https://www.tiktok.com/",
+				"facebook": "https://www.facebook.com/"
+			},
+			"tripadvisor": "https://www.tripadvisor.co.uk/",
+			"apps": {
+				"ios": "https://apps.apple.com/",
+				"android": "https://play.google.com/"
+			},
+			"partners": {
+				"deliveroo": "https://deliveroo.co.uk/",
+				"justeat": "",
+				"ubereats": "https://www.ubereats.com/"
+			},
+			"google": {
+				"rating": "4.8",
+				"count": "1,402"
+			},
+			"ta": {
+				"rating": "4.5",
+				"count": "286"
+			},
+			"hygiene": "5",
+			"cuisine": [
+				"Nigerian",
+				"West African"
+			],
+			"price": "££",
+			"since": "2011",
+			"diet": [
+				"Halal meat",
+				"Vegetarian dishes"
+			],
+			"blog": false,
+			"facilities": [
+				"Step-free access",
+				"Card, cash and contactless",
+				"Collection counter",
+				"Halal certified",
+				"Seats for 10"
+			],
+			"company": {
+				"legal": "Mama Jollof Kitchen Ltd",
+				"no": "22505266",
+				"vat": "GB 277 5366 54",
+				"office": "84 Rye Lane, London SE15 4RZ"
+			},
+			"shopImg": "african-shop"
+		},
+		"home": {
+			"word": "Jollof",
+			"title": "Smoky party jollof, cooked over real fire.",
+			"lede": "Jollof with the smoky bottom-of-the-pot flavour, suya straight off the grill and dodo caramelised just right. Mama’s cooking, Rye Lane since 2011.",
+			"hero": "african-a-cut.webp",
+			"rotator": [
+				{
+					"id": "jollof",
+					"word": "Jollof"
+				},
+				{
+					"id": "suya",
+					"word": "Suya"
+				},
+				{
+					"id": "dodo",
+					"word": "Dodo"
+				},
+				{
+					"id": "egusi",
+					"word": "Egusi"
+				}
+			],
+			"sticker": "House favourite · £12.95",
+			"heroStyle": "photo",
+			"heroBg": "african-bg.jpg",
+			"marquee": "Wood-fire party jollof ✦ Suya spice ground in house ✦ Halal meat ✦ Order direct, no app fees",
+			"tasterTitle": "Tonight’s favourites",
+			"tasterLede": "The ones people order again and again.",
+			"reelsTitle": "What people are saying",
+			"reelsLede": "Real reviews from real regulars.",
+			"reels": [],
+			"reviews": [
+				{
+					"name": "Tolu A.",
+					"src": "Google",
+					"text": "This is party jollof. Smoky, rich, perfect. Mama doesn’t miss."
+				},
+				{
+					"name": "Grace O.",
+					"src": "Google",
+					"text": "The suya is the best I’ve had outside Lagos."
+				},
+				{
+					"name": "Ben K.",
+					"src": "Tripadvisor",
+					"text": "Huge portions and the dodo is caramelised perfection."
+				}
+			],
+			"aboutTitle": "Mama’s kitchen, Rye Lane since 2011.",
+			"aboutText": "Mama Funmi started selling jollof from her kitchen window in 2011. Now her daughter Ada runs the shop, and the pot still sits over a wood fire.",
+			"aboutImg": "african-bg.jpg",
+			"aboutImg2": "",
+			"locTitle": "Come and see us.",
+			"popular": [
+				"jollof",
+				"suya",
+				"dodo",
+				"egusi"
+			]
+		},
+		"about": {
+			"title": "The smoke is the secret.",
+			"lede": "Mama Funmi started selling jollof from her kitchen window on Rye Lane in 2011.",
+			"img": "african-bg.jpg",
+			"story": "Her daughter Ada runs the shop now. The jollof still cooks over a wood fire, and the yaji spice is still ground by hand every week.",
+			"story2": "Food is how we look after people. Come and be looked after.",
+			"values": [
+				[
+					"Wood-fire jollof",
+					"That smoky party flavour, every time."
+				],
+				[
+					"Ground in house",
+					"Yaji and pepper blends made weekly."
+				],
+				[
+					"Order direct",
+					"Same food, no app fees for you."
+				]
+			],
+			"quote": "If it doesn’t smell like a party, it’s not jollof.",
+			"quoteBy": "Mama Funmi"
+		},
+		"promo": {
+			"on": true,
+			"text": "Party trays for 10+, order 48 hours ahead",
+			"code": "PARTYTRAY",
+			"link": "#/menu",
+			"cta": "Order now"
+		},
+		"faq": [
+			[
+				"How spicy is your food?",
+				"Our jollof is mild. Suya and pepper sauce are hot. Ask for extra pepper on anything."
+			],
+			[
+				"Do you cater parties?",
+				"Yes. Party trays of jollof, chicken and dodo for 10 to 200 guests, with 48 hours’ notice."
+			]
+		],
+		"contact": {
+			"title": "Say hello.",
+			"lede": "Questions about allergens, a big order or just want to say thanks? We read everything."
+		},
+		"posts": [],
+		"story": {
+			"quote": "Party jollof needs smoke from the bottom of the pot. No smoke, no party.",
+			"by": "Mama Funmi",
+			"dish": "suya",
+			"cap": "Suya, straight off the coals",
+			"steps": [
+				[
+					"2011",
+					"Mama Funmi sells jollof from her window"
+				],
+				[
+					"2015",
+					"The shop opens on Rye Lane"
+				],
+				[
+					"Today",
+					"Her daughter Ada runs the kitchen"
+				]
+			]
+		},
+		"menuPage": {
+			"lede": "Jollof with the smoky bottom-of-the-pot flavour, suya straight off the grill and dodo caramelised just right. Mama’s cooking, Rye Lane since 2011.",
+			"area": "SE15",
+			"hero": "african-a-cut"
+		},
+		"order": {
+			"fee": 295,
+			"min": 1500,
+			"pickup": [
+				20,
+				25
+			],
+			"delivery": [
+				35,
+				45
+			],
+			"stamp": "jollof"
+		}
+	},
+	"menu": {
+		"categories": [
+			[
+				"rice",
+				"Rice dishes",
+				"Smoky party jollof, cooked over a wood fire."
+			],
+			[
+				"grill",
+				"Suya and grills"
+			],
+			[
+				"soups",
+				"Soups and swallow"
+			],
+			[
+				"sides",
+				"Sides and drinks"
+			]
+		],
+		"popular": [
+			"jollof",
+			"suya",
+			"dodo",
+			"egusi"
+		],
+		"items": [
+			{
+				"id": "jollof",
+				"name": "Party Jollof and Chicken",
+				"cat": "rice",
+				"price": 1295,
+				"desc": "Smoky party jollof with grilled chicken, plantain and coleslaw.",
+				"allergens": [],
+				"img": "african-a",
+				"tag": "House favourite",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "suya",
+				"name": "Beef Suya",
+				"cat": "grill",
+				"price": 1095,
+				"desc": "Flame-grilled beef in yaji spice with onion and tomato.",
+				"allergens": [
+					"Peanuts"
+				],
+				"img": "african-b",
+				"tag": "Spicy",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "dodo",
+				"name": "Dodo (Fried Plantain)",
+				"cat": "sides",
+				"price": 450,
+				"desc": "Sweet ripe plantain fried until caramelised.",
+				"allergens": [],
+				"img": "african-c",
+				"tag": "Vegan",
+				"extras": []
+			},
+			{
+				"id": "egusi",
+				"name": "Egusi and Pounded Yam",
+				"cat": "soups",
+				"price": 1495,
+				"desc": "Melon seed soup with spinach and beef, with soft pounded yam.",
+				"allergens": [
+					"Fish"
+				],
+				"img": "african-d",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "puffpuff",
+				"name": "Puff Puff",
+				"cat": "sides",
+				"price": 395,
+				"desc": "Sweet fried dough balls, dusted with sugar.",
+				"allergens": [
+					"Gluten"
+				],
+				"tag": "Vegetarian",
+				"extras": []
+			},
+			{
+				"id": "moimoi",
+				"name": "Moi Moi",
+				"cat": "sides",
+				"price": 450,
+				"desc": "Steamed bean pudding with peppers.",
+				"allergens": [
+					"Egg"
+				],
+				"tag": "Vegetarian",
+				"extras": []
+			},
+			{
+				"id": "zobo",
+				"name": "Zobo",
+				"cat": "sides",
+				"price": 300,
+				"desc": "Hibiscus, ginger and pineapple.",
+				"allergens": [],
+				"tag": "Vegan",
+				"extras": []
+			}
+		],
+		"fee": 295,
+		"min": 1500,
+		"pickup": [
+			20,
+			25
+		],
+		"delivery": [
+			35,
+			45
+		],
+		"prefix": "MJ",
+		"stamp": "jollof"
+	},
+	"vars": {
+		"--accent": "#e85d04",
+		"--on-accent": "#1d1d1f",
+		"--accent-ink": "#1d1d1f",
+		"--accent-text": "#a74303",
+		"--pop": "#2bb673",
+		"--on-pop": "#1d1d1f",
+		"--pop-ink": "#249961",
+		"--surface": "#f3eee4",
+		"--surface-2": "#ffffff",
+		"--text": "#141414",
+		"--text-2": "#4a4a4a",
+		"--s-line": "rgba(20,20,20,.12)",
+		"--hero-bg": "#e85d04",
+		"--on-hero": "#1d1d1f",
+		"--hero-pop": "#ddf3e9",
+		"--hero-pop-text": "#ffffff",
+		"--display": "'Delicio', 'Arial Rounded MT Bold', 'Arial Black', sans-serif",
+		"--display-case": "none",
+		"--display-track": "0",
+		"--display-weight": "400",
+		"--cw": "0.53",
+		"--display-lh": "0.95"
+	}
+}

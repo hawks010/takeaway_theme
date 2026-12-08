@@ -1,0 +1,463 @@
+{
+	"key": "pizza",
+	"label": "Sourdough pizza",
+	"skin": "pizza",
+	"brand": {
+		"name": "Firebrick Pizza",
+		"logo": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2218%22%20fill%3D%22%23ffd8a8%22%2F%3E%3Cg%20transform%3D%22translate(10%2010)%20scale(.9)%22%20fill%3D%22none%22%20stroke%3D%22%231d1d1f%22%20stroke-width%3D%223.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6%209c12-7%2024-7%2036%200L24%2044Z%22%2F%3E%3Cpath%20d%3D%22M8%2015c10-5%2022-5%2032%200%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2222%22%20r%3D%222.5%22%2F%3E%3Ccircle%20cx%3D%2229%22%20cy%3D%2225%22%20r%3D%222.5%22%2F%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2233%22%20r%3D%222.5%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E",
+		"brand": "#ff4b2b",
+		"pop": "#ffd8a8",
+		"mood": "pop",
+		"font": "pizano"
+	},
+	"heroStyle": "stage",
+	"glyphs": [
+		"slice",
+		"flame"
+	],
+	"sketch": false,
+	"skinVars": {
+		"--motif": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22200%22%20viewBox%3D%220%200%20200%20200%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20transform%3D%22translate(22%2022)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M6%209c12-7%2024-7%2036%200L24%2044Z%22%2F%3E%3Cpath%20d%3D%22M8%2015c10-5%2022-5%2032%200%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2222%22%20r%3D%222.5%22%2F%3E%3Ccircle%20cx%3D%2229%22%20cy%3D%2225%22%20r%3D%222.5%22%2F%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2233%22%20r%3D%222.5%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(118%20112)%20rotate(14%2028%2028)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M24%2045c-10%200-16-8-14-16%202-7%209-9%209-17%206%204%208%209%208%2013%202-2%204-5%204-8%206%205%209%2012%207%2019-2%206-7%209-14%209Z%22%2F%3E%3Cpath%20d%3D%22M24%2045c-4%200-6-3-5-6%201-3%204-4%204-7%204%203%206%206%205%209-1%203-2%204-4%204Z%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M96%2026v14M89%2033h14M38%20154v12M32%20160h12%22%2F%3E%3Cg%20fill%3D%22black%22%20stroke%3D%22none%22%3E%3Ccircle%20cx%3D%22176%22%20cy%3D%2240%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%22104%22%20cy%3D%22186%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%22104%22%20r%3D%222.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\")",
+		"--motif-size": "200px",
+		"--strip": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2232%22%20height%3D%2222%22%20viewBox%3D%220%200%2032%2022%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M0%2016%208%206l8%2010%208-10%208%2010%22%2F%3E%3C%2Fsvg%3E\")",
+		"--strip-size": "32px 22px",
+		"--strip-h": "22px"
+	},
+	"flags": {
+		"sparks": true,
+		"playful": false,
+		"heroInk": "dark"
+	},
+	"site": {
+		"biz": {
+			"street": "7 Tib Street",
+			"town": "Manchester",
+			"postcode": "M4 1LS",
+			"phone": "0161 000 0000",
+			"email": "hello@firebrickpizza.example",
+			"map": {
+				"lat": 53.4844,
+				"lng": -2.2357
+			},
+			"hours": [
+				[
+					"Monday",
+					"",
+					""
+				],
+				[
+					"Tuesday",
+					"16:30",
+					"22:00"
+				],
+				[
+					"Wednesday",
+					"16:30",
+					"22:00"
+				],
+				[
+					"Thursday",
+					"16:30",
+					"22:30"
+				],
+				[
+					"Friday",
+					"16:00",
+					"23:00"
+				],
+				[
+					"Saturday",
+					"12:00",
+					"23:00"
+				],
+				[
+					"Sunday",
+					"12:00",
+					"21:30"
+				]
+			],
+			"zones": "M4, M1, M3, M15",
+			"social": {
+				"instagram": "https://www.instagram.com/",
+				"tiktok": "https://www.tiktok.com/",
+				"facebook": "https://www.facebook.com/"
+			},
+			"tripadvisor": "https://www.tripadvisor.co.uk/",
+			"apps": {
+				"ios": "https://apps.apple.com/",
+				"android": "https://play.google.com/"
+			},
+			"partners": {
+				"deliveroo": "https://deliveroo.co.uk/",
+				"justeat": "https://www.just-eat.co.uk/",
+				"ubereats": "https://www.ubereats.com/"
+			},
+			"google": {
+				"rating": "4.8",
+				"count": "2,310"
+			},
+			"ta": {
+				"rating": "4.5",
+				"count": "702"
+			},
+			"hygiene": "5",
+			"cuisine": [
+				"Pizza",
+				"Italian"
+			],
+			"price": "£",
+			"since": "2016",
+			"diet": [
+				"Vegetarian options",
+				"Vegan options"
+			],
+			"blog": false,
+			"facilities": [
+				"Step-free access",
+				"Card, cash and contactless",
+				"Collection counter",
+				"Seats for 20",
+				"Tram stop nearby"
+			],
+			"company": {
+				"legal": "Firebrick Pizza Ltd",
+				"no": "17813487",
+				"vat": "GB 604 6941 88",
+				"office": "7 Tib Street, Manchester M4 1LS"
+			},
+			"shopImg": "pizza-shop"
+		},
+		"home": {
+			"word": "Margherita",
+			"title": "Sourdough pizza, 90 seconds from fire to box.",
+			"lede": "Dough rested for 48 hours, blistered at 450°C and boxed while the cheese is still bubbling. Northern Quarter favourite since 2016.",
+			"hero": "pizza-a-cut.webp",
+			"rotator": [
+				{
+					"id": "margherita",
+					"word": "Margherita"
+				},
+				{
+					"id": "hothoney",
+					"word": "Hot Honey"
+				},
+				{
+					"id": "nduja",
+					"word": "Nduja"
+				},
+				{
+					"id": "doughballs",
+					"word": "Dough Balls"
+				}
+			],
+			"sticker": "Best seller · £12.50",
+			"heroStyle": "stage",
+			"heroBg": "pizza-bg.jpg",
+			"marquee": "48-hour sourdough ✦ 450°C wood-fired oven ✦ Hot honey on everything ✦ Order direct, no app fees",
+			"tasterTitle": "Tonight’s favourites",
+			"tasterLede": "The ones people order again and again.",
+			"reelsTitle": "What people are saying",
+			"reelsLede": "Real reviews from real regulars.",
+			"reels": [],
+			"reviews": [
+				{
+					"name": "Jade W.",
+					"src": "Google",
+					"text": "Leopard-spotted crust, proper chew. Best pizza in Manchester, easy."
+				},
+				{
+					"name": "Ollie P.",
+					"src": "Tripadvisor",
+					"text": "The hot honey pepperoni is unreal. Order the dip."
+				},
+				{
+					"name": "Sam D.",
+					"src": "Google",
+					"text": "Delivered in 20 minutes and still blistered. Never going back to chains."
+				}
+			],
+			"aboutTitle": "One oven, one dough, no shortcuts.",
+			"aboutText": "Two friends, one second-hand wood oven and a sourdough starter called Kevin. We’ve been feeding him every day since 2016.",
+			"aboutImg": "pizza-bg.jpg",
+			"aboutImg2": "",
+			"locTitle": "Come and see us.",
+			"popular": [
+				"margherita",
+				"hothoney",
+				"nduja",
+				"doughballs"
+			]
+		},
+		"about": {
+			"title": "Kevin the starter is eight years old.",
+			"lede": "We started Firebrick in a shipping container in 2016 with one oven and a sourdough starter we named Kevin.",
+			"img": "pizza-bg.jpg",
+			"story": "Every pizza still starts with 48 hours of slow proving and finishes with 90 seconds in a 450°C fire.",
+			"story2": "Pizza should be simple, hot and fast. That’s the whole idea.",
+			"values": [
+				[
+					"48-hour dough",
+					"Light, chewy and easy to digest."
+				],
+				[
+					"Fire, not gas",
+					"Wood-fired at 450°C for 90 seconds."
+				],
+				[
+					"Order direct",
+					"Same pizza, no app fees for you."
+				]
+			],
+			"quote": "Feed the starter, then feed the city.",
+			"quoteBy": "Dan, co-founder"
+		},
+		"promo": {
+			"on": true,
+			"text": "Two-for-Tuesday: any two pizzas for £18",
+			"code": "TWOFOR",
+			"link": "#/menu",
+			"cta": "Order now"
+		},
+		"faq": [
+			[
+				"Do you have vegan pizza?",
+				"Yes. Our Vegan Diavola uses plant-based mozzarella and salami, and the dough itself is vegan."
+			],
+			[
+				"Can I get gluten-free?",
+				"Not yet. We only have one oven and flour is everywhere, so we can’t promise it would be safe."
+			]
+		],
+		"contact": {
+			"title": "Say hello.",
+			"lede": "Questions about allergens, a big order or just want to say thanks? We read everything."
+		},
+		"posts": [],
+		"story": {
+			"quote": "Forty-eight hours for the dough, ninety seconds in the fire.",
+			"by": "Dan & Priya",
+			"dish": "hothoney",
+			"cap": "Hot honey, the one that started it",
+			"steps": [
+				[
+					"2015",
+					"Two mates buy a second-hand wood oven"
+				],
+				[
+					"2016",
+					"Firebrick opens on Tib Street"
+				],
+				[
+					"Today",
+					"Kevin the starter still gets fed daily"
+				]
+			]
+		},
+		"menuPage": {
+			"lede": "Dough rested for 48 hours, blistered at 450°C and boxed while the cheese is still bubbling. Northern Quarter favourite since 2016.",
+			"area": "M4",
+			"hero": "pizza-a-cut"
+		},
+		"order": {
+			"fee": 250,
+			"min": 1200,
+			"pickup": [
+				12,
+				18
+			],
+			"delivery": [
+				25,
+				35
+			],
+			"stamp": "pizza"
+		}
+	},
+	"menu": {
+		"categories": [
+			[
+				"pizza",
+				"Sourdough pizza",
+				"48-hour dough, 90 seconds at 450°C."
+			],
+			[
+				"sides",
+				"Sides"
+			],
+			[
+				"drinks",
+				"Drinks"
+			]
+		],
+		"popular": [
+			"margherita",
+			"hothoney",
+			"nduja",
+			"doughballs"
+		],
+		"items": [
+			{
+				"id": "margherita",
+				"name": "Margherita",
+				"cat": "pizza",
+				"price": 950,
+				"desc": "San Marzano tomato, fior di latte, basil and olive oil.",
+				"allergens": [
+					"Gluten",
+					"Milk"
+				],
+				"img": "pizza-a",
+				"tag": "Vegetarian",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "hothoney",
+				"name": "Pepperoni Hot Honey",
+				"cat": "pizza",
+				"price": 1250,
+				"desc": "Cupped pepperoni, mozzarella and chilli-infused honey.",
+				"allergens": [
+					"Gluten",
+					"Milk"
+				],
+				"img": "pizza-b",
+				"tag": "Best seller",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "nduja",
+				"name": "Nduja and Burrata",
+				"cat": "pizza",
+				"price": 1350,
+				"desc": "Spicy Calabrian nduja, a whole burrata, rocket and chilli oil.",
+				"allergens": [
+					"Gluten",
+					"Milk"
+				],
+				"img": "pizza-c",
+				"tag": "Spicy",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "doughballs",
+				"name": "Garlic Dough Balls",
+				"cat": "sides",
+				"price": 550,
+				"desc": "Ten dough balls with garlic and parsley butter.",
+				"allergens": [
+					"Gluten",
+					"Milk"
+				],
+				"img": "pizza-d",
+				"tag": "Vegetarian",
+				"extras": []
+			},
+			{
+				"id": "vegan",
+				"name": "Vegan Diavola",
+				"cat": "pizza",
+				"price": 1150,
+				"desc": "Tomato, vegan mozzarella, spicy plant salami and chilli.",
+				"allergens": [
+					"Gluten",
+					"Soya"
+				],
+				"tag": "Vegan",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "dip",
+				"name": "Hot Honey Dip",
+				"cat": "sides",
+				"price": 150,
+				"desc": "For your crusts. You’ll want two.",
+				"allergens": [],
+				"extras": []
+			},
+			{
+				"id": "lemonade",
+				"name": "San Pellegrino Limonata",
+				"cat": "drinks",
+				"price": 220,
+				"desc": "330ml can.",
+				"allergens": [],
+				"extras": []
+			}
+		],
+		"fee": 250,
+		"min": 1200,
+		"pickup": [
+			12,
+			18
+		],
+		"delivery": [
+			25,
+			35
+		],
+		"prefix": "FB",
+		"stamp": "pizza"
+	},
+	"vars": {
+		"--accent": "#ff4b2b",
+		"--on-accent": "#1d1d1f",
+		"--accent-ink": "#1d1d1f",
+		"--accent-text": "#ad331d",
+		"--pop": "#ffd8a8",
+		"--on-pop": "#1d1d1f",
+		"--pop-ink": "#998265",
+		"--surface": "#f3eee4",
+		"--surface-2": "#ffffff",
+		"--text": "#141414",
+		"--text-2": "#4a4a4a",
+		"--s-line": "rgba(20,20,20,.12)",
+		"--hero-bg": "#ff4b2b",
+		"--on-hero": "#1d1d1f",
+		"--hero-pop": "#fff1e0",
+		"--hero-pop-text": "#ffffff",
+		"--display": "'Pizano', 'Arial Black', sans-serif",
+		"--display-case": "none",
+		"--display-track": "0",
+		"--display-weight": "400",
+		"--cw": "0.49",
+		"--display-lh": "0.92"
+	}
+}

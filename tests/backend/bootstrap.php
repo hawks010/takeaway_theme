@@ -9,7 +9,7 @@ function delete_option($k) { unset($GLOBALS['options'][$k]); return true; }
 function maybe_unserialize($value) { return unserialize($value); }
 function maybe_serialize($value) { return serialize($value); }
 function wp_cache_delete($key, $group = '') {}
-function get_current_user_id() { return $GLOBALS['user_id'] ?? 12; }
+function get_current_user_id() { return !empty($GLOBALS['current_user']) ? (int) $GLOBALS['current_user']->ID : ($GLOBALS['user_id'] ?? 12); }
 class FixtureOptionTable {
  public $options = 'wp_options';
  public $posts = 'wp_posts';
@@ -93,7 +93,16 @@ function wc_get_orders($args=[]) {
 class WP_REST_Server { const READABLE = 'GET'; const CREATABLE = 'POST'; }
 class WP_REST_Request { private $data; function __construct($data=[]) {$this->data=$data;} function get_param($k){return $this->data[$k]??null;} function get_json_params(){return $this->data;} }
 class WP_REST_Response { public $data; public $status; public $headers=[]; function __construct($data,$status=200){$this->data=$data;$this->status=$status;} function header($key,$value){$this->headers[$key]=$value;} function get_data(){return $this->data;} function get_status(){return $this->status;} }
-class WP_Error { public $code; public $message; public $data; function __construct($code,$message,$data=null){$this->code=$code;$this->message=$message;$this->data=$data;} function get_error_data(){return $this->data;} function get_error_code(){return $this->code;} function get_error_message(){return $this->message;} }
+class WP_Error {
+	public $code; public $message; public $data; public $errors = [];
+	function __construct($code, $message, $data = null) { $this->code = $code; $this->message = $message; $this->data = $data; $this->errors[$code][] = $message; }
+	function add($code, $message) { $this->errors[$code][] = $message; }
+	function get_error_data() { return $this->data; }
+	function get_error_code() { return $this->code; }
+	function get_error_message() { return $this->message; }
+	function get_error_messages() { return array_merge(...array_values($this->errors)); }
+	function has_errors() { return (bool) $this->errors; }
+}
 function is_wp_error($v){return $v instanceof WP_Error;}
 class FixtureDate extends DateTimeImmutable { function date_i18n($fmt){return $this->format($fmt);} function date($fmt){return $this->format($fmt);} }
 class FixtureOrder {
@@ -106,7 +115,7 @@ class FixtureOrder {
 $base=dirname(__DIR__,2).'/takeaway-os/includes/';
 foreach(['platform','feature-registry','settings','site-content','operations','atomic-option','customer-profiles','production','retention','dashboard-rest','admin','oauth-connectors','features','accounting','woocommerce','analytics','onboarding','activator','packages','manager-preview','manager-menu','manager-launch','growth-drafts','drivers','delivery-eta','lock','manager-today','manager-orders','content-drafts'] as $f) if(is_file($base.'class-'.$f.'.php'))require_once $base.'class-'.$f.'.php';
 function invoke_private($class,$name,...$args){$m=new ReflectionMethod($class,$name);return $m->invoke(null,...$args);}
-function reset_fixture(){ $GLOBALS['options']=[];$GLOBALS['notices']=[];$GLOBALS['orders']=[];$GLOBALS['queries']=[];$GLOBALS['meta']=[];$GLOBALS['users']=[];$GLOBALS['events']=[];$GLOBALS['mails']=[];$_POST=[];$GLOBALS['permission']=true;$GLOBALS['caps']=[];$GLOBALS['registered_hooks']=[];$GLOBALS['actions']=[];$GLOBALS['products']=[];
+function reset_fixture(){ $GLOBALS['wc']=null;$GLOBALS['current_user']=null;$GLOBALS['options']=[];$GLOBALS['notices']=[];$GLOBALS['orders']=[];$GLOBALS['queries']=[];$GLOBALS['meta']=[];$GLOBALS['users']=[];$GLOBALS['events']=[];$GLOBALS['mails']=[];$_POST=[];$GLOBALS['permission']=true;$GLOBALS['caps']=[];$GLOBALS['registered_hooks']=[];$GLOBALS['actions']=[];$GLOBALS['products']=[];
  $GLOBALS['options']['timezone_string']='Europe/London';
  $days=[];foreach(['monday','tuesday','wednesday','thursday','friday','saturday','sunday'] as $d)$days[$d]=['closed'=>'0','open'=>'00:00','close'=>'23:59'];
  $GLOBALS['options']['ttos_site_content']=['opening_times'=>['days'=>$days,'override'=>'normal','temporary_closure'=>'0']];
@@ -115,7 +124,7 @@ function esc_url($s){return $s;}
 function home_url($s=''){return 'https://fixture.invalid'.$s;}
 
 class WooCommerce {}
-function WC(){return (object)['session'=>null];}
+function WC(){return $GLOBALS['wc'] ?? (object)['session'=>null];}
 function wc_get_order($id){foreach($GLOBALS['orders'] as $o)if($o->id===$id)return $o;return false;}
 function do_action($hook,...$args){$GLOBALS['actions'][]=array_merge([$hook],$args);}
 function wc_get_order_status_name($status){return $status;}
@@ -155,13 +164,15 @@ $GLOBALS['http_responses']=[];$GLOBALS['http_requests']=[];$GLOBALS['transients'
 function wp_remote_get($url,$args=[]){$GLOBALS['http_requests'][$url]=$args;return $GLOBALS['http_responses'][$url]??new WP_Error('http','offline');}
 function wp_remote_retrieve_response_code($r){return is_array($r)?$r['status']:0;}
 function wp_remote_retrieve_body($r){return is_array($r)?$r['body']:'';}
-function is_user_logged_in(){return !empty($GLOBALS['logged_in']);}
+function is_user_logged_in(){return !empty($GLOBALS['logged_in']) || !empty($GLOBALS['current_user']);}
 function rawurlencode_deep($v){return rawurlencode($v);}
 require_once dirname(__DIR__,2).'/takeaway-theme/inc/feature-surfaces.php';
 function wp_json_encode($v,$f=0){return json_encode($v,$f);}
-function get_terms($args=[]){$t=is_array($args)?($args['taxonomy']??''):$args;return $GLOBALS['terms'][$t]??[];}
+// Backend tests key terms by taxonomy; storefront tests keep a flat id => term list.
+function get_terms($args=[]){$t=is_array($args)?($args['taxonomy']??''):$args;$all=$GLOBALS['terms']??[];if(isset($all[$t])&&is_array($all[$t]))return $all[$t];return array_values(array_filter($all,'is_object'));}
 function wp_attachment_is_image($id){return in_array((int)$id,$GLOBALS['images']??[],true);}
-function wp_get_attachment_image_url($id,$size='thumbnail'){return wp_attachment_is_image($id)?'https://fixture.invalid/img/'.$id.'.jpg':false;}
+// With a registered image list (backend tests) only those ids resolve; otherwise any id does (storefront tests).
+function wp_get_attachment_image_url($id,$size='thumbnail'){if(isset($GLOBALS['images']))return wp_attachment_is_image($id)?'https://fixture.invalid/img/'.$id.'.jpg':false;return $id?'https://fixture.invalid/uploads/'.$id.'.jpg':false;}
 function wp_set_object_terms($id,$terms,$tax,$append=false){$GLOBALS['object_terms'][$id][$tax]=$terms;return $terms;}
 if(!function_exists('get_post_type')){function get_post_type($id){return in_array((int)$id,$GLOBALS['images']??[],true)?'attachment':false;}}
 if(!function_exists('wp_create_nonce')){function wp_create_nonce($a=-1){return 'nonce-'.$a.'-'.get_current_user_id();}}

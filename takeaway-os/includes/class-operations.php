@@ -15,6 +15,7 @@ final class TTOS_Operations {
         add_action('template_redirect', array(__CLASS__, 'handle_fulfilment_selection'), 5);
         add_action('woocommerce_checkout_update_order_review', array(__CLASS__, 'sync_checkout_method'), 5);
         add_filter('woocommerce_checkout_fields', array(__CLASS__, 'checkout_fields'));
+        add_filter('woocommerce_checkout_get_value', array(__CLASS__, 'checkout_postcode'), 10, 2);
         add_filter('woocommerce_update_order_review_fragments', array(__CLASS__, 'checkout_time_fragment'));
         add_filter('woocommerce_add_to_cart_validation', array(__CLASS__, 'validate_add_to_cart_window'), 5, 3);
         add_action('woocommerce_checkout_process', array(__CLASS__, 'sync_posted_checkout_method'), 5);
@@ -707,14 +708,38 @@ final class TTOS_Operations {
         }
         $method = is_string($_POST['ttos_fulfilment_method'] ?? null)
             ? wp_unslash($_POST['ttos_fulfilment_method']) : null;
+        $postcode = '';
+        if ($method === 'delivery' && is_string($_POST['ttos_postcode'] ?? null)) {
+            $country = wc_get_base_location()['country'] ?? '';
+            $postcode = wc_format_postcode(wp_unslash($_POST['ttos_postcode']), $country);
+            if ($postcode !== '' && !WC_Validation::is_postcode($postcode, $country)) {
+                wp_send_json_error(array('code' => 'invalid_postcode'), 400);
+            }
+        }
         if (!self::set_fulfilment_method($method)) {
             wp_die(__('This order type is unavailable. Return to the menu and choose an available option.', 'takeaway-os'), '', array('response' => 400));
+        }
+        if ($postcode !== '') {
+            WC()->session->set('ttos_order_postcode', $postcode);
         }
         // Retain a guest's choice even before their first item is added.
         WC()->session->set_customer_session_cookie(true);
         nocache_headers();
+        if (($_POST['ttos_async'] ?? '') === '1') {
+            wp_send_json_success(array('method' => $method));
+        }
         wp_safe_redirect(wc_get_page_permalink('shop'), 303);
         exit;
+    }
+
+    /** Use the postcode entered at the start of this delivery without updating the customer's saved address. */
+    public static function checkout_postcode($value, string $input) {
+        if (($input === 'billing_postcode' || $input === 'shipping_postcode') && $value === null
+            && function_exists('WC') && WC()->session && self::current_checkout_method() === 'delivery') {
+            $postcode = (string) WC()->session->get('ttos_order_postcode', '');
+            if ($postcode !== '') return $postcode;
+        }
+        return $value;
     }
 
     private static function closed_notice_message(array $state): string {

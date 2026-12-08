@@ -1,0 +1,74 @@
+<?php
+// Task 8: paid Takeaway OS modules on the storefront.
+
+function tt_module(string $m, bool $on): void {
+	$GLOBALS['options']['ttos_settings']['modules'][$m] = $on;
+	TT_Store::flush();
+	TT_Menu_Source::flush();
+}
+
+/** Seed what each module needs to have something to show. */
+function tt_feature_data(): void {
+	$GLOBALS['options']['ttos_meal_deals'] = [['id' => 'd1', 'name' => 'Burger box', 'description' => 'A burger, fries and a drink', 'price' => '9.50', 'product_id' => 1, 'active' => 1, 'main_cats' => [101], 'side_cats' => [], 'drink_cats' => []]];
+	$GLOBALS['options']['ttos_site_content']['offers'] = ['items' => [['title' => 'Two for Tuesday', 'text' => 'Two burgers for £12', 'image_id' => 0, 'cta_text' => 'Order', 'cta_url' => '/menu/']]];
+	$GLOBALS['products'][2]->data['manage_stock'] = true;
+	$GLOBALS['products'][2]->data['stock_quantity'] = 3;
+	$GLOBALS['products'][3]->meta['_ttos_allergens'] = 'milk,eggs';
+	TT_Menu_Source::flush();
+	TT_Store::flush();
+}
+
+const TT_FX = [
+	'loyalty'          => ['menu', 'fx-points'],
+	'stamp_cards'      => ['home', 'fx-stamps'],
+	'meal_deals'       => ['menu', 'fx-deals'],
+	'allergen_filters' => ['menu', 'fx-allergens'],
+	'inventory_lite'   => ['menu', 'item__left'],
+	'advanced_zones'   => ['home', 'fx-zones'],
+	'promo_engine'     => ['home', 'fx-offers'],
+];
+
+test('Each customer-facing module renders only when enabled', function () {
+	foreach (TT_FX as $module => [$view, $cls]) {
+		tt_test_reset();
+		tt_seed_menu('burger');
+		$GLOBALS['caps']['manage_options'] = true;
+		TT_Store::apply_look('burger');
+		tt_feature_data();
+		tt_module($module, false);
+		check(!isset(tt_classes(TT_Renderer::page($view))[$cls]), "$module off: .$cls rendered");
+		tt_module($module, true);
+		check(isset(tt_classes(TT_Renderer::page($view))[$cls]), "$module on: .$cls missing");
+		$show = TT_Features_Front::MODULES[$module];
+		TT_Store::set($show, false);
+		check(!isset(tt_classes(TT_Renderer::page($view))[$cls]), "$module on but $show hidden: .$cls rendered");
+	}
+});
+
+test('A switched-off module loads no scripts', function () {
+	foreach (array_keys(TT_FX) as $m) tt_module($m, false);
+	eq(TT_Features_Front::assets(), [], 'no module, no script');
+	tt_module('advanced_zones', true);
+	$a = TT_Features_Front::assets();
+	eq(array_keys($a), ['tt-fx-zones'], 'only the zones script');
+	check(is_file(dirname(TT_STOREFRONT_DIR, 2) . '/' . $a['tt-fx-zones']), 'script file exists');
+	tt_module('allergen_filters', true);
+	eq(array_keys(TT_Features_Front::assets()), ['tt-fx-zones', 'tt-fx-allergens']);
+});
+
+test('Stamp data with stamp_cards off renders nothing and does not error', function () {
+	tt_seed_menu('neon');
+	$GLOBALS['caps']['manage_options'] = true;
+	TT_Store::apply_look('neon');
+	$GLOBALS['options']['ttos_stamp_cards'] = ['a@b.test' => ['count' => 4]];
+	tt_module('stamp_cards', false);
+	foreach (['home', 'menu'] as $view) {
+		$c = tt_classes(TT_Renderer::page($view, ['stamps' => 4]));
+		check(!isset($c['fx-stamps']) && !isset($c['mloy']) && !isset($c['hb__t--club']), "$view shows stamps");
+	}
+	tt_module('stamp_cards', true);
+	$GLOBALS['options']['ttos_feature_settings']['loyalty']['stamp_target'] = '6';
+	$html = TT_Renderer::page('menu', ['stamps' => 4]);
+	eq(substr_count($html, '<i class="on">'), 4, 'four stamps filled');
+	check(preg_match('/class="mloy__dots"[^>]*>(?:<i[^>]*><\/i>){6}<\/div>/', $html) === 1, 'card has the target of 6');
+});
