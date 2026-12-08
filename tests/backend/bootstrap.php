@@ -72,7 +72,7 @@ function add_shortcode(...$args) {}
 function current_user_can($cap) { return $GLOBALS['caps'][$cap] ?? ($GLOBALS['permission']??true); }
 function register_rest_route($ns,$path,$config) { $GLOBALS['routes'][$ns.$path]=$config; }
 function esc_url_raw($s) { return $s; } function esc_html($s) { return htmlspecialchars((string)$s); }
-function apply_filters($name,$value,...$args) { return $value; }
+function apply_filters($name,$value,...$args) { foreach($GLOBALS['filters'][$name]??[] as $cb)$value=$cb($value,...$args); return $value; }
 function get_woocommerce_currency() { return get_option('woocommerce_currency','GBP'); }
 function wc_get_price_decimals() { return 2; }
 function wc_add_number_precision($n,$round=true) { return round((float)$n*100); }
@@ -115,7 +115,7 @@ class FixtureOrder {
 $base=dirname(__DIR__,2).'/takeaway-os/includes/';
 foreach(['platform','feature-registry','settings','site-content','operations','atomic-option','customer-profiles','production','retention','dashboard-rest','admin','oauth-connectors','features','accounting','woocommerce','analytics','onboarding','activator','packages','manager-preview','manager-menu','manager-launch','growth-drafts','drivers','delivery-eta','lock','manager-today','manager-orders','content-drafts'] as $f) if(is_file($base.'class-'.$f.'.php'))require_once $base.'class-'.$f.'.php';
 function invoke_private($class,$name,...$args){$m=new ReflectionMethod($class,$name);return $m->invoke(null,...$args);}
-function reset_fixture(){ $GLOBALS['wc']=null;$GLOBALS['current_user']=null;$GLOBALS['options']=[];$GLOBALS['notices']=[];$GLOBALS['orders']=[];$GLOBALS['queries']=[];$GLOBALS['meta']=[];$GLOBALS['users']=[];$GLOBALS['events']=[];$GLOBALS['mails']=[];$_POST=[];$GLOBALS['permission']=true;$GLOBALS['caps']=[];$GLOBALS['registered_hooks']=[];$GLOBALS['actions']=[];$GLOBALS['products']=[];
+function reset_fixture(){ $GLOBALS['filters']=[];$GLOBALS['wc']=null;$GLOBALS['current_user']=null;$GLOBALS['options']=[];$GLOBALS['notices']=[];$GLOBALS['orders']=[];$GLOBALS['queries']=[];$GLOBALS['meta']=[];$GLOBALS['users']=[];$GLOBALS['events']=[];$GLOBALS['mails']=[];$_POST=[];$GLOBALS['permission']=true;$GLOBALS['caps']=[];$GLOBALS['registered_hooks']=[];$GLOBALS['actions']=[];$GLOBALS['products']=[];
  $GLOBALS['options']['timezone_string']='Europe/London';
  $days=[];foreach(['monday','tuesday','wednesday','thursday','friday','saturday','sunday'] as $d)$days[$d]=['closed'=>'0','open'=>'00:00','close'=>'23:59'];
  $GLOBALS['options']['ttos_site_content']=['opening_times'=>['days'=>$days,'override'=>'normal','temporary_closure'=>'0']];

@@ -8,6 +8,12 @@ defined('ABSPATH') || exit;
  * The live content stays in TTOS_Site_Content. Drafts and history live in their
  * own options, and every value is cleaned by TTOS_Site_Content::sanitize_section,
  * the same rules as the settings screen.
+ *
+ * Other code can add an external section through `ttos_content_external_sections`
+ * (the theme adds `storefront`, the look edits). It brings its own read, write and
+ * sanitise callbacks and shares this draft, publish and history engine, so the
+ * Manager and the storefront editor never disagree. An external section can replace
+ * form sections that its site no longer reads.
  */
 final class TTOS_Content_Drafts {
     public const ROUTE = '/manager/content';
@@ -99,9 +105,43 @@ final class TTOS_Content_Drafts {
         );
     }
 
+    /** @return array<string, array{label:string,read:callable,write:callable,sanitize:callable,editor_url:string,replaces:array}> */
+    public static function external(): array {
+        $out = array();
+        foreach ((array) apply_filters('ttos_content_external_sections', array()) as $key => $def) {
+            if (!is_string($key) || !preg_match('/^[a-z_]+$/', $key) || isset(self::schema()[$key]) || !is_array($def)) continue;
+            if (!is_callable($def['read'] ?? null) || !is_callable($def['write'] ?? null) || !is_callable($def['sanitize'] ?? null)) continue;
+            $out[$key] = array(
+                'label' => (string) ($def['label'] ?? $key),
+                'read' => $def['read'], 'write' => $def['write'], 'sanitize' => $def['sanitize'],
+                'editor_url' => (string) ($def['editor_url'] ?? ''),
+                'replaces' => array_values(array_filter((array) ($def['replaces'] ?? array()), 'is_string')),
+            );
+        }
+        return $out;
+    }
+
+    /** Sections offered on this site: form sections not replaced by an external one, then the external ones. */
+    public static function sections(): array {
+        $external = self::external();
+        $replaced = array();
+        foreach ($external as $def) $replaced = array_merge($replaced, $def['replaces']);
+        $out = array();
+        foreach (self::schema() as $key => $def) {
+            if (!in_array($key, $replaced, true)) $out[$key] = array('label' => $def['label'], 'external' => false);
+        }
+        foreach ($external as $key => $def) $out[$key] = array('label' => $def['label'], 'external' => true);
+        return $out;
+    }
+
+    private static function published(string $section): array {
+        $external = self::external()[$section] ?? null;
+        return $external ? (array) call_user_func($external['read']) : (array) TTOS_Site_Content::get($section);
+    }
+
     public static function routes(): void {
         $permission = array('TTOS_Manager_Preview', 'website_permission');
-        $section = array('type' => 'string', 'enum' => array_keys(self::schema()), 'required' => true);
+        $section = array('type' => 'string', 'pattern' => '^[a-z_]+$', 'required' => true);
         register_rest_route('ttos/v1', self::ROUTE, array(
             array(
                 'methods' => WP_REST_Server::READABLE,
@@ -140,7 +180,7 @@ final class TTOS_Content_Drafts {
     }
 
     private static function revision(string $section): string {
-        return hash('sha256', wp_json_encode(array(TTOS_Site_Content::get($section), self::draft($section)['values'] ?? null)));
+        return hash('sha256', wp_json_encode(array(self::published($section), self::draft($section)['values'] ?? null)));
     }
 
     private static function invalid(string $message, int $status = 400): WP_Error {
@@ -152,8 +192,11 @@ final class TTOS_Content_Drafts {
     }
 
     private static function section_response(string $section) {
-        $schema = self::schema()[$section] ?? null;
-        if (!$schema) return self::invalid(__('Choose a content section.', 'takeaway-os'));
+        $offered = self::sections();
+        if (!isset($offered[$section])) return self::invalid(__('Choose a content section.', 'takeaway-os'));
+        $external = self::external()[$section] ?? null;
+        $schema = $external ? array('label' => $external['label'], 'fields' => array()) : self::schema()[$section];
+        $published = self::published($section);
         $draft = self::draft($section);
         $history = array();
         foreach (self::history()[$section] ?? array() as $entry) {
@@ -165,7 +208,7 @@ final class TTOS_Content_Drafts {
             );
         }
         $images = array();
-        foreach (array($draft['values'] ?? array(), TTOS_Site_Content::get($section)) as $values) {
+        foreach ($external ? array() : array($draft['values'] ?? array(), $published) as $values) {
             array_walk_recursive($values, function ($value, $key) use (&$images) {
                 if (is_string($key) && str_ends_with($key, 'image_id') && (int) $value > 0 && function_exists('wp_get_attachment_image_url')) {
                     $images[(int) $value] = (string) wp_get_attachment_image_url((int) $value, 'medium');
@@ -176,8 +219,10 @@ final class TTOS_Content_Drafts {
             'section' => $section,
             'label' => $schema['label'],
             'fields' => $schema['fields'],
-            'sections' => array_map(fn($s) => $s['label'], self::schema()),
-            'published' => TTOS_Site_Content::get($section),
+            'sections' => array_map(fn($s) => $s['label'], $offered),
+            'external' => (bool) $external,
+            'editor_url' => $external ? $external['editor_url'] : '',
+            'published' => $published,
             'draft' => $draft['values'] ?? null,
             'draft_saved_at' => $draft ? wp_date('j M, H:i', (int) $draft['saved_at']) : '',
             'revision' => self::revision($section),
@@ -189,7 +234,7 @@ final class TTOS_Content_Drafts {
 
     public static function write(WP_REST_Request $request) {
         $section = (string) $request->get_param('section');
-        if (!isset(self::schema()[$section])) return self::invalid(__('Choose a content section.', 'takeaway-os'));
+        if (!isset(self::sections()[$section])) return self::invalid(__('Choose a content section.', 'takeaway-os'));
         if (!TTOS_Lock::acquire('content')) return self::invalid(__('Someone else is saving content. Try again in a moment.', 'takeaway-os'), 423);
         try {
             if (!hash_equals(self::revision($section), (string) $request->get_param('revision'))) {
@@ -207,36 +252,12 @@ final class TTOS_Content_Drafts {
         $drafts = self::drafts();
         switch ($action) {
             case 'save_draft':
+                if (isset(self::external()[$section])) return self::invalid(__('Edit this section on the storefront.', 'takeaway-os'));
                 $values = $request->get_param('values');
                 if (!is_array($values)) return self::invalid(__('Nothing to save.', 'takeaway-os'));
-                $allowed = array_column(self::schema()[$section]['fields'], 'key');
-                $base = self::draft($section)['values'] ?? TTOS_Site_Content::get($section);
-                $merged = array_merge($base, array_intersect_key($values, array_flip($allowed)));
-                $drafts[$section] = array(
-                    'values' => TTOS_Site_Content::sanitize_section($section, $merged),
-                    'saved_at' => time(),
-                    'author' => get_current_user_id(),
-                );
-                update_option(self::DRAFTS, $drafts, false);
-                return true;
+                return self::save_draft_values($section, $values);
             case 'publish':
-                $draft = self::draft($section);
-                if (!$draft) return self::invalid(__('There is no draft to publish.', 'takeaway-os'));
-                $current = TTOS_Site_Content::get($section);
-                $history = self::history();
-                $entries = $history[$section] ?? array();
-                array_unshift($entries, array(
-                    'id' => substr(hash('sha256', wp_json_encode($current) . '|' . microtime(true) . '|' . count($entries)), 0, 32),
-                    'values' => $current,
-                    'published_at' => time(),
-                    'author' => get_current_user_id(),
-                ));
-                $history[$section] = array_slice($entries, 0, self::HISTORY_SIZE);
-                update_option(self::HISTORY, $history, false);
-                TTOS_Site_Content::update_section($section, $draft['values']);
-                unset($drafts[$section]);
-                update_option(self::DRAFTS, $drafts, false);
-                return true;
+                return self::publish($section);
             case 'discard':
                 unset($drafts[$section]);
                 update_option(self::DRAFTS, $drafts, false);
@@ -253,6 +274,64 @@ final class TTOS_Content_Drafts {
                 return self::invalid(__('That version is no longer in the history.', 'takeaway-os'), 404);
         }
         return self::invalid(__('Choose save, publish, discard or restore.', 'takeaway-os'));
+    }
+
+    /** Current draft values of a section, or null when it has no draft. */
+    public static function draft_values(string $section): ?array {
+        return self::draft($section)['values'] ?? null;
+    }
+
+    /**
+     * Save a draft. Form sections merge the given keys over the current draft and are cleaned
+     * by TTOS_Site_Content; external sections replace the whole draft, cleaned by their owner.
+     * Callers check permission and hold the `content` lock.
+     *
+     * @return true|WP_Error
+     */
+    public static function save_draft_values(string $section, array $values) {
+        $external = self::external()[$section] ?? null;
+        if ($external) {
+            $clean = call_user_func($external['sanitize'], $values);
+            if (is_wp_error($clean)) return $clean;
+            if (!is_array($clean)) return self::invalid(__('That content is not valid.', 'takeaway-os'));
+        } elseif (isset(self::sections()[$section])) {
+            $allowed = array_column(self::schema()[$section]['fields'], 'key');
+            $base = self::draft($section)['values'] ?? TTOS_Site_Content::get($section);
+            $clean = TTOS_Site_Content::sanitize_section($section, array_merge($base, array_intersect_key($values, array_flip($allowed))));
+        } else {
+            return self::invalid(__('Choose a content section.', 'takeaway-os'));
+        }
+        $drafts = self::drafts();
+        $drafts[$section] = array('values' => $clean, 'saved_at' => time(), 'author' => get_current_user_id());
+        update_option(self::DRAFTS, $drafts, false);
+        return true;
+    }
+
+    /** Publish a section's draft and keep the version it replaces. Callers check permission and lock. */
+    public static function publish(string $section) {
+        $draft = self::draft($section);
+        if (!$draft || !isset(self::sections()[$section])) return self::invalid(__('There is no draft to publish.', 'takeaway-os'));
+        $current = self::published($section);
+        $history = self::history();
+        $entries = $history[$section] ?? array();
+        array_unshift($entries, array(
+            'id' => substr(hash('sha256', wp_json_encode($current) . '|' . microtime(true) . '|' . count($entries)), 0, 32),
+            'values' => $current,
+            'published_at' => time(),
+            'author' => get_current_user_id(),
+        ));
+        $history[$section] = array_slice($entries, 0, self::HISTORY_SIZE);
+        update_option(self::HISTORY, $history, false);
+        $external = self::external()[$section] ?? null;
+        if ($external) {
+            call_user_func($external['write'], $draft['values']);
+        } else {
+            TTOS_Site_Content::update_section($section, $draft['values']);
+        }
+        $drafts = self::drafts();
+        unset($drafts[$section]);
+        update_option(self::DRAFTS, $drafts, false);
+        return true;
     }
 
     /* ---------- Preview ---------- */
