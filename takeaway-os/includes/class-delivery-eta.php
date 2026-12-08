@@ -22,6 +22,20 @@ final class TTOS_Delivery_ETA {
 
     public static function hooks(): void {
         add_action('woocommerce_checkout_create_order', array(__CLASS__, 'stamp_order'), 30, 1);
+        add_action('woocommerce_thankyou', array(__CLASS__, 'thankyou_line'), 5, 1);
+    }
+
+    /** Order received page: the window saved at checkout, so the customer sees what the desk sees. */
+    public static function thankyou_line($order_id): void {
+        if (!TTOS_Feature_Registry::surface_visible('checkout.eta')) return;
+        $order = function_exists('wc_get_order') ? wc_get_order((int) $order_id) : null;
+        if (!$order || TTOS_WooCommerce::order_fulfilment_method($order) !== 'delivery') return;
+        $saved = $order->get_meta('_ttos_eta_checkout');
+        if (!is_array($saved) || empty($saved['from']) || empty($saved['to'])) return;
+        $label = self::label(array('from' => (int) $saved['from'], 'to' => (int) $saved['to']));
+        echo '<p class="ttos-thankyou-eta"><strong>' . esc_html(sprintf(__('Predicted arrival %s', 'takeaway-os'), $label)) . '</strong>';
+        if (($saved['source'] ?? '') === 'fixed') echo ' ' . esc_html__('(our usual delivery time)', 'takeaway-os');
+        echo '</p>';
     }
 
     public static function settings(): array {

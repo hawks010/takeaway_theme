@@ -124,4 +124,5 @@ add_action('plugins_loaded', function () {
     TTOS_Schema::hooks();
     TTOS_Drivers::hooks();
     TTOS_Delivery_ETA::hooks();
+    TTOS_Content_Drafts::hooks();
 });

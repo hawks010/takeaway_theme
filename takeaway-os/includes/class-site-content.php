@@ -176,6 +176,7 @@ final class TTOS_Site_Content {
                 $section_defaults
             );
         }
+        if (class_exists('TTOS_Content_Drafts')) $content = TTOS_Content_Drafts::overlay($content);
         if ($section === '') return $content;
         if ($key === null) return $content[$section] ?? array();
         return $content[$section][$key] ?? $default;

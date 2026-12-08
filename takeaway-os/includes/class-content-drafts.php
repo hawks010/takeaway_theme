@@ -1,0 +1,297 @@
+<?php
+defined('ABSPATH') || exit;
+
+/**
+ * Website content in the Manager: save a draft, preview it, publish it,
+ * and restore one of the last ten published versions.
+ *
+ * The live content stays in TTOS_Site_Content. Drafts and history live in their
+ * own options, and every value is cleaned by TTOS_Site_Content::sanitize_section,
+ * the same rules as the settings screen.
+ */
+final class TTOS_Content_Drafts {
+    public const ROUTE = '/manager/content';
+    private const DRAFTS = 'ttos_content_drafts';
+    private const HISTORY = 'ttos_content_history';
+    private const HISTORY_SIZE = 10;
+    private static bool $previewing = false;
+
+    public static function hooks(): void {
+        add_action('template_redirect', array(__CLASS__, 'maybe_start_preview'), 0);
+        add_action('wp_footer', array(__CLASS__, 'preview_badge'));
+    }
+
+    public static function schema(): array {
+        $t = fn($key, $label, $type = 'text', $extra = array()) => array('key' => $key, 'label' => $label, 'type' => $type) + $extra;
+        return array(
+            'homepage' => array('label' => __('Homepage', 'takeaway-os'), 'fields' => array(
+                $t('hero_eyebrow', __('Small line above the headline', 'takeaway-os')),
+                $t('hero_title', __('Headline', 'takeaway-os')),
+                $t('hero_subtitle', __('Text under the headline', 'takeaway-os'), 'textarea'),
+                $t('hero_image_id', __('Hero photo', 'takeaway-os'), 'image'),
+                $t('primary_cta_text', __('Main button text', 'takeaway-os')),
+                $t('primary_cta_target', __('Main button link', 'takeaway-os'), 'link'),
+                $t('secondary_cta_text', __('Second button text', 'takeaway-os')),
+                $t('secondary_cta_target', __('Second button link', 'takeaway-os'), 'link'),
+                $t('featured_title', __('Featured dishes heading', 'takeaway-os')),
+                $t('featured_subtitle', __('Featured dishes text', 'takeaway-os')),
+                $t('about_title', __('About heading', 'takeaway-os')),
+                $t('about_text', __('About text', 'takeaway-os'), 'textarea'),
+                $t('about_image_id', __('About photo', 'takeaway-os'), 'image'),
+                $t('bottom_cta_title', __('Closing heading', 'takeaway-os')),
+                $t('bottom_cta_text', __('Closing text', 'takeaway-os'), 'textarea'),
+                $t('bottom_cta_button_text', __('Closing button text', 'takeaway-os')),
+                $t('bottom_cta_url', __('Closing button link', 'takeaway-os'), 'link'),
+                $t('show_open_status', __('Show open or closed status', 'takeaway-os'), 'toggle'),
+                $t('show_postcode_checker', __('Show postcode checker', 'takeaway-os'), 'toggle'),
+                $t('show_trust_strip', __('Show trust strip', 'takeaway-os'), 'toggle'),
+                $t('show_reviews', __('Show reviews', 'takeaway-os'), 'toggle'),
+            )),
+            'banner' => array('label' => __('Announcement banner', 'takeaway-os'), 'fields' => array(
+                $t('enabled', __('Show the banner', 'takeaway-os'), 'toggle'),
+                $t('title', __('Title', 'takeaway-os')),
+                $t('message', __('Message', 'takeaway-os'), 'textarea'),
+                $t('cta_text', __('Button text', 'takeaway-os')),
+                $t('cta_url', __('Button link', 'takeaway-os'), 'link'),
+                $t('style', __('Style', 'takeaway-os'), 'choice', array('options' => array(
+                    'info' => __('Information', 'takeaway-os'), 'offer' => __('Offer', 'takeaway-os'),
+                    'warning' => __('Warning', 'takeaway-os'), 'closed' => __('Closed', 'takeaway-os'),
+                ))),
+                $t('start', __('Starts', 'takeaway-os'), 'datetime'),
+                $t('end', __('Ends', 'takeaway-os'), 'datetime'),
+                $t('dismissible', __('Visitors can close it', 'takeaway-os'), 'toggle'),
+            )),
+            'offers' => array('label' => __('Offers', 'takeaway-os'), 'fields' => array(
+                $t('items', __('Offers', 'takeaway-os'), 'list', array('max' => 12, 'item' => array(
+                    $t('title', __('Title', 'takeaway-os')),
+                    $t('text', __('Details', 'takeaway-os'), 'textarea'),
+                    $t('image_id', __('Photo', 'takeaway-os'), 'image'),
+                    $t('cta_text', __('Button text', 'takeaway-os')),
+                    $t('cta_url', __('Button link', 'takeaway-os'), 'link'),
+                    $t('start', __('Starts', 'takeaway-os'), 'datetime'),
+                    $t('end', __('Ends', 'takeaway-os'), 'datetime'),
+                    $t('enabled', __('Live', 'takeaway-os'), 'toggle'),
+                ))),
+            )),
+            'business_info' => array('label' => __('Business details', 'takeaway-os'), 'fields' => array(
+                $t('business_name', __('Business name', 'takeaway-os')),
+                $t('address_1', __('Address line 1', 'takeaway-os')),
+                $t('address_2', __('Address line 2', 'takeaway-os')),
+                $t('town', __('Town', 'takeaway-os')),
+                $t('postcode', __('Postcode', 'takeaway-os')),
+                $t('phone', __('Phone', 'takeaway-os')),
+                $t('email', __('Email', 'takeaway-os')),
+                $t('whatsapp', __('WhatsApp number', 'takeaway-os')),
+                $t('hygiene_rating', __('Food hygiene rating', 'takeaway-os')),
+            )),
+            'social_links' => array('label' => __('Social links', 'takeaway-os'), 'fields' => array(
+                $t('instagram', 'Instagram', 'url'), $t('facebook', 'Facebook', 'url'), $t('tiktok', 'TikTok', 'url'),
+                $t('youtube', 'YouTube', 'url'), $t('google', __('Google reviews', 'takeaway-os'), 'url'),
+                $t('tripadvisor', 'Tripadvisor', 'url'),
+            )),
+            'footer' => array('label' => __('Footer', 'takeaway-os'), 'fields' => array(
+                $t('text', __('Footer text', 'takeaway-os'), 'textarea'),
+                $t('show_contact', __('Show contact details', 'takeaway-os'), 'toggle'),
+                $t('show_opening_times', __('Show opening times', 'takeaway-os'), 'toggle'),
+                $t('show_social', __('Show social links', 'takeaway-os'), 'toggle'),
+                $t('show_hygiene', __('Show hygiene rating', 'takeaway-os'), 'toggle'),
+            )),
+        );
+    }
+
+    public static function routes(): void {
+        $permission = array('TTOS_Manager_Preview', 'website_permission');
+        $section = array('type' => 'string', 'enum' => array_keys(self::schema()), 'required' => true);
+        register_rest_route('ttos/v1', self::ROUTE, array(
+            array(
+                'methods' => WP_REST_Server::READABLE,
+                'permission_callback' => $permission,
+                'callback' => array(__CLASS__, 'read'),
+                'args' => array('section' => $section),
+            ),
+            array(
+                'methods' => WP_REST_Server::CREATABLE,
+                'permission_callback' => $permission,
+                'callback' => array(__CLASS__, 'write'),
+                'args' => array(
+                    'section' => $section,
+                    'action' => array('type' => 'string', 'enum' => array('save_draft', 'publish', 'discard', 'restore'), 'required' => true),
+                    'revision' => array('type' => 'string', 'pattern' => '^[0-9a-f]{64}$', 'required' => true),
+                    'values' => array('type' => 'object'),
+                    'history_id' => array('type' => 'string', 'maxLength' => 64),
+                ),
+            ),
+        ));
+    }
+
+    private static function drafts(): array {
+        $value = get_option(self::DRAFTS, array());
+        return is_array($value) ? $value : array();
+    }
+
+    private static function history(): array {
+        $value = get_option(self::HISTORY, array());
+        return is_array($value) ? $value : array();
+    }
+
+    private static function draft(string $section): ?array {
+        $draft = self::drafts()[$section] ?? null;
+        return is_array($draft) && is_array($draft['values'] ?? null) ? $draft : null;
+    }
+
+    private static function revision(string $section): string {
+        return hash('sha256', wp_json_encode(array(TTOS_Site_Content::get($section), self::draft($section)['values'] ?? null)));
+    }
+
+    private static function invalid(string $message, int $status = 400): WP_Error {
+        return new WP_Error('ttos_content_invalid', $message, array('status' => $status));
+    }
+
+    public static function read(WP_REST_Request $request) {
+        $section = (string) $request->get_param('section');
+        $schema = self::schema()[$section] ?? null;
+        if (!$schema) return self::invalid(__('Choose a content section.', 'takeaway-os'));
+        $draft = self::draft($section);
+        $history = array();
+        foreach (self::history()[$section] ?? array() as $entry) {
+            $user = get_userdata((int) ($entry['author'] ?? 0));
+            $history[] = array(
+                'id' => (string) $entry['id'],
+                'published_at' => wp_date('j M Y, H:i', (int) $entry['published_at']),
+                'author' => $user ? (string) ($user->display_name ?? '') : '',
+            );
+        }
+        $images = array();
+        foreach (array($draft['values'] ?? array(), TTOS_Site_Content::get($section)) as $values) {
+            array_walk_recursive($values, function ($value, $key) use (&$images) {
+                if (is_string($key) && str_ends_with($key, 'image_id') && (int) $value > 0 && function_exists('wp_get_attachment_image_url')) {
+                    $images[(int) $value] = (string) wp_get_attachment_image_url((int) $value, 'medium');
+                }
+            });
+        }
+        return self::response(array(
+            'section' => $section,
+            'label' => $schema['label'],
+            'fields' => $schema['fields'],
+            'sections' => array_map(fn($s) => $s['label'], self::schema()),
+            'published' => TTOS_Site_Content::get($section),
+            'draft' => $draft['values'] ?? null,
+            'draft_saved_at' => $draft ? wp_date('j M, H:i', (int) $draft['saved_at']) : '',
+            'revision' => self::revision($section),
+            'history' => $history,
+            'images' => (object) $images,
+            'preview_url' => add_query_arg(array('ttos_preview' => wp_create_nonce('ttos_preview')), home_url('/')),
+        ));
+    }
+
+    public static function write(WP_REST_Request $request) {
+        $section = (string) $request->get_param('section');
+        if (!isset(self::schema()[$section])) return self::invalid(__('Choose a content section.', 'takeaway-os'));
+        if (!TTOS_Lock::acquire('content')) return self::invalid(__('Someone else is saving content. Try again in a moment.', 'takeaway-os'), 423);
+        try {
+            if (!hash_equals(self::revision($section), (string) $request->get_param('revision'))) {
+                return self::invalid(__('This content changed on another screen. Reload it before saving.', 'takeaway-os'), 409);
+            }
+            $result = self::apply($section, (string) $request->get_param('action'), $request);
+            if (is_wp_error($result)) return $result;
+        } finally {
+            TTOS_Lock::release('content');
+        }
+        return self::read(new WP_REST_Request(array('section' => $section)));
+    }
+
+    private static function apply(string $section, string $action, WP_REST_Request $request) {
+        $drafts = self::drafts();
+        switch ($action) {
+            case 'save_draft':
+                $values = $request->get_param('values');
+                if (!is_array($values)) return self::invalid(__('Nothing to save.', 'takeaway-os'));
+                $allowed = array_column(self::schema()[$section]['fields'], 'key');
+                $base = self::draft($section)['values'] ?? TTOS_Site_Content::get($section);
+                $merged = array_merge($base, array_intersect_key($values, array_flip($allowed)));
+                $drafts[$section] = array(
+                    'values' => TTOS_Site_Content::sanitize_section($section, $merged),
+                    'saved_at' => time(),
+                    'author' => get_current_user_id(),
+                );
+                update_option(self::DRAFTS, $drafts, false);
+                return true;
+            case 'publish':
+                $draft = self::draft($section);
+                if (!$draft) return self::invalid(__('There is no draft to publish.', 'takeaway-os'));
+                $current = TTOS_Site_Content::get($section);
+                $history = self::history();
+                $entries = $history[$section] ?? array();
+                array_unshift($entries, array(
+                    'id' => substr(hash('sha256', wp_json_encode($current) . '|' . microtime(true) . '|' . count($entries)), 0, 32),
+                    'values' => $current,
+                    'published_at' => time(),
+                    'author' => get_current_user_id(),
+                ));
+                $history[$section] = array_slice($entries, 0, self::HISTORY_SIZE);
+                update_option(self::HISTORY, $history, false);
+                TTOS_Site_Content::update_section($section, $draft['values']);
+                unset($drafts[$section]);
+                update_option(self::DRAFTS, $drafts, false);
+                return true;
+            case 'discard':
+                unset($drafts[$section]);
+                update_option(self::DRAFTS, $drafts, false);
+                return true;
+            case 'restore':
+                $id = (string) $request->get_param('history_id');
+                foreach (self::history()[$section] ?? array() as $entry) {
+                    if (hash_equals((string) $entry['id'], $id)) {
+                        $drafts[$section] = array('values' => $entry['values'], 'saved_at' => time(), 'author' => get_current_user_id());
+                        update_option(self::DRAFTS, $drafts, false);
+                        return true;
+                    }
+                }
+                return self::invalid(__('That version is no longer in the history.', 'takeaway-os'), 404);
+        }
+        return self::invalid(__('Choose save, publish, discard or restore.', 'takeaway-os'));
+    }
+
+    /* ---------- Preview ---------- */
+
+    public static function maybe_start_preview(): void {
+        self::$previewing = false;
+        $token = isset($_GET['ttos_preview']) ? sanitize_text_field(wp_unslash((string) $_GET['ttos_preview'])) : '';
+        if ($token === '' || !is_user_logged_in() || !current_user_can('ttos_manage_settings')) return;
+        if (!wp_verify_nonce($token, 'ttos_preview')) return;
+        self::$previewing = true;
+        nocache_headers();
+        if (!defined('DONOTCACHEPAGE')) define('DONOTCACHEPAGE', true);
+    }
+
+    public static function stop_preview(): void {
+        self::$previewing = false;
+    }
+
+    public static function previewing(): bool {
+        return self::$previewing;
+    }
+
+    /** Called by TTOS_Site_Content::get: swap in drafts while a manager previews. */
+    public static function overlay(array $content): array {
+        if (!self::$previewing) return $content;
+        foreach (self::drafts() as $section => $draft) {
+            if (isset($content[$section]) && is_array($draft['values'] ?? null)) {
+                $content[$section] = array_merge($content[$section], $draft['values']);
+            }
+        }
+        return $content;
+    }
+
+    public static function preview_badge(): void {
+        if (!self::$previewing) return;
+        echo '<div class="ttos-preview-badge" role="status" style="position:fixed;inset:auto 16px 16px auto;z-index:99999;padding:10px 14px;border-radius:8px;background:#111;color:#fff;font:600 14px/1.3 system-ui,sans-serif">'
+            . esc_html__('Draft preview. Visitors still see the published site.', 'takeaway-os') . '</div>';
+    }
+
+    private static function response(array $data): WP_REST_Response {
+        $response = new WP_REST_Response($data);
+        $response->header('Cache-Control', 'private, no-store, max-age=0');
+        return $response;
+    }
+}

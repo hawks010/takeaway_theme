@@ -300,7 +300,7 @@ test('Legacy forced-off flags migrate once without becoming permanent locks',fun
 test('Legacy orders CSV reads beyond order 1000',function(){for($i=1;$i<=1205;$i++)$GLOBALS['orders'][]=new FixtureOrder($i,'export@example.test');$orders=iterator_to_array(invoke_private('TTOS_Features','exportable_orders'));eq(count($orders),1205);eq(end($orders)->get_id(),1205);});
 require __DIR__.'/os-ready-tests.php';
 require __DIR__.'/phase2-tests.php';
-function reset_os_ready(){unset($GLOBALS['get_lock']);$GLOBALS['lock_deletes']=[];$GLOBALS['http_responses']=[];$GLOBALS['http_requests']=[];$GLOBALS['transients']=[];$GLOBALS['user_id']=12;$GLOBALS['logged_in']=false;}
+function reset_os_ready(){$_GET=[];unset($GLOBALS['nocache']);if(class_exists('TTOS_Content_Drafts'))TTOS_Content_Drafts::stop_preview();unset($GLOBALS['get_lock']);$GLOBALS['lock_deletes']=[];$GLOBALS['http_responses']=[];$GLOBALS['http_requests']=[];$GLOBALS['transients']=[];$GLOBALS['user_id']=12;$GLOBALS['logged_in']=false;}
 $passed=0;$failed=0;
 foreach($tests as $name=>$fn){reset_fixture();reset_os_ready();try{$fn();echo "PASS $name\n";$passed++;}catch(Throwable $e){echo "FAIL $name: {$e->getMessage()}\n";$failed++;}}
 echo "RESULT $passed passed, $failed failed, ".count($tests)." tests\n";exit($failed?1:0);

@@ -125,6 +125,7 @@ final class TTOS_Manager_Preview {
             'callback' => array(__CLASS__, 'website'),
         ));
         TTOS_Manager_Orders::routes();
+        TTOS_Content_Drafts::routes();
         // Use a request body so a lookup email is never part of the URL.
         $email = array('type' => 'string', 'format' => 'email', 'maxLength' => 190, 'required' => true);
         register_rest_route('ttos/v1', self::CUSTOMER_ROUTE, array(

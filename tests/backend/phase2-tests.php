@@ -245,3 +245,108 @@ test('Menu categories and ordering', function () {
     eq([$b->data['menu_order'], $a->data['menu_order']], [10, 20]);
     eq(p2_status(TTOS_Manager_Menu::reorder(new WP_REST_Request(['ids' => [12, 404]]))), 400);
 });
+
+/* ---------- Content: draft, preview, publish, history ---------- */
+function content_read($section = 'homepage') { return TTOS_Content_Drafts::read(new WP_REST_Request(['section' => $section]))->data; }
+function content_write(array $body) {
+    $body += ['section' => 'homepage'];
+    $body += ['revision' => content_read($body['section'])['revision']];
+    return TTOS_Content_Drafts::write(new WP_REST_Request($body));
+}
+test('A content draft does not change the live site', function () {
+    $r = content_write(['action' => 'save_draft', 'values' => ['hero_title' => 'Fresh tonight']]);
+    eq(p2_status($r), 200);
+    eq(TTOS_Site_Content::get('homepage', 'hero_title'), '');
+    eq(content_read()['draft']['hero_title'], 'Fresh tonight');
+});
+test('Draft values are cleaned by the same rules as the settings screen', function () {
+    content_write(['action' => 'save_draft', 'values' => ['hero_title' => '<b>Hot</b>', 'show_reviews' => 'yes-please', 'not_a_field' => 'x']]);
+    $d = content_read()['draft'];
+    eq($d['hero_title'], 'Hot');
+    eq($d['show_reviews'], '1');
+    check(!array_key_exists('not_a_field', $d), 'unknown keys are dropped');
+});
+test('Publishing makes the draft live and keeps the old version in history', function () {
+    $GLOBALS['options']['ttos_site_content']['homepage'] = ['hero_title' => 'Old'] + TTOS_Site_Content::defaults()['homepage'];
+    content_write(['action' => 'save_draft', 'values' => ['hero_title' => 'New']]);
+    $r = content_write(['action' => 'publish']);
+    eq(p2_status($r), 200);
+    eq(TTOS_Site_Content::get('homepage', 'hero_title'), 'New');
+    $data = content_read();
+    eq($data['draft'], null);
+    eq(count($data['history']), 1);
+    check(!array_key_exists('values', $data['history'][0]), 'history list stays light');
+});
+test('Restore loads an old version into the draft without publishing it', function () {
+    $GLOBALS['options']['ttos_site_content']['homepage'] = ['hero_title' => 'Old'] + TTOS_Site_Content::defaults()['homepage'];
+    content_write(['action' => 'save_draft', 'values' => ['hero_title' => 'New']]);
+    content_write(['action' => 'publish']);
+    $id = content_read()['history'][0]['id'];
+    eq(p2_status(content_write(['action' => 'restore', 'history_id' => $id])), 200);
+    eq(content_read()['draft']['hero_title'], 'Old');
+    eq(TTOS_Site_Content::get('homepage', 'hero_title'), 'New');
+});
+test('History keeps the ten newest versions', function () {
+    for ($i = 1; $i <= 12; $i++) {
+        content_write(['action' => 'save_draft', 'values' => ['hero_title' => "V$i"]]);
+        content_write(['action' => 'publish']);
+    }
+    eq(count(content_read()['history']), 10);
+});
+test('Content refuses a stale revision, an unknown section and publishing with no draft', function () {
+    eq(p2_status(TTOS_Content_Drafts::write(new WP_REST_Request(['section' => 'homepage', 'action' => 'save_draft', 'values' => ['hero_title' => 'x'], 'revision' => str_repeat('b', 64)]))), 409);
+    eq(p2_status(TTOS_Content_Drafts::read(new WP_REST_Request(['section' => 'policies']))), 400);
+    eq(p2_status(content_write(['action' => 'publish'])), 400);
+});
+test('Discard throws the draft away', function () {
+    content_write(['action' => 'save_draft', 'values' => ['hero_title' => 'Nope']]);
+    content_write(['action' => 'discard']);
+    eq(content_read()['draft'], null);
+});
+test('Every content section declares fields that exist in its defaults', function () {
+    $defaults = TTOS_Site_Content::defaults();
+    foreach (TTOS_Content_Drafts::schema() as $section => $def) {
+        check(isset($defaults[$section]), "$section exists");
+        foreach ($def['fields'] as $field) check(array_key_exists($field['key'], $defaults[$section]), "$section.{$field['key']} exists");
+    }
+});
+test('Preview shows the draft only to a signed-in manager with a valid link', function () {
+    content_write(['action' => 'save_draft', 'values' => ['hero_title' => 'Preview me']]);
+    $_GET = ['ttos_preview' => wp_create_nonce('ttos_preview')];
+    $GLOBALS['logged_in'] = false;
+    TTOS_Content_Drafts::maybe_start_preview();
+    eq(TTOS_Site_Content::get('homepage', 'hero_title'), '', 'logged-out visitors see the live site');
+    $GLOBALS['logged_in'] = true;
+    $_GET = ['ttos_preview' => 'forged'];
+    TTOS_Content_Drafts::maybe_start_preview();
+    eq(TTOS_Site_Content::get('homepage', 'hero_title'), '', 'a forged link shows the live site');
+    $_GET = ['ttos_preview' => wp_create_nonce('ttos_preview')];
+    TTOS_Content_Drafts::maybe_start_preview();
+    eq(TTOS_Site_Content::get('homepage', 'hero_title'), 'Preview me');
+    eq($GLOBALS['nocache'] ?? false, true, 'preview pages are never cached');
+    TTOS_Content_Drafts::stop_preview();
+    $_GET = [];
+});
+test('Content routes need website settings access', function () {
+    TTOS_Manager_Preview::routes();
+    $route = $GLOBALS['routes']['ttos/v1/manager/content'];
+    $GLOBALS['caps'] = ['ttos_manage_settings' => false];
+    eq(call_user_func($route[0]['permission_callback']), false);
+});
+
+/* ---------- Checkout ETA on the order-received page ---------- */
+test('Order received page shows the predicted arrival saved at checkout', function () {
+    $o = desk_order(40, '');
+    $from = strtotime('2026-12-08 18:30:00 UTC'); $o->data['_ttos_eta_checkout'] = ['from' => $from, 'to' => $from + 600, 'source' => 'distance'];
+    ob_start(); TTOS_Delivery_ETA::thankyou_line(40); $html = ob_get_clean();
+    check(str_contains($html, 'Predicted arrival 18:30–18:40'), $html);
+});
+test('Order received page shows nothing for collection or when the estimate is switched off', function () {
+    $o = desk_order(41, '', 'collection');
+    $o->data['_ttos_eta_checkout'] = ['from' => time(), 'to' => time() + 600, 'source' => 'fixed'];
+    ob_start(); TTOS_Delivery_ETA::thankyou_line(41); eq(ob_get_clean(), '');
+    $d = desk_order(42, '');
+    $d->data['_ttos_eta_checkout'] = ['from' => time(), 'to' => time() + 600, 'source' => 'fixed'];
+    $GLOBALS['options']['ttos_settings'] = ['modules' => ['delivery_eta' => false]];
+    ob_start(); TTOS_Delivery_ETA::thankyou_line(42); eq(ob_get_clean(), '');
+});
