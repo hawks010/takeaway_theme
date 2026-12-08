@@ -98,7 +98,6 @@ final class TTOS_Settings {
                 'kds_pro'           => false,
                 'epos_connector'   => false,
                 'multi_location'   => false,
-                'qr_ordering'      => false,
             ),
             'data_retention' => array(
                 'erase_on_uninstall'       => '0',

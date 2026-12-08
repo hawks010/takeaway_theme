@@ -52,7 +52,6 @@ final class TTOS_Feature_Registry {
             'epos_connector' => $f('EPOS connector', 'integration', 'addon', 'ready', array('admin.epos')),
             // Roadmap: never on in this release.
             'multi_location' => $f('Multi-location', 'operations', 'addon', 'roadmap', array('admin.locations')),
-            'qr_ordering' => $f('QR table ordering', 'ordering', 'addon', 'roadmap', array('menu.table_ordering')),
         );
         return self::$definitions;
     }

@@ -39,8 +39,14 @@ test('Every feature declares a status, tier and at least one surface', function 
     }
 });
 test('Roadmap features stay off even when their switch is on', function () {
-    $GLOBALS['options']['ttos_settings'] = ['modules' => ['multi_location' => true, 'qr_ordering' => true]];
+    $GLOBALS['options']['ttos_settings'] = ['modules' => ['multi_location' => true]];
     eq(TTOS_Feature_Registry::enabled('multi_location'), false);
+});
+test('QR table ordering is not offered anywhere (dine-in is out of scope)', function () {
+    check(!array_key_exists('qr_ordering', TTOS_Feature_Registry::definitions()), 'qr_ordering still in the registry');
+    check(!array_key_exists('qr_ordering', TTOS_Admin::module_catalog()), 'qr_ordering still in the add-on catalogue');
+    check(!array_key_exists('qr_ordering', TTOS_Settings::defaults()['modules']), 'qr_ordering still in the default settings');
+    $GLOBALS['options']['ttos_settings'] = ['modules' => ['qr_ordering' => true]];
     eq(TTOS_Feature_Registry::enabled('qr_ordering'), false);
 });
 test('Unknown features are off', function () {

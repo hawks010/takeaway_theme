@@ -14,7 +14,7 @@
   - `ttos_early_access_released` is no longer read;
   - a pilot shop that had them switched on keeps them.
   - The spec and the phase 1 handoff have been updated to match.
-- **Roadmap features with no code:** `multi_location` and `qr_ordering`. They are still in the catalogue and can never be switched on. Sonny will decide whether to remove them or build them.
+- **QR table ordering removed** (Sonny, 8 December). It is gone from the feature registry, the add-on catalogue and the default settings, so the registry now has 20 features. The old upgrade step in `class-activator.php` still names it, but only to force an old saved switch to off. **Multi-location stays** as a roadmap feature with no code: it is listed but can never be switched on.
 
 ## 1. What changed
 
@@ -28,7 +28,7 @@
 | Content CMS | `includes/class-content-drafts.php`, `class-site-content.php` | Options `ttos_content_drafts` and `ttos_content_history` (the last 10 per section). Sections: homepage, banner, offers, business info, social links, footer.<ul><li>`GET`/`POST /manager/content` with save_draft / publish / discard / restore, a revision check and the `content` lock.</li><li>`TTOS_Site_Content::get()` passes through `TTOS_Content_Drafts::overlay()`.</li><li>The draft only shows when the request has `?ttos_preview=<nonce>` **and** a signed-in user with `ttos_manage_settings`. Preview pages send no-cache headers and `DONOTCACHEPAGE` and show a "Draft preview" badge.</li></ul> |
 | Checkout ETA | `class-delivery-eta.php` | On `woocommerce_thankyou` (priority 5), delivery orders show "Predicted arrival HH:MM–HH:MM" from `_ttos_eta_checkout`, with "(our usual delivery time)" when the source is the fixed fallback. Hidden when the `checkout.eta` surface is off. |
 | Manager UI | `crm-workspace/src/wp-desk.jsx`, `wp-today.jsx`, `wp-menu.jsx`, `wp-content.jsx`, `desk.js`, `wordpress.jsx`, `wordpress.css` | The old read-only Orders tab is now the **Order Desk**:<ul><li>filter chips with counts, a service filter, refresh every 20 s and on focus/online;</li><li>an offline banner, action buttons, minutes to cook, and a driver select.</li></ul>**Today** gains Pause/Resume and an opening override. **Menu** edits every field, with a photo picker (`wp.media`) and move up/down. A new **Content** tab has draft, preview, publish, discard and history with "Restore as draft". |
-| Tests | `tests/backend/phase2-tests.php`, `bootstrap.php`, `run.php`, `os-ready-tests.php`, `crm-workspace/src/desk.test.js` | 44 new backend tests, giving **171 passed, 0 failed**. The Manager tests pass 20 of 20. |
+| Tests | `tests/backend/phase2-tests.php`, `bootstrap.php`, `run.php`, `os-ready-tests.php`, `crm-workspace/src/desk.test.js` | 45 new backend tests (including "QR table ordering is not offered anywhere"), giving **172 passed, 0 failed**. The Manager tests pass 20 of 20. |
 
 ## 2. Rulings I made (please challenge any of these)
 
@@ -43,7 +43,7 @@
 
 ## 3. What I verified, and how
 
-- **Suites:** `php tests/backend/run.php` → `RESULT 171 passed, 0 failed`. `cd crm-workspace && npm test` → 20 of 20. `npm run build:wordpress` succeeds.
+- **Suites:** `php tests/backend/run.php` → `RESULT 172 passed, 0 failed`. `cd crm-workspace && npm test` → 20 of 20. `npm run build:wordpress` succeeds.
 - **Real WordPress:** WP Playground with **PHP 8.2, WordPress 7.2, WooCommerce 11.3** and the branch's theme and plugin. It ran on SQLite, locally, with seeded orders and dishes.
   - **Order Desk:** Accept, Start cooking (with minutes) and assign driver all worked after the lock fix. Counts and filters update.
   - **Today:** Pause, resume and override saved, and the trading status followed.

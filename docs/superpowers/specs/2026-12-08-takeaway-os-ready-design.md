@@ -18,7 +18,7 @@ It must do this on PHP 8.2+ and the current WordPress and WooCommerce. Each area
 
 ### Out of scope (decided)
 
-- **Dine-in.** No table booking, QR table ordering, eat-in tickets or table management. Remove `qr_ordering` from anything customer- or sales-facing.
+- **Dine-in.** No table booking, QR table ordering, eat-in tickets or table management. `qr_ordering` has been removed from the registry, the add-on catalogue and the default settings (Sonny, 8 December 2026). Multi-location stays as a roadmap item.
 - **A native mobile app** for customers or drivers.
 - **Paid third-party APIs** for core features: Google Places, Google Distance Matrix, Meta Graph and paid SMS by default. Every core feature must run at zero ongoing cost.
 - **Multi-location.** It stays a roadmap item, not ready.

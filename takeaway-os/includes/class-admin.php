@@ -2510,7 +2510,6 @@ final class TTOS_Admin {
             'kds_pro' => array('name' => 'Kitchen Display Pro', 'description' => 'Large-screen kitchen board, filters and prep timers.', 'price' => '£350', 'status' => 'PRO PARTIAL', 'note' => 'Core tickets are live; enhanced KDS packaging should stay disabled until separated cleanly.', 'toggleable' => true),
             'epos_connector' => array('name' => 'EPOS connector', 'description' => 'Square/ICRTouch/webhook mapping.', 'price' => '£500+', 'status' => 'ADAPTER SETUP REQUIRED', 'note' => 'Integration settings exist for future use. Not active until configured and verified.', 'toggleable' => true),
             'multi_location' => array('name' => 'Multi-location', 'description' => 'Separate stores, hours, zones and menus.', 'price' => '£750+', 'status' => 'FUTURE ROADMAP', 'note' => 'Not a live production feature in v1.3.x.', 'toggleable' => false),
-            'qr_ordering' => array('name' => 'QR table ordering', 'description' => 'Eat-in table flow.', 'price' => '£500', 'status' => 'FUTURE ROADMAP', 'note' => 'Not a live production feature in v1.3.x.', 'toggleable' => false),
         );
     }
 
