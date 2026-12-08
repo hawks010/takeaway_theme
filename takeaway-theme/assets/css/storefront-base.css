@@ -80,7 +80,7 @@ body[data-preset="curry"] .brand__mark::after { border-radius: 50% 0; border-rig
 .time-chip .i { width: 18px; height: 18px; color: var(--ink-2); }
 
 /* ---------- Buttons ---------- */
-.btn { appearance: none; border: 0; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; padding: 0 24px; border-radius: 999px; font-size: 17px; font-weight: 600; text-decoration: none; transition: background-color 0.2s, transform 0.2s var(--ease), opacity 0.2s; }
+.btn { appearance: none; border: 0; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; padding: 0 24px; border-radius: var(--btn-radius, 999px); font-size: 17px; font-weight: 600; text-decoration: none; transition: background-color 0.2s, transform 0.2s var(--ease), opacity 0.2s; }
 .btn:active { transform: scale(0.98); }
 .btn--primary { background: var(--accent); color: var(--accent-ink); }
 .btn--primary:hover { background: color-mix(in srgb, var(--accent) 88%, black); }

@@ -23,23 +23,28 @@ $marquee = $h->section('show.home.marquee', static function () use ($h) {
 	return '<div class="marquee" aria-hidden="true"><div class="marquee__track"><span' . $h->de('home.marquee') . '>' . $m . '</span><span>' . $m . '</span><span>' . $m . '</span></div></div>';
 });
 
-return $h->wrap(
-	$hero
-	. $marquee
-	. $h->section('show.home.van', static function () use ($h) { return $h->part('van'); })
-	. $h->section('show.home.taster', static function () use ($h) { return $h->part('taster'); })
-	. $h->feature('promo_engine', 'offers')
-	. $h->part('reels')
-	. $h->legacy_home_section('booking')
-	. $h->section('show.home.story', static function () use ($h) { return $h->part('story'); })
-	. $h->feature('stamp_cards', 'stamps')
-	. $h->section('show.home.history', static function () use ($h) { return $h->part('history'); })
-	. $h->section('show.home.location', static function () use ($h) { return $h->part('location'); })
-	. $h->feature('advanced_zones', 'zones')
-	. $h->section('show.home.faq', static function () use ($h) { return $h->part('faq'); })
-	. $h->section('show.home.blog', static function () use ($h) { return $h->part('blog'); })
-	. $h->legacy_home_section('newsletter')
-	. $h->section('show.home.cta', static function () use ($h) {
+// Movable sections, keyed as TT_Schema::HOME_SECTIONS. The owner's saved order decides the sequence; the hero stays first.
+$sections = array(
+	'van'        => $h->section('show.home.van', static function () use ($h) { return $h->part('van'); }),
+	'taster'     => $h->section('show.home.taster', static function () use ($h) { return $h->part('taster'); }),
+	'offers'     => $h->feature('promo_engine', 'offers'),
+	'reels'      => $h->part('reels'),
+	'booking'    => $h->legacy_home_section('booking'),
+	'story'      => $h->section('show.home.story', static function () use ($h) { return $h->part('story'); }),
+	'stamps'     => $h->feature('stamp_cards', 'stamps'),
+	'history'    => $h->section('show.home.history', static function () use ($h) { return $h->part('history'); }),
+	'location'   => $h->section('show.home.location', static function () use ($h) { return $h->part('location'); }),
+	'zones'      => $h->feature('advanced_zones', 'zones'),
+	'faq'        => $h->section('show.home.faq', static function () use ($h) { return $h->part('faq'); }),
+	'blog'       => $h->section('show.home.blog', static function () use ($h) { return $h->part('blog'); }),
+	'newsletter' => $h->legacy_home_section('newsletter'),
+	'cta'        => $h->section('show.home.cta', static function () use ($h) {
 		return '<section class="cta"><div class="wrap cta__in"><h2>' . $h->U('ctaTitle') . '</h2><p>' . $h->U('ctaText') . '</p><a class="sbtn sbtn--dark" href="' . esc_url($h->url('menu')) . '">' . $h->U($h->cta_key()) . ' ' . $h->arrow() . '</a></div></section>';
-	})
+	}),
 );
+$body = '';
+foreach (TT_Store::order('home', array_keys($sections)) as $key) {
+	$body .= $h->mark($key, $sections[$key]);
+}
+
+return $h->wrap($hero . $marquee . $body);

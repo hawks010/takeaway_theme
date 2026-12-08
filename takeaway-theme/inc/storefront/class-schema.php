@@ -100,6 +100,7 @@ final class TT_Schema {
 		$out['brand.pop'] = self::field('colour', 'Second colour', 'brand', (string) ($b['pop'] ?? ''));
 		$out['brand.mood'] = self::field('choice', 'Background mood', 'brand', (string) ($b['mood'] ?? 'light'), array_keys(TT_Brand_Roles::MOODS));
 		$out['brand.font'] = self::field('choice', 'Headline font', 'brand', (string) ($b['font'] ?? 'bricolage'), array_keys(TT_Brand_Roles::FONTS));
+		$out['brand.button'] = self::field('choice', 'Button shape', 'brand', (string) ($b['button'] ?? 'pill'), array_keys(TT_Brand_Roles::BUTTON_RADIUS));
 		foreach (TT_Brand_Roles::OVERRIDABLE as $role) {
 			$out['brand.overrides.' . $role] = self::field('colour', 'Colour for ' . trim(str_replace('-', ' ', $role)), 'brand', '');
 		}

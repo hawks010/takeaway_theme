@@ -168,6 +168,14 @@ final class TT_Renderer {
 		return $this->on($show_key) ? (string) $render() : '';
 	}
 
+	/** Editors only: tag a movable section's first element so the editor can hide or move it. */
+	public function mark(string $key, string $html): string {
+		if (!$this->edit || trim($html) === '') {
+			return $html;
+		}
+		return (string) preg_replace('/^(\s*<[a-zA-Z][a-zA-Z0-9-]*)/', '$1 data-tt-section="' . $this->a($key) . '"', $html, 1);
+	}
+
 	public function get(string $path) {
 		return TT_Schema::dig($this->site, $path);
 	}

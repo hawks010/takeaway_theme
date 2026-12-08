@@ -201,3 +201,40 @@ test('Editor routes are registered with the editor permission', function () {
 		foreach ($defs as $d) eq($d['permission_callback'], ['TT_Editor_API', 'permission']);
 	}
 });
+
+/* ---------- Section order, button style, editor markers ---------- */
+
+test('Home renders sections in the saved order', function () {
+	tt_seed_menu('burger');
+	$html = tt_home('burger');
+	check(strpos($html, 'data-tt-section="story"') < strpos($html, 'data-tt-section="location"'), 'default: story before location');
+	eq(TT_Store::set('order.home', ['location', 'story']), true);
+	$html = TT_Renderer::page('home');
+	check(strpos($html, 'data-tt-section="location"') !== false, 'location marked');
+	check(strpos($html, 'data-tt-section="location"') < strpos($html, 'data-tt-section="story"'), 'saved order wins');
+	check(strpos($html, 'class="hh') < strpos($html, 'data-tt-section="location"'), 'hero stays first');
+});
+
+test('Button style sets the radius variable', function () {
+	eq(TT_Brand_Roles::vars(['brand' => '#d62300', 'pop' => '#ffc72c'], 'bricolage')['--btn-radius'], '999px', 'pill by default');
+	eq(TT_Brand_Roles::vars(['brand' => '#d62300', 'button' => 'rounded'], 'bricolage')['--btn-radius'], '14px');
+	eq(TT_Brand_Roles::vars(['brand' => '#d62300', 'button' => 'square'], 'bricolage')['--btn-radius'], '4px');
+	eq(TT_Brand_Roles::vars(['brand' => '#d62300', 'button' => 'blob'], 'bricolage')['--btn-radius'], '999px', 'unknown falls back');
+	tt_editor_site();
+	eq(TT_Store::set('brand.button', 'rounded', true), true);
+	check(is_wp_error(TT_Store::set('brand.button', 'blob', true)), 'unknown style refused');
+	check(strpos(file_get_contents(TT_STOREFRONT_DIR . '../../assets/css/storefront.css'), 'border-radius: var(--btn-radius, 999px)') !== false, 'buttons read the variable');
+});
+
+test('Section markers and edit hooks are only for editors', function () {
+	tt_seed_menu('burger');
+	$html = tt_home('burger');
+	check(strpos($html, 'data-tt-section=') !== false && strpos($html, 'data-edit=') !== false, 'editors get markers');
+	$GLOBALS['caps'] = ['manage_options' => false, 'ttos_manage_settings' => false, 'edit_theme_options' => false];
+	$GLOBALS['permission'] = false;
+	TT_Store::flush();
+	$html = TT_Renderer::page('home');
+	check(strpos($html, 'data-tt-section=') === false, 'no section markers for customers');
+	check(strpos($html, 'data-edit') === false, 'no edit hooks for customers');
+	check(strpos($html, 'ph__swap') === false, 'no Replace photo links for customers');
+});

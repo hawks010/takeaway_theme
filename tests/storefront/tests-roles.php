@@ -6,6 +6,7 @@ test('PHP roles match the prototype for every fixture', function () {
 			check(array_key_exists($k, $got), "$case missing $k");
 			eq(strtolower((string) $got[$k]), strtolower((string) $v), "$case $k: expected $v, got " . ($got[$k] ?? 'null'));
 		}
+		unset($got['--btn-radius']); // Phase 3 button shape: not a prototype colour role.
 		eq(count($got), count($f['vars']), "$case variable count");
 	}
 });

@@ -150,7 +150,7 @@ final class TT_Store {
 		if (!$look) {
 			return array();
 		}
-		$b = array_merge(array('name' => '', 'logo' => null, 'brand' => '', 'pop' => '', 'mood' => 'light', 'font' => 'bricolage'), $look['brand']);
+		$b = array_merge(array('name' => '', 'logo' => null, 'brand' => '', 'pop' => '', 'mood' => 'light', 'font' => 'bricolage', 'button' => 'pill'), $look['brand']);
 		$b['overrides'] = array();
 		foreach ($edits as $k => $v) {
 			if (strpos((string) $k, 'overrides.') === 0) {

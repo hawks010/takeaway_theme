@@ -65,6 +65,9 @@ final class TT_Brand_Roles {
 		array('--hero-pop-text', '--hero-bg', 4.5),
 	);
 
+	/** Button shapes an owner can pick. */
+	const BUTTON_RADIUS = array('pill' => '999px', 'rounded' => '14px', 'square' => '4px');
+
 	public static function vars(array $brand, string $font_key, array $overrides = array()): array {
 		$m = self::MOODS[$brand['mood'] ?? ''] ?? self::MOODS['light'];
 		$f = self::FONTS[$font_key] ?? self::FONTS['bricolage'];
@@ -77,6 +80,7 @@ final class TT_Brand_Roles {
 			'--pop' => $p, '--on-pop' => self::on_color($p), '--pop-ink' => self::readable($p, $m['surface'], 3),
 			'--surface' => $m['surface'], '--surface-2' => $m['surface2'], '--text' => $m['text'], '--text-2' => $m['text2'], '--s-line' => $m['line'],
 			'--hero-bg' => $b, '--on-hero' => $on_b, '--hero-pop' => self::readable($p, $b, 3), '--hero-pop-text' => self::readable($p, $b, 4.6),
+			'--btn-radius' => self::BUTTON_RADIUS[$brand['button'] ?? 'pill'] ?? '999px',
 			'--display' => $f['css'], '--display-case' => $f['upper'] ? 'uppercase' : 'none',
 			'--display-track' => $f['track'], '--display-weight' => (string) $f['weight'], '--cw' => (string) $f['cw'], '--display-lh' => (string) $f['lh'],
 		);
