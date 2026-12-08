@@ -103,21 +103,28 @@ final class TTOS_Manager_Preview {
         TTOS_Manager_Menu::routes();
         TTOS_Manager_Launch::routes();
         register_rest_route('ttos/v1', self::TODAY_ROUTE, array(
-            'methods' => WP_REST_Server::READABLE,
-            'permission_callback' => array(__CLASS__, 'permission'),
-            'callback' => array(__CLASS__, 'today'),
+            array(
+                'methods' => WP_REST_Server::READABLE,
+                'permission_callback' => array(__CLASS__, 'permission'),
+                'callback' => array(__CLASS__, 'today'),
+            ),
+            array(
+                'methods' => WP_REST_Server::CREATABLE,
+                'permission_callback' => array('TTOS_Manager_Today', 'write_permission'),
+                'callback' => array('TTOS_Manager_Today', 'update'),
+                'args' => array(
+                    'revision' => array('type' => 'string', 'pattern' => '^[0-9a-f]{64}$', 'required' => true),
+                    'paused' => array('type' => 'boolean'),
+                    'override' => array('type' => 'string', 'maxLength' => 20),
+                ),
+            ),
         ));
         register_rest_route('ttos/v1', self::WEBSITE_ROUTE, array(
             'methods' => WP_REST_Server::READABLE,
             'permission_callback' => array(__CLASS__, 'website_permission'),
             'callback' => array(__CLASS__, 'website'),
         ));
-        register_rest_route('ttos/v1', self::ROUTE, array(
-            'methods' => 'GET',
-            'permission_callback' => array(__CLASS__, 'permission'),
-            'callback' => array(__CLASS__, 'orders'),
-            'args' => array('page' => array('type' => 'integer', 'default' => 1, 'minimum' => 1, 'maximum' => 400)),
-        ));
+        TTOS_Manager_Orders::routes();
         // Use a request body so a lookup email is never part of the URL.
         $email = array('type' => 'string', 'format' => 'email', 'maxLength' => 190, 'required' => true);
         register_rest_route('ttos/v1', self::CUSTOMER_ROUTE, array(
@@ -189,7 +196,7 @@ final class TTOS_Manager_Preview {
             'checked_at' => wp_date('H:i:s T', $now),
             'paused' => $paused,
             'services' => $services,
-        );
+        ) + TTOS_Manager_Today::controls();
         if (current_user_can('ttos_view_reports')) {
             $data['paid_web_orders'] = null;
             if ($has_woo && function_exists('wc_get_orders')) {
@@ -308,42 +315,6 @@ final class TTOS_Manager_Preview {
     }
 
     public static function orders(WP_REST_Request $request) {
-        if (!TTOS_WooCommerce::active()) {
-            return new WP_Error('ttos_orders_unavailable', __('Order data is unavailable.', 'takeaway-os'), array('status' => 503));
-        }
-        $page = (int) $request->get_param('page');
-        $limit = 25;
-        try {
-            // Read the same active-order statuses as the native desk; never write or dispatch here.
-            $result = wc_get_orders(array(
-                'type' => 'shop_order', 'status' => TTOS_WooCommerce::ACTIVE_ORDER_STATUSES,
-                'limit' => $limit, 'page' => $page, 'paginate' => true,
-                'orderby' => 'ID', 'order' => 'DESC', 'return' => 'objects',
-            ));
-            if (!isset($result->orders, $result->max_num_pages) || !is_array($result->orders)) {
-                throw new RuntimeException('WooCommerce order query did not return a page.');
-            }
-            $orders = array();
-            foreach ($result->orders as $order) {
-                $date = $order->get_date_created();
-                $status = $order->get_status();
-                $stage = TTOS_WooCommerce::kitchen_status($order);
-                $preference = $order->get_meta('_ttos_fulfilment_method');
-                $orders[] = array(
-                    'id' => $order->get_id(),
-                    'received' => $date ? wp_date('j M, H:i', $date->getTimestamp()) : '',
-                    'woo_status' => wc_get_order_status_name($status),
-                    'kitchen_stage' => in_array($stage, array('ttos-accepted', 'ttos-prepping', 'ttos-ready', 'ttos-out'), true) ? $stage : '',
-                    'service_preference' => in_array($preference, array('delivery', 'collection'), true) ? $preference : '',
-                    'total' => $order->get_total(),
-                    'currency' => $order->get_currency(),
-                );
-            }
-        } catch (Throwable $error) {
-            return new WP_Error('ttos_orders_unavailable', __('Order data is unavailable.', 'takeaway-os'), array('status' => 503));
-        }
-        $response = new WP_REST_Response(array('orders' => $orders, 'page' => $page, 'has_more' => $page < min(400, (int) $result->max_num_pages)));
-        $response->header('Cache-Control', 'private, no-store, max-age=0');
-        return $response;
+        return TTOS_Manager_Orders::listing($request);
     }
 }

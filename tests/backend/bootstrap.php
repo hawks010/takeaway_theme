@@ -13,7 +13,7 @@ function get_current_user_id() { return $GLOBALS['user_id'] ?? 12; }
 class FixtureOptionTable {
  public $options = 'wp_options';
  public $posts = 'wp_posts';
- public function get_var($query) { return '1'; }
+ public function get_var($query) { $sql=is_array($query)?$query[0]:(string)$query; if(strpos($sql,'GET_LOCK')!==false&&strpos($sql,'RELEASE')===false)return array_key_exists('get_lock',$GLOBALS)?$GLOBALS['get_lock']:'1'; return '1'; }
  public $last_error = '';
  public function prepare($sql, ...$args) { return [$sql, $args]; }
  public function get_row($query) {
@@ -27,6 +27,7 @@ class FixtureOptionTable {
    unset($GLOBALS['option_interleave']);
    $change();
   }
+  if (strpos($sql, 'DELETE') === 0) { $GLOBALS['lock_deletes'][]=$args; if(count($args)>1 && isset($GLOBALS['options'][$args[0]]) && serialize($GLOBALS['options'][$args[0]])!==$args[1]) return 0; unset($GLOBALS['options'][$args[0]]); return 1; }
   if (strpos($sql, 'INSERT IGNORE') === 0) {
    [$key,$value] = $args;
    if (isset($GLOBALS['options'][$key])) return 0;
@@ -92,19 +93,19 @@ function wc_get_orders($args=[]) {
 class WP_REST_Server { const READABLE = 'GET'; const CREATABLE = 'POST'; }
 class WP_REST_Request { private $data; function __construct($data=[]) {$this->data=$data;} function get_param($k){return $this->data[$k]??null;} function get_json_params(){return $this->data;} }
 class WP_REST_Response { public $data; public $status; public $headers=[]; function __construct($data,$status=200){$this->data=$data;$this->status=$status;} function header($key,$value){$this->headers[$key]=$value;} function get_data(){return $this->data;} function get_status(){return $this->status;} }
-class WP_Error { public $code; public $message; function __construct($code,$message,$data=null){$this->code=$code;$this->message=$message;} function get_error_code(){return $this->code;} function get_error_message(){return $this->message;} }
+class WP_Error { public $code; public $message; public $data; function __construct($code,$message,$data=null){$this->code=$code;$this->message=$message;$this->data=$data;} function get_error_data(){return $this->data;} function get_error_code(){return $this->code;} function get_error_message(){return $this->message;} }
 function is_wp_error($v){return $v instanceof WP_Error;}
 class FixtureDate extends DateTimeImmutable { function date_i18n($fmt){return $this->format($fmt);} function date($fmt){return $this->format($fmt);} }
 class FixtureOrder {
  public $data=[]; public $updates=[]; public $saved=0; public $id; public $email; public $total; public $status; public $refund; public $currency; public $paid; public $created_via='checkout';
  function __construct($id,$email,$total='10.00',$status='completed',$refund='0.00',$currency='GBP',$paid=true){foreach(compact('id','email','total','status','refund','currency','paid') as $k=>$v)$this->$k=$v;}
- function get_shipping_method(){return 'Delivery';} function get_meta($key){return $this->data[$key]??'';} function update_meta_data($key,$value){$this->data[$key]=$value;} function save(){$this->saved++;return $this->id;} function update_status($value,$note=''){$this->status=$value;$this->updates[]=$value;return $this->save();} function get_id(){return $this->id;} function get_status(){return $this->status;} function get_billing_email(){return $this->email;} function get_formatted_billing_full_name(){return 'Fixture Customer';} function get_billing_phone(){return '';} function get_shipping_postcode(){return '';} function get_billing_postcode(){return '';}
+ function get_shipping_method(){return 'Delivery';} function get_meta($key){return $this->data[$key]??'';} function update_meta_data($key,$value){$this->data[$key]=$value;} function save(){$this->saved++;return $this->id;} function update_status($value,$note=''){$this->status=$value;$this->updates[]=$value;return $this->save();} function get_id(){return $this->id;} function get_status(){return $this->status;} function get_billing_email(){return $this->email;} function get_formatted_billing_full_name(){return 'Fixture Customer';} function get_billing_phone(){return '';} function get_billing_first_name(){return $this->data['_first']??'Sam';} function get_shipping_first_name(){return '';} function get_customer_id(){return 0;} function get_shipping_postcode(){return '';} function get_billing_postcode(){return '';}
  function get_total_tax(){return 1.25;} function get_total_tax_refunded(){return 0.25;} function get_item_count(){return 0;} function get_discount_total(){return 0;} function get_shipping_total(){return 0;} function get_payment_method_title(){return 'Fixture gateway';} function get_payment_method(){return 'fixture';} function get_date_created(){return new FixtureDate('2026-01-01 12:00:00');} function get_total(){return $this->total;} function get_total_refunded(){return $this->refund;} function get_currency(){return $this->currency;} function get_items(){return [];} function get_created_via(){return $this->created_via;}
  function is_paid(){return in_array($this->status,['processing','completed'],true)&&$this->paid;} function get_date_paid(){return $this->paid?new FixtureDate('2026-01-01'):null;}
 }
 $base=dirname(__DIR__,2).'/takeaway-os/includes/';
-foreach(['platform','feature-registry','settings','site-content','operations','atomic-option','customer-profiles','production','retention','dashboard-rest','admin','oauth-connectors','features','accounting','woocommerce','analytics','onboarding','activator','packages','manager-preview','manager-menu','manager-launch','growth-drafts','drivers','delivery-eta'] as $f) if(is_file($base.'class-'.$f.'.php'))require_once $base.'class-'.$f.'.php';
-function invoke_private($class,$name,...$args){$m=new ReflectionMethod($class,$name);$m->setAccessible(true);return $m->invoke(null,...$args);}
+foreach(['platform','feature-registry','settings','site-content','operations','atomic-option','customer-profiles','production','retention','dashboard-rest','admin','oauth-connectors','features','accounting','woocommerce','analytics','onboarding','activator','packages','manager-preview','manager-menu','manager-launch','growth-drafts','drivers','delivery-eta','lock','manager-today','manager-orders','content-drafts'] as $f) if(is_file($base.'class-'.$f.'.php'))require_once $base.'class-'.$f.'.php';
+function invoke_private($class,$name,...$args){$m=new ReflectionMethod($class,$name);return $m->invoke(null,...$args);}
 function reset_fixture(){ $GLOBALS['options']=[];$GLOBALS['notices']=[];$GLOBALS['orders']=[];$GLOBALS['queries']=[];$GLOBALS['meta']=[];$GLOBALS['users']=[];$GLOBALS['events']=[];$GLOBALS['mails']=[];$_POST=[];$GLOBALS['permission']=true;$GLOBALS['caps']=[];$GLOBALS['registered_hooks']=[];$GLOBALS['actions']=[];$GLOBALS['products']=[];
  $GLOBALS['options']['timezone_string']='Europe/London';
  $days=[];foreach(['monday','tuesday','wednesday','thursday','friday','saturday','sunday'] as $d)$days[$d]=['closed'=>'0','open'=>'00:00','close'=>'23:59'];
@@ -157,3 +158,4 @@ function wp_remote_retrieve_body($r){return is_array($r)?$r['body']:'';}
 function is_user_logged_in(){return !empty($GLOBALS['logged_in']);}
 function rawurlencode_deep($v){return rawurlencode($v);}
 require_once dirname(__DIR__,2).'/takeaway-theme/inc/feature-surfaces.php';
+function wp_json_encode($v,$f=0){return json_encode($v,$f);}

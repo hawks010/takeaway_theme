@@ -199,10 +199,12 @@ test('Manager pages only active orders and never expose contact data or change o
     eq(count($result->data['orders']), 25);
     eq($result->data['has_more'], true);
     eq($result->headers['Cache-Control'], 'private, no-store, max-age=0');
-    eq($result->data['orders'][0], [
+    // Phase 2 adds desk fields (first name, postcode, driver, ETA, next actions); never email or phone.
+    eq(array_intersect_key($result->data['orders'][0], array_flip(['id', 'received', 'woo_status', 'kitchen_stage', 'service_preference', 'total', 'currency'])), [
         'id' => 26, 'received' => '1 Jan, 12:00', 'woo_status' => 'on-hold',
         'kitchen_stage' => 'ttos-ready', 'service_preference' => 'collection', 'total' => '10.25', 'currency' => 'GBP',
     ]);
+    check(strpos(json_encode($result->data), 'private@example.test') === false, 'email must not be exposed');
     eq($order->saved, 0);
     eq($GLOBALS['mails'], []);
     $last = TTOS_Manager_Preview::orders(new WP_REST_Request(['page' => 2]))->data;
@@ -297,7 +299,8 @@ test('Owner export and profile handlers are not trapped by CRM redirect',functio
 test('Legacy forced-off flags migrate once without becoming permanent locks',function(){$GLOBALS['options']['ttos_settings']=['modules'=>['printer'=>true,'loyalty'=>true]];invoke_private('TTOS_Activator','migrate_legacy_module_selection','1.3.12');eq(TTOS_Settings::module_enabled('printer'),false);eq(TTOS_Settings::module_enabled('loyalty'),true);$m=TTOS_Settings::modules();$m['printer']=true;TTOS_Settings::update_section('modules',$m);invoke_private('TTOS_Activator','migrate_legacy_module_selection','1.3.12');eq(TTOS_Settings::module_enabled('printer'),true);});
 test('Legacy orders CSV reads beyond order 1000',function(){for($i=1;$i<=1205;$i++)$GLOBALS['orders'][]=new FixtureOrder($i,'export@example.test');$orders=iterator_to_array(invoke_private('TTOS_Features','exportable_orders'));eq(count($orders),1205);eq(end($orders)->get_id(),1205);});
 require __DIR__.'/os-ready-tests.php';
-function reset_os_ready(){$GLOBALS['http_responses']=[];$GLOBALS['http_requests']=[];$GLOBALS['transients']=[];$GLOBALS['user_id']=12;$GLOBALS['logged_in']=false;}
+require __DIR__.'/phase2-tests.php';
+function reset_os_ready(){unset($GLOBALS['get_lock']);$GLOBALS['lock_deletes']=[];$GLOBALS['http_responses']=[];$GLOBALS['http_requests']=[];$GLOBALS['transients']=[];$GLOBALS['user_id']=12;$GLOBALS['logged_in']=false;}
 $passed=0;$failed=0;
 foreach($tests as $name=>$fn){reset_fixture();reset_os_ready();try{$fn();echo "PASS $name\n";$passed++;}catch(Throwable $e){echo "FAIL $name: {$e->getMessage()}\n";$failed++;}}
 echo "RESULT $passed passed, $failed failed, ".count($tests)." tests\n";exit($failed?1:0);

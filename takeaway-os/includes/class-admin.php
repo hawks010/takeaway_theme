@@ -1672,6 +1672,21 @@ final class TTOS_Admin {
         return self::submit_order_action($request);
     }
 
+    /** The one transition table: which stages an order may move to next. */
+    public static function next_statuses($order): array {
+        $initial_actions = array('ttos-accepted', 'cancelled');
+        $transitions = array(
+            'pending' => $initial_actions,
+            'processing' => $initial_actions,
+            'on-hold' => $initial_actions,
+            'ttos-accepted' => array('ttos-prepping', 'ttos-ready'),
+            'ttos-prepping' => array('ttos-ready'),
+            'ttos-ready' => array(TTOS_WooCommerce::order_fulfilment_method($order) === 'collection' ? 'completed' : 'ttos-out'),
+            'ttos-out' => array('completed'),
+        );
+        return $transitions[TTOS_WooCommerce::kitchen_status($order)] ?? array();
+    }
+
     private static function submit_order_action(array $request): array {
         $order_id = absint(wp_unslash($request['order_id'] ?? 0));
         if (!$order_id || !TTOS_WooCommerce::active()) {
@@ -1686,16 +1701,15 @@ final class TTOS_Admin {
             return TTOS_Drivers::assign($order_id, absint(wp_unslash($request['driver_id'] ?? 0)));
         }
 
-        // Both native submit paths must check and save the same order serially.
-        global $wpdb;
-        $lock = 'ttos-order-' . substr(hash('sha256', DB_NAME . '|' . $wpdb->posts . '|' . $order_id), 0, 48);
-        if ((string) $wpdb->get_var($wpdb->prepare('SELECT GET_LOCK(%s, 2)', $lock)) !== '1') {
+        // Every submit path (desk, kitchen, Manager, driver page) checks and saves the same order serially.
+        $lock = 'order-' . $order_id;
+        if (!TTOS_Lock::acquire($lock)) {
             return array('ok' => false, 'code' => 409, 'message' => __('Could not confirm the ticket state. Refresh the board before retrying.', 'takeaway-os'));
         }
         try {
             return self::apply_order_action($order_id, $status, $prep, $note, $resend, $expected_stage);
         } finally {
-            $wpdb->get_var($wpdb->prepare('SELECT RELEASE_LOCK(%s)', $lock));
+            TTOS_Lock::release($lock);
         }
     }
 
@@ -1713,18 +1727,8 @@ final class TTOS_Admin {
         if ($status !== '' && $status === $old_stage && !$resend) {
             return array('ok' => true, 'message' => __('This ticket is already at that stage.', 'takeaway-os'));
         }
-        $initial_actions = array('ttos-accepted', 'cancelled');
-        $transitions = array(
-            'pending' => $initial_actions,
-            'processing' => $initial_actions,
-            'on-hold' => $initial_actions,
-            'ttos-accepted' => array('ttos-prepping', 'ttos-ready'),
-            'ttos-prepping' => array('ttos-ready'),
-            'ttos-ready' => array(TTOS_WooCommerce::order_fulfilment_method($order) === 'collection' ? 'completed' : 'ttos-out'),
-            'ttos-out' => array('completed'),
-        );
         if (($expected_stage !== '' && $old_stage !== $expected_stage)
-            || ($status !== '' && !in_array($status, $transitions[$old_stage] ?? array(), true))) {
+            || ($status !== '' && !in_array($status, self::next_statuses($order), true))) {
             return array('ok' => false, 'code' => 409, 'message' => __('This ticket changed. Refresh the board and check its current stage.', 'takeaway-os'));
         }
         if ($status === 'ttos-prepping') {

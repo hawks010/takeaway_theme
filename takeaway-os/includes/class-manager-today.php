@@ -1,0 +1,69 @@
+<?php
+defined('ABSPATH') || exit;
+
+/** Today controls in the Manager: emergency pause and the opening-hours override. */
+final class TTOS_Manager_Today {
+    public const OVERRIDES = array('normal', 'force_open', 'force_closed', 'preorder');
+
+    public static function write_permission(): bool {
+        return TTOS_Manager_Preview::permission()
+            && (current_user_can('ttos_update_orders') || current_user_can('ttos_manage_settings'));
+    }
+
+    private static function state(): array {
+        $override = sanitize_key((string) TTOS_Site_Content::get('opening_times', 'override', 'normal'));
+        return array(
+            'paused' => TTOS_Production::is_paused(),
+            'override' => in_array($override, self::OVERRIDES, true) ? $override : 'normal',
+        );
+    }
+
+    private static function revision(array $state): string {
+        return hash('sha256', wp_json_encode($state));
+    }
+
+    public static function controls(): array {
+        $state = self::state();
+        return array(
+            'override' => $state['override'],
+            'revision' => self::revision($state),
+            'can_pause' => current_user_can('ttos_update_orders'),
+            'can_override' => current_user_can('ttos_manage_settings'),
+        );
+    }
+
+    public static function update(WP_REST_Request $request) {
+        $paused = $request->get_param('paused');
+        $override = $request->get_param('override');
+        if ($paused === null && $override === null) {
+            return new WP_Error('ttos_today_invalid', __('Choose what to change.', 'takeaway-os'), array('status' => 400));
+        }
+        if ($override !== null && !in_array($override, self::OVERRIDES, true)) {
+            return new WP_Error('ttos_today_invalid', __('Choose a listed opening option.', 'takeaway-os'), array('status' => 400, 'field' => 'override'));
+        }
+        if ($paused !== null && !current_user_can('ttos_update_orders')) {
+            return new WP_Error('ttos_today_forbidden', __('You cannot pause ordering.', 'takeaway-os'), array('status' => 403));
+        }
+        if ($override !== null && !current_user_can('ttos_manage_settings')) {
+            return new WP_Error('ttos_today_forbidden', __('Only managers can change the opening override.', 'takeaway-os'), array('status' => 403));
+        }
+        if (!TTOS_Lock::acquire('today')) {
+            return new WP_Error('ttos_today_busy', __('Someone else is changing this. Try again in a moment.', 'takeaway-os'), array('status' => 423));
+        }
+        try {
+            $revision = (string) $request->get_param('revision');
+            if (!hash_equals(self::revision(self::state()), $revision)) {
+                return new WP_Error('ttos_today_conflict', __('Trading status changed on another screen. Refresh and check it before trying again.', 'takeaway-os'), array('status' => 409));
+            }
+            if ($paused !== null) TTOS_Production::set_paused((bool) $paused);
+            if ($override !== null) {
+                $hours = TTOS_Site_Content::get('opening_times');
+                $hours['override'] = $override;
+                TTOS_Site_Content::update_section('opening_times', $hours);
+            }
+        } finally {
+            TTOS_Lock::release('today');
+        }
+        return TTOS_Manager_Preview::today();
+    }
+}
