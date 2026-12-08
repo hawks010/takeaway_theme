@@ -69,6 +69,9 @@ final class TT_Schema {
 		'show.site.ratings'       => true,
 	);
 
+	/** Home sections an owner can reorder (the hero always comes first). */
+	const HOME_SECTIONS = array('van', 'taster', 'offers', 'reels', 'booking', 'story', 'stamps', 'history', 'location', 'zones', 'faq', 'blog', 'newsletter', 'cta');
+
 	/** @var array<string, array>|null union of field shapes across all looks */
 	private static $shape = null;
 

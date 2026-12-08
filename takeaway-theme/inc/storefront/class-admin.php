@@ -74,12 +74,15 @@ final class TT_Storefront_Admin {
 			}
 		}
 
-		$result = TT_Store::set($path, $value);
+		// Owner edits are drafts, like the storefront editor. Opening times and the map pin are
+		// Takeaway OS settings with no draft, so those save straight away.
+		$draft = class_exists('TTOS_Content_Drafts') && $path !== 'biz.hours' && strpos($path, 'biz.map.') !== 0;
+		$result = TT_Store::set($path, $value, $draft);
 		if (is_wp_error($result)) {
 			add_settings_error(self::PAGE, 'save', $result->get_error_message());
 			return;
 		}
-		wp_safe_redirect(add_query_arg('saved', '1', self::url($path)));
+		wp_safe_redirect(add_query_arg('saved', $draft ? 'draft' : '1', self::url($path)));
 		exit;
 	}
 
@@ -107,6 +110,8 @@ final class TT_Storefront_Admin {
 			<h1><?php esc_html_e('Storefront content', 'takeaway-theme'); ?></h1>
 			<?php if (self::request_string($_GET, 'saved') === '1') : ?>
 				<p role="status"><?php esc_html_e('Storefront updated.', 'takeaway-theme'); ?></p>
+			<?php elseif (self::request_string($_GET, 'saved') === 'draft') : ?>
+				<p role="status"><?php esc_html_e('Saved as a draft. Preview and publish it from the storefront editor or Website content in the Takeaway Manager.', 'takeaway-theme'); ?></p>
 			<?php endif; ?>
 			<?php foreach (get_settings_errors(self::PAGE) as $error) : ?>
 				<p role="alert"><?php echo esc_html($error['message']); ?></p>

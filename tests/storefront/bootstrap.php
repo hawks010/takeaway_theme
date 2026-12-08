@@ -10,6 +10,8 @@ function tt_test_reset(): void {
 	reset_fixture();
 	$GLOBALS['options']['ttos_site_content'] = ['opening_times' => ['override' => 'force_open']]; // Takeaway OS defaults, shop open unless a test says otherwise
 	$GLOBALS['filters'] = [];
+	$GLOBALS['logged_in'] = false;
+	if (class_exists('TTOS_Content_Drafts')) TTOS_Content_Drafts::stop_preview();
 	$_GET = [];
 	$GLOBALS['wp_is'] = [];
 	$GLOBALS['posts'] = [];

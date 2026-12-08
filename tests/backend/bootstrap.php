@@ -164,6 +164,7 @@ $GLOBALS['http_responses']=[];$GLOBALS['http_requests']=[];$GLOBALS['transients'
 function wp_remote_get($url,$args=[]){$GLOBALS['http_requests'][$url]=$args;return $GLOBALS['http_responses'][$url]??new WP_Error('http','offline');}
 function wp_remote_retrieve_response_code($r){return is_array($r)?$r['status']:0;}
 function wp_remote_retrieve_body($r){return is_array($r)?$r['body']:'';}
+function wp_get_current_user(){return !empty($GLOBALS['current_user'])?$GLOBALS['current_user']:(object)['ID'=>0,'user_email'=>'','display_name'=>''];}
 function is_user_logged_in(){return !empty($GLOBALS['logged_in']) || !empty($GLOBALS['current_user']);}
 function rawurlencode_deep($v){return rawurlencode($v);}
 require_once dirname(__DIR__,2).'/takeaway-theme/inc/feature-surfaces.php';

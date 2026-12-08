@@ -2,10 +2,13 @@
 /**
  * The storefront record: which look is on, and only what the owner changed.
  *
- * Option `ttos_storefront` = {look:'', site:{path:value}, ui:{key:value}, brand:{key:value}, show:{key:bool}}.
+ * Option `ttos_storefront` = {look:'', site:{path:value}, ui:{key:value}, brand:{key:value}, show:{key:bool}, order:{page:[keys]}}.
  * Read order: look defaults, then saved edits, then Takeaway OS business details (a non-empty
  * Takeaway OS value always wins). Edits to those details are written to Takeaway OS, so there is
  * one source for the address, phone, hours, ratings and socials.
+ *
+ * Owner edits from the storefront editor are drafts in the Takeaway OS drafts engine (external
+ * section `storefront`), shared with the Manager. A draft shows only while a manager previews.
  */
 
 defined('ABSPATH') || exit;
@@ -36,6 +39,12 @@ final class TT_Store {
 		'biz.company.vat'      => array('business_info', 'vat_number'),
 	);
 
+	/** Edit parts kept in the record and in drafts (everything except the look). */
+	const PARTS = array('site', 'ui', 'brand', 'show', 'order');
+	/** Overlay sections the Manager also edits as drafts. Other overlay paths are edited elsewhere. */
+	const DRAFT_SECTIONS = array('business_info', 'social_links');
+	const DRAFT_KEY = 'storefront';
+
 	const DAYS = array('monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday');
 
 	/** @var array|null */
@@ -45,15 +54,48 @@ final class TT_Store {
 		self::$site = null;
 	}
 
-	/** Saved record, normalised. */
-	public static function data(): array {
+	/** Published record, normalised. */
+	public static function published(): array {
 		$d = get_option(self::OPTION, array());
 		$d = is_array($d) ? $d : array();
-		$out = array('look' => is_string($d['look'] ?? null) ? $d['look'] : '');
-		foreach (array('site', 'ui', 'brand', 'show') as $part) {
+		return array('look' => is_string($d['look'] ?? null) ? $d['look'] : '') + self::parts($d);
+	}
+
+	/** The record pages render: the published one, or the draft while a manager previews. */
+	public static function data(): array {
+		$d = self::published();
+		if (self::previewing()) {
+			$draft = TTOS_Content_Drafts::draft_values(self::DRAFT_KEY);
+			if (is_array($draft)) {
+				$d = array('look' => $d['look']) + self::parts($draft);
+			}
+		}
+		return $d;
+	}
+
+	/** Edit parts the editor works on: the draft, else the published edits. */
+	public static function draft_parts(): array {
+		$draft = class_exists('TTOS_Content_Drafts') ? TTOS_Content_Drafts::draft_values(self::DRAFT_KEY) : null;
+		return self::parts(is_array($draft) ? $draft : self::published());
+	}
+
+	private static function parts(array $d): array {
+		$out = array();
+		foreach (self::PARTS as $part) {
 			$out[$part] = isset($d[$part]) && is_array($d[$part]) ? $d[$part] : array();
 		}
 		return $out;
+	}
+
+	private static function previewing(): bool {
+		return class_exists('TTOS_Content_Drafts') && TTOS_Content_Drafts::previewing();
+	}
+
+	/** Keys of a page's movable sections in saved order; unknown keys dropped, new ones appended. */
+	public static function order(string $page, array $default): array {
+		$saved = self::data()['order'][$page] ?? array();
+		$saved = is_array($saved) ? array_values(array_intersect(array_map('strval', $saved), $default)) : array();
+		return array_values(array_unique(array_merge($saved, $default)));
 	}
 
 	/** The active look. Admins can preview another look with ?tt_look={key}; that is never saved. */
@@ -148,11 +190,25 @@ final class TT_Store {
 		return TT_Schema::dig(self::site(), $path);
 	}
 
-	/** @return true|WP_Error */
-	public static function set(string $path, $value) {
+	/**
+	 * Change one field. With $draft the change goes to the shared drafts (the storefront draft,
+	 * or the Business details / Social links draft for overlay paths) instead of the live site.
+	 *
+	 * @return true|WP_Error
+	 */
+	public static function set(string $path, $value, bool $draft = false) {
 		$look = self::look();
 		if (!$look) {
 			return new WP_Error('tt_no_look', 'Choose a look first.');
+		}
+		if ($path === 'order.home') {
+			return self::set_order('home', $value, $draft);
+		}
+		if ($draft && ($path === 'biz.hours' || (isset(self::OVERLAY[$path]) && !in_array(self::OVERLAY[$path][0], self::DRAFT_SECTIONS, true)))) {
+			return new WP_Error('tt_edit_elsewhere', 'Opening times and the map pin are changed in the Takeaway Manager.');
+		}
+		if ($draft && !class_exists('TTOS_Content_Drafts')) {
+			return new WP_Error('tt_no_drafts', 'Takeaway OS is needed to save drafts.');
 		}
 		$fields = TT_Schema::fields($look['key']);
 		$key = TT_Schema::key_for($path);
@@ -169,7 +225,10 @@ final class TT_Store {
 			return $clean;
 		}
 
-		$d = self::data();
+		if ($draft) {
+			return self::set_draft($path, $clean);
+		}
+		$d = self::published();
 		$head = explode('.', $path)[0];
 		if ($head === 'brand') {
 			$sub = substr($path, 6);
@@ -207,13 +266,147 @@ final class TT_Store {
 		return true;
 	}
 
+	/** @return true|WP_Error */
+	private static function set_draft(string $path, $clean) {
+		$parts = self::draft_parts();
+		$head = explode('.', $path)[0];
+		if ($head === 'brand') {
+			$sub = substr($path, 6);
+			if ($sub === 'name') {
+				$r = TTOS_Content_Drafts::save_draft_values('business_info', array('business_name' => $clean));
+				if (is_wp_error($r)) {
+					return $r;
+				}
+			}
+			$parts['brand'][$sub] = $clean;
+		} elseif ($head === 'show') {
+			$parts['show'][$path] = $clean;
+		} elseif ($head === 'ui') {
+			$parts['ui'][substr($path, 3)] = $clean;
+		} elseif (isset(self::OVERLAY[$path])) {
+			list($section, $k) = self::OVERLAY[$path];
+			$values = array($k => is_float($clean) ? (string) $clean : $clean);
+			if ($path === 'biz.street') {
+				$values['address_2'] = '';
+			}
+			return TTOS_Content_Drafts::save_draft_values($section, $values);
+		} else {
+			foreach (array_keys($parts['site']) as $p) {
+				if (strpos((string) $p, $path . '.') === 0) {
+					unset($parts['site'][$p]);
+				}
+			}
+			$parts['site'][$path] = $clean;
+		}
+		return self::save_draft($parts);
+	}
+
+	/** @return true|WP_Error */
+	private static function set_order(string $page, $keys, bool $draft) {
+		if (!TT_Schema::can_edit()) {
+			return new WP_Error('tt_forbidden', 'You do not have permission to change the storefront.');
+		}
+		if (!is_array($keys)) {
+			return new WP_Error('tt_bad_value', 'That is not a valid section order.');
+		}
+		$allowed = TT_Schema::HOME_SECTIONS;
+		$clean = array_values(array_unique(array_intersect(array_map('strval', $keys), $allowed)));
+		if ($draft) {
+			$parts = self::draft_parts();
+			$parts['order'][$page] = $clean;
+			return self::save_draft($parts);
+		}
+		$d = self::published();
+		$d['order'][$page] = $clean;
+		update_option(self::OPTION, $d, true);
+		self::flush();
+		return true;
+	}
+
+	/** @return true|WP_Error */
+	private static function save_draft(array $parts) {
+		$r = TTOS_Content_Drafts::save_draft_values(self::DRAFT_KEY, $parts);
+		self::flush();
+		return $r;
+	}
+
+	/* ---------- Shared drafts engine (Takeaway OS) ---------- */
+
+	/** Filter callback for ttos_content_external_sections: the look edits, when a look is applied. */
+	public static function external_section($sections) {
+		$sections = is_array($sections) ? $sections : array();
+		$key = self::published()['look'];
+		if ($key === '' || !TT_Looks::get($key)) {
+			return $sections;
+		}
+		$sections[self::DRAFT_KEY] = array(
+			'label'      => 'Storefront',
+			'read'       => static function () { return self::parts(self::published()); },
+			'write'      => array(__CLASS__, 'publish_parts'),
+			'sanitize'   => array(__CLASS__, 'sanitize_parts'),
+			'editor_url' => add_query_arg(array('ttos_preview' => wp_create_nonce('ttos_preview'), 'tt_edit' => '1'), home_url('/')),
+			'replaces'   => array('homepage', 'banner', 'footer'),
+		);
+		return $sections;
+	}
+
+	/** Publish edit parts: keep the look, save, then sync branding to Takeaway OS. */
+	public static function publish_parts(array $parts): void {
+		$d = array('look' => self::published()['look']) + self::parts($parts);
+		update_option(self::OPTION, $d, true);
+		self::flush();
+		self::sync_branding();
+	}
+
+	/**
+	 * Clean whole edit parts with the same rules as set(). Refuses unknown paths and bad values.
+	 *
+	 * @return array|WP_Error
+	 */
+	public static function sanitize_parts(array $parts) {
+		$key = self::published()['look'];
+		if ($key === '' || !TT_Looks::get($key)) {
+			return new WP_Error('tt_no_look', 'Choose a look first.');
+		}
+		$fields = TT_Schema::fields($key);
+		$parts = self::parts($parts);
+		$out = self::parts(array());
+		foreach (array('site' => '', 'ui' => 'ui.', 'brand' => 'brand.') as $part => $prefix) {
+			foreach ($parts[$part] as $p => $value) {
+				$path = $prefix . $p;
+				$field = $fields[TT_Schema::key_for($path)] ?? null;
+				if (!$field || !self::indexes_ok($path)) {
+					return new WP_Error('tt_unknown_field', sprintf('There is no editable field called %s.', $path));
+				}
+				$clean = self::clean(TT_Schema::key_for($path), $field, $value, $fields);
+				if (is_wp_error($clean)) {
+					return $clean;
+				}
+				$out[$part][(string) $p] = $clean;
+			}
+		}
+		foreach ($parts['show'] as $p => $value) {
+			if (!array_key_exists((string) $p, TT_Schema::SECTIONS)) {
+				return new WP_Error('tt_unknown_field', sprintf('There is no section called %s.', $p));
+			}
+			$out['show'][(string) $p] = (bool) $value;
+		}
+		foreach ($parts['order'] as $page => $keys) {
+			if ($page !== 'home' || !is_array($keys)) {
+				return new WP_Error('tt_bad_value', 'That is not a valid section order.');
+			}
+			$out['order']['home'] = array_values(array_unique(array_intersect(array_map('strval', $keys), TT_Schema::HOME_SECTIONS)));
+		}
+		return $out;
+	}
+
 	/** Switch look. Admins only. Owner edits whose paths still exist are kept. */
 	public static function apply_look(string $key): bool {
 		if (!current_user_can('manage_options') || !TT_Looks::get($key)) {
 			return false;
 		}
 		$fields = TT_Schema::fields($key);
-		$d = self::data();
+		$d = self::published();
 		$d['look'] = $key;
 		foreach (array('site' => '', 'ui' => 'ui.', 'brand' => 'brand.') as $part => $prefix) {
 			foreach (array_keys($d[$part]) as $p) {
