@@ -37,6 +37,18 @@ final class TT_Brand_Roles {
 		'rubikmono'    => array('cw' => .86, 'lh' => .92, 'label' => 'Street stencil',     'css' => "'Rubik Mono One', 'Arial Black', monospace", 'upper' => true, 'track' => '-0.02em', 'weight' => 400),
 		'youngserif'   => array('cw' => .58, 'lh' => .98, 'label' => 'Soulful serif',      'css' => "'Young Serif', Georgia, serif", 'upper' => false, 'track' => '-0.015em', 'weight' => 400),
 		'bagel'        => array('cw' => .62, 'lh' => .92, 'label' => 'Fun & bubbly',       'css' => "'Bagel Fat One', 'Cooper Black', sans-serif", 'upper' => false, 'track' => '0', 'weight' => 400),
+		// Licensed display fonts (assets/fonts/storefront/licensed). cw = 0.9 x measured uppercase advance.
+		'bargo'        => array('cw' => .57, 'lh' => .92, 'label' => 'Bouncy & round',     'css' => "'Bargo', 'Arial Rounded MT Bold', 'Arial Black', sans-serif", 'upper' => false, 'track' => '0', 'weight' => 400),
+		'davors'       => array('cw' => .58, 'lh' => .9,  'label' => 'Clean geometric',    'css' => "'Davors', 'Avenir Next', 'Helvetica Neue', sans-serif", 'upper' => false, 'track' => '-0.02em', 'weight' => 700),
+		'delicio'      => array('cw' => .53, 'lh' => .95, 'label' => 'Soft & delicious',   'css' => "'Delicio', 'Arial Rounded MT Bold', 'Arial Black', sans-serif", 'upper' => false, 'track' => '0', 'weight' => 400),
+		'fastfood'     => array('cw' => .7,  'lh' => .9,  'label' => 'Fast & heavy',       'css' => "'Fast Food', 'Arial Black', sans-serif", 'upper' => false, 'track' => '0', 'weight' => 400),
+		'karage'       => array('cw' => .53, 'lh' => .9,  'label' => 'Sharp & spiky',      'css' => "'Karage', Impact, 'Arial Narrow', sans-serif", 'upper' => true, 'track' => '0', 'weight' => 400),
+		'orlando'      => array('cw' => .61, 'lh' => .95, 'label' => 'Friendly & round',   'css' => "'Orlando', 'Avenir Next', 'Arial Black', sans-serif", 'upper' => false, 'track' => '-0.01em', 'weight' => 400),
+		'pizano'       => array('cw' => .49, 'lh' => .92, 'label' => 'Chunky & quirky',    'css' => "'Pizano', 'Arial Black', sans-serif", 'upper' => false, 'track' => '0', 'weight' => 400),
+		'pizarie'      => array('cw' => .45, 'lh' => .95, 'label' => 'Pizzeria sign',      'css' => "'Pizarie', 'Arial Black', sans-serif", 'upper' => false, 'track' => '0', 'weight' => 400),
+		'qifolk'       => array('cw' => .47, 'lh' => .92, 'label' => 'Hand-cut folk',      'css' => "'Qifolk', Impact, 'Arial Narrow', sans-serif", 'upper' => false, 'track' => '0', 'weight' => 400),
+		'snackback'    => array('cw' => .54, 'lh' => .92, 'label' => 'Retro snack bar',    'css' => "'Snackback', 'Arial Black', sans-serif", 'upper' => true, 'track' => '0', 'weight' => 400),
+		'yumie'        => array('cw' => .64, 'lh' => .9,  'label' => 'Big & blocky',       'css' => "'Yumie', 'Arial Black', sans-serif", 'upper' => false, 'track' => '0', 'weight' => 400),
 	);
 
 	/** Colour roles an owner may override. Text roles are re-checked against their backgrounds. */

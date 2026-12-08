@@ -1118,3 +1118,22 @@
   src: url(bagelfatone/92.woff2) format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
+
+/* ---------- Licensed display fonts (see licensed/README.txt) ---------- */
+@font-face { font-family: 'Bargo'; font-weight: 400; font-display: swap; src: url(licensed/bargo.woff2) format('woff2'); }
+@font-face { font-family: 'Davors'; font-weight: 100 800; font-display: swap; src: url(licensed/davors.woff2) format('woff2'); }
+@font-face { font-family: 'Delicio'; font-weight: 400; font-display: swap; src: url(licensed/delicio.woff2) format('woff2'); }
+@font-face { font-family: 'Fast Food'; font-weight: 400; font-display: swap; src: url(licensed/fastfood.woff2) format('woff2'); }
+@font-face { font-family: 'Karage'; font-weight: 400; font-display: swap; src: url(licensed/karage.woff2) format('woff2'); }
+@font-face { font-family: 'Orlando'; font-weight: 400; font-display: swap; src: url(licensed/orlando.woff2) format('woff2'); }
+@font-face { font-family: 'Pizano'; font-weight: 400; font-display: swap; src: url(licensed/pizano.woff2) format('woff2'); }
+/* Pizarie draws a euro sign in its pound slot, so the pound sign (U+00A3) falls through to the next font. */
+@font-face { font-family: 'Pizarie'; font-weight: 400; font-display: swap; src: url(licensed/pizarie.woff2) format('woff2'); unicode-range: U+0000-00A2, U+00A4-FFFF; }
+@font-face { font-family: 'Qifolk'; font-weight: 400; font-display: swap; src: url(licensed/qifolk.woff2) format('woff2'); }
+/* Snackback has no pound sign; the fallback in each stack draws it. */
+@font-face { font-family: 'Snackback'; font-weight: 400; font-display: swap; src: url(licensed/snackback.woff2) format('woff2'); }
+@font-face { font-family: 'Yumie'; font-weight: 400; font-display: swap; src: url(licensed/yumie.woff2) format('woff2'); }
+
+/* ---------- Body text: Atkinson Hyperlegible Next (OFL), variable 200-800 ---------- */
+@font-face { font-family: 'Atkinson Hyperlegible Next'; font-style: normal; font-weight: 200 800; font-display: swap; src: url(atkinson/atkinson-hyperlegible-next-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Atkinson Hyperlegible Next'; font-style: normal; font-weight: 200 800; font-display: swap; src: url(atkinson/atkinson-hyperlegible-next-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }

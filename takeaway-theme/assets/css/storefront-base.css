@@ -23,7 +23,7 @@
 	--r-xl: 34px;
 	--ease: cubic-bezier(0.2, 0.9, 0.25, 1);
 	--spring: cubic-bezier(0.34, 1.4, 0.5, 1);
-	--font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+	--font: "Atkinson Hyperlegible Next", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
 	--wrap: min(92vw, 1680px);
 	--nav-h: 60px;
 	color-scheme: light;

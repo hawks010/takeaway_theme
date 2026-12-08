@@ -8,7 +8,7 @@
 		"brand": "#ff6a13",
 		"pop": "#141414",
 		"mood": "pop",
-		"font": "anton"
+		"font": "delicio"
 	},
 	"heroStyle": "stage",
 	"glyphs": [
@@ -551,11 +551,11 @@
 		"--on-hero": "#1d1d1f",
 		"--hero-pop": "#141414",
 		"--hero-pop-text": "#141414",
-		"--display": "'Anton', Impact, 'Arial Narrow', sans-serif",
-		"--display-case": "uppercase",
-		"--display-track": "0.01em",
+		"--display": "'Delicio', 'Arial Rounded MT Bold', 'Arial Black', sans-serif",
+		"--display-case": "none",
+		"--display-track": "0",
 		"--display-weight": "400",
 		"--cw": "0.53",
-		"--display-lh": "0.8"
+		"--display-lh": "0.95"
 	}
 }

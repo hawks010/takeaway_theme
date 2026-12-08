@@ -8,7 +8,7 @@
 		"brand": "#ff4f9a",
 		"pop": "#c6ff3d",
 		"mood": "pop",
-		"font": "lilita"
+		"font": "davors"
 	},
 	"heroStyle": "bento",
 	"glyphs": [
@@ -522,11 +522,11 @@
 		"--on-hero": "#1d1d1f",
 		"--hero-pop": "#faffef",
 		"--hero-pop-text": "#ffffff",
-		"--display": "'Lilita One', 'Arial Black', sans-serif",
+		"--display": "'Davors', 'Avenir Next', 'Helvetica Neue', sans-serif",
 		"--display-case": "none",
-		"--display-track": "0",
-		"--display-weight": "400",
-		"--cw": "0.52",
-		"--display-lh": "0.95"
+		"--display-track": "-0.02em",
+		"--display-weight": "700",
+		"--cw": "0.58",
+		"--display-lh": "0.9"
 	}
 }

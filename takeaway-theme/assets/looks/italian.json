@@ -8,7 +8,7 @@
 		"brand": "#7b1e2b",
 		"pop": "#e8b04a",
 		"mood": "cream",
-		"font": "yellowtail"
+		"font": "pizarie"
 	},
 	"heroStyle": "photo",
 	"glyphs": [
@@ -458,11 +458,11 @@
 		"--on-hero": "#ffffff",
 		"--hero-pop": "#e8b04a",
 		"--hero-pop-text": "#e8b04a",
-		"--display": "'Yellowtail', 'Brush Script MT', cursive",
+		"--display": "'Pizarie', 'Arial Black', sans-serif",
 		"--display-case": "none",
 		"--display-track": "0",
 		"--display-weight": "400",
-		"--cw": "0.5",
-		"--display-lh": "1.08"
+		"--cw": "0.45",
+		"--display-lh": "0.95"
 	}
 }

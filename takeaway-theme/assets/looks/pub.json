@@ -8,7 +8,7 @@
 		"brand": "#1f3a2e",
 		"pop": "#d9a441",
 		"mood": "cream",
-		"font": "abril"
+		"font": "snackback"
 	},
 	"heroStyle": "photo",
 	"glyphs": [
@@ -477,11 +477,11 @@
 		"--on-hero": "#ffffff",
 		"--hero-pop": "#d9a441",
 		"--hero-pop-text": "#d9a441",
-		"--display": "'Abril Fatface', Georgia, serif",
-		"--display-case": "none",
+		"--display": "'Snackback', 'Arial Black', sans-serif",
+		"--display-case": "uppercase",
 		"--display-track": "0",
 		"--display-weight": "400",
-		"--cw": "0.56",
-		"--display-lh": "0.98"
+		"--cw": "0.54",
+		"--display-lh": "0.92"
 	}
 }

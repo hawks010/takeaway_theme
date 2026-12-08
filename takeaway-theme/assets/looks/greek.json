@@ -8,7 +8,7 @@
 		"brand": "#1d4e9e",
 		"pop": "#f4c542",
 		"mood": "cream",
-		"font": "dmserif"
+		"font": "davors"
 	},
 	"heroStyle": "photo",
 	"glyphs": [
@@ -446,11 +446,11 @@
 		"--on-hero": "#ffffff",
 		"--hero-pop": "#f4c542",
 		"--hero-pop-text": "#f4c542",
-		"--display": "'DM Serif Display', Georgia, serif",
+		"--display": "'Davors', 'Avenir Next', 'Helvetica Neue', sans-serif",
 		"--display-case": "none",
-		"--display-track": "-0.01em",
-		"--display-weight": "400",
-		"--cw": "0.5",
-		"--display-lh": "0.95"
+		"--display-track": "-0.02em",
+		"--display-weight": "700",
+		"--cw": "0.58",
+		"--display-lh": "0.9"
 	}
 }

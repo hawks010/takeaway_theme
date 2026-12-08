@@ -38,7 +38,7 @@ test('Home renders skin class and brand variables', function () {
 	check(isset(tt_classes($html)['hh__in']), 'stage hero');
 	$body = TT_Renderer::body_attrs('home');
 	check(strpos($body['style'], '--accent:#ff6a13') !== false, 'accent var: ' . $body['style']);
-	check(strpos($body['style'], "--display:'Anton'") !== false || strpos($body['style'], '--display:&#039;Anton') !== false, 'display font');
+	check(strpos($body['style'], "--display:'Delicio'") !== false || strpos($body['style'], '--display:&#039;Delicio') !== false, 'display font');
 	eq($body['data-skin'], 'burger');
 	check(in_array('has-sparks', $body['class'], true), 'sparks flag');
 	tt_seed_menu('curry');

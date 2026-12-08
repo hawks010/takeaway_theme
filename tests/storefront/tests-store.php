@@ -116,7 +116,7 @@ test('Owner edits survive switching look and back', function () {
 	eq(TT_Store::shown('show.home.marquee'), false);
 	eq(TT_Store::brand()['brand'], '#0055aa');
 	eq(TTOS_Settings::get('branding', 'primary'), '#0055aa', 'branding written to Takeaway OS');
-	eq(TTOS_Settings::get('branding', 'font_heading'), TT_Brand_Roles::FONTS['anton']['css']);
+	eq(TTOS_Settings::get('branding', 'font_heading'), TT_Brand_Roles::FONTS['delicio']['css']);
 });
 
 test('Unknown paths, wrong types and missing caps are rejected', function () {

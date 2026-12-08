@@ -8,7 +8,7 @@
 		"brand": "#ff7a59",
 		"pop": "#bff3e0",
 		"mood": "pop",
-		"font": "bagel"
+		"font": "bargo"
 	},
 	"heroStyle": "stage",
 	"glyphs": [
@@ -411,11 +411,11 @@
 		"--on-hero": "#1d1d1f",
 		"--hero-pop": "#3d4e48",
 		"--hero-pop-text": "#2e3a36",
-		"--display": "'Bagel Fat One', 'Cooper Black', sans-serif",
+		"--display": "'Bargo', 'Arial Rounded MT Bold', 'Arial Black', sans-serif",
 		"--display-case": "none",
 		"--display-track": "0",
 		"--display-weight": "400",
-		"--cw": "0.62",
+		"--cw": "0.57",
 		"--display-lh": "0.92"
 	}
 }

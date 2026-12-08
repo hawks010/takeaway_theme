@@ -8,7 +8,7 @@
 		"brand": "#0f4c75",
 		"pop": "#ffc93c",
 		"mood": "cream",
-		"font": "lilita"
+		"font": "bargo"
 	},
 	"heroStyle": "photo",
 	"glyphs": [
@@ -446,11 +446,11 @@
 		"--on-hero": "#ffffff",
 		"--hero-pop": "#ffc93c",
 		"--hero-pop-text": "#ffc93c",
-		"--display": "'Lilita One', 'Arial Black', sans-serif",
+		"--display": "'Bargo', 'Arial Rounded MT Bold', 'Arial Black', sans-serif",
 		"--display-case": "none",
 		"--display-track": "0",
 		"--display-weight": "400",
-		"--cw": "0.52",
-		"--display-lh": "0.95"
+		"--cw": "0.57",
+		"--display-lh": "0.92"
 	}
 }

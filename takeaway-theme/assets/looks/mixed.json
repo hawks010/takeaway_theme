@@ -8,7 +8,7 @@
 		"brand": "#2f5bff",
 		"pop": "#ffd60a",
 		"mood": "pop",
-		"font": "bricolage"
+		"font": "orlando"
 	},
 	"heroStyle": "stage",
 	"glyphs": [
@@ -463,11 +463,11 @@
 		"--on-hero": "#ffffff",
 		"--hero-pop": "#ffd60a",
 		"--hero-pop-text": "#fff4ba",
-		"--display": "'Bricolage Grotesque', system-ui, sans-serif",
+		"--display": "'Orlando', 'Avenir Next', 'Arial Black', sans-serif",
 		"--display-case": "none",
-		"--display-track": "-0.03em",
-		"--display-weight": "800",
-		"--cw": "0.58",
-		"--display-lh": "0.86"
+		"--display-track": "-0.01em",
+		"--display-weight": "400",
+		"--cw": "0.61",
+		"--display-lh": "0.95"
 	}
 }

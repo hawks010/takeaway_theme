@@ -8,7 +8,7 @@
 		"brand": "#a61e22",
 		"pop": "#f2c14e",
 		"mood": "cream",
-		"font": "fraunces"
+		"font": "davors"
 	},
 	"heroStyle": "photo",
 	"glyphs": [
@@ -485,11 +485,11 @@
 		"--on-hero": "#ffffff",
 		"--hero-pop": "#f2c14e",
 		"--hero-pop-text": "#f3c65c",
-		"--display": "'Fraunces', Georgia, serif",
+		"--display": "'Davors', 'Avenir Next', 'Helvetica Neue', sans-serif",
 		"--display-case": "none",
 		"--display-track": "-0.02em",
 		"--display-weight": "700",
-		"--cw": "0.56",
-		"--display-lh": "0.96"
+		"--cw": "0.58",
+		"--display-lh": "0.9"
 	}
 }

@@ -8,7 +8,7 @@
 		"brand": "#ff5714",
 		"pop": "#ffe14d",
 		"mood": "dark",
-		"font": "anton"
+		"font": "qifolk"
 	},
 	"heroStyle": "photo",
 	"glyphs": [
@@ -461,11 +461,11 @@
 		"--on-hero": "#1d1d1f",
 		"--hero-pop": "#fffae3",
 		"--hero-pop-text": "#ffffff",
-		"--display": "'Anton', Impact, 'Arial Narrow', sans-serif",
-		"--display-case": "uppercase",
-		"--display-track": "0.01em",
+		"--display": "'Qifolk', Impact, 'Arial Narrow', sans-serif",
+		"--display-case": "none",
+		"--display-track": "0",
 		"--display-weight": "400",
-		"--cw": "0.53",
-		"--display-lh": "0.8"
+		"--cw": "0.47",
+		"--display-lh": "0.92"
 	}
 }

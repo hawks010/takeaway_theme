@@ -8,7 +8,7 @@
 		"brand": "#ffe600",
 		"pop": "#ff2e63",
 		"mood": "dark",
-		"font": "bebas"
+		"font": "karage"
 	},
 	"heroStyle": "photo",
 	"glyphs": [
@@ -503,11 +503,11 @@
 		"--on-hero": "#1d1d1f",
 		"--hero-pop": "#f52c5f",
 		"--hero-pop-text": "#b82147",
-		"--display": "'Bebas Neue', 'Impact', sans-serif",
+		"--display": "'Karage', Impact, 'Arial Narrow', sans-serif",
 		"--display-case": "uppercase",
-		"--display-track": "0.01em",
+		"--display-track": "0",
 		"--display-weight": "400",
-		"--cw": "0.4",
+		"--cw": "0.53",
 		"--display-lh": "0.9"
 	}
 }

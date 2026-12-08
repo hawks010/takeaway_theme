@@ -8,7 +8,7 @@
 		"brand": "#4f6f52",
 		"pop": "#f2a683",
 		"mood": "cream",
-		"font": "caveat"
+		"font": "qifolk"
 	},
 	"heroStyle": "photo",
 	"glyphs": [
@@ -461,11 +461,11 @@
 		"--on-hero": "#ffffff",
 		"--hero-pop": "#f4b192",
 		"--hero-pop-text": "#fbe6dc",
-		"--display": "'Caveat Brush', 'Comic Sans MS', cursive",
+		"--display": "'Qifolk', Impact, 'Arial Narrow', sans-serif",
 		"--display-case": "none",
 		"--display-track": "0",
 		"--display-weight": "400",
-		"--cw": "0.44",
-		"--display-lh": "1"
+		"--cw": "0.47",
+		"--display-lh": "0.92"
 	}
 }
