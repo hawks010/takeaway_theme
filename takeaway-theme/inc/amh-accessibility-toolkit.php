@@ -1115,9 +1115,7 @@ class AMH_Accessibility_Toolkit {
                     return;
                 }
                 if (btn.id === 'amh-a11y-panel-close' || btn.id === 'amh-a11y-tray-close') {
-                    document.getElementById('amh-a11y-panel').classList.remove('is-open');
-                    document.getElementById('amh-a11y-expand').setAttribute('aria-expanded', 'false');
-                    handleToggle(false); // Ensure tray closes too
+                    handleToggle(false);
                 }
                 if (btn.classList.contains('amh-ruler-close')) {
                     state.toggles.ruler = false; apply();
@@ -1143,6 +1141,7 @@ class AMH_Accessibility_Toolkit {
             let lastFocusTrigger = expandBtn || null;
 
             function handleToggle(open) {
+                const wasOpen = [tray, panel].some(element => element && element.classList.contains('is-open'));
                 // If on mobile/tablet (<= 1100px), toggle the tray
                 if (window.innerWidth <= 1100) {
                     if (tray) {
@@ -1158,17 +1157,16 @@ class AMH_Accessibility_Toolkit {
                     if (panel && open) {
                         panel.classList.add('is-open');
                         panel.setAttribute('aria-hidden', 'false');
-                        if (expandBtn) expandBtn.setAttribute('aria-expanded', 'true');
                     } else if (panel && !open) {
                         panel.classList.remove('is-open');
                         panel.setAttribute('aria-hidden', 'true');
-                        if (expandBtn) expandBtn.setAttribute('aria-expanded', 'false');
                     }
                     if (tray) {
                         tray.classList.remove('is-open');
                         tray.setAttribute('aria-hidden', 'true');
                     }
                 }
+                if (expandBtn) expandBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
                 // Notify others (header) about state
                 document.dispatchEvent(new CustomEvent('amh:a11y:state', { detail: { open: open } }));
 
@@ -1180,7 +1178,7 @@ class AMH_Accessibility_Toolkit {
                     requestAnimationFrame(() => target.focus());
                 }
 
-                if (!open && lastFocusTrigger) {
+                if (!open && wasOpen && lastFocusTrigger) {
                     requestAnimationFrame(() => lastFocusTrigger.focus());
                 }
             }

@@ -336,7 +336,17 @@ jQuery(function($){
     $(this).find('.ttos-category-order-field').val(pairs.join(','));
   });
 
+  const $orderBoard = $('.ttos-order-board');
+  if (!$orderBoard.length || typeof TTOSInstaller === 'undefined') return;
+  const $orderStatus = $('#ttos-order-connection-status');
+  const $orderRefresh = $('.ttos-order-refresh');
+  $orderStatus.closest('.ttos-order-connection').prop('hidden', false);
   let orderTimer = null;
+  let boardRequest = null;
+  let savingOrder = false;
+  let refreshAfterSave = false;
+  let boardNeedsRefresh = false;
+  let checkLastAction = false;
   let lastNewOrderCount = null;
   function orderFilters(){
     const filters = {method:'all', timing:'all'};
@@ -364,25 +374,89 @@ jQuery(function($){
     $toast.text(message || 'Order board updated').addClass('is-visible');
     window.setTimeout(function(){ $toast.removeClass('is-visible'); }, 2400);
   }
+  function updateOrderControls(){
+    $orderBoard.find('.ttos-order-action-form button').attr('aria-disabled', String(boardNeedsRefresh || savingOrder));
+    $('.ttos-order-filter').prop('disabled', savingOrder);
+    $orderRefresh.attr('aria-disabled', String(savingOrder));
+  }
+  function showBoardStatus(message, paused){
+    boardNeedsRefresh = paused;
+    $orderStatus.closest('.ttos-order-connection').attr('data-paused', String(paused));
+    $orderStatus.text(message);
+    updateOrderControls();
+  }
+  function pauseOrderBoard(message){
+    showBoardStatus(message || (checkLastAction
+      ? 'Last update unconfirmed. Showing the last loaded tickets. Refresh the board and check the ticket before trying again.'
+      : 'Updates paused. Showing the last loaded tickets. Refresh the board to continue.'), true);
+  }
+  function cancelBoardRequest(){
+    const pending = boardRequest;
+    boardRequest = null;
+    if (pending) pending.abort();
+  }
+  function renderOrderBoard(data){
+    if (!data || typeof data.html !== 'string' || !data.counts) return false;
+    const $markup = $($.parseHTML(data.html));
+    if (!$markup.filter('.ttos-order-columns').length) return false;
+    const focused = document.activeElement;
+    const $previousCard = $(focused).closest('.ttos-order-card');
+    const orderId = $previousCard.attr('data-order-id');
+    const stage = $previousCard.find('[name="expected_stage"]').val();
+
+    $orderBoard.empty().append($markup);
+    if (orderId) {
+      const $card = $orderBoard.find('.ttos-order-card').filter(function(){ return this.dataset.orderId === orderId; });
+      const $sameControl = $card.find(focused.tagName).filter(function(){
+        return this.name && this.name === focused.name && (this.tagName !== 'BUTTON' || this.value === focused.value);
+      }).first();
+      if ($sameControl.length && $card.find('[name="expected_stage"]').val() === stage) {
+        if ($sameControl.is('input, textarea')) $sameControl.val(focused.value);
+        $sameControl.closest('details').prop('open', true);
+        $sameControl[0].focus({preventScroll:true});
+      } else if ($card.length) {
+        $card.attr('tabindex', '-1')[0].focus();
+      } else {
+        $orderRefresh[0].focus();
+      }
+    }
+    updateOrderControls();
+    return true;
+  }
   function refreshOrderBoard(){
-    const $board = $('.ttos-order-board');
-    if (!$board.length || typeof TTOSInstaller === 'undefined') return;
+    if (savingOrder) return;
+    cancelBoardRequest();
+    if (!navigator.onLine) {
+      pauseOrderBoard();
+      return;
+    }
     const filters = orderFilters();
-    $.ajax({
+    const request = $.ajax({
       url: TTOSInstaller.ajaxUrl,
       method: 'POST',
       dataType: 'json',
-      data: {action:'ttos_order_board', nonce:TTOSInstaller.orderBoardNonce, context:$board.data('context') || 'orders', method:filters.method, timing:filters.timing}
-    }).done(function(res){
-      if (res && res.success && res.data && res.data.html) {
-        const newCount = res.data.counts ? parseInt(res.data.counts.new || 0, 10) : 0;
-        if (lastNewOrderCount !== null && newCount > lastNewOrderCount && $('.ttos-order-sound').is(':checked')) {
-          playOrderPing();
-          showOrderToast(TTOSInstaller.orderAlertText || 'New order received');
-        }
-        lastNewOrderCount = newCount;
-        $board.html(res.data.html);
+      timeout: 10000,
+      data: {action:'ttos_order_board', nonce:TTOSInstaller.orderBoardNonce, context:$orderBoard.data('context') || 'orders', method:filters.method, timing:filters.timing}
+    });
+    boardRequest = request;
+    request.done(function(res){
+      if (boardRequest !== request) return;
+      if (!res || !res.success || !renderOrderBoard(res.data)) {
+        pauseOrderBoard();
+        return;
       }
+      const newCount = parseInt(res.data.counts.new || 0, 10);
+      if (lastNewOrderCount !== null && newCount > lastNewOrderCount && $('.ttos-order-sound').is(':checked')) {
+        playOrderPing();
+        showOrderToast(TTOSInstaller.orderAlertText || 'New order received');
+      }
+      lastNewOrderCount = newCount;
+      showBoardStatus(checkLastAction ? 'Board refreshed. Check the ticket before trying again.' : 'Board up to date.', false);
+      checkLastAction = false;
+    }).fail(function(xhr){
+      if (boardRequest === request) pauseOrderBoard(xhr.status === 403 ? 'Updates paused. Reload the page to verify your session.' : '');
+    }).always(function(){
+      if (boardRequest === request) boardRequest = null;
     });
   }
   function setupOrderRefresh(){
@@ -392,46 +466,90 @@ jQuery(function($){
     }
   }
   $(document).on('change', '.ttos-order-autorefresh', setupOrderRefresh);
-  $(document).on('change', '.ttos-order-filter', function(){ lastNewOrderCount = null; refreshOrderBoard(); });
+  $(document).on('change', '.ttos-order-filter', function(){
+    lastNewOrderCount = null;
+    showBoardStatus('Refreshing tickets for these filters…', true);
+    refreshOrderBoard();
+  });
+  $orderRefresh.on('click', refreshOrderBoard);
+  $(window).on('offline', function(){
+    cancelBoardRequest();
+    if (savingOrder) checkLastAction = true;
+    pauseOrderBoard();
+  }).on('online', function(){
+    if (savingOrder) refreshAfterSave = true;
+    else refreshOrderBoard();
+  });
   $(document).on('click', '.ttos-test-alert', function(){ playOrderPing(); showOrderToast('Test ping fired. If the kitchen did not hear it, check browser audio permissions.'); });
 
   $(document).on('click', '.ttos-order-action-form button[type="submit"], .ttos-order-action-form button:not([type])', function(){
     const $btn = $(this);
     const $form = $btn.closest('form');
     $form.data('clicked-button', {name:$btn.attr('name') || '', value:$btn.val() || ''});
-    if ($btn.data('prep')) $form.find('.ttos-prep-field').val($btn.data('prep'));
   });
 
   $(document).on('submit', '.ttos-order-action-form', function(e){
-    if (typeof TTOSInstaller === 'undefined') return;
     e.preventDefault();
     const $form = $(this);
-    const clicked = $form.data('clicked-button') || {};
+    const submitter = e.originalEvent && e.originalEvent.submitter;
+    const clicked = submitter ? {name:submitter.name, value:submitter.value} : ($form.data('clicked-button') || {});
+    $form.removeData('clicked-button');
+    if (savingOrder || boardNeedsRefresh) return;
+    if (!navigator.onLine) {
+      pauseOrderBoard();
+      return;
+    }
+    cancelBoardRequest();
     const filters = orderFilters();
     let data = $form.serializeArray();
     if (clicked.name) data.push(clicked);
     data.push({name:'action', value:'ttos_order_action'});
     data.push({name:'nonce', value:TTOSInstaller.orderActionNonce});
-    data.push({name:'context', value:$('.ttos-order-board').data('context') || 'orders'});
     data.push({name:'method_filter', value:filters.method});
     data.push({name:'timing_filter', value:filters.timing});
-    $form.addClass('is-working').find('button').prop('disabled', true);
-    $.ajax({url:TTOSInstaller.ajaxUrl, method:'POST', dataType:'json', data:data})
+    savingOrder = true;
+    showBoardStatus('Sending ticket update…', false);
+    $form.addClass('is-working');
+    $.ajax({url:TTOSInstaller.ajaxUrl, method:'POST', dataType:'json', data:data, timeout:10000})
       .done(function(res){
-        if (res && res.success && res.data) {
-          if (res.data.html) $('.ttos-order-board').html(res.data.html);
-          showOrderToast(res.data.message || 'Order updated');
-        } else {
-          showOrderToast('Order update failed');
+        if (res && res.success && renderOrderBoard(res.data)) {
+          lastNewOrderCount = parseInt(res.data.counts.new || 0, 10);
+          if (navigator.onLine) {
+            const message = res.data.message || 'Ticket updated.';
+            showBoardStatus(message, false);
+            showOrderToast(message);
+          } else {
+            pauseOrderBoard();
+          }
+          return;
         }
+        checkLastAction = true;
+        pauseOrderBoard();
+        showOrderToast('Update unconfirmed. Refresh the board.');
       })
       .fail(function(xhr){
-        const msg = xhr.responseJSON && xhr.responseJSON.data && xhr.responseJSON.data.message ? xhr.responseJSON.data.message : 'Order update failed';
-        showOrderToast(msg);
+        const message = xhr.responseJSON && xhr.responseJSON.data && xhr.responseJSON.data.message;
+        if (xhr.status === 400 && message) {
+          showBoardStatus(message, boardNeedsRefresh);
+          showOrderToast(message);
+          return;
+        }
+        checkLastAction = true;
+        pauseOrderBoard(xhr.status === 409 && message ? message + ' Showing the last loaded tickets.' : '');
+        showOrderToast(xhr.status === 409 ? 'Ticket changed. Refresh the board.' : 'Update unconfirmed. Refresh the board.');
       })
-      .always(function(){ $form.removeClass('is-working').find('button').prop('disabled', false); $form.removeData('clicked-button'); });
+      .always(function(){
+        savingOrder = false;
+        $form.removeClass('is-working');
+        updateOrderControls();
+        if (refreshAfterSave) {
+          refreshAfterSave = false;
+          refreshOrderBoard();
+        }
+      });
   });
 
+  if (!navigator.onLine) pauseOrderBoard();
   setupOrderRefresh();
 
 });

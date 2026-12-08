@@ -41,7 +41,7 @@ final class TTOS_Analytics {
             $start = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $from . ' 00:00:00', $tz);
             $end = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $to . ' 23:59:59', $tz);
             if ($start && $end && $start->format('Y-m-d') === $from && $end->format('Y-m-d') === $to && $start <= $end) {
-                return array('start' => $start->getTimestamp(), 'end' => $end->getTimestamp(), 'label' => date_i18n('d M Y', $start->getTimestamp()) . ' - ' . date_i18n('d M Y', $end->getTimestamp()));
+                return array('start' => $start->getTimestamp(), 'end' => $end->getTimestamp(), 'label' => wp_date('d M Y', $start->getTimestamp(), $tz) . ' - ' . wp_date('d M Y', $end->getTimestamp(), $tz));
             }
         }
 
@@ -73,6 +73,15 @@ final class TTOS_Analytics {
         return array('start' => $start->getTimestamp(), 'end' => $end_today->getTimestamp(), 'label' => $label);
     }
 
+    public static function report_scope(): string {
+        $currency = function_exists('get_woocommerce_currency') ? get_woocommerce_currency() : get_option('woocommerce_currency', '');
+        return sprintf(
+            __('Paid WooCommerce web checkout orders in %1$s, grouped by creation date in %2$s. Recorded refunds and refunded tax apply to the original order date, including refunds recorded later. Gross includes tax, delivery and order fees after discounts and before refunds. Discounts, delivery fees and order fees are shown before tax. The payment split shows gross totals by recorded payment method.', 'takeaway-os'),
+            $currency ?: __('the shop currency', 'takeaway-os'),
+            wp_timezone_string()
+        );
+    }
+
     public static function report(int $start_ts, int $end_ts): array {
         $empty = self::empty_report($start_ts, $end_ts);
         if (!TTOS_WooCommerce::active() || !function_exists('wc_get_orders')) {
@@ -92,6 +101,7 @@ final class TTOS_Analytics {
 
         foreach ($orders as $order) {
             if (!is_object($order) || !method_exists($order, 'get_total') || !TTOS_WooCommerce::has_recorded_payment($order)) continue;
+            if (!in_array($order->get_created_via(), array('checkout', 'store-api'), true)) continue;
             if ($order->get_currency() !== get_woocommerce_currency()) continue;
             $created = $order->get_date_created();
             $created_ts = $created ? $created->getTimestamp() : time();
@@ -147,12 +157,13 @@ final class TTOS_Analytics {
             $hours[$hour]['orders']++;
             $hours[$hour]['gross'] += $gross;
 
-            if (!isset($days[$day_key])) $days[$day_key] = array('label' => $day_label, 'orders' => 0, 'gross' => 0.0, 'net' => 0.0, 'discounts' => 0.0, 'refunds' => 0.0);
+            if (!isset($days[$day_key])) $days[$day_key] = array('label' => $day_label, 'orders' => 0, 'gross' => 0.0, 'net' => 0.0, 'discounts' => 0.0, 'refunds' => 0.0, 'fees' => 0.0);
             $days[$day_key]['orders']++;
             $days[$day_key]['gross'] += $gross;
             $days[$day_key]['net'] += max(0, $gross - $refunds);
             $days[$day_key]['discounts'] += $discounts;
             $days[$day_key]['refunds'] += $refunds;
+            $days[$day_key]['fees'] += $fees;
 
             $email = strtolower((string) $order->get_billing_email());
             if ($email) $customers[$email] = true;
@@ -237,14 +248,14 @@ final class TTOS_Analytics {
         $to = sanitize_text_field(wp_unslash($_GET['to'] ?? ''));
         $range = self::range($preset, $from, $to);
         $report = self::report($range['start'], $range['end']);
-        self::download_csv('takeaway-money-report-' . date('Y-m-d') . '.csv', self::money_csv_rows($report, $range['label']));
+        self::download_csv('takeaway-money-report-' . wp_date('Y-m-d') . '.csv', self::money_csv_rows($report, $range['label']));
     }
 
     public static function export_daily_close_csv(): void {
         if (!current_user_can('ttos_view_reports') || !check_admin_referer('ttos_export_daily_close_csv')) wp_die('Not allowed.');
         $range = self::range('today');
         $report = self::report($range['start'], $range['end']);
-        self::download_csv('takeaway-daily-close-' . date('Y-m-d') . '.csv', self::daily_close_rows($report));
+        self::download_csv('takeaway-daily-close-' . wp_date('Y-m-d', $range['start']) . '.csv', self::daily_close_rows($report));
     }
 
     private static function empty_report(int $start_ts, int $end_ts): array {
@@ -280,13 +291,14 @@ final class TTOS_Analytics {
             array('Summary', 'Cash', self::decimal($s['cash'])),
             array('Summary', 'Average order value', self::decimal($s['aov'])),
             array('Summary', 'Unique customers', $s['unique_customers']),
+            array('Scope', 'Web sales', self::report_scope()),
             array('', '', ''),
             array('Payment methods', 'Method', 'Orders', 'Gross'),
         );
         foreach ($report['payment_methods'] as $method => $row) $rows[] = array('Payment methods', $method, $row['orders'], self::decimal($row['gross']));
         $rows[] = array('', '', '');
-        $rows[] = array('Daily takings', 'Day', 'Orders', 'Gross', 'Net', 'Discounts', 'Refunds');
-        foreach ($report['days'] as $row) $rows[] = array('Daily takings', $row['label'], $row['orders'], self::decimal($row['gross']), self::decimal($row['net']), self::decimal($row['discounts']), self::decimal($row['refunds']));
+        $rows[] = array('Daily takings', 'Day', 'Orders', 'Gross', 'Net', 'Discounts', 'Refunds', 'Fees');
+        foreach ($report['days'] as $row) $rows[] = array('Daily takings', $row['label'], $row['orders'], self::decimal($row['gross']), self::decimal($row['net']), self::decimal($row['discounts']), self::decimal($row['refunds']), self::decimal($row['fees']));
         $rows[] = array('', '', '');
         $rows[] = array('Top items', 'Item', 'Qty', 'Gross', 'Estimated cost', 'Estimated margin');
         foreach ($report['top_items'] as $row) $rows[] = array('Top items', $row['name'], $row['qty'], self::decimal($row['gross']), self::decimal($row['estimated_cost']), self::decimal($row['estimated_margin']));
@@ -307,6 +319,9 @@ final class TTOS_Analytics {
             array('Delivery fees', self::decimal($s['delivery_fees'])),
             array('Recorded tax after refunds', self::decimal($s['vat_estimate'])),
             array('Average order value', self::decimal($s['aov'])),
+            array('Fees', self::decimal($s['fees'])),
+            array('Reporting date', wp_date('Y-m-d', $report['start'])),
+            array('Web sales', self::report_scope()),
             array('', ''),
             array('Payment method', 'Orders', 'Gross'),
         );

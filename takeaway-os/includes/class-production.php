@@ -892,9 +892,10 @@ final class TTOS_Production {
     }
 
     private static function set_retention_job(string $email, array $data): void {
-        $jobs = self::retention_jobs();
-        $jobs[$email] = $data;
-        update_option('ttos_retention_jobs', $jobs, false);
+        TTOS_Atomic_Option::update('ttos_retention_jobs', static function (array $jobs) use ($email, $data) {
+            $jobs[$email] = $data;
+            return $jobs;
+        });
     }
 
     /** Restore only previously queued, still permitted follow-ups after reactivation. */
@@ -910,13 +911,13 @@ final class TTOS_Production {
         }
     }
 
-    private static function clear_retention_job(string $email): void {
-        wp_clear_scheduled_hook('ttos_send_retention_email', array($email));
-        $jobs = self::retention_jobs();
-        if (isset($jobs[$email])) {
+    public static function clear_retention_job(string $email): bool {
+        $unscheduled = wp_clear_scheduled_hook('ttos_send_retention_email', array($email), true);
+        $saved = TTOS_Atomic_Option::update('ttos_retention_jobs', static function (array $jobs) use ($email) {
             unset($jobs[$email]);
-            update_option('ttos_retention_jobs', $jobs, false);
-        }
+            return $jobs;
+        });
+        return $unscheduled !== false && !is_wp_error($unscheduled) && !is_wp_error($saved);
     }
 
     private static function clear_all_retention_jobs(): void {
@@ -927,16 +928,11 @@ final class TTOS_Production {
     }
 
     public static function customer_marketing_opt_in(string $email): bool {
-        $profiles = get_option('ttos_customer_profiles', array());
-        if (!is_array($profiles)) {
-            return false;
-        }
-        $profile = $profiles[strtolower($email)] ?? array();
-        $user = get_user_by('email', strtolower($email));
-        if ($user && get_user_meta($user->ID, '_ttos_retention_opt_out', true) === '1') {
-            return false;
-        }
-        return ($profile['marketing_ok'] ?? '0') === '1';
+        $email = strtolower($email);
+        $profile = TTOS_Customer_Profiles::get($email);
+        if (($profile['marketing_ok'] ?? '0') !== '1') return false;
+        $user = get_user_by('email', $email);
+        return !$user || get_user_meta($user->ID, '_ttos_retention_opt_out', true) !== '1';
     }
 
     private static function latest_relevant_order_timestamp(string $email): int {
@@ -988,10 +984,11 @@ final class TTOS_Production {
     }
 
     private static function log(string $type, string $message, array $context = array()): void {
-        $log = get_option('ttos_production_log', array());
-        if (!is_array($log)) $log = array();
-        $log[] = array('time' => time(), 'type' => sanitize_key($type), 'message' => sanitize_text_field($message), 'context' => $context);
-        update_option('ttos_production_log', array_slice($log, -300), false);
+        $entry = array('time' => time(), 'type' => sanitize_key($type), 'message' => sanitize_text_field($message), 'context' => $context);
+        TTOS_Atomic_Option::update('ttos_production_log', static function (array $log) use ($entry) {
+            $log[] = $entry;
+            return array_slice($log, -300);
+        });
     }
 
     private static function flash_notice(string $type, string $message): void {
@@ -1077,14 +1074,21 @@ final class TTOS_Production {
     }
 
     /** The explicit owner form can record fresh consent; imported lists cannot clear a prior opt-out. */
-    public static function record_marketing_permission(string $email, bool $allowed): void {
+    public static function record_marketing_permission(string $email, bool $allowed): bool {
         $email = strtolower(sanitize_email($email));
-        if (!$email || !is_email($email)) { return; }
-        $profiles = get_option('ttos_customer_profiles', array());
-        if (!is_array($profiles)) { $profiles = array(); }
-        $profiles[$email] = is_array($profiles[$email] ?? null) ? $profiles[$email] : array();
-        $profiles[$email]['marketing_ok'] = $allowed ? '1' : '0';
-        update_option('ttos_customer_profiles', $profiles, false);
+        if (!$email || !is_email($email)) return false;
+        $saved = TTOS_Customer_Profiles::update($email, static function ($profile) use ($allowed) {
+            $profile['marketing_ok'] = $allowed ? '1' : '0';
+            if ($allowed) unset($profile['privacy_suppression']);
+            return $profile;
+        });
+        if (is_wp_error($saved)) return false;
+        self::sync_customer_marketing_preference($email, $allowed);
+        return true;
+    }
+
+    /** Update the native retention flag after saving the profile's consent field. */
+    public static function sync_customer_marketing_preference(string $email, bool $allowed): void {
         $user = get_user_by('email', $email);
         if ($user) {
             if ($allowed) { delete_user_meta($user->ID, '_ttos_retention_opt_out'); }
@@ -1093,9 +1097,10 @@ final class TTOS_Production {
         if (!$allowed) { self::clear_retention_job($email); }
     }
 
-    public static function unsubscribe_customer(string $email): void {
-        self::record_marketing_permission($email, false);
+    public static function unsubscribe_customer(string $email): bool {
+        if (!self::record_marketing_permission($email, false)) return false;
         self::log('campaign', 'Customer unsubscribed from campaign emails', array('email' => strtolower(sanitize_email($email))));
+        return true;
     }
 
     public static function handle_campaign_unsubscribe(): void {
@@ -1104,7 +1109,9 @@ final class TTOS_Production {
         if (!$email || !is_email($email) || !$sig || !hash_equals(self::campaign_unsubscribe_signature($email), $sig)) {
             wp_die(esc_html__('That unsubscribe link is invalid or has expired.', 'takeaway-os'), esc_html__('Unsubscribe failed', 'takeaway-os'), array('response' => 400));
         }
-        self::unsubscribe_customer($email);
+        if (!self::unsubscribe_customer($email)) {
+            wp_die(esc_html__('The unsubscribe request could not be saved. Please try again.', 'takeaway-os'), '', array('response' => 503));
+        }
 
         wp_die(
             '<p>' . esc_html__('You have been unsubscribed from future Takeaway OS campaign emails.', 'takeaway-os') . '</p><p><a href="' . esc_url(home_url('/')) . '">' . esc_html__('Return to the site', 'takeaway-os') . '</a></p>',

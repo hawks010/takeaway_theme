@@ -13,6 +13,7 @@ final class TTOS_Shortcodes {
         add_shortcode('takeaway_policy', array(__CLASS__, 'policy'));
         add_shortcode('takeaway_kitchen_screen', array(__CLASS__, 'kitchen_screen'));
         add_action('wp_enqueue_scripts', array(__CLASS__, 'assets'));
+        add_action('template_redirect', array(__CLASS__, 'tracker_response_headers'));
     }
 
     public static function assets(): void {
@@ -21,8 +22,8 @@ final class TTOS_Shortcodes {
         // (TTOS_Public_UI), which fire regardless of page content or shortcodes.
         // Making this conditional on shortcode presence would break banner/popup
         // on pages that contain neither shortcode.
-        wp_enqueue_style('ttos-frontend', TTOS_URL . 'assets/frontend.css', array(), TTOS_VERSION . '-modal-upsells-4');
-        wp_enqueue_script('ttos-frontend', TTOS_URL . 'assets/frontend.js', array(), TTOS_VERSION . '-modal-upsells-4', true);
+        wp_enqueue_style('ttos-frontend', TTOS_URL . 'assets/frontend.css', array(), TTOS_VERSION . '-allergens-1');
+        wp_enqueue_script('ttos-frontend', TTOS_URL . 'assets/frontend.js', array(), TTOS_VERSION . '-allergens-1', true);
     }
 
     /** Site Content reader with plugin-internal safety. */
@@ -100,16 +101,16 @@ final class TTOS_Shortcodes {
                 }
             }
             if ($show_allergens) {
-                $terms = get_terms(array('taxonomy' => 'ttos_allergen', 'hide_empty' => false));
-                if (!is_wp_error($terms) && $terms) {
-                    echo '<details class="ttos-filter-allergens"><summary>' . esc_html__('Hide allergens', 'takeaway-os') . '</summary><div class="ttos-filter-allergens-list" role="group" aria-label="' . esc_attr__('Filter by allergens', 'takeaway-os') . '">';
-                    foreach ($terms as $term) {
-                        echo '<label><input type="checkbox" class="ttos-filter-allergen" value="' . esc_attr($term->slug) . '"> ' . esc_html($term->name) . '</label>';
-                    }
-                    echo '</div></details>';
+                echo '<details class="ttos-filter-allergens"><summary aria-describedby="ttos-allergen-filter-help">' . esc_html__('Hide items by allergen tag', 'takeaway-os') . '</summary><div class="ttos-filter-allergens-list" role="group" aria-label="' . esc_attr__('Recorded allergen tags to hide', 'takeaway-os') . '">';
+                foreach (TTOS_WooCommerce::allergen_labels() as $slug => $label) {
+                    echo '<label><input type="checkbox" class="ttos-filter-allergen" value="' . esc_attr($slug) . '"> ' . esc_html($label) . '</label>';
                 }
+                echo '</div></details>';
             }
             echo '</div>';
+            if ($show_allergens) {
+                echo '<p id="ttos-allergen-filter-help" class="ttos-allergen-filter-help">' . esc_html__('This filter only checks recorded tags. Results may still contain the selected allergens. Check allergen notes and ask the shop about options and extras.', 'takeaway-os') . ' ' . wp_kses_post(TTOS_WooCommerce::allergen_contact_link()) . '</p>';
+            }
         }
 
         if (count($cats) > 1) {
@@ -179,14 +180,8 @@ final class TTOS_Shortcodes {
         $stock = get_post_meta($id, '_stock_status', true);
         $show_popular = self::sc('menu_page', 'show_popular_badges', '1') === '1';
 
-        $allergens = get_post_meta($id, '_ttos_allergens', true);
-        $allergen_slugs = array();
-        if (taxonomy_exists('ttos_allergen')) {
-            $names = wp_get_object_terms($id, 'ttos_allergen', array('fields' => 'names'));
-            $slugs = wp_get_object_terms($id, 'ttos_allergen', array('fields' => 'slugs'));
-            if (!is_wp_error($names) && $names) $allergens = implode(', ', $names);
-            if (!is_wp_error($slugs) && $slugs) $allergen_slugs = $slugs;
-        }
+        $allergens = TTOS_WooCommerce::product_allergen_details($id);
+        $groups = TTOS_WooCommerce::get_option_groups($id);
         $diet_slugs = array();
         $diet_names = array();
         if (taxonomy_exists('ttos_dietary')) {
@@ -197,7 +192,7 @@ final class TTOS_Shortcodes {
         }
         $badges_meta = (string) get_post_meta($id, '_ttos_badges', true);
 
-        echo '<article class="ttos-product' . ($stock === 'outofstock' ? ' is-sold' : '') . '" data-title="' . esc_attr(strtolower(get_the_title() . ' ' . wp_strip_all_tags(get_the_excerpt() ?: get_the_content()))) . '" data-allergens="' . esc_attr(implode(',', $allergen_slugs)) . '" data-diets="' . esc_attr(implode(',', $diet_slugs)) . '">';
+        echo '<article class="ttos-product' . ($stock === 'outofstock' ? ' is-sold' : '') . '" data-title="' . esc_attr(strtolower(get_the_title() . ' ' . wp_strip_all_tags(get_the_excerpt() ?: get_the_content()))) . '" data-allergens="' . esc_attr(implode(',', $allergens['slugs'])) . '" data-diets="' . esc_attr(implode(',', $diet_slugs)) . '">';
 
         $thumb = get_the_post_thumbnail($id, 'medium_large', array('class' => 'ttos-product-img', 'loading' => 'lazy', 'alt' => get_the_title()));
         if ($thumb) {
@@ -225,12 +220,12 @@ final class TTOS_Shortcodes {
 
         $excerpt = wp_trim_words(get_the_excerpt() ?: get_the_content(), 18);
         if ($excerpt) echo '<p class="ttos-product-desc">' . esc_html($excerpt) . '</p>';
-        if ($allergens) echo '<small class="ttos-product-allergens">' . esc_html__('Allergens:', 'takeaway-os') . ' ' . esc_html($allergens) . '</small>';
+        echo TTOS_WooCommerce::product_allergen_markup($allergens, (bool) $groups); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in product_allergen_markup.
 
         if ($stock === 'outofstock') {
             echo '<button class="ttos-order-btn is-disabled" disabled>' . esc_html__('Sold out today', 'takeaway-os') . '</button>';
         } else {
-            self::add_to_basket_form($id);
+            self::add_to_basket_form($id, $groups, $allergens);
         }
         echo '</div></article>';
     }
@@ -242,19 +237,20 @@ final class TTOS_Shortcodes {
         echo '<aside class="ttos-sticky-cart" data-count="' . esc_attr((string) $count) . '"><div class="ttos-sticky-cart-info"><strong>' . esc_html__('Your basket', 'takeaway-os') . '</strong><span>' . esc_html(sprintf(_n('%d item', '%d items', $count, 'takeaway-os'), $count)) . ' · ' . esc_html($subtotal) . '</span></div><a class="ttos-order-btn" href="' . esc_url(wc_get_cart_url()) . '">' . esc_html__('View basket', 'takeaway-os') . '</a></aside>';
     }
 
-    private static function add_to_basket_form(int $product_id): void {
+    private static function add_to_basket_form(int $product_id, array $groups, array $allergens): void {
         if (class_exists('TTOS_Operations') && !TTOS_Operations::can_accept_menu_orders()) {
             echo '<button type="button" class="ttos-order-btn is-disabled" disabled>' . esc_html__('We’re currently closed', 'takeaway-os') . '</button>';
             return;
         }
-        $groups = TTOS_WooCommerce::get_option_groups($product_id);
         $modal_id = 'ttos-config-modal-' . $product_id . '-' . wp_rand(100, 999);
 
         if ($groups) {
             $title_id = esc_attr($modal_id) . '-title';
+            $allergen_id = $modal_id . '-allergens';
             echo '<button type="button" class="ttos-order-btn ttos-open-config" data-modal="#' . esc_attr($modal_id) . '">' . esc_html__('Customise meal', 'takeaway-os') . '</button>';
-            echo '<div class="ttos-modal" id="' . esc_attr($modal_id) . '" role="dialog" aria-modal="true" aria-labelledby="' . esc_attr($title_id) . '" aria-hidden="true"><div class="ttos-modal-backdrop" data-close-modal></div><div class="ttos-modal-panel"><button type="button" class="ttos-modal-close" data-close-modal aria-label="' . esc_attr__('Close meal options', 'takeaway-os') . '">×</button>';
+            echo '<div class="ttos-modal" id="' . esc_attr($modal_id) . '" role="dialog" aria-modal="true" aria-labelledby="' . esc_attr($title_id) . '" aria-describedby="' . esc_attr($allergen_id) . '" aria-hidden="true"><div class="ttos-modal-backdrop" data-close-modal></div><div class="ttos-modal-panel"><button type="button" class="ttos-modal-close" data-close-modal aria-label="' . esc_attr__('Close meal options', 'takeaway-os') . '">×</button>';
             echo '<p class="ttos-modal-kicker">' . esc_html__('Make it yours', 'takeaway-os') . '</p><h3 id="' . esc_attr($title_id) . '">' . esc_html(get_the_title($product_id)) . '</h3><p class="ttos-muted">Choose how you want it, add a kitchen note, then add it to your basket.</p>';
+            echo TTOS_WooCommerce::product_allergen_markup($allergens, true, $allergen_id); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in product_allergen_markup.
         }
 
         $base_price = (float) get_post_meta($product_id, '_price', true);
@@ -387,56 +383,92 @@ final class TTOS_Shortcodes {
      * Utility pages
      * ------------------------------------------------------------------ */
 
+    public static function tracker_response_headers(): void {
+        if (!isset($_GET['ttos_order_id']) && !isset($_GET['ttos_key'])) return;
+        nocache_headers();
+        header('Referrer-Policy: no-referrer');
+    }
+
     public static function order_tracker(): string {
+        $lookup = $_GET['ttos_order_id'] ?? null;
+        $key = $_GET['ttos_key'] ?? null;
         $message = '';
-        if (!empty($_GET['ttos_order_id']) && TTOS_WooCommerce::active()) {
-            $order = wc_get_order(absint($_GET['ttos_order_id']));
-            $order_key = isset($_GET['ttos_key']) ? sanitize_text_field(wp_unslash($_GET['ttos_key'])) : '';
-            // IDOR guard: show the order only to the logged-in owner or to a
-            // customer holding WooCommerce's unguessable order key from the
-            // thank-you page / email link.
-            $order_customer = $order ? (int) $order->get_customer_id() : 0;
-            $current_user   = get_current_user_id();
-            $owns_order     = $order && $order_customer > 0 && $current_user === $order_customer;
-            $has_order_key  = $order && $order_key !== '' && hash_equals((string) $order->get_order_key(), $order_key);
-            if ($owns_order || $has_order_key) {
-                $method = sanitize_key((string) $order->get_meta('_ttos_fulfilment_method'));
-                $time = (string) $order->get_meta('_ttos_requested_time');
-                $trading = class_exists('TTOS_Settings') ? TTOS_Settings::get('trading') : array();
-                $estimate = '';
-                if ($time !== '' && $time !== 'asap') {
-                    $ts = strtotime($time);
-                    $estimate = $ts ? date_i18n('D j M H:i', $ts) : $time;
-                } elseif ($method === 'collection') {
-                    $estimate = sprintf(_n('%d minute', '%d minutes', absint($trading['prep_time'] ?? 25), 'takeaway-os'), absint($trading['prep_time'] ?? 25));
-                } else {
-                    $estimate = sprintf(_n('%d minute', '%d minutes', absint($trading['delivery_time'] ?? 35), 'takeaway-os'), absint($trading['delivery_time'] ?? 35));
+        if (isset($lookup) || isset($key)) {
+            $message = '<div class="ttos-front-card ttos-tracker-result is-error">' . esc_html__('Tracking is unavailable for this link or order number. Check your order confirmation, sign in to view your orders, or contact the shop.', 'takeaway-os') . '</div>';
+            $order_id = is_string($lookup) && ctype_digit($lookup) ? (int) $lookup : 0;
+            $order = $order_id && TTOS_WooCommerce::active() ? wc_get_order($order_id) : false;
+            if ($order instanceof WC_Order) {
+                $guest_key = !$order->get_customer_id() && is_string($key) && $key !== ''
+                    && hash_equals($order->get_order_key(), wp_unslash($key));
+                if (TTOS_WooCommerce::customer_owns_order($order) || $guest_key) {
+                    $message = self::tracker_result($order);
                 }
-                $steps = array(
-                    'processing'     => __('Order received', 'takeaway-os'),
-                    'ttos-accepted'  => __('Accepted', 'takeaway-os'),
-                    'ttos-prepping'  => __('Preparing', 'takeaway-os'),
-                    'ttos-ready'     => $method === 'collection' ? __('Ready to collect', 'takeaway-os') : __('Ready', 'takeaway-os'),
-                    'ttos-out'       => __('Out for delivery', 'takeaway-os'),
-                    'completed'      => __('Complete', 'takeaway-os'),
-                );
-                $active_status = TTOS_WooCommerce::kitchen_status($order);
-                $seen_active = false;
-                $timeline = '';
-                foreach ($steps as $slug => $label) {
-                    $is_active = $slug === $active_status;
-                    if ($is_active) $seen_active = true;
-                    $class = $is_active ? ' is-active' : (!$seen_active ? ' is-done' : '');
-                    $timeline .= '<li class="' . esc_attr($class) . '">' . esc_html($label) . '</li>';
-                }
-                $message = '<div class="ttos-front-card ttos-tracker-result ttos-tracker-result--found" role="status"><p class="ttos-panel-kicker">' . esc_html__('Live order status', 'takeaway-os') . '</p><h3>' . esc_html__('Order', 'takeaway-os') . ' #' . esc_html($order->get_id()) . '</h3><p class="ttos-tracker-status">' . esc_html(wc_get_order_status_name($active_status)) . '</p><p class="ttos-tracker-estimate">' . esc_html(sprintf(__('Estimated time: %s', 'takeaway-os'), $estimate)) . '</p><ol class="ttos-tracker-timeline">' . $timeline . '</ol></div>';
-            } elseif ($order && !$owns_order) {
-                $message = '<div class="ttos-front-card ttos-tracker-result" role="status">' . esc_html__('We could not find that order number. Check the number on your confirmation, or call us.', 'takeaway-os') . '</div>';
-            } else {
-                $message = '<div class="ttos-front-card ttos-tracker-result" role="status">' . esc_html__('We could not find that order number. Check the number on your confirmation, or call us.', 'takeaway-os') . '</div>';
             }
         }
-        return '<div class="ttos-front-card ttos-tracker"><h2>' . esc_html__('Track your order', 'takeaway-os') . '</h2><form method="get" class="ttos-tracker-form"><label for="ttos-track-id">' . esc_html__('Order number', 'takeaway-os') . '</label><div class="ttos-tracker-row"><input type="number" id="ttos-track-id" name="ttos_order_id" min="1" placeholder="e.g. 466"><button class="ttos-order-btn">' . esc_html__('Track', 'takeaway-os') . '</button></div></form></div>' . $message;
+        $help = get_current_user_id()
+            ? __('Enter the order number from your account or order confirmation.', 'takeaway-os')
+            : __('Use the tracking link on your order confirmation if you checked out as a guest.', 'takeaway-os');
+        $intro = '<p>' . esc_html($help) . '</p>';
+        if (!get_current_user_id() && TTOS_WooCommerce::active()) {
+            $intro .= '<p><a href="' . esc_url(wc_get_page_permalink('myaccount')) . '">' . esc_html__('Sign in to track by order number', 'takeaway-os') . '</a></p>';
+        }
+        return '<div class="ttos-front-card ttos-tracker"><h2>' . esc_html__('Track your order', 'takeaway-os') . '</h2>' . $intro
+            . '<form method="get" class="ttos-tracker-form"><label for="ttos-track-id">' . esc_html__('Order number', 'takeaway-os')
+            . '</label><div class="ttos-tracker-row"><input type="text" inputmode="numeric" pattern="[0-9]+" required id="ttos-track-id" name="ttos_order_id"><button type="submit" class="ttos-order-btn">'
+            . esc_html__('Track', 'takeaway-os') . '</button></div></form></div>' . $message;
+    }
+
+    private static function tracker_result($order): string {
+        $collection = TTOS_WooCommerce::order_fulfilment_method($order) === 'collection';
+        $steps = array(
+            'received'      => __('Order received', 'takeaway-os'),
+            'ttos-accepted' => __('Accepted', 'takeaway-os'),
+            'ttos-prepping' => __('Preparing', 'takeaway-os'),
+            'ttos-ready'    => $collection ? __('Ready for collection', 'takeaway-os') : __('Ready for dispatch', 'takeaway-os'),
+        );
+        if (!$collection) $steps['ttos-out'] = __('Out for delivery', 'takeaway-os');
+        $steps['completed'] = __('Order complete', 'takeaway-os');
+        $closed = array(
+            'cancelled' => __('Order cancelled', 'takeaway-os'),
+            'failed'    => __('Order could not be completed', 'takeaway-os'),
+            'refunded'  => __('Order refunded', 'takeaway-os'),
+        );
+        $stage = TTOS_WooCommerce::kitchen_status($order);
+        if (in_array($stage, array('pending', 'processing', 'on-hold'), true)) $stage = 'received';
+        $status = $steps[$stage] ?? $closed[$stage] ?? __('Order status unavailable', 'takeaway-os');
+
+        $local_time = str_replace(' ', 'T', (string) $order->get_meta('_ttos_requested_time'));
+        $slot = DateTimeImmutable::createFromFormat('!Y-m-d\TH:i', $local_time, wp_timezone());
+        $requested = '';
+        if ($slot && $slot->format('Y-m-d\TH:i') === $local_time) {
+            $requested = sprintf(
+                $collection ? __('Requested collection time %s', 'takeaway-os') : __('Requested delivery time %s', 'takeaway-os'),
+                wp_date('D j M, H:i', $slot->getTimestamp(), wp_timezone())
+            );
+            if ($slot->getTimestamp() > time() && in_array($stage, array('received', 'ttos-accepted'), true)) {
+                $status = __('Scheduled', 'takeaway-os');
+            }
+        }
+
+        $timeline = '';
+        if (isset($steps[$stage])) {
+            foreach ($steps as $slug => $label) {
+                $state = '';
+                if ($slug === $stage) $state = ' class="is-active" aria-current="step"';
+                elseif ($slug === 'received') $state = ' class="is-done"';
+                $timeline .= '<li' . $state . '>' . esc_html($label) . '</li>';
+            }
+            $timeline = '<ol class="ttos-tracker-timeline" aria-label="' . esc_attr__('Order progress', 'takeaway-os') . '">' . $timeline . '</ol>';
+        }
+        $payment = '';
+        if (isset($steps[$stage]) && !TTOS_WooCommerce::has_recorded_payment($order)) {
+            $payment = '<p class="ttos-tracker-detail">' . esc_html__('Payment awaiting confirmation.', 'takeaway-os') . '</p>';
+        }
+        return '<section class="ttos-front-card ttos-tracker-result ttos-tracker-result--found" aria-labelledby="ttos-tracker-order"><h3 id="ttos-tracker-order">'
+            . esc_html(sprintf(__('Order #%d', 'takeaway-os'), $order->get_id())) . '</h3><p class="ttos-tracker-status">' . esc_html($status) . '</p>'
+            . ($requested !== '' ? '<p class="ttos-tracker-detail">' . esc_html($requested) . '</p>' : '') . $payment . $timeline
+            . '<a class="ttos-order-btn ttos-tracker-refresh" href="' . esc_url(TTOS_WooCommerce::order_tracking_url($order)) . '">'
+            . esc_html__('Refresh status', 'takeaway-os') . '</a></section>';
     }
 
     public static function allergens(): string {

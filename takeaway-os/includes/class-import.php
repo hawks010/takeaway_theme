@@ -76,33 +76,37 @@ final class TTOS_Import {
             if (array_key_exists('marketing_ok', $row) && $allowed === null) {
                 self::reject($result, $number, 'Marketing permission must be yes/no or 1/0.'); continue;
             }
-            $profiles = get_option('ttos_customer_profiles', array());
-            if (!is_array($profiles)) $profiles = array();
-            $exists = isset($profiles[$email]) && is_array($profiles[$email]);
-            $profile = $exists ? $profiles[$email] : array('marketing_ok' => '0');
             if (!array_key_exists('name', $row) && (isset($row['first_name']) || isset($row['last_name']))) {
                 $row['name'] = trim(($row['first_name'] ?? '') . ' ' . ($row['last_name'] ?? ''));
-            }
-            foreach (array('name', 'phone', 'postcode', 'tags', 'birthday', 'internal_notes') as $field) {
-                if (array_key_exists($field, $row)) {
-                    $profile[$field] = $field === 'internal_notes' ? sanitize_textarea_field($row[$field]) : sanitize_text_field($row[$field]);
-                }
             }
             if (isset($row['gdpr_consent']) && !array_key_exists('marketing_ok', $row)) {
                 $result['warnings'][] = 'Row ' . $number . ': general privacy consent was not treated as marketing permission.';
             }
-            // A bulk list cannot silently resubscribe someone already recorded as opted out.
-            $user = get_user_by('email', $email);
-            $opted_out = ($exists && ($profile['marketing_ok'] ?? '0') !== '1')
-                || ($user && get_user_meta($user->ID, '_ttos_retention_opt_out', true) === '1');
-            if ($allowed === true && $opted_out) {
-                $allowed = false;
+            $exists = false;
+            $opt_out_preserved = false;
+            $saved = TTOS_Customer_Profiles::update($email, static function ($profile, $already_exists) use ($row, $email, $allowed, &$exists, &$opt_out_preserved) {
+                $exists = $already_exists;
+                $profile += array('marketing_ok' => '0');
+                $user = get_user_by('email', $email);
+                $opt_out_preserved = $allowed === true && (
+                    ($exists && $profile['marketing_ok'] !== '1') ||
+                    ($user && get_user_meta($user->ID, '_ttos_retention_opt_out', true) === '1')
+                );
+                foreach (array('name', 'phone', 'postcode', 'tags', 'birthday') as $field) {
+                    if (array_key_exists($field, $row)) $profile[$field] = sanitize_text_field($row[$field]);
+                }
+                if (array_key_exists('internal_notes', $row)) {
+                    $profile = TTOS_Customer_Profiles::edit_note($profile, sanitize_textarea_field($row['internal_notes']), 'import');
+                }
+                if ($allowed !== null) $profile['marketing_ok'] = $allowed && !$opt_out_preserved ? '1' : '0';
+                $profile['updated'] = time();
+                return $profile;
+            });
+            if (is_wp_error($saved)) { self::reject($result, $number, $saved->get_error_message()); continue; }
+            if ($opt_out_preserved) {
                 $result['warnings'][] = 'Row ' . $number . ': the existing opt-out was preserved; record fresh consent in the individual profile.';
             }
-            $profile['updated'] = time();
-            $profiles[$email] = $profile;
-            update_option('ttos_customer_profiles', $profiles, false);
-            if ($allowed !== null) TTOS_Production::record_marketing_permission($email, $allowed);
+            if ($allowed !== null) TTOS_Production::sync_customer_marketing_preference($email, $saved['marketing_ok'] === '1');
             $result['processed']++;
             $result[$exists ? 'updated' : 'created']++;
         }

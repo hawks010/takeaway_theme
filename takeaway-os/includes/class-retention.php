@@ -65,7 +65,9 @@ final class TTOS_Retention {
         if (!$user || !is_email($user->user_email)) {
             return self::html_response('<p>Unsubscribe link not found.</p>', 404);
         }
-        TTOS_Production::unsubscribe_customer($user->user_email);
+        if (!TTOS_Production::unsubscribe_customer($user->user_email)) {
+            return self::html_response('<p>The unsubscribe request could not be saved. Please try again.</p>', 503);
+        }
         // Retained for callers of the legacy uid API; the sender also checks this flag.
         update_user_meta($user_id, '_ttos_retention_opt_out', '1');
 

@@ -1,0 +1,349 @@
+<?php
+if (!defined('ABSPATH')) exit;
+
+final class TTOS_Manager_Preview {
+    private const ASSETS = 'assets/manager-preview/';
+    private const ROUTE = '/manager/orders';
+    private const TODAY_ROUTE = '/manager/today';
+    private const WEBSITE_ROUTE = '/manager/website';
+    private const CUSTOMER_ROUTE = '/manager/customer-lookup';
+    private const CUSTOMER_DIRECTORY = '/manager/customers';
+    private const CUSTOMER_NOTE = '/manager/customer-note';
+    private const PAGE_SIZE = 25;
+    private static $hook = '';
+
+    public static function hooks(): void {
+        if (!defined('TTOS_ENABLE_MANAGER_PREVIEW') || TTOS_ENABLE_MANAGER_PREVIEW !== true
+            || !is_readable(TTOS_DIR . self::ASSETS . 'manager.js')
+            || !is_readable(TTOS_DIR . self::ASSETS . 'manager.css')) {
+            return;
+        }
+        add_action('admin_menu', array(__CLASS__, 'menu'), 20);
+        add_action('admin_enqueue_scripts', array(__CLASS__, 'assets'));
+        add_action('rest_api_init', array(__CLASS__, 'routes'));
+    }
+
+    public static function permission(): bool {
+        return current_user_can('ttos_access') && current_user_can('ttos_view_orders');
+    }
+
+    public static function customer_permission(): bool {
+        return self::permission() && current_user_can('ttos_view_reports');
+    }
+
+    public static function website_permission(): bool {
+        return self::permission() && current_user_can('ttos_manage_settings');
+    }
+
+    public static function menu(): void {
+        if (!self::permission()) return;
+        self::$hook = (string) add_submenu_page('takeaway-os', 'Manager Preview', 'Manager Preview',
+            'ttos_view_orders', 'takeaway-os-manager-preview', array(__CLASS__, 'render'));
+    }
+
+    public static function is_screen(string $hook): bool {
+        return self::$hook !== '' && $hook === self::$hook;
+    }
+
+    public static function assets(string $hook): void {
+        if (!self::is_screen($hook) || !self::permission()) return;
+        $js = self::ASSETS . 'manager.js';
+        $css = self::ASSETS . 'manager.css';
+        wp_enqueue_style('ttos-manager-preview', TTOS_URL . $css, array(), (string) filemtime(TTOS_DIR . $css));
+        wp_enqueue_script('ttos-manager-preview', TTOS_URL . $js, array(), (string) filemtime(TTOS_DIR . $js), true);
+    }
+
+    public static function render(): void {
+        if (!self::permission()) wp_die(esc_html__('You do not have access to this screen.', 'takeaway-os'), '', array('response' => 403));
+        $orders = admin_url('admin.php?page=takeaway-os-orders');
+        ?>
+        <div id="ttos-manager-root"
+            data-orders-endpoint="<?php echo esc_url(rest_url('ttos/v1' . self::ROUTE)); ?>"
+            data-today-endpoint="<?php echo esc_url(rest_url('ttos/v1' . self::TODAY_ROUTE)); ?>"
+            data-nonce="<?php echo esc_attr(wp_create_nonce('wp_rest')); ?>"
+            data-orders-url="<?php echo esc_url($orders); ?>"
+            <?php if (TTOS_Manager_Menu::permission()): ?>
+                data-menu-endpoint="<?php echo esc_url(rest_url('ttos/v1' . TTOS_Manager_Menu::ROUTE)); ?>"
+                data-menu-url="<?php echo esc_url(admin_url('admin.php?page=takeaway-os-menu')); ?>"
+            <?php endif; ?>
+            <?php if (self::website_permission()): ?>
+                data-today-pause-url="<?php echo esc_url(admin_url('admin.php?page=takeaway-os-production#safety')); ?>"
+                data-website-endpoint="<?php echo esc_url(rest_url('ttos/v1' . self::WEBSITE_ROUTE)); ?>"
+                data-website-branding-url="<?php echo esc_url(admin_url('admin.php?page=takeaway-os-settings')); ?>"
+                data-website-content-url="<?php echo esc_url(admin_url('admin.php?page=takeaway-os-site-content&tab=homepage')); ?>"
+                data-storefront-url="<?php echo esc_url(home_url('/')); ?>"
+                data-launch-endpoint="<?php echo esc_url(rest_url('ttos/v1' . TTOS_Manager_Launch::ROUTE)); ?>"
+                data-launch-hours-url="<?php echo esc_url(admin_url('admin.php?page=takeaway-os-site-content&tab=opening_times')); ?>"
+                data-launch-fulfilment-url="<?php echo esc_url(admin_url('admin.php?page=takeaway-os-delivery')); ?>"
+                data-launch-payments-url="<?php echo esc_url(admin_url('admin.php?page=takeaway-os-payments')); ?>"
+            <?php endif; ?>
+            <?php if (self::customer_permission()): ?>
+                data-today-reports-url="<?php echo esc_url(admin_url('admin.php?page=takeaway-os-reports&ttos_range=today')); ?>"
+                data-customers-endpoint="<?php echo esc_url(rest_url('ttos/v1' . self::CUSTOMER_ROUTE)); ?>"
+                data-customer-directory="<?php echo esc_url(rest_url('ttos/v1' . self::CUSTOMER_DIRECTORY)); ?>"
+                data-customer-note="<?php echo esc_url(rest_url('ttos/v1' . self::CUSTOMER_NOTE)); ?>"
+                data-customers-url="<?php echo esc_url(admin_url('admin.php?page=takeaway-os-customers')); ?>"
+            <?php endif; ?>
+            <?php if (TTOS_Growth_Drafts::permission()): ?>
+                data-growth-drafts="<?php echo esc_url(rest_url('ttos/v1' . TTOS_Growth_Drafts::DRAFTS)); ?>"
+                data-growth-audience="<?php echo esc_url(rest_url('ttos/v1' . TTOS_Growth_Drafts::AUDIENCE)); ?>"
+                data-growth-price-decimals="<?php echo esc_attr((string) wc_get_price_decimals()); ?>"
+                data-growth-currency="<?php echo esc_attr(get_woocommerce_currency()); ?>"
+            <?php endif; ?>
+            data-kitchen-url="<?php echo esc_url(admin_url('admin.php?page=takeaway-os-kitchen')); ?>">
+            <p><?php esc_html_e('Loading Takeaway Manager...', 'takeaway-os'); ?>
+                <a href="<?php echo esc_url($orders); ?>"><?php esc_html_e('Open Orders', 'takeaway-os'); ?></a>
+            </p>
+        </div>
+        <?php
+    }
+
+    public static function routes(): void {
+        TTOS_Growth_Drafts::routes();
+        TTOS_Manager_Menu::routes();
+        TTOS_Manager_Launch::routes();
+        register_rest_route('ttos/v1', self::TODAY_ROUTE, array(
+            'methods' => WP_REST_Server::READABLE,
+            'permission_callback' => array(__CLASS__, 'permission'),
+            'callback' => array(__CLASS__, 'today'),
+        ));
+        register_rest_route('ttos/v1', self::WEBSITE_ROUTE, array(
+            'methods' => WP_REST_Server::READABLE,
+            'permission_callback' => array(__CLASS__, 'website_permission'),
+            'callback' => array(__CLASS__, 'website'),
+        ));
+        register_rest_route('ttos/v1', self::ROUTE, array(
+            'methods' => 'GET',
+            'permission_callback' => array(__CLASS__, 'permission'),
+            'callback' => array(__CLASS__, 'orders'),
+            'args' => array('page' => array('type' => 'integer', 'default' => 1, 'minimum' => 1, 'maximum' => 400)),
+        ));
+        // Use a request body so a lookup email is never part of the URL.
+        $email = array('type' => 'string', 'format' => 'email', 'maxLength' => 190, 'required' => true);
+        register_rest_route('ttos/v1', self::CUSTOMER_ROUTE, array(
+            'methods' => WP_REST_Server::CREATABLE,
+            'permission_callback' => array(__CLASS__, 'customer_permission'),
+            'callback' => array(__CLASS__, 'customer'),
+            'args' => array('email' => $email),
+        ));
+        register_rest_route('ttos/v1', self::CUSTOMER_DIRECTORY, array(
+            'methods' => WP_REST_Server::CREATABLE,
+            'permission_callback' => array(__CLASS__, 'customer_permission'),
+            'callback' => array(__CLASS__, 'customer_directory'),
+            'args' => array(
+                'page' => array('type' => 'integer', 'minimum' => 1, 'default' => 1),
+                'search' => array('type' => 'string', 'maxLength' => 190, 'default' => ''),
+                'segment' => array('type' => 'string', 'enum' => array('all', 'new', 'regular', 'vip', 'dormant', 'marketing'), 'default' => 'all'),
+            ),
+        ));
+        register_rest_route('ttos/v1', self::CUSTOMER_NOTE, array(
+            'methods' => WP_REST_Server::CREATABLE,
+            'permission_callback' => array(__CLASS__, 'customer_permission'),
+            'callback' => array(__CLASS__, 'save_customer_note'),
+            'args' => array(
+                'email' => $email,
+                'note' => array('type' => 'string', 'maxLength' => 4000, 'required' => true),
+                'revision' => array('type' => 'integer', 'minimum' => 0, 'required' => true),
+            ),
+        ));
+    }
+
+    private static function private_response(array $data): WP_REST_Response {
+        $response = new WP_REST_Response($data);
+        $response->header('Cache-Control', 'private, no-store, max-age=0');
+        return $response;
+    }
+
+    public static function today(): WP_REST_Response {
+        $now = time();
+        $has_woo = TTOS_WooCommerce::active();
+        $trading = TTOS_Settings::get('trading');
+        $paused = TTOS_Production::is_paused();
+        $services = array();
+        foreach (array('collection', 'delivery') as $method) {
+            if (!$has_woo || ($trading[$method . '_enabled'] ?? '0') !== '1') {
+                $services[$method] = array('state' => 'unavailable', 'detail' => $has_woo
+                    ? __('This service is disabled in checkout settings.', 'takeaway-os')
+                    : __('WooCommerce is unavailable.', 'takeaway-os'));
+                continue;
+            }
+            $native = TTOS_Operations::ordering_state($method, $now);
+            if ($paused) {
+                $state = 'paused';
+                $detail = (string) $native['message'];
+            } elseif ($native['open']) {
+                $state = 'open';
+                $detail = $native['label'];
+            } elseif ($native['preorder_required']) {
+                $state = 'preorder';
+                $detail = __('Customers must choose a scheduled time.', 'takeaway-os');
+            } else {
+                $state = 'closed';
+                $detail = $native['label'];
+            }
+            $services[$method] = array('state' => $state, 'detail' => $detail);
+        }
+
+        $data = array(
+            'date' => wp_date('l j F Y', $now),
+            'checked_at' => wp_date('H:i:s T', $now),
+            'paused' => $paused,
+            'services' => $services,
+        );
+        if (current_user_can('ttos_view_reports')) {
+            $data['paid_web_orders'] = null;
+            if ($has_woo && function_exists('wc_get_orders')) {
+                $range = TTOS_Analytics::range('today');
+                $report = TTOS_Analytics::report($range['start'], $range['end']);
+                $data['paid_web_orders'] = $report['summary']['orders'];
+            }
+        }
+        return self::private_response($data);
+    }
+
+    public static function website(): WP_REST_Response {
+        $business = TTOS_Settings::business_profile();
+        $homepage = TTOS_Site_Content::get('homepage');
+        $branding = TTOS_Settings::get('branding');
+        $tokens = TTOS_Settings::brand_tokens();
+        $assets = array(
+            'logo' => $branding['logo_id'],
+            'hero_image' => $homepage['hero_image_id'] ?: $branding['hero_image_id'],
+            'hero_background' => $homepage['hero_bg_image_id'],
+        );
+        foreach ($assets as $key => $id) {
+            $assets[$key] = $id > 0 && (bool) wp_get_attachment_image_url((int) $id, 'full');
+        }
+        return self::private_response(array(
+            'identity' => array(
+                'name' => $business['restaurant_name'] ?: get_bloginfo('name'),
+                'primary' => $tokens['primary'],
+                'accent' => $tokens['accent'],
+                'logo' => $assets['logo'],
+            ),
+            'hero' => array(
+                'eyebrow' => $homepage['hero_eyebrow'],
+                'title' => $homepage['hero_title'],
+                'subtitle' => $homepage['hero_subtitle'],
+                'image' => $assets['hero_image'],
+                'background' => $assets['hero_background'],
+            ),
+        ));
+    }
+
+    private static function unavailable_customer(): WP_Error {
+        return new WP_Error('ttos_customer_unavailable', __('Customer data is unavailable.', 'takeaway-os'), array('status' => 503));
+    }
+
+    private static function customer_fields(array $customer): array {
+        return array(
+            'name' => $customer['name'],
+            'orders' => (int) $customer['orders'],
+            'paid_spend' => wc_format_decimal($customer['total'], wc_get_price_decimals()),
+            'currency' => get_woocommerce_currency(),
+            'last_order' => $customer['last'],
+        );
+    }
+
+    private static function note_fields(array $profile): array {
+        $note = TTOS_Customer_Profiles::note($profile);
+        foreach ($note['audit'] as &$event) {
+            $actor = $event['actor'] ? get_userdata($event['actor']) : false;
+            $event['actor_name'] = $actor ? $actor->display_name : '';
+        }
+        unset($event);
+        return $note;
+    }
+
+    public static function customer_directory(WP_REST_Request $request) {
+        if (!TTOS_WooCommerce::active()) return self::unavailable_customer();
+        $page = (int) $request->get_param('page');
+        try {
+            $customers = TTOS_Admin::customer_directory($request->get_param('segment'), sanitize_text_field($request->get_param('search')));
+        } catch (Throwable $error) {
+            return self::unavailable_customer();
+        }
+        $total = count($customers);
+        $pages = (int) ceil($total / self::PAGE_SIZE);
+        $directory = array();
+        if ($page <= $pages) {
+            foreach (array_slice($customers, ($page - 1) * self::PAGE_SIZE, self::PAGE_SIZE, true) as $email => $customer) {
+                $directory[] = self::customer_fields($customer) + array('email' => $email, 'segment' => $customer['status']);
+            }
+        }
+        return self::private_response(array('customers' => $directory, 'page' => $page, 'total' => $total, 'has_more' => $page < $pages));
+    }
+
+    public static function customer(WP_REST_Request $request) {
+        if (!TTOS_WooCommerce::active()) return self::unavailable_customer();
+        $email = strtolower($request->get_param('email'));
+        try {
+            $customer = TTOS_Admin::customer_snapshot_enhanced(1, $email, false)[$email] ?? null;
+        } catch (Throwable $error) {
+            return self::unavailable_customer();
+        }
+        return self::private_response(array(
+            'customer' => $customer ? self::customer_fields($customer) : null,
+            'note' => $customer ? self::note_fields(TTOS_Customer_Profiles::get($email)) : null,
+        ));
+    }
+
+    public static function save_customer_note(WP_REST_Request $request) {
+        if (!TTOS_WooCommerce::active()) return self::unavailable_customer();
+        $email = strtolower($request->get_param('email'));
+        try {
+            $has_paid_history = !empty(TTOS_Admin::customer_snapshot_enhanced(1, $email, false)[$email]['orders']);
+        } catch (Throwable $error) {
+            return self::unavailable_customer();
+        }
+        $text = sanitize_textarea_field($request->get_param('note'));
+        $revision = (int) $request->get_param('revision');
+        $saved = TTOS_Customer_Profiles::update($email, static function ($profile, $exists) use ($has_paid_history, $text, $revision) {
+            if ((!$exists || TTOS_Customer_Profiles::suppression_only($profile)) && !$has_paid_history) {
+                return new WP_Error('ttos_customer_missing', __('This customer is no longer available.', 'takeaway-os'), array('status' => 404));
+            }
+            return TTOS_Customer_Profiles::edit_note($profile, $text, 'manager', $revision);
+        });
+        return is_wp_error($saved) ? $saved : self::private_response(array('note' => self::note_fields($saved)));
+    }
+
+    public static function orders(WP_REST_Request $request) {
+        if (!TTOS_WooCommerce::active()) {
+            return new WP_Error('ttos_orders_unavailable', __('Order data is unavailable.', 'takeaway-os'), array('status' => 503));
+        }
+        $page = (int) $request->get_param('page');
+        $limit = 25;
+        try {
+            // Read the same active-order statuses as the native desk; never write or dispatch here.
+            $result = wc_get_orders(array(
+                'type' => 'shop_order', 'status' => TTOS_WooCommerce::ACTIVE_ORDER_STATUSES,
+                'limit' => $limit, 'page' => $page, 'paginate' => true,
+                'orderby' => 'ID', 'order' => 'DESC', 'return' => 'objects',
+            ));
+            if (!isset($result->orders, $result->max_num_pages) || !is_array($result->orders)) {
+                throw new RuntimeException('WooCommerce order query did not return a page.');
+            }
+            $orders = array();
+            foreach ($result->orders as $order) {
+                $date = $order->get_date_created();
+                $status = $order->get_status();
+                $stage = TTOS_WooCommerce::kitchen_status($order);
+                $preference = $order->get_meta('_ttos_fulfilment_method');
+                $orders[] = array(
+                    'id' => $order->get_id(),
+                    'received' => $date ? wp_date('j M, H:i', $date->getTimestamp()) : '',
+                    'woo_status' => wc_get_order_status_name($status),
+                    'kitchen_stage' => in_array($stage, array('ttos-accepted', 'ttos-prepping', 'ttos-ready', 'ttos-out'), true) ? $stage : '',
+                    'service_preference' => in_array($preference, array('delivery', 'collection'), true) ? $preference : '',
+                    'total' => $order->get_total(),
+                    'currency' => $order->get_currency(),
+                );
+            }
+        } catch (Throwable $error) {
+            return new WP_Error('ttos_orders_unavailable', __('Order data is unavailable.', 'takeaway-os'), array('status' => 503));
+        }
+        $response = new WP_REST_Response(array('orders' => $orders, 'page' => $page, 'has_more' => $page < min(400, (int) $result->max_num_pages)));
+        $response->header('Cache-Control', 'private, no-store, max-age=0');
+        return $response;
+    }
+}

@@ -79,7 +79,11 @@ $is_protected_account = array_intersect(array('administrator', 'shop_manager'), 
             <h2><?php echo esc_html(sprintf(__('Good to see you, %s', 'takeaway-theme'), $display_name)); ?> <span aria-hidden="true">✨</span></h2>
             <p><?php esc_html_e('Your orders, rewards, food notes and quick actions in one clean place.', 'takeaway-theme'); ?></p>
         </div>
-        <a class="tt-account-primary" href="<?php echo esc_url(tt_menu_url()); ?>"><?php esc_html_e('Order your usual', 'takeaway-theme'); ?></a>
+        <?php if ($recent_orders) : ?>
+            <a class="tt-account-primary" href="<?php echo esc_url(wc_get_account_endpoint_url('orders')); ?>"><?php esc_html_e('View order history', 'takeaway-theme'); ?></a>
+        <?php else : ?>
+            <a class="tt-account-primary" href="<?php echo esc_url(tt_menu_url()); ?>"><?php esc_html_e('Browse the menu', 'takeaway-theme'); ?></a>
+        <?php endif; ?>
     </div>
 
     <div class="tt-account-deals" aria-label="<?php esc_attr_e('Featured deals', 'takeaway-theme'); ?>">

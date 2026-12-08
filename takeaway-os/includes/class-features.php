@@ -955,7 +955,7 @@ final class TTOS_Features {
                 'requested_time' => $order->get_meta('_ttos_requested_time') ?: 'asap',
                 'is_preorder' => $order->get_meta('_ttos_is_preorder') === '1',
                 'prep_minutes' => $order->get_meta('_ttos_prep_minutes'),
-                'due_ts' => $order->get_meta('_ttos_due_ts'),
+                'due_ts' => TTOS_WooCommerce::active_prep_due($order) ? $order->get_meta('_ttos_due_ts') : '',
             ),
             'customer' => array(
                 'name' => $order->get_formatted_billing_full_name(),

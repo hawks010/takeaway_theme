@@ -20,6 +20,7 @@ final class TTOS_Operations {
         add_action('woocommerce_checkout_process', array(__CLASS__, 'sync_posted_checkout_method'), 5);
         add_action('woocommerce_checkout_process', array(__CLASS__, 'validate_checkout'));
         add_action('woocommerce_after_checkout_validation', array(__CLASS__, 'validate_delivery_destination'), 10, 2);
+        add_action('woocommerce_after_checkout_validation', array(__CLASS__, 'validate_shipping_service'), 10, 2);
         add_action('woocommerce_checkout_create_order', array(__CLASS__, 'save_order_meta'), 20, 2);
         add_action('woocommerce_admin_order_data_after_billing_address', array(__CLASS__, 'admin_order_meta'));
         add_filter('woocommerce_email_order_meta_fields', array(__CLASS__, 'email_order_meta'), 20, 3);
@@ -388,6 +389,22 @@ final class TTOS_Operations {
         $errors->add('ttos_delivery_area', __('Sorry, this postcode is outside the current delivery area.', 'takeaway-os'));
     }
 
+    /** Keep WooCommerce rates and totals authoritative while rejecting incompatible native rates. */
+    public static function validate_shipping_service(array $data, $errors): void {
+        if (!WC()->cart || !WC()->cart->needs_shipping() || !WC()->session) return;
+        $collection = self::current_checkout_method() === 'collection';
+        $incompatible = $collection ? array('flat_rate', 'free_shipping') : array('local_pickup', 'pickup_location');
+        $chosen = WC()->session->get('chosen_shipping_methods', array());
+        foreach (WC()->shipping()->get_packages() as $index => $package) {
+            $rate = $package['rates'][$chosen[$index] ?? ''] ?? null;
+            if (!$rate || !in_array($rate->get_method_id(), $incompatible, true)) continue;
+            $errors->add('ttos_shipping_service', $collection
+                ? __('Choose a collection shipping option for this order, or switch to delivery.', 'takeaway-os')
+                : __('Choose a delivery shipping option for this order, or switch to collection.', 'takeaway-os'));
+            return;
+        }
+    }
+
     /** The native checkout has already selected/copied billing or shipping fields. */
     public static function checkout_delivery_postcode(array $data): string {
         $value = $data['shipping_postcode'] ?? '';
@@ -714,6 +731,10 @@ final class TTOS_Operations {
             }
         }
         return false;
+    }
+
+    public static function has_service_hours(string $method): bool {
+        return (bool) self::service_windows($method, 7);
     }
 
     private static function service_windows(string $method, int $days_ahead = 8, ?int $now = null): array {

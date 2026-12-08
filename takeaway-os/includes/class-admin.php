@@ -108,13 +108,13 @@ final class TTOS_Admin {
     }
 
     public static function assets(string $hook): void {
-        if (strpos($hook, 'takeaway-os') === false) {
+        if (strpos($hook, 'takeaway-os') === false || TTOS_Manager_Preview::is_screen($hook)) {
             return;
         }
         wp_enqueue_media();
-        wp_enqueue_style('ttos-admin', TTOS_URL . 'assets/admin.css', array(), TTOS_VERSION . '-admin-shell-4');
+        wp_enqueue_style('ttos-admin', TTOS_URL . 'assets/admin.css', array(), TTOS_VERSION . '-shift-recovery-1');
         wp_enqueue_script('jquery-ui-sortable');
-        wp_enqueue_script('ttos-admin', TTOS_URL . 'assets/admin.js', array('jquery', 'jquery-ui-sortable'), TTOS_VERSION . '-admin-shell-4', true);
+        wp_enqueue_script('ttos-admin', TTOS_URL . 'assets/admin.js', array('jquery', 'jquery-ui-sortable'), TTOS_VERSION . '-shift-recovery-1', true);
         wp_localize_script('ttos-admin', 'TTOSInstaller', array(
             'ajaxUrl' => admin_url('admin-ajax.php'),
             'nonce'   => wp_create_nonce('ttos_plugin_installer'),
@@ -161,7 +161,7 @@ final class TTOS_Admin {
     }
 
     public static function handle_posts(): void {
-        if (!is_admin() || empty($_POST['ttos_action'])) {
+        if (!is_admin() || wp_doing_ajax() || empty($_POST['ttos_action'])) {
             return;
         }
         if (!current_user_can('ttos_access')) {
@@ -408,38 +408,38 @@ final class TTOS_Admin {
         }
 
         if ($action === 'update_order_status' && current_user_can('ttos_update_orders')) {
-            $order_id = absint(wp_unslash($_POST['order_id'] ?? 0));
-            $status = sanitize_key(wp_unslash($_POST['status'] ?? ''));
-            $prep = absint(wp_unslash($_POST['prep_minutes'] ?? 0));
-            $note = sanitize_textarea_field(wp_unslash($_POST['kitchen_note'] ?? ''));
-            $resend = !empty($_POST['resend_integrations']);
-            if ($order_id && TTOS_WooCommerce::active()) {
-                self::apply_order_action($order_id, $status, $prep, $note, $resend);
-            }
-            self::redirect_notice('order-updated', 'takeaway-os-orders');
+            $result = self::submit_order_action($_POST);
+            if (!$result['ok']) self::flash_notice('error', $result['message']);
+            $page = wp_unslash($_POST['context'] ?? '') === 'kitchen' ? 'takeaway-os-kitchen' : 'takeaway-os-orders';
+            self::redirect_notice($result['ok'] ? 'order-updated' : 'order-update-failed', $page);
         }
 
 
         if ($action === 'save_customer_profile' && current_user_can('ttos_view_reports')) {
-            $email = sanitize_email(wp_unslash($_POST['customer_email'] ?? ''));
+            $email = strtolower(sanitize_email(wp_unslash($_POST['customer_email'] ?? '')));
+            $notice = 'customer-saved';
             if ($email) {
-                $profiles = self::customer_profiles();
-                $key = strtolower($email);
-                $existing = is_array($profiles[$key] ?? null) ? $profiles[$key] : array();
-                $profiles[$key] = array(
-                    'name'           => sanitize_text_field(wp_unslash($_POST['customer_name'] ?? ($existing['name'] ?? ''))),
-                    'phone'          => sanitize_text_field(wp_unslash($_POST['customer_phone'] ?? ($existing['phone'] ?? ''))),
-                    'postcode'       => sanitize_text_field(wp_unslash($_POST['customer_postcode'] ?? ($existing['postcode'] ?? ''))),
-                    'tags'           => sanitize_text_field(wp_unslash($_POST['customer_tags'] ?? '')),
-                    'internal_notes' => sanitize_textarea_field(wp_unslash($_POST['customer_notes'] ?? '')),
-                    'marketing_ok'   => !empty($_POST['marketing_ok']) ? '1' : '0',
-                    'birthday'       => sanitize_text_field(wp_unslash($_POST['birthday'] ?? '')),
-                    'updated'        => time(),
-                );
-                update_option('ttos_customer_profiles', $profiles, false);
-                TTOS_Production::record_marketing_permission($email, !empty($_POST['marketing_ok']));
+                $text = sanitize_textarea_field(wp_unslash($_POST['customer_notes'] ?? ''));
+                $revision = absint($_POST['customer_note_revision'] ?? 0);
+                $saved = TTOS_Customer_Profiles::update($email, static function ($profile) use ($text, $revision) {
+                    $profile = TTOS_Customer_Profiles::edit_note($profile, $text, 'native', $revision);
+                    if (is_wp_error($profile)) return $profile;
+                    return array_replace($profile, array(
+                        'name'     => sanitize_text_field(wp_unslash($_POST['customer_name'] ?? ($profile['name'] ?? ''))),
+                        'phone'    => sanitize_text_field(wp_unslash($_POST['customer_phone'] ?? ($profile['phone'] ?? ''))),
+                        'postcode' => sanitize_text_field(wp_unslash($_POST['customer_postcode'] ?? ($profile['postcode'] ?? ''))),
+                        'tags'     => sanitize_text_field(wp_unslash($_POST['customer_tags'] ?? '')),
+                        'birthday' => sanitize_text_field(wp_unslash($_POST['birthday'] ?? '')),
+                        'updated'  => time(),
+                    ));
+                });
+                if (is_wp_error($saved)) {
+                    $notice = $saved->get_error_code() === 'ttos_crm_note_conflict' ? 'customer-note-conflict' : 'customer-save-failed';
+                } elseif (!TTOS_Production::record_marketing_permission($email, !empty($_POST['marketing_ok']))) {
+                    $notice = 'customer-consent-save-failed';
+                }
             }
-            wp_safe_redirect(add_query_arg(array('page' => 'takeaway-os-customers', 'customer' => rawurlencode($email), 'ttos_notice' => 'customer-saved'), admin_url('admin.php')));
+            wp_safe_redirect(add_query_arg(array('page' => 'takeaway-os-customers', 'customer' => rawurlencode($email), 'ttos_notice' => $notice), admin_url('admin.php')));
             exit;
         }
 
@@ -501,9 +501,7 @@ final class TTOS_Admin {
             $emails = self::customer_emails_for_segment($segment);
             if ($emails && $amount > 0) {
                 $code = self::create_campaign_coupon($emails, $amount, $type, $days, $name);
-                $campaigns = get_option('ttos_customer_campaigns', array());
-                if (!is_array($campaigns)) $campaigns = array();
-                $campaigns[] = array(
+                $campaign = array(
                     'id' => 'camp_' . wp_generate_password(8, false, false),
                     'name' => $name,
                     'segment' => $segment,
@@ -515,7 +513,10 @@ final class TTOS_Admin {
                     'emails' => $emails,
                     'created' => time(),
                 );
-                update_option('ttos_customer_campaigns', array_slice($campaigns, -50), false);
+                TTOS_Atomic_Option::update('ttos_customer_campaigns', static function (array $campaigns) use ($campaign) {
+                    $campaigns[] = $campaign;
+                    return array_slice($campaigns, -50);
+                });
             }
             self::redirect_notice('campaign-created', 'takeaway-os-customers');
         }
@@ -581,10 +582,20 @@ final class TTOS_Admin {
         }
         if (empty($_GET['ttos_notice'])) return;
         $notice = sanitize_key($_GET['ttos_notice']);
+        $customer_errors = array(
+            'customer-note-conflict' => __('The note changed while this profile was open. Review the saved note and try again.', 'takeaway-os'),
+            'customer-save-failed' => __('The customer profile could not be saved. Try again.', 'takeaway-os'),
+            'customer-consent-save-failed' => __('The profile was saved, but the marketing preference could not be updated. Try saving that preference again.', 'takeaway-os'),
+        );
+        if (isset($customer_errors[$notice])) {
+            echo '<div class="notice notice-error"><p>' . esc_html($customer_errors[$notice]) . '</p></div>';
+            return;
+        }
         $messages = array(
             'package-saved' => array('type' => 'success', 'text' => __('Module preset applied. Commerce settings are unchanged.', 'takeaway-os')),
             'package-invalid' => array('type' => 'error', 'text' => __('Choose a valid package preset.', 'takeaway-os')),
             'menu-save-failed' => array('type' => 'error', 'text' => __('Menu item was not saved. Check the item type and entered prices.', 'takeaway-os')),
+            'order-update-failed'  => array('type' => 'error', 'text' => __('The order could not be updated. Refresh the board and try again.', 'takeaway-os')),
             'settings-saved'       => array('type' => 'success', 'text' => __('Settings saved.', 'takeaway-os')),
             'branding-saved'       => array('type' => 'success', 'text' => __('Branding saved.', 'takeaway-os')),
             'delivery-saved'       => array('type' => 'success', 'text' => __('Delivery & collection settings saved.', 'takeaway-os')),
@@ -1222,9 +1233,10 @@ final class TTOS_Admin {
     private static function menu_form(string $return = '', string $anchor = '', string $button = 'Save menu item', int $product_id = 0): void {
         $product = TTOS_WooCommerce::product_form_data($product_id);
         $categories = TTOS_WooCommerce::get_product_categories();
-        $allergen_terms = taxonomy_exists('ttos_allergen') ? get_terms(array('taxonomy' => 'ttos_allergen', 'hide_empty' => false)) : array();
+        $allergen_labels = TTOS_WooCommerce::allergen_labels();
         $dietary_terms = taxonomy_exists('ttos_dietary') ? get_terms(array('taxonomy' => 'ttos_dietary', 'hide_empty' => false)) : array();
         $selected_allergens = taxonomy_exists('ttos_allergen') && $product_id ? wp_get_object_terms($product_id, 'ttos_allergen', array('fields' => 'slugs')) : array();
+        if (!is_array($selected_allergens)) $selected_allergens = array();
         $selected_dietary = is_array($product['dietary']) ? $product['dietary'] : array();
 
         echo '<form method="post" class="ttos-menu-form">';
@@ -1243,8 +1255,8 @@ final class TTOS_Admin {
             echo '<option value="' . esc_attr($term->name) . '" ' . selected($product['category'], $term->name, false) . '>' . esc_html($term->name) . '</option>';
         }
         echo '</select></label>';
-        self::field('Base price (£)', 'product[price]', $product['price'], 'number');
-        self::field('Sale price (£)', 'product[sale_price]', $product['sale_price'], 'number');
+        self::field('Base price (£)', 'product[price]', $product['price'], 'number', 'any');
+        self::field('Sale price (£)', 'product[sale_price]', $product['sale_price'], 'number', 'any');
         echo '</div>';
         echo '<label>Description<textarea name="product[description]" rows="4" placeholder="Freshly cooked, includes salad and sauce…">' . esc_textarea($product['description']) . '</textarea></label>';
 
@@ -1257,11 +1269,13 @@ final class TTOS_Admin {
         echo '</div></div>';
 
         echo '<div class="ttos-grid ttos-grid-2">';
-        echo '<section class="ttos-mini-card"><h3>Allergens</h3><p class="ttos-muted">Tick the 14 UK allergen groups. These are stored as product taxonomy terms and mirrored into item meta for quick display.</p><div class="ttos-check-grid">';
-        if (!is_wp_error($allergen_terms)) foreach ($allergen_terms as $term) {
-            echo '<label><input type="checkbox" name="product[allergen_slugs][]" value="' . esc_attr($term->slug) . '" ' . checked(in_array($term->slug, $selected_allergens, true), true, false) . '> ' . esc_html($term->name) . '</label>';
+        echo '<section class="ttos-mini-card ttos-allergen-fields"><h3>' . esc_html__('Allergens', 'takeaway-os') . '</h3><p class="ttos-muted">' . esc_html__('Select the recorded allergens for this dish. Use the notes for details customers should see, including any information about choices and extras. Leave unconfirmed details blank.', 'takeaway-os') . '</p><div class="ttos-check-grid">';
+        foreach ($allergen_labels as $slug => $label) {
+            echo '<label><input type="checkbox" name="product[allergen_slugs][]" value="' . esc_attr($slug) . '" ' . checked(in_array($slug, $selected_allergens, true), true, false) . '> ' . esc_html($label) . '</label>';
         }
-        echo '</div></section>';
+        $allergen_note_id = wp_unique_id('ttos-allergen-notes-');
+        echo '</div><label for="' . esc_attr($allergen_note_id) . '">' . esc_html__('Allergen notes (shown to customers)', 'takeaway-os')
+            . '</label><textarea id="' . esc_attr($allergen_note_id) . '" name="product[allergens]" rows="3">' . esc_textarea($product['allergens']) . '</textarea></section>';
         echo '<section class="ttos-mini-card"><h3>Dietary / menu labels</h3><p class="ttos-muted">Used for badges and future filters.</p><div class="ttos-check-grid">';
         if (!is_wp_error($dietary_terms)) foreach ($dietary_terms as $term) {
             echo '<label><input type="checkbox" name="product[dietary][]" value="' . esc_attr($term->slug) . '" ' . checked(in_array($term->slug, $selected_dietary, true), true, false) . '> ' . esc_html($term->name) . '</label>';
@@ -1275,7 +1289,7 @@ final class TTOS_Admin {
         echo '</section>';
         echo '</div><aside class="ttos-menu-side">';
         self::field('Sort order', 'product[sort_order]', $product['sort_order'], 'number');
-        self::field('Estimated cost (£)', 'product[cost_price]', $product['cost_price'], 'number');
+        self::field('Estimated cost (£)', 'product[cost_price]', $product['cost_price'], 'number', 'any');
         self::field('Limited quantity today', 'product[limited_qty]', $product['limited_qty'], 'number');
         echo '<label>Tax status<select name="product[tax_status]"><option value="taxable" ' . selected($product['tax_status'], 'taxable', false) . '>Taxable</option><option value="none" ' . selected($product['tax_status'], 'none', false) . '>No tax</option></select></label>';
         echo '<label class="ttos-check"><input type="checkbox" name="product[featured]" value="1" ' . checked(!empty($product['featured']), true, false) . '> Featured / promoted item</label>';
@@ -1610,7 +1624,7 @@ final class TTOS_Admin {
     }
 
     private static function order_cockpit_toolbar(string $context = 'orders'): void {
-        echo '<section class="ttos-card ttos-order-cockpit-head"><div><h2>' . ($context === 'kitchen' ? 'Live ticket board' : 'Live order cockpit') . '</h2><p class="ttos-muted">New orders ping, prep timers warn, and every action logs into Operations. Friday night, but with fewer paper comets.</p></div>';
+        echo '<section class="ttos-card ttos-order-cockpit-head"><div><h2>' . ($context === 'kitchen' ? 'Live ticket board' : 'Live order cockpit') . '</h2><p class="ttos-muted">Use the Scheduled filter to find future orders. The timer starts when you choose Start prep.</p></div>';
         echo '<div class="ttos-order-tools">';
         echo '<label class="ttos-check ttos-autorefresh"><input type="checkbox" class="ttos-order-autorefresh" checked> Auto-refresh</label>';
         echo '<label class="ttos-check"><input type="checkbox" class="ttos-order-sound" checked> Sound alert</label>';
@@ -1622,11 +1636,15 @@ final class TTOS_Admin {
         echo '<button type="button" class="ttos-mini ttos-test-alert">Test ping</button>';
         echo '<a class="ttos-mini" href="' . esc_url(admin_url('admin.php?page=takeaway-os-golive#logs')) . '">Logs</a>';
         echo '</div></section>';
+        echo '<div class="ttos-order-connection" hidden><p id="ttos-order-connection-status" role="status" aria-atomic="true"></p><button type="button" class="ttos-mini ttos-order-refresh">Refresh board</button></div>';
     }
 
     public static function ajax_order_board(): void {
         if (!current_user_can('ttos_view_orders') || !check_ajax_referer('ttos_order_board', 'nonce', false)) {
             wp_send_json_error(array('message' => 'Not allowed.'), 403);
+        }
+        if (!TTOS_WooCommerce::active()) {
+            wp_send_json_error(array('message' => 'Orders are unavailable.'), 503);
         }
         $context = sanitize_key(wp_unslash($_POST['context'] ?? 'orders'));
         $method = sanitize_key(wp_unslash($_POST['method'] ?? 'all'));
@@ -1639,17 +1657,9 @@ final class TTOS_Admin {
         if (!current_user_can('ttos_update_orders') || !check_ajax_referer('ttos_order_action', 'nonce', false)) {
             wp_send_json_error(array('message' => 'Not allowed.'), 403);
         }
-        $order_id = absint(wp_unslash($_POST['order_id'] ?? 0));
-        $status = sanitize_key(wp_unslash($_POST['status'] ?? ''));
-        $prep = absint(wp_unslash($_POST['prep_minutes'] ?? 0));
-        $note = sanitize_textarea_field(wp_unslash($_POST['kitchen_note'] ?? ''));
-        $resend = !empty($_POST['resend_integrations']);
-        if (!$order_id || !TTOS_WooCommerce::active()) {
-            wp_send_json_error(array('message' => 'Missing order or WooCommerce.'), 400);
-        }
-        $result = self::apply_order_action($order_id, $status, $prep, $note, $resend);
+        $result = self::submit_order_action($_POST);
         if (!$result['ok']) {
-            wp_send_json_error(array('message' => $result['message']), 400);
+            wp_send_json_error(array('message' => $result['message']), $result['code'] ?? 400);
         }
         $context = sanitize_key(wp_unslash($_POST['context'] ?? 'orders'));
         $method = sanitize_key(wp_unslash($_POST['method_filter'] ?? 'all'));
@@ -1657,23 +1667,71 @@ final class TTOS_Admin {
         wp_send_json_success(array('message' => $result['message'], 'html' => self::order_board_html($context, $method, $timing), 'counts' => self::order_board_counts($method, $timing)));
     }
 
-    private static function apply_order_action(int $order_id, string $status = '', int $prep = 0, string $note = '', bool $resend = false): array {
+    private static function submit_order_action(array $request): array {
+        $order_id = absint(wp_unslash($request['order_id'] ?? 0));
+        if (!$order_id || !TTOS_WooCommerce::active()) {
+            return array('ok' => false, 'message' => __('Missing order or WooCommerce.', 'takeaway-os'));
+        }
+        $status = sanitize_key(wp_unslash($request['status'] ?? ''));
+        $prep = (int) filter_var(wp_unslash($request['prep_minutes'] ?? ''), FILTER_VALIDATE_INT);
+        $note = sanitize_textarea_field(wp_unslash($request['kitchen_note'] ?? ''));
+        $resend = !empty($request['resend_integrations']);
+        $expected_stage = sanitize_key(wp_unslash($request['expected_stage'] ?? ''));
+
+        // Both native submit paths must check and save the same order serially.
+        global $wpdb;
+        $lock = 'ttos-order-' . substr(hash('sha256', DB_NAME . '|' . $wpdb->posts . '|' . $order_id), 0, 48);
+        if ((string) $wpdb->get_var($wpdb->prepare('SELECT GET_LOCK(%s, 2)', $lock)) !== '1') {
+            return array('ok' => false, 'code' => 409, 'message' => __('Could not confirm the ticket state. Refresh the board before retrying.', 'takeaway-os'));
+        }
+        try {
+            return self::apply_order_action($order_id, $status, $prep, $note, $resend, $expected_stage);
+        } finally {
+            $wpdb->get_var($wpdb->prepare('SELECT RELEASE_LOCK(%s)', $lock));
+        }
+    }
+
+    private static function apply_order_action(int $order_id, string $status = '', int $prep = 0, string $note = '', bool $resend = false, string $expected_stage = ''): array {
         $order = function_exists('wc_get_order') ? wc_get_order($order_id) : null;
         if (!$order) return array('ok' => false, 'message' => 'Order not found.');
         $stages = array('ttos-accepted', 'ttos-prepping', 'ttos-ready', 'ttos-out');
         if ($status !== '' && !in_array($status, array_merge($stages, array('completed', 'cancelled')), true)) {
             return array('ok' => false, 'message' => 'Choose a kitchen stage or use WooCommerce to manage payment status.');
         }
-        $old_stage = TTOS_WooCommerce::kitchen_status($order);
-        if ($note !== '') $order->update_meta_data('_ttos_kitchen_note', $note);
-        if ($prep > 0) {
-            $order->update_meta_data('_ttos_prep_minutes', $prep);
-            $order->update_meta_data('_ttos_due_ts', time() + ($prep * MINUTE_IN_SECONDS));
+        if ($status === 'ttos-out' && TTOS_WooCommerce::order_fulfilment_method($order) === 'collection') {
+            return array('ok' => false, 'message' => __('Collection orders cannot be marked out for delivery.', 'takeaway-os'));
         }
+        $old_stage = TTOS_WooCommerce::kitchen_status($order);
+        if ($status !== '' && $status === $old_stage && !$resend) {
+            return array('ok' => true, 'message' => __('This ticket is already at that stage.', 'takeaway-os'));
+        }
+        $initial_actions = array('ttos-accepted', 'cancelled');
+        $transitions = array(
+            'pending' => $initial_actions,
+            'processing' => $initial_actions,
+            'on-hold' => $initial_actions,
+            'ttos-accepted' => array('ttos-prepping', 'ttos-ready'),
+            'ttos-prepping' => array('ttos-ready'),
+            'ttos-ready' => array(TTOS_WooCommerce::order_fulfilment_method($order) === 'collection' ? 'completed' : 'ttos-out'),
+            'ttos-out' => array('completed'),
+        );
+        if (($expected_stage !== '' && $old_stage !== $expected_stage)
+            || ($status !== '' && !in_array($status, $transitions[$old_stage] ?? array(), true))) {
+            return array('ok' => false, 'code' => 409, 'message' => __('This ticket changed. Refresh the board and check its current stage.', 'takeaway-os'));
+        }
+        if ($status === 'ttos-prepping') {
+            $started = time();
+            if ($prep < 1 || $prep > intdiv(PHP_INT_MAX - $started, MINUTE_IN_SECONDS)) {
+                return array('ok' => false, 'message' => __('Enter the number of minutes needed before starting prep.', 'takeaway-os'));
+            }
+            $order->update_meta_data('_ttos_prep_minutes', $prep);
+            $order->update_meta_data('_ttos_due_ts', $started + ($prep * MINUTE_IN_SECONDS));
+        }
+        if ($note !== '') $order->update_meta_data('_ttos_kitchen_note', $note);
         if (in_array($status, $stages, true)) {
             $order->update_meta_data('_ttos_kitchen_status', $status);
             $order->save();
-            if ($old_stage !== $status) do_action('ttos_kitchen_status_changed', $order_id, $old_stage, $status, $order);
+            do_action('ttos_kitchen_status_changed', $order_id, $old_stage, $status, $order);
             self::log_operation('order', 'Order #' . $order_id . ' kitchen stage: ' . $status . '. Commerce status unchanged.');
         } elseif ($status === 'completed' || $status === 'cancelled') {
             // Explicit operator action through WooCommerce, not a payment or refund implementation.
@@ -1693,7 +1751,7 @@ final class TTOS_Admin {
         $all = array();
         for ($page = 1; ; $page++) {
             $batch = wc_get_orders(array('limit' => 100, 'page' => $page, 'orderby' => 'ID', 'order' => 'ASC',
-                'type' => 'shop_order', 'status' => array('pending','processing','on-hold','ttos-accepted','ttos-prepping','ttos-ready','ttos-out'), 'return' => 'objects'));
+                'type' => 'shop_order', 'status' => TTOS_WooCommerce::ACTIVE_ORDER_STATUSES, 'return' => 'objects'));
             if (!is_array($batch)) throw new RuntimeException('WooCommerce could not load the order board.');
             foreach ($batch as $order) $all[] = $order;
             if (count($batch) < 100) break;
@@ -1725,8 +1783,8 @@ final class TTOS_Admin {
         );
         if ($context === 'kitchen') {
             $statuses = array(
-                'new' => array('label' => 'New', 'query' => array('pending','processing','on-hold')),
-                'prepping' => array('label' => 'Cooking', 'query' => array('ttos-accepted','ttos-prepping')),
+                'new' => array('label' => 'Awaiting prep', 'query' => array('pending','processing','on-hold','ttos-accepted')),
+                'prepping' => array('label' => 'Cooking', 'query' => array('ttos-prepping')),
                 'ready' => array('label' => 'Ready', 'query' => array('ttos-ready')),
                 'out' => array('label' => 'Out / done', 'query' => array('ttos-out')),
             );
@@ -1749,11 +1807,12 @@ final class TTOS_Admin {
     }
 
     private static function order_matches_filters($order, string $method = 'all', string $timing = 'all'): bool {
-        $fulfilment = self::order_fulfilment_method($order);
+        $fulfilment = TTOS_WooCommerce::order_fulfilment_method($order);
         if (in_array($method, array('delivery','collection'), true) && $fulfilment !== $method) return false;
         $requested = (string) $order->get_meta('_ttos_requested_time');
-        if ($timing === 'asap' && $requested !== 'asap') return false;
-        if ($timing === 'scheduled' && ($requested === '' || $requested === 'asap')) return false;
+        $scheduled = $requested !== '' && $requested !== 'asap';
+        if ($timing === 'asap' && $scheduled) return false;
+        if ($timing === 'scheduled' && !$scheduled) return false;
         return true;
     }
 
@@ -1761,10 +1820,10 @@ final class TTOS_Admin {
         $status = TTOS_WooCommerce::kitchen_status($order);
         $created = $order->get_date_created();
         $minutes = $created ? floor((time() - $created->getTimestamp()) / 60) : 0;
-        $fulfilment = self::order_fulfilment_method($order);
+        $fulfilment = TTOS_WooCommerce::order_fulfilment_method($order);
         $requested = (string) $order->get_meta('_ttos_requested_time');
         $prep = (int) $order->get_meta('_ttos_prep_minutes');
-        $due_ts = (int) $order->get_meta('_ttos_due_ts');
+        $due_ts = TTOS_WooCommerce::active_prep_due($order);
         $is_preorder = $order->get_meta('_ttos_is_preorder') === '1';
         $late = self::order_is_late($order);
         $newish = in_array($status, array('pending','processing','on-hold'), true) && $minutes <= 5;
@@ -1772,7 +1831,7 @@ final class TTOS_Admin {
         if ($late) $classes[] = 'is-late';
         if ($newish) $classes[] = 'is-new';
         echo '<article class="' . esc_attr(implode(' ', $classes)) . '" data-order-id="' . esc_attr((string) $order->get_id()) . '"><header><div><strong>#' . esc_html((string) $order->get_id()) . '</strong><small>' . esc_html($created ? $created->date_i18n('H:i') : '') . ' · ' . esc_html((string) $minutes) . 'm ago</small></div><b>' . wp_kses_post($order->get_formatted_order_total()) . '</b></header>';
-        echo '<div class="ttos-order-badges"><span class="ttos-fulfilment ' . esc_attr($fulfilment) . '">' . esc_html(ucfirst($fulfilment)) . '</span><span>' . esc_html(self::format_requested_time($requested)) . '</span>' . ($is_preorder ? '<span class="ttos-good">Pre-order</span>' : '') . '<span>' . esc_html(wc_get_order_status_name($status)) . '</span><span>' . esc_html(self::payment_status_label($order)) . '</span><span>' . esc_html($order->get_payment_method_title() ?: 'Payment pending') . '</span>' . ($prep ? '<span>Prep ' . esc_html((string) $prep) . 'm</span>' : '') . ($due_ts ? '<span class="' . esc_attr($late ? 'ttos-bad' : 'ttos-good') . '">' . esc_html(self::due_label($due_ts)) . '</span>' : '') . '</div>';
+        echo '<div class="ttos-order-badges"><span class="ttos-fulfilment ' . esc_attr($fulfilment) . '">' . esc_html(ucfirst($fulfilment)) . '</span><span>' . esc_html(self::format_requested_time($requested)) . '</span>' . ($is_preorder ? '<span class="ttos-good">Pre-order</span>' : '') . '<span>' . esc_html(wc_get_order_status_name($status)) . '</span><span>' . esc_html(self::payment_status_label($order)) . '</span><span>' . esc_html($order->get_payment_method_title() ?: 'Payment pending') . '</span>' . ($due_ts && $prep ? '<span>Prep ' . esc_html((string) $prep) . 'm</span>' : '') . ($due_ts ? '<span class="' . esc_attr($late ? 'ttos-bad' : 'ttos-good') . '">' . esc_html(self::due_label($due_ts, $late)) . '</span>' : '') . '</div>';
         echo '<p class="ttos-order-customer">' . esc_html($order->get_formatted_billing_full_name() ?: 'Guest customer') . '<br><small>' . esc_html($order->get_billing_phone()) . ($order->get_billing_email() ? ' · ' . esc_html($order->get_billing_email()) : '') . '</small></p>';
         if ($fulfilment === 'delivery') {
             $address = $order->get_formatted_shipping_address() ?: $order->get_formatted_billing_address();
@@ -1790,13 +1849,16 @@ final class TTOS_Admin {
                 $meta_lines[] = $key . ': ' . $value;
             }
             if ($meta_lines) echo '<small>' . esc_html(implode(' · ', $meta_lines)) . '</small>';
+            foreach (TTOS_WooCommerce::order_item_allergen_rows($item) as $row) {
+                echo '<small><b>' . esc_html($row['key']) . ':</b> ' . nl2br(esc_html($row['value']), false) . '</small>';
+            }
             echo '</li>';
         }
         echo '</ul>';
         if ($order->get_customer_note()) echo '<div class="ttos-order-note">Customer note: ' . esc_html($order->get_customer_note()) . '</div>';
         $kitchen_note = (string) $order->get_meta('_ttos_kitchen_note');
         if ($kitchen_note) echo '<div class="ttos-order-note ttos-kitchen-note">Kitchen note: ' . esc_html($kitchen_note) . '</div>';
-        self::order_action_form($order, $context);
+        if (current_user_can('ttos_update_orders')) self::order_action_form($order, $context);
         echo '</article>';
     }
 
@@ -1806,55 +1868,46 @@ final class TTOS_Admin {
         echo '<form method="post" class="ttos-order-actions ttos-order-action-form">';
         wp_nonce_field('ttos_update_order_status');
         echo '<input type="hidden" name="ttos_action" value="update_order_status"><input type="hidden" name="order_id" value="' . esc_attr((string) $order_id) . '"><input type="hidden" name="context" value="' . esc_attr($context) . '">';
-        echo '<input type="hidden" name="prep_minutes" class="ttos-prep-field" value="20">';
+        echo '<input type="hidden" name="expected_stage" value="' . esc_attr($status) . '">';
         if (in_array($status, array('pending','processing','on-hold'), true)) {
-            echo '<div class="ttos-prep-picks"><span>Accept with prep:</span>';
-            foreach (array(15,20,30,45,60) as $mins) echo '<button type="submit" class="ttos-mini ttos-prep-pick" name="status" value="ttos-accepted" data-prep="' . esc_attr((string) $mins) . '">' . esc_html((string) $mins) . 'm</button>';
-            echo '<button type="submit" class="ttos-mini ttos-reject" name="status" value="cancelled">Reject</button></div>';
+            echo '<button class="ttos-mini ttos-button-dark" name="status" value="ttos-accepted">Accept</button><button class="ttos-mini ttos-reject" name="status" value="cancelled">Reject</button>';
         } elseif ($status === 'ttos-accepted') {
-            echo '<button class="ttos-mini" name="status" value="ttos-prepping">Start prep</button><button class="ttos-mini" name="status" value="ttos-ready">Mark ready</button>';
+            $previous_prep = (int) $order->get_meta('_ttos_prep_minutes');
+            echo '<div class="ttos-prep-picks"><label><span>Prep minutes</span> <input type="number" name="prep_minutes" min="1" step="1" value="' . esc_attr($previous_prep > 0 ? (string) $previous_prep : '') . '"></label>';
+            echo '<button class="ttos-mini ttos-prep-pick" name="status" value="ttos-prepping">Start prep</button></div><button class="ttos-mini" name="status" value="ttos-ready" formnovalidate>Mark ready</button>';
         } elseif ($status === 'ttos-prepping') {
             echo '<button class="ttos-mini" name="status" value="ttos-ready">Ready</button>';
         } elseif ($status === 'ttos-ready') {
-            echo '<button class="ttos-mini" name="status" value="ttos-out">Out for delivery</button><button class="ttos-mini" name="status" value="completed">Collected / done</button>';
+            if (TTOS_WooCommerce::order_fulfilment_method($order) === 'collection') {
+                echo '<button class="ttos-mini" name="status" value="completed">Collected / done</button>';
+            } else {
+                echo '<button class="ttos-mini" name="status" value="ttos-out">Out for delivery</button>';
+            }
         } elseif ($status === 'ttos-out') {
             echo '<button class="ttos-mini" name="status" value="completed">Delivered / done</button>';
-        } else {
-            echo '<button class="ttos-mini" name="status" value="ttos-accepted">Reopen</button>';
         }
-        echo '<button class="ttos-mini ttos-button-dark" name="resend_integrations" value="1">Re-send</button>';
-        echo '<details class="ttos-order-details"><summary>Kitchen note</summary><textarea name="kitchen_note" rows="2" placeholder="Internal note, e.g. call customer, no salad, check payment.">' . esc_textarea((string) $order->get_meta('_ttos_kitchen_note')) . '</textarea><button class="ttos-mini" name="status" value="">Save note</button></details>';
+        echo '<button class="ttos-mini ttos-button-dark" name="resend_integrations" value="1" formnovalidate>Re-send</button>';
+        echo '<details class="ttos-order-details"><summary>Kitchen note</summary><textarea name="kitchen_note" rows="2" placeholder="Internal note, e.g. call customer, no salad, check payment.">' . esc_textarea((string) $order->get_meta('_ttos_kitchen_note')) . '</textarea><button class="ttos-mini" name="status" value="" formnovalidate>Save note</button></details>';
         echo '</form>';
-    }
-
-    private static function order_fulfilment_method($order): string {
-        $method = (string) $order->get_meta('_ttos_fulfilment_method');
-        if (in_array($method, array('delivery','collection'), true)) return $method;
-        $shipping = strtolower((string) $order->get_shipping_method());
-        return strpos($shipping, 'collection') !== false || strpos($shipping, 'pickup') !== false ? 'collection' : 'delivery';
     }
 
     private static function format_requested_time(string $requested): string {
         if ($requested === '' || $requested === 'asap') return 'ASAP';
-        $ts = strtotime($requested);
-        return $ts ? date_i18n('D H:i', $ts) : $requested;
+        $local_time = str_replace(' ', 'T', $requested);
+        $slot = DateTimeImmutable::createFromFormat('!Y-m-d\TH:i', $local_time, wp_timezone());
+        if (!$slot || $slot->format('Y-m-d\TH:i') !== $local_time) return $requested;
+        return sprintf(__('Scheduled %s', 'takeaway-os'), wp_date('D j M, H:i', $slot->getTimestamp(), wp_timezone()));
     }
 
     private static function order_is_late($order): bool {
-        $status = TTOS_WooCommerce::kitchen_status($order);
-        if (in_array($status, array('completed','cancelled','refunded','failed'), true)) return false;
-        $due_ts = (int) $order->get_meta('_ttos_due_ts');
-        if ($due_ts > 0) return time() > ($due_ts + (5 * MINUTE_IN_SECONDS));
-        $created = $order->get_date_created();
-        $prep = (int) $order->get_meta('_ttos_prep_minutes');
-        if (!$created || $prep <= 0) return false;
-        return time() > ($created->getTimestamp() + (($prep + 10) * MINUTE_IN_SECONDS));
+        $due_ts = TTOS_WooCommerce::active_prep_due($order);
+        return $due_ts > 0 && time() > ($due_ts + 5 * MINUTE_IN_SECONDS);
     }
 
-    private static function due_label(int $due_ts): string {
+    private static function due_label(int $due_ts, bool $late): string {
         $diff = $due_ts - time();
-        if ($diff >= 0) return 'Due in ' . ceil($diff / 60) . 'm';
-        return 'Late ' . ceil(abs($diff) / 60) . 'm';
+        if ($diff > 0) return 'Prep due in ' . ceil($diff / 60) . 'm';
+        return $late ? 'Prep late ' . ceil(abs($diff) / 60) . 'm' : 'Prep due now';
     }
 
     private static function payment_status_label($order): string {
@@ -1920,8 +1973,7 @@ final class TTOS_Admin {
     }
 
     private static function customer_profiles(): array {
-        $profiles = get_option('ttos_customer_profiles', array());
-        return is_array($profiles) ? $profiles : array();
+        return TTOS_Customer_Profiles::all();
     }
 
     private static function customer_campaigns(): array {
@@ -1929,10 +1981,13 @@ final class TTOS_Admin {
         return is_array($campaigns) ? $campaigns : array();
     }
 
-    public static function customer_snapshot_enhanced(int $limit = 300): array {
+    public static function customer_snapshot_enhanced(int $limit = 300, string $customer_email = '', bool $include_order_details = true): array {
         if (!function_exists('wc_get_orders')) return array();
-        $orders = self::customer_orders_for_snapshot();
+        $orders = self::customer_orders_for_snapshot($customer_email);
         $profiles = self::customer_profiles();
+        if ($customer_email !== '') {
+            $profiles = array_intersect_key($profiles, array($customer_email => true));
+        }
         $customers = array();
         foreach ($orders as $order) {
             if (!$order || $order->get_status() === 'checkout-draft') continue;
@@ -1940,7 +1995,7 @@ final class TTOS_Admin {
             if (!TTOS_WooCommerce::has_recorded_payment($order)) continue;
             if ($order->get_currency() !== get_woocommerce_currency()) continue;
             $email = strtolower($order->get_billing_email());
-            if (!$email) continue;
+            if (!$email || ($customer_email !== '' && $email !== $customer_email)) continue;
             if (!isset($customers[$email])) {
                 $customers[$email] = array(
                     'name' => trim($order->get_formatted_billing_full_name()),
@@ -1965,7 +2020,7 @@ final class TTOS_Admin {
             $customers[$email]['orders']++;
             $minor = max(0, wc_add_number_precision($order->get_total()) - wc_add_number_precision($order->get_total_refunded()));
             $customers[$email]['_paid_minor'] = ($customers[$email]['_paid_minor'] ?? 0) + $minor;
-            $customers[$email]['order_ids'][] = $order->get_id();
+            if ($include_order_details) $customers[$email]['order_ids'][] = $order->get_id();
             if ($ts > $customers[$email]['last_ts']) {
                 $customers[$email]['last_ts'] = $ts;
                 $customers[$email]['last'] = $order->get_date_created() ? $order->get_date_created()->date_i18n('d M Y') : '';
@@ -1974,10 +2029,12 @@ final class TTOS_Admin {
                 $customers[$email]['postcode'] = ($order->get_shipping_postcode() ?: $order->get_billing_postcode()) ?: $customers[$email]['postcode'];
             }
             if (!$customers[$email]['first_ts'] || ($ts && $ts < $customers[$email]['first_ts'])) $customers[$email]['first_ts'] = $ts;
-            foreach ($order->get_items() as $item) {
-                $name = $item->get_name();
-                if (!isset($customers[$email]['items'][$name])) $customers[$email]['items'][$name] = 0;
-                $customers[$email]['items'][$name] += (int) $item->get_quantity();
+            if ($include_order_details) {
+                foreach ($order->get_items() as $item) {
+                    $name = $item->get_name();
+                    if (!isset($customers[$email]['items'][$name])) $customers[$email]['items'][$name] = 0;
+                    $customers[$email]['items'][$name] += (int) $item->get_quantity();
+                }
             }
         }
         foreach ($customers as $email => &$c) {
@@ -1987,6 +2044,7 @@ final class TTOS_Admin {
             $c['postcode'] = (string) ($c['postcode'] ?: ($profile['postcode'] ?? ''));
             $c['tags'] = (string) ($profile['tags'] ?? '');
             $c['internal_notes'] = (string) ($profile['internal_notes'] ?? '');
+            $c['note_revision'] = (int) ($profile['note_revision'] ?? 0);
             $c['marketing_ok'] = TTOS_Production::customer_marketing_opt_in($email) ? '1' : '0';
             $c['birthday'] = (string) ($profile['birthday'] ?? '');
             $c['total'] = wc_remove_number_precision($c['_paid_minor'] ?? 0);
@@ -2002,7 +2060,7 @@ final class TTOS_Admin {
         unset($c);
         foreach ($profiles as $email => $profile) {
             $email = strtolower(sanitize_email((string) $email));
-            if ($email === '' || isset($customers[$email])) {
+            if ($email === '' || isset($customers[$email]) || (is_array($profile) && TTOS_Customer_Profiles::suppression_only($profile))) {
                 continue;
             }
             $customers[$email] = array(
@@ -2018,6 +2076,7 @@ final class TTOS_Admin {
                 'status' => 'new',
                 'tags' => (string) ($profile['tags'] ?? ''),
                 'internal_notes' => (string) ($profile['internal_notes'] ?? ''),
+                'note_revision' => (int) ($profile['note_revision'] ?? 0),
                 'marketing_ok' => TTOS_Production::customer_marketing_opt_in($email) ? '1' : '0',
                 'birthday' => (string) ($profile['birthday'] ?? ''),
                 'items' => array(),
@@ -2029,14 +2088,17 @@ final class TTOS_Admin {
     }
 
     /** Complete order history in bounded native API pages, independent of screen row limits. */
-    private static function customer_orders_for_snapshot(): iterable {
+    private static function customer_orders_for_snapshot(string $customer_email): iterable {
         $page = 1;
+        $args = array(
+            'limit' => 100, 'return' => 'objects', 'type' => 'shop_order',
+            'currency' => get_woocommerce_currency(), 'orderby' => 'ID', 'order' => 'ASC',
+        );
+        if ($customer_email !== '') {
+            $args['customer'] = $customer_email;
+        }
         do {
-            $orders = wc_get_orders(array(
-                'limit' => 100, 'page' => $page++, 'return' => 'objects',
-                'type' => 'shop_order', 'currency' => get_woocommerce_currency(),
-                'orderby' => 'ID', 'order' => 'ASC',
-            ));
+            $orders = wc_get_orders($args + array('page' => $page++));
             if (!is_array($orders)) { throw new RuntimeException('Customer order history could not be read.'); }
             foreach ($orders as $order) { yield $order; }
         } while (count($orders) === 100);
@@ -2059,10 +2121,18 @@ final class TTOS_Admin {
                 if ($segment === 'marketing' && ($c['marketing_ok'] ?? '0') !== '1') continue;
                 if ($segment !== 'marketing' && ($c['status'] ?? '') !== $segment) continue;
             }
-            if ($search_l && strpos(strtolower($email . ' ' . $c['name'] . ' ' . $c['phone'] . ' ' . $c['tags']), $search_l) === false) continue;
+            if ($search_l !== '' && strpos(strtolower($email . ' ' . $c['name'] . ' ' . $c['phone'] . ' ' . $c['tags']), $search_l) === false) continue;
             $out[$email] = $c;
         }
         return $out;
+    }
+
+    public static function customer_directory(string $segment, string $search): array {
+        $customers = self::filter_customers(self::customer_snapshot_enhanced(300, '', false), $segment, $search);
+        uksort($customers, static function ($left, $right) use ($customers) {
+            return ($customers[$right]['last_ts'] <=> $customers[$left]['last_ts']) ?: strcmp($left, $right);
+        });
+        return $customers;
     }
 
     private static function customer_emails_for_segment(string $segment): array {
@@ -2104,6 +2174,7 @@ final class TTOS_Admin {
         echo '<div><h3>CRM notes</h3><form method="post">';
         wp_nonce_field('ttos_save_customer_profile');
         echo '<input type="hidden" name="ttos_action" value="save_customer_profile"><input type="hidden" name="customer_email" value="' . esc_attr($email) . '">';
+        echo '<input type="hidden" name="customer_note_revision" value="' . esc_attr((string) $customer['note_revision']) . '">';
         self::field('Name', 'customer_name', $customer['name']);
         self::field('Phone', 'customer_phone', $customer['phone']);
         self::field('Postcode', 'customer_postcode', $customer['postcode']);
@@ -2240,7 +2311,7 @@ final class TTOS_Admin {
     }
 
     public static function page_reports(): void {
-        self::shell_start('Reports', 'Analytics, daily close and money-side reporting for owners and accountants. WooCommerce stays the financial source of truth.');
+        self::shell_start('Reports', 'Web orders and daily close from WooCommerce.');
 
         if (!TTOS_WooCommerce::active()) {
             echo '<section class="ttos-card"><h2>WooCommerce required</h2><p class="ttos-muted">Install and activate WooCommerce before reports can read order data.</p></section>';
@@ -2259,7 +2330,7 @@ final class TTOS_Admin {
 
         echo '<section class="ttos-card ttos-report-filter"><form method="get" class="ttos-grid ttos-grid-4"><input type="hidden" name="page" value="takeaway-os-reports">';
         echo '<label>Date range<select name="ttos_range"><option value="today" ' . selected($preset, 'today', false) . '>Today</option><option value="yesterday" ' . selected($preset, 'yesterday', false) . '>Yesterday</option><option value="7days" ' . selected($preset, '7days', false) . '>Last 7 days</option><option value="30days" ' . selected($preset, '30days', false) . '>Last 30 days</option><option value="month" ' . selected($preset, 'month', false) . '>This month</option><option value="custom" ' . selected($preset, 'custom', false) . '>Custom</option></select></label>';
-        echo '<label>From<input type="date" name="ttos_from" value="' . esc_attr($from) . '"></label><label>To<input type="date" name="ttos_to" value="' . esc_attr($to) . '"></label><label>Action<span class="ttos-muted" style="display:block;margin-top:6px">' . esc_html($range['label']) . '</span><button class="ttos-button">Update report</button></label></form></section>';
+        echo '<label>From<input type="date" name="ttos_from" value="' . esc_attr($from) . '"></label><label>To<input type="date" name="ttos_to" value="' . esc_attr($to) . '"></label><div><span class="ttos-muted" style="display:block;margin-top:6px">' . esc_html($range['label']) . '</span><button type="submit" class="ttos-button">Update report</button></div></form></section>';
 
         echo '<div class="ttos-grid ttos-grid-4">';
         self::metric('Orders', $summary['orders']);
@@ -2281,7 +2352,7 @@ final class TTOS_Admin {
         $export_args = array('action' => 'ttos_export_money_csv', 'preset' => $preset, 'from' => $from, 'to' => $to);
         $export_url = wp_nonce_url(add_query_arg($export_args, admin_url('admin-post.php')), 'ttos_export_money_csv');
         $daily_url = wp_nonce_url(add_query_arg(array('action' => 'ttos_export_daily_close_csv'), admin_url('admin-post.php')), 'ttos_export_daily_close_csv');
-        echo '<section class="ttos-card"><div class="ttos-card-head"><div><h2>Accounting exports ' . ($accounting_on ? '<span class="ttos-good">Enabled</span>' : '<span class="ttos-warn">Add-on off</span>') . '</h2><p class="ttos-muted">These summaries use WooCommerce recorded paid orders in the selected creation-date range, including their recorded refunds. They are not provider settlement reports or a tax return.</p></div><p><a class="ttos-button" href="' . esc_url($export_url) . '">Export selected range CSV</a> <a class="ttos-mini" href="' . esc_url($daily_url) . '">Daily close CSV</a></p></div></section>';
+        echo '<section class="ttos-card"><div class="ttos-card-head"><div><h2>Accounting exports ' . ($accounting_on ? '<span class="ttos-good">Enabled</span>' : '<span class="ttos-warn">Add-on off</span>') . '</h2><p class="ttos-muted">' . esc_html(TTOS_Analytics::report_scope()) . '</p></div><p><a class="ttos-button" href="' . esc_url($export_url) . '">Export selected range CSV</a> <a class="ttos-mini" href="' . esc_url($daily_url) . '">Daily close CSV</a></p></div></section>';
 
         echo '<div class="ttos-grid ttos-grid-2">';
         echo '<section class="ttos-card"><h2>Payment split</h2>';
@@ -2311,11 +2382,11 @@ final class TTOS_Admin {
         echo '</section>';
         echo '</div>';
 
-        echo '<section class="ttos-card"><h2>Daily takings</h2><table class="ttos-table"><thead><tr><th>Day</th><th>Orders</th><th>Gross</th><th>Net</th><th>Discounts</th><th>Refunds</th></tr></thead><tbody>';
+        echo '<section class="ttos-card"><h2>Daily takings</h2><table class="ttos-table"><thead><tr><th>Day</th><th>Orders</th><th>Gross</th><th>Net</th><th>Discounts</th><th>Refunds</th><th>Fees</th></tr></thead><tbody>';
         foreach ($report['days'] as $day) {
-            echo '<tr><td><strong>' . esc_html($day['label']) . '</strong></td><td>' . esc_html((string) $day['orders']) . '</td><td>' . esc_html(self::money($day['gross'])) . '</td><td>' . esc_html(self::money($day['net'])) . '</td><td>' . esc_html(self::money($day['discounts'])) . '</td><td>' . esc_html(self::money($day['refunds'])) . '</td></tr>';
+            echo '<tr><td><strong>' . esc_html($day['label']) . '</strong></td><td>' . esc_html((string) $day['orders']) . '</td><td>' . esc_html(self::money($day['gross'])) . '</td><td>' . esc_html(self::money($day['net'])) . '</td><td>' . esc_html(self::money($day['discounts'])) . '</td><td>' . esc_html(self::money($day['refunds'])) . '</td><td>' . esc_html(self::money($day['fees'])) . '</td></tr>';
         }
-        if (!$report['days']) echo '<tr><td colspan="6"><span class="ttos-muted">No orders in this range.</span></td></tr>';
+        if (!$report['days']) echo '<tr><td colspan="7"><span class="ttos-muted">No orders in this range.</span></td></tr>';
         echo '</tbody></table></section>';
 
         echo '<section class="ttos-card"><h2>Top menu items ' . ($analytics_on ? '<span class="ttos-good">Analytics Pro</span>' : '<span class="ttos-warn">Analytics add-on off</span>') . '</h2><table class="ttos-table"><thead><tr><th>Item</th><th>Qty</th><th>Gross</th><th>Est. cost</th><th>Est. margin</th></tr></thead><tbody>';
@@ -2356,8 +2427,9 @@ final class TTOS_Admin {
         echo '<section class="ttos-metric"><span>' . esc_html($label) . '</span><strong>' . esc_html((string) $value) . '</strong></section>';
     }
 
-    private static function field(string $label, string $name, $value = '', string $type = 'text'): void {
-        echo '<label>' . esc_html($label) . '<input type="' . esc_attr($type) . '" name="' . esc_attr($name) . '" value="' . esc_attr((string) $value) . '"></label>';
+    private static function field(string $label, string $name, $value = '', string $type = 'text', string $step = ''): void {
+        echo '<label>' . esc_html($label) . '<input type="' . esc_attr($type) . '" name="' . esc_attr($name) . '" value="' . esc_attr((string) $value) . '"'
+            . ($step !== '' ? ' step="' . esc_attr($step) . '"' : '') . '></label>';
     }
 
     private static function toggle_field(string $label, string $name, string $value = '1'): void {

@@ -12,6 +12,10 @@ $logo_id           = absint(ttheme_brand('logo_id', 0));
 $phone             = tt_phone();
 $email             = tt_email();
 $biz_name          = tt_business_name();
+$header_logo       = tt_image($logo_id, 'medium', 'tt-siteheader-logo', $biz_name);
+if ($header_logo === '') {
+    $header_logo = tt_image(absint(get_theme_mod('custom_logo')), 'medium', 'tt-siteheader-logo', $biz_name);
+}
 $show_phone        = ttheme_brand('show_header_phone', '1') !== '0';
 $show_email        = ttheme_brand('show_header_email', '1') !== '0';
 $show_hdr_socials  = ttheme_brand('show_header_socials', '1') !== '0';
@@ -117,10 +121,8 @@ $logout_url    = function_exists('wc_logout_url') ? wc_logout_url(home_url('/'))
            href="<?php echo esc_url(home_url('/')); ?>"
            aria-label="<?php echo esc_attr($biz_name . ' — ' . __('home', 'takeaway-theme')); ?>">
             <?php
-            if ($logo_id) {
-                echo tt_image($logo_id, 'medium', 'tt-siteheader-logo', $biz_name); // phpcs:ignore
-            } elseif (has_custom_logo()) {
-                the_custom_logo();
+            if ($header_logo !== '') {
+                echo $header_logo; // phpcs:ignore WordPress.Security.EscapeOutput
             } else {
                 $initial = function_exists('mb_strtoupper') ? mb_strtoupper(mb_substr($biz_name, 0, 1)) : strtoupper(substr($biz_name, 0, 1));
                 echo '<span class="tt-logo-mark" aria-hidden="true">' . esc_html($initial) . '</span>';
@@ -146,7 +148,7 @@ $logout_url    = function_exists('wc_logout_url') ? wc_logout_url(home_url('/'))
             <div class="tt-acct-main" id="tt-acct-main">
                 <?php if ($is_logged_in && $current_user) : ?>
                     <button class="tt-acct-main-btn" id="tt-acct-main-btn" type="button"
-                            aria-expanded="false" aria-haspopup="true"
+                            aria-expanded="false"
                             aria-controls="tt-acct-main-drop"
                             aria-label="<?php echo esc_attr(sprintf(__('My account — %s', 'takeaway-theme'), $user_first)); ?>">
                         <span class="tt-acct-main-avatar" aria-hidden="true">

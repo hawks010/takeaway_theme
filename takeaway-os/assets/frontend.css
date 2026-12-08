@@ -122,11 +122,28 @@
 .ttos-follow-tracking-actions span{font-size:13px;color:var(--tt-muted,#75665c);text-align:right}
 .ttos-tracker-result--found{display:grid;gap:10px}
 .ttos-tracker-status{margin:0;color:var(--tt-primary,#d83a16);font-size:24px;font-weight:900}
-.ttos-tracker-estimate{margin:0;color:var(--tt-muted,#75665c);font-weight:800}
+.ttos-tracker-detail{margin:0;color:var(--tt-muted,#75665c)}
+.ttos-tracker-refresh{justify-self:start}
+.ttos-tracker-row .ttos-order-btn{align-items:center;justify-content:center}
 .ttos-tracker-timeline{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:10px 0 0;padding:0;list-style:none}
 .ttos-tracker-timeline li{display:grid;place-items:center;min-height:46px;border:1px solid var(--tt-border,#e5d6c5);border-radius:12px;background:var(--tt-surface,#fff);color:var(--tt-muted,#75665c);font-size:12px;font-weight:900;text-align:center;padding:8px}
 .ttos-tracker-timeline li.is-done{background:color-mix(in srgb,var(--tt-primary,#d83a16) 8%,#fff);color:var(--tt-text,#1f1712)}
-.ttos-tracker-timeline li.is-active{background:var(--tt-primary,#d83a16);border-color:var(--tt-primary,#d83a16);color:#fff}
+.ttos-tracker-timeline li.is-active{background:var(--tt-surface-soft,#f8efe4);border-color:var(--tt-primary,#d83a16);box-shadow:inset 0 0 0 1px var(--tt-primary,#d83a16);color:var(--tt-text,#1f1712)}
+.ttos-product-allergens,.ttos-allergen-filter-help{color:var(--tt-muted,#75665c);font-size:.875rem;line-height:1.5;overflow-wrap:anywhere}
+.ttos-product-allergens{display:grid;gap:4px}
+.ttos-product-allergens strong{color:var(--tt-text,#1f1712)}
+.ttos-modal-panel>.ttos-product-allergens{margin:0 0 16px}
+.ttos-product-allergens a,.ttos-allergen-filter-help a{text-decoration:underline}
+.woocommerce-cart table.cart.shop_table td.product-name dl.variation .ttos-allergen-contact{
+    display:inline;
+    font:inherit;
+    letter-spacing:inherit;
+    text-decoration:underline;
+}
+.ttos-product-allergens a:focus-visible,.ttos-allergen-filter-help a:focus-visible,.ttos-filter-allergens summary:focus-visible{
+    outline:3px solid var(--tt-text,#1f1712);
+    outline-offset:3px;
+}
 @media(max-width:980px){.ttos-smart-upsells-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ttos-checkout-map-card{grid-template-columns:1fr}.ttos-tracker-timeline{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:620px){.ttos-modal{align-items:flex-end;padding:10px}.ttos-modal-panel{width:100%;max-height:calc(100dvh - 20px);border-radius:20px;padding:20px}.ttos-smart-upsells-grid{grid-template-columns:1fr}.ttos-smart-upsell{grid-template-columns:64px minmax(0,1fr) auto}.ttos-smart-upsell-media{width:64px;height:58px}.ttos-checkout-map-card{padding:12px}.ttos-follow-tracking{display:grid}.ttos-follow-tracking-actions{justify-items:stretch;min-width:0}.ttos-follow-tracking-actions span{text-align:left}.ttos-tracker-timeline{grid-template-columns:1fr 1fr}}
 
@@ -502,6 +519,13 @@
     outline:0;
     box-shadow:0 0 0 3px color-mix(in srgb,var(--tt-primary,#d83a16) 22%,#fff);
     border-color:color-mix(in srgb,var(--tt-primary,#d83a16) 60%,#fff)!important;
+}
+.ttos-tracker :is(a,button,input):focus-visible,
+.ttos-tracker-refresh:focus-visible,
+.ttos-account-track:focus-visible,
+.ttos-follow-tracking a:focus-visible{
+    outline:3px solid var(--tt-text,#1f1712);
+    outline-offset:3px;
 }
 .ttos-config-fieldset,
 .ttos-config-option,

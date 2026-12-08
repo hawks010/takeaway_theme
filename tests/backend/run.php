@@ -58,12 +58,241 @@ test('Unknown package is rejected without a write',function(){$before=$GLOBALS['
 test('Reports use recorded tax rather than an assumed VAT percentage',function(){$GLOBALS['orders']=[new FixtureOrder(1,'tax@example.test','120.00')];$t=strtotime('2026-01-01');$report=TTOS_Analytics::report($t,$t+86400);eq((float)$report['summary']['tax'],1.0);eq((float)$report['summary']['vat_estimate'],1.0);eq($report['summary']['direct_savings_estimate'],null);});
 test('Reports exclude unpaid orders and mixed currency totals',function(){$GLOBALS['orders']=[new FixtureOrder(1,'tax@example.test','10.00'),new FixtureOrder(2,'tax@example.test','100.00','on-hold',0,'GBP',false),new FixtureOrder(3,'tax@example.test','200.00','completed',0,'EUR')];$t=strtotime('2026-01-01');$report=TTOS_Analytics::report($t,$t+86400);eq((float)$report['summary']['gross'],10.0);});
 test('Report range includes orders created at exact boundary',function(){$o=new FixtureOrder(1,'tax@example.test');$GLOBALS['orders']=[$o];$t=$o->get_date_created()->getTimestamp();eq(count(TTOS_Analytics::orders_between($t,$t)),1);});
+test('Web sales include classic and block checkout while excluding till and unmarked records', function () {
+    foreach (['checkout', 'store-api', 'admin', 'pos', ''] as $i => $source) {
+        $order = new FixtureOrder($i + 1, "fixture-$i@example.test", '12.00');
+        $order->created_via = $source;
+        $GLOBALS['orders'][] = $order;
+    }
+    $range = TTOS_Analytics::range('custom', '2026-01-01', '2026-01-01');
+    $report = TTOS_Analytics::report($range['start'], $range['end']);
+    eq($report['summary']['orders'], 2);
+    eq($report['summary']['gross'], 24.0);
+});
 test('Cancelled paid orders retain recorded money until actually refunded',function(){$GLOBALS['orders']=[new FixtureOrder(1,'tax@example.test','10.00','cancelled')];$c=invoke_private('TTOS_Admin','customer_snapshot_enhanced');eq((float)$c['tax@example.test']['total'],10.0);});
 test('Incomplete follow-up schedules restore once without resetting due time',function(){$GLOBALS['options']['ttos_production_settings']=['retention_enabled'=>'1'];$GLOBALS['options']['ttos_customer_profiles']=['person@example.test'=>['marketing_ok'=>'1']];$due=time()+3600;$GLOBALS['options']['ttos_retention_jobs']=['person@example.test'=>['scheduled_for'=>$due]];TTOS_Production::restore_retention_jobs();eq($GLOBALS['events']['ttos_send_retention_email']['time'],$due);$before=$GLOBALS['events'];TTOS_Production::restore_retention_jobs();eq($GLOBALS['events'],$before);});
 test('Unsubscribed follow-ups are not restored',function(){$GLOBALS['options']['ttos_production_settings']=['retention_enabled'=>'1'];$GLOBALS['options']['ttos_retention_jobs']=['person@example.test'=>['scheduled_for'=>time()+3600]];TTOS_Production::restore_retention_jobs();eq($GLOBALS['events'],[]);});
 test('Configured modules are not overridden by hidden production locks',function(){$GLOBALS['options']['ttos_settings']=['modules'=>['printer'=>true,'promo_engine'=>true,'allergen_filters'=>true]];eq(TTOS_Settings::module_enabled('printer'),true);eq(TTOS_Settings::module_enabled('promo_engine'),true);eq(TTOS_Settings::module_enabled('allergen_filters'),true);});
-test('Unpaid kitchen stages never mark an order paid',function(){$o=new FixtureOrder(1,'kitchen@example.test','10','on-hold',0,'GBP',false);$GLOBALS['orders']=[$o];foreach(['ttos-accepted','ttos-prepping','ttos-ready','ttos-out'] as $stage){invoke_private('TTOS_Admin','apply_order_action',1,$stage);eq($o->get_status(),'on-hold');eq($o->get_date_paid(),null);}eq($o->updates,[]);});
+test('Unpaid kitchen stages never mark an order paid', function () {
+    $order = new FixtureOrder(1, 'kitchen@example.test', '10', 'on-hold', 0, 'GBP', false);
+    $GLOBALS['orders'] = [$order];
+    foreach (['ttos-accepted', 'ttos-prepping', 'ttos-ready', 'ttos-out'] as $stage) {
+        eq(invoke_private('TTOS_Admin', 'apply_order_action', 1, $stage, 12)['ok'], true);
+        eq($order->get_status(), 'on-hold');
+        eq($order->get_date_paid(), null);
+    }
+    eq($order->updates, []);
+});
+test('Scheduled tickets use a manual prep clock and ignore stale acceptance deadlines', function () {
+    $order = new FixtureOrder(1, 'scheduled@example.test', '10', 'processing');
+    $slot = wp_date('Y-m-d\TH:i', time() + DAY_IN_SECONDS);
+    $order->data = ['_ttos_requested_time' => $slot, '_ttos_fulfilment_method' => 'collection'];
+    $GLOBALS['orders'] = [$order];
+    eq(invoke_private('TTOS_Admin', 'apply_order_action', 1, 'ttos-accepted', 20)['ok'], true);
+    eq($order->get_meta('_ttos_due_ts'), '');
+    $order->data['_ttos_due_ts'] = time() - HOUR_IN_SECONDS;
+    eq(invoke_private('TTOS_Admin', 'order_is_late', $order), false);
+    eq(invoke_private('TTOS_Admin', 'order_matches_filters', $order, 'collection', 'scheduled'), true);
+    eq(invoke_private('TTOS_Admin', 'apply_order_action', 1, 'ttos-prepping')['ok'], false);
+    $before = time();
+    eq(invoke_private('TTOS_Admin', 'apply_order_action', 1, 'ttos-prepping', 17)['ok'], true);
+    $due = TTOS_WooCommerce::active_prep_due($order);
+    check($due >= $before + 17 * MINUTE_IN_SECONDS && $due <= time() + 17 * MINUTE_IN_SECONDS);
+    eq(invoke_private('TTOS_Admin', 'apply_order_action', 1, 'ttos-prepping', 45)['ok'], true);
+    eq(TTOS_WooCommerce::active_prep_due($order), $due);
+    eq(invoke_private('TTOS_Admin', 'apply_order_action', 1, '', 90, 'Keep order warm')['ok'], true);
+    eq(TTOS_WooCommerce::active_prep_due($order), $due);
+    $order->data['_ttos_due_ts'] = time() - 1;
+    eq(invoke_private('TTOS_Admin', 'order_is_late', $order), false);
+    $order->data['_ttos_due_ts'] = time() - 6 * MINUTE_IN_SECONDS;
+    eq(invoke_private('TTOS_Admin', 'order_is_late', $order), true);
+    eq(invoke_private('TTOS_Admin', 'apply_order_action', 1, 'ttos-ready')['ok'], true);
+    eq(TTOS_WooCommerce::active_prep_due($order), 0);
+    eq(invoke_private('TTOS_Admin', 'order_is_late', $order), false);
+    eq(invoke_private('TTOS_Admin', 'apply_order_action', 1, 'ttos-prepping', 25)['ok'], false);
+    eq($order->get_meta('_ttos_requested_time'), $slot);
+    eq($order->get_status(), 'processing');
+});
+test('A stale order board cannot advance or reverse a changed kitchen ticket', function () {
+    $order = new FixtureOrder(1, 'dispatch@example.test', '10', 'processing');
+    $order->data = ['_ttos_fulfilment_method' => 'delivery', '_ttos_kitchen_status' => 'ttos-prepping'];
+    $GLOBALS['orders'] = [$order];
+    $change = static function ($target, $seen = '') {
+        return invoke_private('TTOS_Admin', 'apply_order_action', 1, $target, 0, '', false, $seen);
+    };
+    eq($change('ttos-ready', 'ttos-accepted')['code'], 409);
+    eq($change('cancelled', 'processing')['code'], 409);
+    eq($change('ttos-ready', 'ttos-prepping')['ok'], true);
+    eq($change('ttos-out', 'ttos-ready')['ok'], true);
+    eq($change('ttos-ready')['code'], 409);
+    eq($change('ttos-out', 'ttos-ready')['ok'], true);
+    eq(TTOS_WooCommerce::kitchen_status($order), 'ttos-out');
+    eq($order->get_status(), 'processing');
+});
+test('Scheduled ticket labels keep the shop date across midnight and summer time', function () {
+    $GLOBALS['options']['timezone_string'] = 'Europe/London';
+    eq(invoke_private('TTOS_Admin', 'format_requested_time', '2026-07-08T00:15'), 'Scheduled Wed 8 Jul, 00:15');
+    eq(invoke_private('TTOS_Admin', 'format_requested_time', '2026-07-08 00:15'), 'Scheduled Wed 8 Jul, 00:15');
+    $GLOBALS['options']['timezone_string'] = 'Pacific/Auckland';
+    eq(invoke_private('TTOS_Admin', 'format_requested_time', '2026-12-09T00:15'), 'Scheduled Wed 9 Dec, 00:15');
+    eq(invoke_private('TTOS_Admin', 'format_requested_time', '2026-12-32T00:15'), '2026-12-32T00:15');
+    eq(invoke_private('TTOS_Admin', 'format_requested_time', 'asap'), 'ASAP');
+});
 test('Kitchen board does not silently lose order 101',function(){for($i=1;$i<=205;$i++){$o=new FixtureOrder($i,'kitchen@example.test','10','processing');$o->data['_ttos_kitchen_status']='ttos-accepted';$GLOBALS['orders'][]=$o;}$counts=invoke_private('TTOS_Admin','order_board_counts');eq($counts['active'],205);eq($counts['new'],0);});
+test('Manager preview registers no hooks by default', function () {
+    TTOS_Manager_Preview::hooks();
+    eq($GLOBALS['registered_hooks'], []);
+});
+test('Manager menus use native menu capability for reading and saving', function () {
+    TTOS_Manager_Preview::routes();
+    $routes = $GLOBALS['routes']['ttos/v1/manager/menu'];
+    eq(array_column($routes, 'methods'), ['GET', 'POST']);
+    foreach ($routes as $route) {
+        foreach (['ttos_access', 'ttos_view_orders', 'ttos_manage_menu'] as $cap) {
+            $GLOBALS['caps'] = [$cap => false];
+            eq(call_user_func($route['permission_callback']), false);
+        }
+        $GLOBALS['caps'] = [];
+        eq(call_user_func($route['permission_callback']), true);
+    }
+});
+test('Manager website settings use a read-only route guarded by the native settings capability', function () {
+    TTOS_Manager_Preview::routes();
+    $route = $GLOBALS['routes']['ttos/v1/manager/website'];
+    eq($route['methods'], 'GET');
+    foreach (['ttos_access', 'ttos_view_orders', 'ttos_manage_settings'] as $cap) {
+        $GLOBALS['caps'] = [$cap => false];
+        eq(call_user_func($route['permission_callback']), false);
+    }
+    $GLOBALS['caps'] = [];
+    eq(call_user_func($route['permission_callback']), true);
+});
+test('Manager Launch Setup uses a read-only route guarded by the native settings capability', function () {
+    TTOS_Manager_Preview::routes();
+    $route = $GLOBALS['routes']['ttos/v1/manager/launch-setup'];
+    eq($route['methods'], 'GET');
+    foreach (['ttos_access', 'ttos_view_orders', 'ttos_manage_settings'] as $cap) {
+        $GLOBALS['caps'] = [$cap => false];
+        eq(call_user_func($route['permission_callback']), false);
+    }
+    $GLOBALS['caps'] = [];
+    eq(call_user_func($route['permission_callback']), true);
+});
+test('Manager order endpoint is read-only and requires both order and workspace access', function () {
+    TTOS_Manager_Preview::routes();
+    $route = $GLOBALS['routes']['ttos/v1/manager/orders'];
+    eq($route['methods'], 'GET');
+    foreach ([['ttos_access' => false], ['ttos_view_orders' => false], ['ttos_manage_settings' => false]] as $caps) {
+        $GLOBALS['caps'] = $caps;
+        eq(call_user_func($route['permission_callback']), isset($caps['ttos_manage_settings']));
+    }
+    eq($GLOBALS['queries'], []);
+});
+test('Manager pages only active orders and never expose contact data or change order state', function () {
+    for ($i = 1; $i <= 26; $i++) {
+        $GLOBALS['orders'][] = new FixtureOrder($i, 'private@example.test', '10.25', 'on-hold', '0', 'GBP', false);
+    }
+    $order = $GLOBALS['orders'][25];
+    $order->data = ['_ttos_kitchen_status' => 'ttos-ready', '_ttos_fulfilment_method' => 'collection'];
+    $GLOBALS['orders'][] = new FixtureOrder(27, 'private@example.test', '20', 'completed');
+    $result = TTOS_Manager_Preview::orders(new WP_REST_Request(['page' => 1]));
+    eq(count($result->data['orders']), 25);
+    eq($result->data['has_more'], true);
+    eq($result->headers['Cache-Control'], 'private, no-store, max-age=0');
+    eq($result->data['orders'][0], [
+        'id' => 26, 'received' => '1 Jan, 12:00', 'woo_status' => 'on-hold',
+        'kitchen_stage' => 'ttos-ready', 'service_preference' => 'collection', 'total' => '10.25', 'currency' => 'GBP',
+    ]);
+    eq($order->saved, 0);
+    eq($GLOBALS['mails'], []);
+    $last = TTOS_Manager_Preview::orders(new WP_REST_Request(['page' => 2]))->data;
+    eq(array_column($last['orders'], 'id'), [1]);
+    eq($last['orders'][0]['service_preference'], '');
+    eq($last['has_more'], false);
+});
+test('Manager customer lookup requires report access and reads only the specified record', function () {
+    TTOS_Manager_Preview::routes();
+    $route = $GLOBALS['routes']['ttos/v1/manager/customer-lookup'];
+    foreach (['ttos_view_reports', 'ttos_access', 'ttos_view_orders'] as $capability) {
+        $GLOBALS['caps'] = [$capability => false];
+        eq(call_user_func($route['permission_callback']), false);
+    }
+    $GLOBALS['caps'] = [];
+    eq(call_user_func($route['permission_callback']), true);
+    $GLOBALS['orders'] = [
+        new FixtureOrder(5, 'chosen@example.test', '10', 'completed', '4'),
+        new FixtureOrder(6, 'other@example.test', '100'),
+    ];
+    $result = TTOS_Manager_Preview::customer(new WP_REST_Request(['email' => 'CHOSEN@example.test']));
+    eq($GLOBALS['queries'][0]['customer'], 'chosen@example.test');
+    eq($result->headers['Cache-Control'], 'private, no-store, max-age=0');
+    eq($result->data['customer'], [
+        'name' => 'Fixture Customer', 'orders' => 1, 'paid_spend' => '6.00',
+        'currency' => 'GBP', 'last_order' => '01 Jan 2026',
+    ]);
+    eq($GLOBALS['orders'][0]->saved, 0);
+    eq($GLOBALS['mails'], []);
+});
+test('Manager directory paginates the same refund-aware CRM records without disclosing notes', function () {
+    for ($i = 1; $i <= 26; $i++) {
+        $email = sprintf('guest-%02d@example.test', $i);
+        $GLOBALS['orders'][] = new FixtureOrder($i, $email, '10', 'completed', '4');
+    }
+    $GLOBALS['options']['ttos_customer_profiles'] = ['guest-01@example.test' => ['internal_notes' => 'Private note']];
+    $page = static function ($number, $search = '') {
+        return TTOS_Manager_Preview::customer_directory(new WP_REST_Request(['page' => $number, 'search' => $search, 'segment' => 'all']))->data;
+    };
+    $first = $page(1);
+    eq(count($first['customers']), 25);
+    eq($first['total'], 26);
+    eq($first['has_more'], true);
+    eq($first['customers'][0]['email'], 'guest-01@example.test');
+    eq($first['customers'][0]['paid_spend'], '6.00');
+    eq(isset($first['customers'][0]['internal_notes']), false);
+    eq(array_column($page(2)['customers'], 'email'), ['guest-26@example.test']);
+    eq(array_column($page(1, 'guest-11')['customers'], 'email'), ['guest-11@example.test']);
+});
+test('Manager saves a note once, attributes it to the signed-in account and rejects a conflicting revision', function () {
+    $GLOBALS['orders'] = [new FixtureOrder(7, 'guest@example.test')];
+    $GLOBALS['users'][12] = (object) ['display_name' => 'Fixture Owner', 'user_email' => 'owner@example.test'];
+    $save = static function ($text, $revision = 0) {
+        return TTOS_Manager_Preview::save_customer_note(new WP_REST_Request(['email' => 'guest@example.test', 'note' => $text, 'revision' => $revision]));
+    };
+    eq($save('Internal note')->data['note']['revision'], 1);
+    eq(count($save('Internal note')->data['note']['audit']), 1);
+    eq($save('Conflicting note')->get_error_code(), 'ttos_crm_note_conflict');
+    $read = TTOS_Manager_Preview::customer(new WP_REST_Request(['email' => 'guest@example.test']))->data['note'];
+    eq($read['text'], 'Internal note');
+    eq($read['audit'][0]['actor'], 12);
+    eq($read['audit'][0]['actor_name'], 'Fixture Owner');
+    eq($read['audit'][0]['source'], 'manager');
+    eq($save('', 1)->data['note']['audit'][1]['cleared'], true);
+    eq($GLOBALS['mails'], []);
+});
+test('Customer profile writes merge a concurrent consent change without duplicating the audit', function () {
+    $email = 'guest@example.test';
+    $GLOBALS['options']['ttos_customer_profiles'] = [$email => ['marketing_ok' => '1']];
+    $GLOBALS['option_interleave'] = static function () use ($email) {
+        $GLOBALS['options']['ttos_customer_profiles'][$email]['marketing_ok'] = '0';
+    };
+    TTOS_Customer_Profiles::update($email, static function ($profile) {
+        return TTOS_Customer_Profiles::edit_note($profile, 'Check dietary requests', 'manager', 0);
+    });
+    $profile = TTOS_Customer_Profiles::get($email);
+    eq($profile['marketing_ok'], '0');
+    eq($profile['internal_notes'], 'Check dietary requests');
+    eq(count($profile['note_audit']), 1);
+});
+test('Growth returns newest drafts as JSON arrays across pages', function () {
+    $drafts = [];
+    for ($i = 1; $i <= 26; $i++) $drafts['fixture-' . $i] = ['id' => $i];
+    $GLOBALS['options']['ttos_growth_drafts'] = $drafts;
+    $first = TTOS_Growth_Drafts::listing(new WP_REST_Request(['page' => 1]))->get_data();
+    $second = TTOS_Growth_Drafts::listing(new WP_REST_Request(['page' => 2]))->get_data();
+    eq(array_column($first['drafts'], 'id'), range(26, 2));
+    eq($first['drafts'][0]['id'], 26);
+    eq($second, ['drafts' => [['id' => 1]], 'pages' => 2]);
+});
 test('Owner export and profile handlers are not trapped by CRM redirect',function(){$GLOBALS['caps']['manage_options']=false;foreach(['admin-post.php','profile.php','upload.php'] as $page){$GLOBALS['pagenow']=$page;TTOS_Admin::crm_mode_redirect();}});
 test('Legacy forced-off flags migrate once without becoming permanent locks',function(){$GLOBALS['options']['ttos_settings']=['modules'=>['printer'=>true,'loyalty'=>true]];invoke_private('TTOS_Activator','migrate_legacy_module_selection','1.3.12');eq(TTOS_Settings::module_enabled('printer'),false);eq(TTOS_Settings::module_enabled('loyalty'),true);$m=TTOS_Settings::modules();$m['printer']=true;TTOS_Settings::update_section('modules',$m);invoke_private('TTOS_Activator','migrate_legacy_module_selection','1.3.12');eq(TTOS_Settings::module_enabled('printer'),true);});
 test('Legacy orders CSV reads beyond order 1000',function(){for($i=1;$i<=1205;$i++)$GLOBALS['orders'][]=new FixtureOrder($i,'export@example.test');$orders=iterator_to_array(invoke_private('TTOS_Features','exportable_orders'));eq(count($orders),1205);eq(end($orders)->get_id(),1205);});

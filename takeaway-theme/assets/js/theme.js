@@ -98,13 +98,10 @@
     var acctMainDrop = document.getElementById('tt-acct-main-drop');
     var acctMain     = document.getElementById('tt-acct-main');
 
-    if (acctMainBtn && acctMainDrop) {
+    if (acctMainBtn && acctMainDrop && acctMain) {
         function openAcct() {
             acctMainDrop.classList.add('open');
             acctMainBtn.setAttribute('aria-expanded', 'true');
-            // Focus first link in the dropdown.
-            var first = acctMainDrop.querySelector('a, button');
-            if (first) first.focus();
         }
         function closeAcct() {
             acctMainDrop.classList.remove('open');
@@ -117,25 +114,19 @@
         });
 
         document.addEventListener('click', function (e) {
-            if (acctMainDrop.classList.contains('open') && acctMain && !acctMain.contains(e.target)) {
+            if (acctMainDrop.classList.contains('open') && !acctMain.contains(e.target)) {
                 closeAcct();
             }
         });
 
-        // Trap focus inside dropdown while open; Escape closes.
-        acctMainDrop.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape') { closeAcct(); acctMainBtn.focus(); return; }
-            if (e.key !== 'Tab') return;
-            var items = Array.prototype.slice.call(acctMainDrop.querySelectorAll('a, button'));
-            if (!items.length) return;
-            var first = items[0];
-            var last  = items[items.length - 1];
-            if (e.shiftKey && document.activeElement === first) {
+        acctMain.addEventListener('focusout', function (e) {
+            if (!acctMain.contains(e.relatedTarget)) closeAcct();
+        });
+        acctMain.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && acctMainDrop.classList.contains('open')) {
                 e.preventDefault();
-                last.focus();
-            } else if (!e.shiftKey && document.activeElement === last) {
-                e.preventDefault();
-                first.focus();
+                closeAcct();
+                acctMainBtn.focus();
             }
         });
     }

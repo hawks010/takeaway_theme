@@ -670,6 +670,9 @@
 .tt-home-contact h2{
     color:var(--tt-text);
 }
+.tt-home-hero-copy h1{
+    overflow-wrap:anywhere;
+}
 .tt-home-hero-sub,
 .tt-contact-lede,
 .tt-home-contact .tt-contact-address,
@@ -683,7 +686,7 @@
     background:var(--tt-primary);
     color:#fff;
 }
-.tt-home-secondary-cta{
+.tt-home-hero .tt-btn.tt-home-secondary-cta{
     background:var(--tt-surface);
     color:var(--tt-text);
     border-color:var(--tt-border-strong);

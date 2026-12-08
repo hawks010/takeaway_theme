@@ -242,6 +242,7 @@
     border-radius: var(--tt-radius-lg);
     box-shadow: 0 16px 48px rgba(28,19,15,.13);
     opacity: 0;
+    visibility: hidden;
     transform: translateY(-8px) scale(.97);
     pointer-events: none;
     transition: opacity .18s ease, transform .18s ease;
@@ -250,6 +251,7 @@
 }
 .tt-acct-main-drop.open {
     opacity: 1;
+    visibility: visible;
     transform: none;
     pointer-events: auto;
 }
@@ -829,6 +831,7 @@ html.tt-drawer-open, html.tt-drawer-open body { overflow: hidden; }
     .tt-acct-main-hello,
     .tt-acct-main-btn .tt-chevron { display: none; }
     .tt-acct-main-btn { padding: 0; width: 48px; justify-content: center; }
+    .tt-acct-main-drop { left: 0; right: auto; }
 }
 
 /* Below 520px: hide socials, tighten spacing */

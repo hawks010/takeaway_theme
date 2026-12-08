@@ -210,6 +210,18 @@ final class TTOS_Setup_Health {
         $checks[] = self::make_check('ttos_active', 'Takeaway OS active', is_plugin_active(TTOS_BASENAME), 'Takeaway OS is active.', 'Takeaway OS must be active for the launchpad, pages, and order overlay to work.', true);
         $checks[] = self::make_check('woocommerce_active', 'WooCommerce active', $wc_active, $wc_active ? 'WooCommerce is active.' : 'WooCommerce must be active before menu, basket, checkout, and order handling can work.', 'Install or activate WooCommerce from Launchpad.', true);
         $checks[] = self::make_check('woocommerce_version', 'WooCommerce version detected', $wc_active, $wc_active ? 'WooCommerce ' . WC()->version . ' detected.' : 'WooCommerce version cannot be checked until the plugin is active.', 'Install WooCommerce to complete this check.');
+        if ($wc_active) {
+            $coming_soon = get_option('woocommerce_coming_soon', 'no') === 'yes';
+            $checks[] = self::status_from_tuple('woocommerce_visibility', __('WooCommerce site visibility', 'takeaway-os'), array(
+                'status' => $coming_soon ? 'fail' : 'pass',
+                'message' => $coming_soon
+                    ? __('Customers see the Coming soon screen on storefront pages.', 'takeaway-os')
+                    : __('WooCommerce Coming soon mode is off.', 'takeaway-os'),
+                'hint' => $coming_soon
+                    ? __('When the shop is ready, a store administrator can change Site visibility in WooCommerce settings.', 'takeaway-os')
+                    : '',
+            ));
+        }
 
         $checks[] = self::page_check('home', 'Homepage exists', 'The homepage record exists.', 'Create or repair the Takeaway homepage.');
         $checks[] = self::assignment_check('home_assigned', 'Homepage is assigned as the WordPress static front page', self::page_is_front_page('home'), 'The Home page is the static front page.', 'Assign Home as the static front page.', true);
@@ -747,7 +759,7 @@ final class TTOS_Setup_Health {
         return (bool) wp_get_nav_menu_object($menu_name);
     }
 
-    private static function branding_logo_present(): bool {
+    public static function branding_logo_present(): bool {
         $branding_logo = absint(class_exists('TTOS_Settings') ? (TTOS_Settings::get('branding', 'logo_id') ?: 0) : 0);
         if (self::valid_attachment_image($branding_logo)) {
             return true;
@@ -1002,7 +1014,7 @@ final class TTOS_Setup_Health {
         );
     }
 
-    private static function payment_gateways(): array {
+    public static function payment_gateways(): array {
         if (!TTOS_WooCommerce::active() || !class_exists('WC_Payment_Gateways')) {
             return array();
         }

@@ -31,12 +31,17 @@ $ttos_files = array(
     'includes/class-setup-health.php',
     'includes/class-onboarding.php',
     'includes/class-woocommerce.php',
+    'includes/class-reorder.php',
     'includes/class-analytics.php',
     'includes/class-features.php',
     'includes/class-operations.php',
     'includes/class-hardening.php',
     'includes/class-oauth-connectors.php',
     'includes/class-intake-rest.php',
+    'includes/class-atomic-option.php',
+    'includes/class-customer-profiles.php',
+    'includes/class-customer-privacy.php',
+    'includes/class-legacy-customer-privacy.php',
     'includes/class-production.php',
     'includes/class-client-intake.php',
     'includes/class-admin.php',
@@ -46,6 +51,10 @@ $ttos_files = array(
     'includes/class-retention.php',
     'includes/class-accounting.php',
     'includes/class-dashboard-rest.php',
+    'includes/class-manager-preview.php',
+    'includes/class-manager-menu.php',
+    'includes/class-manager-launch.php',
+    'includes/class-growth-drafts.php',
     'includes/class-schema.php',
 );
 
@@ -70,6 +79,7 @@ add_action('plugins_loaded', function () {
     TTOS_Plugin_Checker::hooks();
     TTOS_Setup_Health::hooks();
     TTOS_WooCommerce::hooks();
+    TTOS_Reorder::hooks();
     TTOS_Analytics::hooks();
     TTOS_Features::hooks();
     TTOS_Operations::hooks();
@@ -84,5 +94,7 @@ add_action('plugins_loaded', function () {
     TTOS_Retention::hooks();
     TTOS_Accounting::hooks();
     TTOS_Dashboard_REST::hooks();
+    TTOS_Manager_Preview::hooks();
+    TTOS_Customer_Privacy::hooks();
     TTOS_Schema::hooks();
 });

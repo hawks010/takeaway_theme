@@ -101,15 +101,24 @@ try {
     shipping_test('Native collection plus collection preference has no shipping or zone fee',function() use($local){
         shipping_modules(true); shipping_basket(20,'MK18 1AA','collection',shipping_rate_id($local,'local_pickup'));
         shipping_equal(WC()->cart->get_shipping_total(),0); shipping_equal(WC()->cart->get_fee_total(),0); shipping_equal(WC()->cart->get_total('edit'),20);
+        $errors = new WP_Error();
+        TTOS_Operations::validate_shipping_service(array(), $errors);
+        shipping_must(!$errors->has_errors());
+        TTOS_Operations::set_fulfilment_method('delivery');
+        TTOS_Operations::validate_shipping_service(array(), $errors);
+        shipping_must($errors->get_error_code()==='ttos_shipping_service');
     });
     shipping_test('Legacy zone fee stacks on native delivery: explicit configuration evidence',function() use($local){
         shipping_basket(20,'MK18 1AA','delivery',shipping_rate_id($local,'flat_rate'));
         shipping_equal(WC()->cart->get_shipping_total(),1.5); shipping_equal(WC()->cart->get_fee_total(),1.5); shipping_equal(WC()->cart->get_total('edit'),23);
         echo "OBSERVED native delivery 1.50 + legacy zone fee 1.50 = 3.00 delivery-related charges\n";
     });
-    shipping_test('A collection preference alone does not override native charged shipping',function() use($local){
+    shipping_test('A collection preference preserves native shipping totals but rejects a delivery rate at checkout',function() use($local){
         shipping_basket(20,'MK18 1AA','collection',shipping_rate_id($local,'flat_rate'));
         shipping_equal(WC()->cart->get_shipping_total(),1.5); shipping_equal(WC()->cart->get_fee_total(),0);
+        $errors = new WP_Error();
+        TTOS_Operations::validate_shipping_service(array(), $errors);
+        shipping_must($errors->get_error_code()==='ttos_shipping_service');
     });
     shipping_test('Repeated native totals calculation does not duplicate the legacy fee',function() use($local){
         shipping_basket(20,'MK18 1AA','delivery',shipping_rate_id($local,'flat_rate'));

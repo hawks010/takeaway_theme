@@ -1,7 +1,8 @@
 (function(){
-  function openModal(selector){
-    var modal=document.querySelector(selector);
+  function openModal(opener){
+    var modal=document.querySelector(opener.getAttribute('data-modal'));
     if(!modal) return;
+    modal.__ttosOpener=opener;
     if(!modal.__ttosModalHome){
       modal.__ttosModalHome={parent:modal.parentNode,next:modal.nextSibling};
     }
@@ -24,14 +25,31 @@
       modal.__ttosModalHome.parent.insertBefore(modal, modal.__ttosModalHome.next || null);
     }
     if(!document.querySelector('.ttos-modal.is-open')) document.documentElement.classList.remove('ttos-modal-open');
+    if(modal.__ttosOpener) modal.__ttosOpener.focus();
   }
   document.addEventListener('click',function(e){
     var opener=e.target.closest('.ttos-open-config');
-    if(opener){ e.preventDefault(); openModal(opener.getAttribute('data-modal')); return; }
+    if(opener){ e.preventDefault(); openModal(opener); return; }
     if(e.target.matches('[data-close-modal]')){ e.preventDefault(); closeModal(e.target.closest('.ttos-modal')); }
   });
   document.addEventListener('keydown',function(e){
-    if(e.key==='Escape') document.querySelectorAll('.ttos-modal.is-open').forEach(closeModal);
+    var modal=document.querySelector('.ttos-modal.is-open');
+    if(!modal) return;
+    if(e.key==='Escape'){
+      e.preventDefault();
+      closeModal(modal);
+    }
+    if(e.key!=='Tab') return;
+    var controls=Array.from(modal.querySelectorAll('a[href],button,input,select,textarea')).filter(function(control){
+      return !control.disabled && control.tabIndex>=0 && control.getClientRects().length && getComputedStyle(control).visibility==='visible';
+    });
+    if(!controls.length) return;
+    var first=controls[0];
+    var last=controls[controls.length-1];
+    if(!modal.contains(document.activeElement) || document.activeElement===(e.shiftKey ? first : last)){
+      e.preventDefault();
+      (e.shiftKey ? last : first).focus();
+    }
   });
 })();
 
