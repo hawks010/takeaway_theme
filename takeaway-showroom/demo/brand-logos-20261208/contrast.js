@@ -20,16 +20,21 @@
       const cs = getComputedStyle(el);
       if (cs.backgroundImage && cs.backgroundImage.includes('url(')) return { dark: true, photo: true };
       const c = parse(cs.backgroundColor);
-      if (c && c.a > 0.5) return { dark: lum(c) < 0.32, photo: false };
+      if (c && c.a > 0.5) return { dark: lum(c) < 0.32, photo: false, c };
     }
     return { dark: false, photo: false };
   }
+  // Main colour of each wordmark that is not near-black: used to spot a logo sitting on its own colour.
+  const ACCENT = { pizza: [240, 31, 6], diner: [222, 8, 19], chinese: [147, 10, 13], african: [201, 72, 1], greek: [8, 40, 171], chippy: [245, 197, 9], van: [227, 200, 3] };
+  const near = (a, c) => Math.hypot(a[0] - c.r, a[1] - c.g, a[2] - c.b) < 130;
   function apply() {
     document.querySelectorAll('.ts-demo-wordmark').forEach((host) => {
       const img = host.querySelector('img'); if (!img || !img.src.includes(DIR)) return;
       const s = surface(host); if (!s) return;
-      const base = img.src.replace(/-light(\.webp)/, '$1');
-      const want = s.dark ? base.replace(/(\.webp)/, '-light$1') : base;
+      const base = img.src.replace(/-(light|mono)(\.webp)/, '$2');
+      const key = (base.match(/\/([a-z]+)\.webp/) || [])[1];
+      const clash = s.c && ACCENT[key] && near(ACCENT[key], s.c);
+      const want = clash ? base.replace(/(\.webp)/, '-mono$1') : s.dark ? base.replace(/(\.webp)/, '-light$1') : base;
       if (img.src !== want) img.src = want;
       host.classList.toggle('is-over-photo', s.photo);
     });

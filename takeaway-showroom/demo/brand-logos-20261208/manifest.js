@@ -69,7 +69,7 @@
     // leave any existing saved copy untouched if it cannot be updated safely.
   }
 
-  const norm = (src) => String(src || '').replace(/-light(\.webp)/, '$1');
+  const norm = (src) => String(src || '').replace(/-(light|mono)(\.webp)/, '$2');
   const initialise = () => {
     const brandLink = document.querySelector('.nav .brand');
     const mark = brandLink?.querySelector('.brand__mark');
