@@ -94,7 +94,10 @@ final class TT_Renderer {
 		}
 		if ($site_view) {
 			$cls[] = 'is-site';
-			$cls[] = 'is-hero';
+			// The bento home hero sits on the page background, not the brand colour, so its header keeps page colours.
+			if (!($view === 'home' && (new self())->str('home.heroStyle') === 'bento')) {
+				$cls[] = 'is-hero';
+			}
 		}
 		if (!empty($flags['sparks'])) {
 			$cls[] = 'has-sparks';

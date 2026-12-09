@@ -277,3 +277,27 @@ test('Phones get a View bag bar on the home and menu pages', function () {
 	check(strpos(TT_Renderer::page('about'), 'id="bagbar"') === false, 'not on the about page');
 	check(strpos(file_get_contents(TT_STOREFRONT_DIR . '../../assets/js/storefront.js'), "'#bagbar'") !== false, 'the script shows it once the bag has items');
 });
+
+test('No look leaves a {placeholder} in its pages', function () {
+	$left = [];
+	foreach (array_keys(TT_Looks::all()) as $look) {
+		tt_seed_menu($look);
+		tt_home($look);
+		foreach (['home', 'menu', 'about', 'contact'] as $view) {
+			if (preg_match_all('/\{[a-z_]+\}/i', strip_tags(TT_Renderer::page($view)), $m)) $left[] = "$look/$view: " . implode(' ', array_unique($m[0]));
+		}
+	}
+	eq($left, []);
+});
+
+test('A bento home keeps the header readable whatever the brand colour', function () {
+	tt_seed_menu('neon');
+	tt_home('neon');
+	eq(TT_Store::set('brand.brand', '#1f3a8a'), true);
+	$home = TT_Renderer::body_attrs('home');
+	check(in_array('is-site', $home['class'], true), 'still a site page');
+	check(!in_array('is-hero', $home['class'], true), 'the bento hero sits on the page background, so the header uses page colours');
+	check(in_array('is-hero', TT_Renderer::body_attrs('about')['class'], true), 'other pages keep their coloured hero');
+	tt_home('burger');
+	check(in_array('is-hero', TT_Renderer::body_attrs('home')['class'], true), 'photo heroes keep hero colours');
+});
