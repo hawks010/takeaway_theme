@@ -89,7 +89,7 @@
   const shelf = $('[data-shelf]');
   shelf.innerHTML = LOOKS.map(([k, name, kind, group, c]) =>
     `<a class="look" href="/demo/${k}/" data-key="${k}" style="--c:${c}">
-      <div class="look__shot"><picture><source media="(min-width: 701px)" srcset="${window.TSR_SALES_BASE || ''}shots/${k}-d.webp?v=1" width="1200" height="675"><img src="${window.TSR_SALES_BASE || ''}shots/${k}-m.webp?v=2" alt="${name}, the ${kind.toLowerCase()} look" loading="lazy" width="390" height="780"></picture></div>
+      <div class="look__shot"><picture><source media="(min-width: 701px)" srcset="${window.TSR_SALES_BASE || ''}shots/${k}-d.webp?v=3" width="1200" height="675"><img src="${window.TSR_SALES_BASE || ''}shots/${k}-m.webp?v=3" alt="${name}, the ${kind.toLowerCase()} look" loading="lazy" width="390" height="780"></picture></div>
       <div class="look__name"><b>${name}</b><span>${kind}</span></div>
     </a>`).join('');
 
@@ -132,7 +132,7 @@
     const showPick = () => {
       const k = sel.value;
       if (!k || !prev) { if (prev) prev.hidden = true; return; }
-      pimg.src = (window.TSR_SALES_BASE || '') + 'shots/' + k + '-m.webp?v=2';
+      pimg.src = (window.TSR_SALES_BASE || '') + 'shots/' + k + '-m.webp?v=3';
       pcap.textContent = sel.options[sel.selectedIndex].text;
       prev.hidden = false;
     };
@@ -214,4 +214,17 @@
   fit();
   window.addEventListener('resize', fit);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+})();
+
+/* 2026-12-09: designs card: the desktop-plus-phones group starts just under the link and fills the rest of the card */
+(function () {
+  function fit() {
+    document.querySelectorAll('.tile--looks .fanx').forEach(function (f) {
+      var t = f.closest('.tile--looks'), T = t.getBoundingClientRect(), l = t.querySelector('.tile__link').getBoundingClientRect();
+      f.style.setProperty('--fan-top', Math.round(l.bottom - T.top + 22) + 'px');
+    });
+  }
+  window.addEventListener('load', fit); window.addEventListener('resize', fit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  fit();
 })();

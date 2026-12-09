@@ -1297,18 +1297,19 @@ h1, h2, .hero__title.hero--plain, .ad__title { line-height: .96; }
 .faq-help li::before { content: ""; width: 6px; height: 6px; flex: none; border-radius: 50%; background: var(--aqua); }
 .faq-help .tile__link { margin-top: 0; color: var(--lime); font-size: 15px; }
 
-/* The poster crew lives beside the quote, below its introduction and above selection. */
-.pick__side { position: relative; top: auto; min-width: 0; }
-.mini-stage--poster { width: min(100%, 540px); margin: 24px auto 0; }
-.mini-stage--poster .mini-figure { max-height: 360px; object-position: center bottom; }
-.pick__scene-caption { margin-top: 10px; color: var(--lime); font: 700 18px/1.3 var(--display); text-align: center; }
+/* The complete miniature scene rests at the base of the quote's left column. */
+#pick .pick__side { position: relative; top: auto; min-width: 0; display: flex; flex-direction: column; align-self: stretch; }
+#pick .pick__side > .mini-stage--poster { order: 1; flex: none; width: min(100%, 560px); margin: auto auto 0; padding-top: 28px; }
+#pick .mini-stage--poster .mini-figure { height: auto; max-height: none; object-position: center bottom; }
+#pick .pick__preview { flex: none; }
 
 @media (max-width: 860px) {
   .ads .sec-head { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .ads .sec-head .h2 { max-width: 24ch; }
   .faq__aside { position: static; }
   .faq-help { margin-top: 24px; }
-  .mini-stage--poster { width: min(78%, 420px); }
+  #pick .pick__side { align-self: start; }
+  #pick .pick__side > .mini-stage--poster { width: min(90%, 380px); margin: 24px auto 0; padding-top: 0; }
 }
 @media (max-width: 700px) {
   .tile--brand { min-height: 0; }
@@ -1324,9 +1325,7 @@ h1, h2, .hero__title.hero--plain, .ad__title { line-height: .96; }
   .panel--zones .mini-stage--delivery { padding-top: 18px; }
   .panel--zones .mini-stage--delivery .mini-figure { max-height: 220px; }
   .panel--zones .delivery-caption { font-size: 13px; }
-  .mini-stage--poster { width: min(90%, 360px); margin-top: 18px; }
-  .mini-stage--poster .mini-figure { max-height: 240px; }
-  .pick__scene-caption { font-size: 16px; }
+  #pick .pick__side > .mini-stage--poster { width: min(100%, 340px); margin-top: 22px; }
 }
 
 
@@ -1505,3 +1504,91 @@ html, body { overflow-x: clip; }
 .panel--ticket .mini-stage--kitchen { width: 104px; right: 12px; bottom: 10px; }
 .panel--ticket .mini-stage--kitchen .mini-figure { max-height: 118px; }
 .panel--ticket .ticket__allergy { margin-right: 74px; }
+
+/* 2026-12-09: designs card phones are sized to the card's height by app.js, so a stretched card never leaves a gap above them */
+@media (min-width: 701px) {
+  .tile--looks .fan.is-fit { top: var(--fan-top); bottom: auto; height: calc(100% - var(--fan-top)); }
+  .tile--looks .fan.is-fit img { width: var(--pw); top: 0; bottom: auto; }
+}
+@media (min-width: 701px) and (max-width: 1080px) { .tile--looks .fan.is-fit { width: 94%; right: 3%; } }
+
+/* 2026-12-09: brand card v3: copy column left; brand kit then the website it becomes on the right. No food photo, no wave texture. */
+.tile--brand.brandx { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); grid-template-areas: none; grid-template-rows: none; gap: var(--pad); padding: var(--pad); align-items: stretch; background-image: none; }
+.tile--brand.brandx::before, .tile--brand.brandx::after { content: none; }
+.brandx__copy { display: flex; flex-direction: column; min-width: 0; color: var(--paper); }
+.brandx .tile__big { grid-area: auto; max-width: none; font-size: clamp(2.1rem, 3.1vw, 3.5rem); }
+.brandx .tile__text { max-width: 42ch; margin: 18px 0 0; }
+.brandx .brand-benefits { margin: auto 0 0; padding-top: 22px; color: var(--paper); }
+.brandx__show { margin: 0; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.brandx__kit { display: flex; align-items: center; gap: 14px; padding: 12px 16px; background: var(--paper); color: var(--ink); border-radius: 18px; box-shadow: 0 18px 30px -22px rgba(60, 0, 30, .7); }
+.brandx__logo { height: 40px; width: auto; max-width: 42%; object-fit: contain; }
+.brandx__swatches { display: flex; gap: 6px; }
+.brandx__swatches i { width: 22px; height: 22px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12); }
+.brandx__kit-label { margin-left: auto; font: 700 13px/1.15 var(--body); text-align: right; }
+.brandx__stage { position: relative; flex: 1; min-height: 300px; }
+.brandx__browser { position: absolute; top: 0; right: 0; width: 90%; border-radius: 14px; overflow: hidden; background: var(--ink); box-shadow: 0 26px 40px -26px rgba(60, 0, 30, .8); }
+.brandx__bar { display: flex; gap: 5px; padding: 8px 10px; }
+.brandx__bar i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255, .3); }
+.brandx__browser img { display: block; width: 100%; height: auto; }
+.brandx__phone { position: absolute; left: 0; bottom: 0; height: min(86%, 330px); width: auto; aspect-ratio: 390 / 844; object-fit: cover; object-position: top; border: 5px solid var(--ink); border-radius: 22px; box-shadow: 0 24px 36px -22px rgba(60, 0, 30, .85); z-index: 2; }
+.tile--brand.brandx .mini-stage--brand { position: absolute; left: auto; right: 2%; bottom: -6px; width: min(34%, 150px); margin: 0; padding: 0; z-index: 3; }
+@media (max-width: 1080px) and (min-width: 701px) { .tile--brand.brandx { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+@media (max-width: 700px) {
+  .tile--brand.brandx { grid-template-columns: minmax(0, 1fr); }
+  .brandx .brand-benefits { margin-top: 0; }
+  .brandx__stage { min-height: 0; aspect-ratio: 1 / .78; }
+  .brandx__phone { height: 88%; }
+}.tile--brand.brandx { grid-template-rows: minmax(0, 1fr); align-content: stretch; }
+@media (max-width: 700px) { .tile--brand.brandx { grid-template-rows: auto auto; } }
+/* brand card v3 tuning: headline top, details anchored to the bottom; phone sized from the stage width so it always overlaps the browser */
+.brandx .tile__text { margin-top: auto; padding-top: 24px; }
+.brandx .brand-benefits { margin-top: 0; }
+.brandx__stage { container-type: inline-size; }
+.brandx__phone { height: min(88%, 92cqw); }
+@media (max-width: 700px) { .brandx .tile__text { margin-top: 18px; padding-top: 0; } .brandx .brand-benefits { padding-top: 18px; } .brandx__phone { height: min(88%, 70cqw); } }
+
+/* 2026-12-09 batch ---------------------------------------------------------- */
+/* Bento grids: 10px gaps and 10px from each screen edge */
+.bento.wrap { width: calc(100% - 20px); gap: 10px; }
+.os .os__grid { gap: 10px; width: calc(100% / .95 - 20px); margin-left: calc((100% - 100% / .95) / 2 + 10px); }
+
+/* Food ad cards: the food sits in the flow under the copy, so it never rides up over the text */
+.ad__art { display: flex; align-items: flex-end; justify-content: center; min-height: 0; padding: 8px 0 14px; }
+.ad__art > img, .ad--orange .ad__art > img { position: relative; left: auto; bottom: auto; translate: none; width: min(86%, 360px); transform: rotate(-4deg); }
+.ad:hover .ad__art > img { transform: rotate(2deg) scale(1.04); }
+.ad__art .scrawl { top: 0; }
+
+/* Reports card: full width when the features grid is two columns; copy left, report right */
+@media (min-width: 701px) and (max-width: 1080px) {
+  .os__grid .panel--reports { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); grid-template-rows: auto 1fr; column-gap: clamp(20px, 3vw, 40px); align-items: start; }
+  .panel--reports > .h3 { grid-column: 1; font-size: clamp(1.9rem, 3.4vw, 2.6rem); line-height: 1; }
+  .panel--reports > p { grid-column: 1; font-size: 18px; max-width: 34ch; }
+  .panel--reports > .report, .panel--reports > p + .report { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; align-self: center; }
+}
+
+/* Designs card: one desktop in the middle, a phone either side, filling the card width */
+.tile--looks .fanx { position: absolute; left: 4%; right: 4%; top: var(--fan-top, 46%); bottom: -40px; width: auto; height: auto; }
+.fanx .fanx__desk { position: absolute; left: 50%; top: 0; width: 64%; transform: translateX(-50%); border-radius: 12px; overflow: hidden; background: var(--ink); border: 4px solid var(--ink); box-shadow: 0 24px 36px -20px rgba(70, 25, 0, .6); z-index: 1; }
+.fanx .fanx__desk i { display: block; height: 10px; }
+.fanx .fanx__desk img { position: static; display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: 0; border-radius: 0; box-shadow: none; transform: none; }
+.fanx .fanx__ph { position: absolute; top: 14%; bottom: auto; width: 25%; height: auto; aspect-ratio: 390 / 844; object-fit: cover; object-position: top; border: 4px solid var(--ink); border-radius: 18px; box-shadow: 0 20px 34px -18px rgba(70, 25, 0, .6); z-index: 2; }
+.fanx .fanx__ph--l { left: 0; transform: rotate(-6deg); }
+.fanx .fanx__ph--r { right: 0; left: auto; transform: rotate(6deg); }
+.tile--looks:hover .fanx .fanx__ph--l { transform: rotate(-9deg) translate(-6px, 4px); }
+.tile--looks:hover .fanx .fanx__ph--r { transform: rotate(9deg) translate(6px, 4px); }
+.tile--looks .mini-stage--designs { display: none; }
+@media (max-width: 700px) { .tile--looks { min-height: 400px; } }
+
+/* Brand card: bigger desktop, smaller phone */
+.brandx__browser { width: 100%; }
+.brandx__phone { height: min(64%, 60cqw); left: -6px; border-width: 4px; border-radius: 18px; }
+.brandx__logo { max-width: none; height: 38px; width: auto; flex: none; }
+@media (max-width: 700px) { .brandx__phone { height: min(70%, 52cqw); } }/* fan specificity: beat the older .tile--looks .fan img rules */
+.tile--looks .fanx .fanx__ph { position: absolute; top: 14%; bottom: auto; width: 25%; height: auto; }
+.tile--looks .fanx .fanx__ph--l { left: 0; right: auto; }
+.tile--looks .fanx .fanx__ph--r { right: 0; left: auto; }
+/* brand card: the kit + website group sits at the bottom of its column, phone overlapping the browser's lower left */
+.brandx__show { justify-content: flex-end; }
+.brandx__stage { flex: none; min-height: 0; aspect-ratio: 1 / .98; }
+.brandx__phone { top: 36cqw; bottom: auto; height: 62cqw; left: -6px; }
+@media (max-width: 700px) { .brandx__stage { aspect-ratio: 1 / .9; } .brandx__phone { top: 32cqw; height: 56cqw; } }
