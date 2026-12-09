@@ -19,7 +19,11 @@
       if (el.tagName === 'IMG' || el.tagName === 'VIDEO' || el.tagName === 'PICTURE') return { dark: true, photo: true };
       const cs = getComputedStyle(el);
       if (cs.backgroundImage && cs.backgroundImage.includes('url(')) return { dark: true, photo: true };
-      const c = parse(cs.backgroundColor);
+      let c = parse(cs.backgroundColor);
+      if ((!c || c.a <= 0.5) && cs.backgroundImage.includes('gradient')) {
+        const m = cs.backgroundImage.match(/(rgba?\([^)]*\)|color\([^)]*\)|oklch\([^)]*\)|#[0-9a-f]{3,8})/i);
+        if (m) c = parse(m[1]);
+      }
       if (c && c.a > 0.5) return { dark: lum(c) < 0.32, photo: false, c };
     }
     return { dark: false, photo: false };
