@@ -1421,3 +1421,6 @@ html, body { overflow-x: clip; }
 .final { padding: 0 !important; }
 .spec__giant--final { margin: 0; width: 100%; }
 .spec__giant--final span { padding-top: 0 !important; margin: 0 !important; font-size: 19vw; line-height: .74; }
+/* 2026-12-09: bigger loyalty heading to fill the card */
+.panel--loyalty .h3 { font-size: clamp(1.9rem, 2.9vw, 3rem); line-height: 1; max-width: 14ch; }
+.panel--zones .h3 { font-size: clamp(1.9rem, 2.9vw, 3rem); line-height: 1; max-width: 14ch; }
