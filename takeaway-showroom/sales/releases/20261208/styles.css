@@ -1475,3 +1475,33 @@ html, body { overflow-x: clip; }
 .receipt__fee { font-size: 13px !important; }
 /* Brand card: on desktop the burger column gets an equal share */
 @media (min-width: 1081px) { .tile--brand { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; } .tile--brand .food-ad { align-self: center; } }
+/* 2026-12-09: loyalty and delivery headings on two wider lines; body text stops short of the miniature so nothing overlaps text */
+.panel--loyalty .h3, .panel--zones .h3 { max-width: 20ch; }
+@media (min-width: 701px) {
+  .panel--loyalty > p { max-width: calc(100% - 190px); }
+}
+
+/* 2026-12-09: delivery card foot: chips on the left, scene and caption on the right, side by side so nothing overlaps */
+.zone-foot { margin-top: auto; padding-top: 16px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 16px; }
+.zone-foot .delivery-rules { margin: 0; }
+.zone-foot__scene { width: clamp(170px, 34%, 240px); }
+.panel--zones .zone-foot .mini-stage--delivery { position: static; width: 100%; margin: 0; padding: 0; }
+.panel--zones .zone-foot .mini-stage--delivery .mini-figure { max-height: none; width: 100%; }
+.panel--zones .zone-foot .delivery-caption { margin: 6px 0 0; padding: 0; text-align: right; }
+@media (max-width: 700px) {
+  .zone-foot { grid-template-columns: minmax(0, 1fr); }
+  .zone-foot__scene { width: min(70%, 260px); justify-self: end; }
+}.zone-foot__scene { width: clamp(170px, 16vw, 240px); }
+@media (max-width: 700px) { .zone-foot__scene { width: min(70%, 260px); } }
+
+/* 2026-12-09: no miniature covers text. Ticket leaves a lane for the chef; loyalty copy keeps a short measure so the pair has room; brand pair stays inside the burger column on tablets */
+.panel--ticket .ticket { max-width: calc(100% - 118px); }
+@media (max-width: 700px) { .panel--ticket .ticket { max-width: calc(100% - 78px); } }
+@media (min-width: 701px) { .panel--loyalty > p { max-width: min(calc(100% - 190px), 32ch); } }
+@media (max-width: 1080px) { .tile--brand .mini-stage--brand { left: 0; } }
+/* Ticket stays full width; only the allergy line leaves a lane for the chef */
+.panel--ticket .ticket { max-width: none; }
+@media (max-width: 700px) { .panel--ticket .ticket { max-width: none; } }
+.panel--ticket .mini-stage--kitchen { width: 104px; right: 12px; bottom: 10px; }
+.panel--ticket .mini-stage--kitchen .mini-figure { max-height: 118px; }
+.panel--ticket .ticket__allergy { margin-right: 74px; }
