@@ -1,0 +1,286 @@
+[
+ {
+  "key": "burger",
+  "label": "Smash burger",
+  "name": "Stack & Sear",
+  "brand": "#ff6a13",
+  "pop": "#141414",
+  "mood": "pop",
+  "font": "anton",
+  "hero": "stage",
+  "town": "Buckingham",
+  "cuisine": [
+   "Burgers",
+   "American"
+  ],
+  "title": "Burgers worth crossing town for."
+ },
+ {
+  "key": "curry",
+  "label": "Curry house",
+  "name": "Tamarind House",
+  "brand": "#1f6a4f",
+  "pop": "#e9a23b",
+  "mood": "cream",
+  "font": "fraunces",
+  "hero": "photo",
+  "town": "Birmingham",
+  "cuisine": [
+   "Indian",
+   "Punjabi",
+   "Curry"
+  ],
+  "title": "Family recipes, cooked low and slow since 1968."
+ },
+ {
+  "key": "greek",
+  "label": "Greek grill",
+  "name": "Kyma Grill",
+  "brand": "#1d4e9e",
+  "pop": "#f4c542",
+  "mood": "cream",
+  "font": "dmserif",
+  "hero": "photo",
+  "town": "Leicester",
+  "cuisine": [
+   "Greek",
+   "Mediterranean",
+   "Grill"
+  ],
+  "title": "Charcoal, lemon and oregano since 2004."
+ },
+ {
+  "key": "italian",
+  "label": "Italian trattoria",
+  "name": "Nonna Rosa",
+  "brand": "#7b1e2b",
+  "pop": "#e8b04a",
+  "mood": "cream",
+  "font": "yellowtail",
+  "hero": "photo",
+  "town": "Bristol",
+  "cuisine": [
+   "Italian",
+   "Pasta"
+  ],
+  "title": "Pasta rolled by hand in the window since 1979."
+ },
+ {
+  "key": "pizza",
+  "label": "Sourdough pizza",
+  "name": "Firebrick Pizza",
+  "brand": "#ff4b2b",
+  "pop": "#ffd8a8",
+  "mood": "pop",
+  "font": "caprasimo",
+  "hero": "stage",
+  "town": "Manchester",
+  "cuisine": [
+   "Pizza",
+   "Italian"
+  ],
+  "title": "Sourdough pizza, 90 seconds from fire to box."
+ },
+ {
+  "key": "diner",
+  "label": "Burger joint",
+  "name": "Red Line Burgers",
+  "brand": "#e5243b",
+  "pop": "#7ee0c3",
+  "mood": "light",
+  "font": "archivo",
+  "hero": "stage",
+  "town": "Reading",
+  "cuisine": [
+   "Burgers",
+   "American",
+   "Hot dogs"
+  ],
+  "title": "Fresh beef. Free toppings. Big bags of fries."
+ },
+ {
+  "key": "chippy",
+  "label": "Fish and chips",
+  "name": "The Golden Haddock",
+  "brand": "#0f4c75",
+  "pop": "#ffc93c",
+  "mood": "cream",
+  "font": "lilita",
+  "hero": "photo",
+  "town": "Whitby",
+  "cuisine": [
+   "Fish and chips",
+   "British"
+  ],
+  "title": "Fried in beef dripping on Pier Road since 1956."
+ },
+ {
+  "key": "cafe",
+  "label": "Café and brunch",
+  "name": "Little Oak Café",
+  "brand": "#4f6f52",
+  "pop": "#f2a683",
+  "mood": "cream",
+  "font": "caveat",
+  "hero": "photo",
+  "town": "York",
+  "cuisine": [
+   "Café",
+   "Breakfast",
+   "Brunch"
+  ],
+  "title": "Slow mornings, good coffee, brunch till two."
+ },
+ {
+  "key": "bubble",
+  "label": "Drinks bar",
+  "name": "Sip Society",
+  "brand": "#ff7a59",
+  "pop": "#bff3e0",
+  "mood": "pop",
+  "font": "bagel",
+  "hero": "stage",
+  "town": "Leeds",
+  "cuisine": [
+   "Bubble tea",
+   "Smoothies",
+   "Milkshakes"
+  ],
+  "title": "Pearls cooked every two hours. Sip happy."
+ },
+ {
+  "key": "pub",
+  "label": "Country pub",
+  "name": "The Fox & Lantern",
+  "brand": "#1f3a2e",
+  "pop": "#d9a441",
+  "mood": "cream",
+  "font": "abril",
+  "hero": "photo",
+  "town": "Cirencester",
+  "cuisine": [
+   "British",
+   "Pub food",
+   "Sunday roast"
+  ],
+  "title": "Pies, roasts and proper puddings since 1742."
+ },
+ {
+  "key": "kebab",
+  "label": "Kebab house",
+  "name": "Ember Kebab House",
+  "brand": "#ff5714",
+  "pop": "#ffe14d",
+  "mood": "dark",
+  "font": "anton",
+  "hero": "photo",
+  "town": "Coventry",
+  "cuisine": [
+   "Kebab",
+   "Turkish",
+   "Grill"
+  ],
+  "title": "Charcoal-grilled, spit-roasted, open till three."
+ },
+ {
+  "key": "mixed",
+  "label": "Mixed takeaway",
+  "name": "Late Plate",
+  "brand": "#2f5bff",
+  "pop": "#ffd60a",
+  "mood": "pop",
+  "font": "bricolage",
+  "hero": "stage",
+  "town": "Luton",
+  "cuisine": [
+   "Fast food",
+   "Pizza",
+   "Burgers",
+   "Wings"
+  ],
+  "title": "Pizza, burgers and wings. One order, one driver."
+ },
+ {
+  "key": "african",
+  "label": "West African kitchen",
+  "name": "Mama Jollof Kitchen",
+  "brand": "#e85d04",
+  "pop": "#2bb673",
+  "mood": "pop",
+  "font": "youngserif",
+  "hero": "photo",
+  "town": "London",
+  "cuisine": [
+   "Nigerian",
+   "West African"
+  ],
+  "title": "Smoky party jollof, cooked over real fire."
+ },
+ {
+  "key": "chicken",
+  "label": "Chicken shop",
+  "name": "Coal & Cluck",
+  "brand": "#d4ff1f",
+  "pop": "#ff4d2e",
+  "mood": "dark",
+  "font": "archivo",
+  "hero": "bento",
+  "town": "Croydon",
+  "cuisine": [
+   "Chicken",
+   "Peri-peri",
+   "Fried chicken"
+  ],
+  "title": "Flame-grilled or fried. Either way, it’s fire."
+ },
+ {
+  "key": "van",
+  "label": "Street food van",
+  "name": "Kerbside Grill",
+  "brand": "#ffe600",
+  "pop": "#ff2e63",
+  "mood": "dark",
+  "font": "bebas",
+  "hero": "photo",
+  "town": "Towcester",
+  "cuisine": [
+   "Kebab",
+   "Burgers",
+   "Street food"
+  ],
+  "title": "Hot food from the hatch till late."
+ },
+ {
+  "key": "neon",
+  "label": "Premium bento",
+  "name": "Glaze Bird",
+  "brand": "#ff4f9a",
+  "pop": "#c6ff3d",
+  "mood": "pop",
+  "font": "lilita",
+  "hero": "bento",
+  "town": "Edinburgh",
+  "cuisine": [
+   "Korean",
+   "Fried chicken",
+   "Bao"
+  ],
+  "title": "Glazed. Loud. Late."
+ },
+ {
+  "key": "chinese",
+  "label": "Chinese takeaway",
+  "name": "Golden Lantern",
+  "brand": "#a61e22",
+  "pop": "#f2c14e",
+  "mood": "cream",
+  "font": "fraunces",
+  "hero": "photo",
+  "town": "Liverpool",
+  "cuisine": [
+   "Chinese",
+   "Cantonese"
+  ],
+  "title": "Cantonese cooking from Chinatown since 1972."
+ }
+]

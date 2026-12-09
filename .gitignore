@@ -4,3 +4,8 @@ scripts/node_modules
 
 # Licensed commercial fonts: deployed to sites only, never committed (public repo)
 takeaway-theme/assets/fonts/storefront/licensed/*.woff2
+
+# Licensed display fonts used by the showroom demos and sales page: deploy to the site only, never to this public repo.
+takeaway-showroom/demo/fonts/*.woff2
+!takeaway-showroom/demo/fonts/atkinson-hyperlegible-next-*.woff2
+takeaway-showroom/sales/assets/fonts/davors-*
