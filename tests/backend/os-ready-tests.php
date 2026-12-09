@@ -9,20 +9,21 @@ test('Platform check flags PHP below 8.2', function () {
     $f = TTOS_Platform::failures('8.1.29', '7.2', '11.3.1');
     eq(array_keys($f), ['php']);
 });
-test('Platform check flags WordPress below 7.2 and WooCommerce below 11.3', function () {
-    $f = TTOS_Platform::failures('8.2.0', '7.1.4', '11.2.0');
+test('Platform check flags WordPress below 7.1 and WooCommerce below 11.3', function () {
+    $f = TTOS_Platform::failures('8.2.0', '7.0.9', '11.2.0');
     eq(array_keys($f), ['wordpress', 'woocommerce']);
 });
 test('Platform check passes on the floor and treats missing WooCommerce as a failure', function () {
-    eq(TTOS_Platform::failures('8.2.0', '7.2', '11.3'), []);
+    eq(TTOS_Platform::failures('8.2.0', '7.1', '11.3'), []);
+    eq(TTOS_Platform::failures('8.5.13', '7.1.5', '11.3.1'), [], 'the dev site after its WooCommerce update');
     eq(array_keys(TTOS_Platform::failures('8.4.1', '7.2.1', null)), ['woocommerce']);
 });
-test('Plugin and theme headers declare PHP 8.2 and WordPress 7.2', function () use ($ttos_root) {
+test('Plugin and theme headers declare PHP 8.2 and WordPress 7.1', function () use ($ttos_root) {
     $plugin = file_get_contents($ttos_root . '/takeaway-os/takeaway-os.php');
     $theme = file_get_contents($ttos_root . '/takeaway-theme/style.css');
     foreach ([$plugin, $theme] as $h) {
         check(preg_match('/Requires PHP:\s*8\.2\b/', $h) === 1, 'Requires PHP must be 8.2');
-        check(preg_match('/Requires at least:\s*7\.2\b/', $h) === 1, 'Requires at least must be 7.2');
+        check(preg_match('/Requires at least:\s*7\.1\b/', $h) === 1, 'Requires at least must be 7.1');
     }
     check(preg_match('/WC requires at least:\s*11\.3\b/', $plugin) === 1, 'WC requires at least must be 11.3');
 });

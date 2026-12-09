@@ -30,7 +30,7 @@ It must do this on PHP 8.2+ and the current WordPress and WooCommerce. Each area
 | Item | Minimum |
 |---|---|
 | PHP | 8.2 |
-| WordPress | 7.2 (current release on 8 Dec 2026) |
+| WordPress | 7.1 (7.1.5 is the current release on 9 Dec 2026; 7.2 is not out yet) |
 | WooCommerce | 11.3 (current release on 8 Dec 2026), HPOS on |
 
 Plugin and theme headers declare these minimums. The plugin refuses to boot with a clear admin notice below them, and the theme shows a matching notice. Code may use PHP 8.2 features. CI or the local runner checks syntax on 8.2 and on the latest PHP, with no deprecation notices from our own code.

@@ -7,7 +7,7 @@
  * Author:            Inkfire
  * Author URI:        https://inkfire.co.uk
  * Text Domain:       takeaway-os
- * Requires at least: 7.2
+ * Requires at least: 7.1
  * Requires PHP:      8.2
  * Requires Plugins:  woocommerce
  * WC requires at least: 11.3

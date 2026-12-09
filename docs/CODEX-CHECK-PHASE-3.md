@@ -14,7 +14,7 @@
 - **The GitHub repo `hawks010/takeaway_theme` is public, and this branch now contains licensed font files.**
   - The files: `takeaway-theme/assets/fonts/storefront/licensed/*.woff2`, from commit `5552c8e` (merged).
   - Do not push this branch until each font pack's licence has been checked and Sonny agrees. The options are a private repo, a separate private asset package, or removing the files from history.
-- **The live staging site runs WP 7.1.5 and WC 11.2.1.** That is below the phase 1 floor of WP 7.2 and WC 11.3. Upgrade staging before any deploy, or the plugin will refuse to boot its new features.
+- **Platform floor corrected to WordPress 7.1** (9 Dec). 7.2 isn't released; 7.1.5 is current. WooCommerce stays at 11.3 minimum. The dev site was updated to WooCommerce 11.3.1 before deploying.
 - **The QR table ordering removal and Multi-location staying on the roadmap** are both unchanged from phase 2.
 
 ## 1. What changed
@@ -49,7 +49,7 @@
 ## 3. What I verified, and how
 
 - **Suites:** `php tests/backend/run.php` → 181 passed. `php tests/storefront/run.php` → 72/72. `cd crm-workspace && npm test` → 22/22. `npm run build:wordpress` succeeds; the bundle is gitignored.
-- **Real WordPress** (Playground, PHP 8.2, WP 7.2, WC 11.3, SQLite, locally): I used the editor on the burger look. All of these worked:
+- **Real WordPress** (Playground, PHP 8.2, a WP 7.2 pre-release, WC 11.3, SQLite, locally; then the dev site on WP 7.1.5): I used the editor on the burger look. All of these worked:
   - text edit saved as a draft and survived a reload;
   - the photo picker opened;
   - Move up and Hide changed the page;

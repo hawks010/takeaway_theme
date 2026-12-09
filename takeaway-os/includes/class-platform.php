@@ -8,7 +8,7 @@ defined('ABSPATH') || exit;
  */
 final class TTOS_Platform {
     public const MIN_PHP = '8.2';
-    public const MIN_WP = '7.2';
+    public const MIN_WP = '7.1';
     public const MIN_WC = '11.3';
 
     /**
