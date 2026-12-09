@@ -12,6 +12,7 @@
 	"openMenu": "Open menu",
 	"openBag": "Open bag, {n} items",
 	"openBagOne": "Open bag, {n} item",
+	"viewBag": "View bag",
 	"callLabel": "Call {name} on {phone}",
 	"promoLabel": "Offer",
 	"copyCode": "Copy code {code}",

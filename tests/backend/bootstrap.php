@@ -120,7 +120,8 @@ function reset_fixture(){ unset($GLOBALS['images']);$GLOBALS['filters']=[];$GLOB
  $days=[];foreach(['monday','tuesday','wednesday','thursday','friday','saturday','sunday'] as $d)$days[$d]=['closed'=>'0','open'=>'00:00','close'=>'23:59'];
  $GLOBALS['options']['ttos_site_content']=['opening_times'=>['days'=>$days,'override'=>'normal','temporary_closure'=>'0']];
 }
-function esc_url($s){return $s;}
+// Like WordPress: a URL whose scheme is not on the allowed list (data:, javascript:) becomes ''.
+function esc_url($s,$protocols=null){$s=(string)$s;if(preg_match('#^([a-z][a-z0-9+.-]*):#i',$s,$m)&&!in_array(strtolower($m[1]),$protocols??['http','https','ftp','ftps','mailto','news','irc','irc6','ircs','gopher','nntp','feed','telnet','mms','rtsp','sms','svn','tel','fax','xmpp','webcal','urn'],true))return '';return $s;}
 function home_url($s=''){return 'https://fixture.invalid'.$s;}
 
 class WooCommerce {}

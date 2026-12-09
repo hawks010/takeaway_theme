@@ -145,8 +145,11 @@
 		$$('[data-bag-count]').forEach(x => { x.textContent = n; });
 		const btn = $('[data-action="open-bag"]'); if (btn) btn.setAttribute('aria-label', ui(n === 1 ? 'openBagOne' : 'openBag', { n }));
 		$$('[data-bag-label]').forEach(x => { x.textContent = ui(n === 1 ? 'itemCount' : 'itemsCount', { n }); });
+		const bar = $('#bagbar'); if (bar) bar.hidden = n < 1;
+		document.body.classList.toggle('has-bag', n > 0 && !!bar);
 		if (!c) return;
 		const t = c.totals || {};
+		$$('[data-bag-total]').forEach(x => { x.textContent = money(minor(t.total_price, t)); });
 		const lines = c.items.map(l => '<div class="sline"><div class="sline__img">' + (l.images && l.images[0] ? '<img src="' + esc(l.images[0].thumbnail) + '" alt="">' : esc(l.name.slice(0, 1))) + '</div><div><div class="sline__name">' + esc(l.name) + '</div>'
 			+ '<div class="stepper stepper--sm"><button type="button" data-action="line-qty" data-step="-1" data-key="' + esc(l.key) + '" data-q="' + (l.quantity - 1) + '" aria-label="' + esc(ui(l.quantity < 2 ? 'removeItem' : 'oneFewer', { name: l.name })) + '"><svg class="i" aria-hidden="true"><use href="#i-' + (l.quantity < 2 ? 'close' : 'minus') + '"/></svg></button><output>' + l.quantity + '</output>'
 			+ '<button type="button" data-action="line-qty" data-step="1" data-key="' + esc(l.key) + '" data-q="' + (l.quantity + 1) + '" aria-label="' + esc(ui('oneMore', { name: l.name })) + '"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></div></div>'

@@ -32,9 +32,9 @@ $nav = '';
 foreach ($links as $l) {
 	$nav .= '<a href="' . esc_url($h->url($l[0])) . '"' . ($view === $l[0] ? ' aria-current="page"' : '') . '>' . $h->U($l[1]) . '</a>';
 }
-$logo = $b['logo'] ? $h->src($b['logo']) : '';
+$logo = $b['logo'] ? $h->src_attr($b['logo']) : '';
 $header = '<header class="nav" id="nav"><div class="nav__inner">'
-	. '<a class="brand" href="' . esc_url($h->url('')) . '"><span class="brand__mark' . ($logo ? ' has-logo' : '') . '" aria-hidden="true">' . ($logo ? '<img src="' . esc_url($logo) . '" alt="">' : '') . '</span><span class="brand__name"' . ($h->edit ? ' data-edit="brand.name"' : '') . '>' . $h->e($name) . '</span></a>'
+	. '<a class="brand" href="' . esc_url($h->url('')) . '"><span class="brand__mark' . ($logo ? ' has-logo' : '') . '" aria-hidden="true">' . ($logo ? '<img src="' . $logo . '" alt="">' : '') . '</span><span class="brand__name"' . ($h->edit ? ' data-edit="brand.name"' : '') . '>' . $h->e($name) . '</span></a>'
 	. '<nav class="nav__links" id="navLinks" aria-label="' . $h->a($h->ux('siteNav')) . '">' . $nav . '</nav>'
 	. '<div class="nav__service" id="navService"></div>'
 	. '<div class="nav__actions">'
@@ -87,4 +87,9 @@ $closed = $h->can_add() ? '' : '<div class="oclosed" role="status"><div class="o
 $basket = '<dialog id="tt-basket" class="basket-drawer" aria-labelledby="tt-basket-title"><div class="sbag__head"><h2 id="tt-basket-title">' . $h->U('yourOrder') . '</h2><span data-bag-label aria-live="polite" aria-atomic="true">' . $h->e($h->ux('itemsCount', array('n' => 0))) . '</span><form method="dialog"><button type="submit" class="icon-btn" aria-label="' . $h->a($h->ux('closeBasket')) . '">' . $h->icon('close') . '</button></form></div>'
 	. '<div data-bag-content><div class="sbag__empty"><p><b>' . $h->U('bagEmpty') . '</b> ' . $h->U('bagEmptyText') . '</p><a href="' . esc_url($h->url('menu')) . '">' . $h->U('navMenu') . '</a></div></div></dialog>';
 
-return $sprite . '<a class="tt-skip-link" href="#app">' . $h->U('skipToContent') . '</a>' . $promo . $header . $closed . $panel . $basket;
+// Phones: the header bag button is hidden, so this bar opens the bag once it has something in it (storefront.js).
+$bagbar = in_array($view, array('home', 'menu'), true)
+	? '<div class="bagbar" id="bagbar" hidden><button type="button" class="bagbar__btn" data-action="open-bag" aria-haspopup="dialog" aria-controls="tt-basket"><span class="bagbar__count" data-bag-count>0</span><span>' . $h->U('viewBag') . '</span><span class="bagbar__total num" data-bag-total></span></button></div>'
+	: '';
+
+return $sprite . '<a class="tt-skip-link" href="#app">' . $h->U('skipToContent') . '</a>' . $promo . $header . $closed . $panel . $basket . $bagbar;

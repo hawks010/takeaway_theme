@@ -4,6 +4,7 @@
 
 .tte-fab { position: fixed; z-index: 60; right: 16px; bottom: 16px; padding: 12px 18px; border-radius: 999px; background: #1d1d1f; color: #fff; font-size: 15px; font-weight: 650; text-decoration: none; box-shadow: 0 14px 34px -12px rgba(0,0,0,.55); }
 .tte-fab:hover { background: #000; }
+body.has-bag .tte-fab { bottom: calc(86px + env(safe-area-inset-bottom)); }
 .tte-fab:focus-visible, .tte-bar button:focus-visible, .tte-tools button:focus-visible, .tte-panel button:focus-visible, .tte-panel input:focus-visible { outline: 3px solid #0a84ff; outline-offset: 2px; }
 
 /* Draft bar */

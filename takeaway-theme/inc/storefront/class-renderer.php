@@ -224,6 +224,12 @@ final class TT_Renderer {
 	}
 
 	/** An image value (bundled look image, attachment ID or URL) as a URL. */
+	/** An image URL escaped for a src attribute. Inline SVG/raster data images (the looks' built-in logos) are kept; esc_url would strip them. */
+	public function src_attr($n): string {
+		$u = $this->src($n);
+		return preg_match('#^data:image/(svg\+xml|png|webp|jpeg|gif)[;,]#i', $u) ? esc_attr($u) : esc_url($u);
+	}
+
 	public function src($n): string {
 		if (is_int($n) || (is_string($n) && ctype_digit($n) && $n !== '')) {
 			return (string) wp_get_attachment_image_url((int) $n, 'large');

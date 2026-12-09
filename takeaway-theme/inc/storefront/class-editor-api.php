@@ -129,6 +129,7 @@ final class TT_Editor_API {
 			'vars'      => TT_Brand_Roles::vars($brand, (string) ($brand['font'] ?? ''), (array) ($brand['overrides'] ?? array())),
 			'show'      => $show,
 			'order'     => $order,
+			'labels'    => self::section_labels(),
 			'revision'  => self::revision(),
 			'draft'     => array('has_draft' => (bool) $saved, 'saved_at' => $saved ? max($saved) : ''),
 			'history'   => is_wp_error($history) ? array() : $history['history'],
@@ -250,6 +251,15 @@ final class TT_Editor_API {
 			'ratio' => round(TT_Brand_Roles::contrast((string) $v['--accent-text'], (string) $v['--surface']), 2), 'ok' => true,
 			'adjusted' => strtolower((string) $v['--accent-text']) !== strtolower((string) $v['--accent']),
 		);
+		return $out;
+	}
+
+	/** Plain names for the home page sections, shown on the editor's section tools. */
+	private static function section_labels(): array {
+		$out = array();
+		foreach (TT_Schema::HOME_SECTIONS as $key) {
+			$out[$key] = array('booking' => 'Table booking', 'newsletter' => 'Newsletter sign-up', 'reels' => 'Reels and reviews', 'stamps' => 'Stamp card', 'zones' => 'Delivery areas')[$key] ?? self::show_label('show.home.' . $key);
+		}
 		return $out;
 	}
 

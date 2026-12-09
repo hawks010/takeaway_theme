@@ -247,3 +247,33 @@ test('Edit storefront in the admin bar opens the on-page editor', function () {
 	TT_Storefront_Admin::admin_bar($bar);
 	check(strpos($bar->nodes['takeaway-storefront']['href'] ?? '', 'tt_edit=1') !== false, 'admin bar opens the page editor');
 });
+
+test('Section tools are named in plain words', function () {
+	tt_editor_site();
+	$labels = tt_api('state')->data['labels'] ?? [];
+	foreach (TT_Schema::HOME_SECTIONS as $key) check(isset($labels[$key]) && $labels[$key] !== '' && $labels[$key] !== $key, "$key has a name");
+	eq($labels['taster'], 'Menu taster');
+	eq($labels['booking'], 'Table booking');
+	eq($labels['newsletter'], 'Newsletter sign-up');
+});
+
+test('Built-in look logos survive URL escaping', function () {
+	tt_seed_menu('african');
+	$html = tt_home('african');
+	check(strpos($html, '<img src="" ') === false && strpos($html, '<img src="">') === false, 'no empty image');
+	check(strpos($html, 'class="brand__mark has-logo" aria-hidden="true"><img src="data:image/svg+xml,') !== false, 'the look logo renders');
+});
+
+test('Phones get a View bag bar on the home and menu pages', function () {
+	tt_seed_menu('burger');
+	tt_home('burger');
+	$GLOBALS['caps'] = ['manage_options' => false, 'ttos_manage_settings' => false, 'edit_theme_options' => false];
+	$GLOBALS['permission'] = false;
+	TT_Store::flush();
+	foreach (['home', 'menu'] as $view) {
+		$html = TT_Renderer::page($view);
+		check(preg_match('#<div class="bagbar" id="bagbar" hidden><button type="button" class="bagbar__btn" data-action="open-bag"[^>]*>.*?data-bag-count.*?View bag.*?data-bag-total#s', $html) === 1, "$view has the bag bar");
+	}
+	check(strpos(TT_Renderer::page('about'), 'id="bagbar"') === false, 'not on the about page');
+	check(strpos(file_get_contents(TT_STOREFRONT_DIR . '../../assets/js/storefront.js'), "'#bagbar'") !== false, 'the script shows it once the bag has items');
+});
