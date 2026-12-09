@@ -69,6 +69,7 @@
     // leave any existing saved copy untouched if it cannot be updated safely.
   }
 
+  const norm = (src) => String(src || '').replace(/-light(\.webp)/, '$1');
   const initialise = () => {
     const brandLink = document.querySelector('.nav .brand');
     const mark = brandLink?.querySelector('.brand__mark');
@@ -89,8 +90,8 @@
       const logo = logos[document.body.dataset.preset];
       const image = mark.querySelector('img');
       const currentName = name.textContent.trim();
-      const shippedImage = !!image && Object.values(logos).some(item => item.src === image.src);
-      const matching = !!logo && !!image && image.src === logo.src && currentName === logo.name;
+      const shippedImage = !!image && Object.values(logos).some(item => item.src === norm(image.src));
+      const matching = !!logo && !!image && norm(image.src) === logo.src && currentName === logo.name;
       const failed = !!image && image.complete && image.naturalWidth === 0;
       const useWordmark = matching && !failed;
 
@@ -118,7 +119,7 @@
       if (!footer) return;
       if (!footer.classList.contains('ts-demo-wordmark') && footer.textContent.trim() !== logo.name) return;
       const existing = footer.querySelector('img');
-      if (!existing || existing.src !== logo.src) {
+      if (!existing || norm(existing.src) !== logo.src) {
         const art = document.createElement('span');
         art.className = 'ts-wordmark-art';
         const footerImage = document.createElement('img');
