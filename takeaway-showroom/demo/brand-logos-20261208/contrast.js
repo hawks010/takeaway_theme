@@ -1,0 +1,37 @@
+/* Takeaway demo wordmarks: pick the normal or reversed artwork for the surface behind each logo. 9 December 2026. */
+(() => {
+  'use strict';
+  const DIR = '/demo/brand-logos-20261208/';
+  const parse = (c) => { const m = c && c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 }; };
+  const lum = ({ r, g, b }) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+  function surface(host) {
+    const r = host.getBoundingClientRect(); if (!r.width) return null;
+    const x = r.left + r.width / 2, y = r.top + r.height / 2;
+    const stack = document.elementsFromPoint(x, y).filter((el) => !host.contains(el));
+    for (const el of stack) {
+      if (el.tagName === 'IMG' || el.tagName === 'VIDEO' || el.tagName === 'PICTURE') return { dark: true, photo: true };
+      const cs = getComputedStyle(el);
+      if (cs.backgroundImage && cs.backgroundImage.includes('url(')) return { dark: true, photo: true };
+      const c = parse(cs.backgroundColor);
+      if (c && c.a > 0.5) return { dark: lum(c) < 0.32, photo: false };
+    }
+    return { dark: false, photo: false };
+  }
+  function apply() {
+    document.querySelectorAll('.ts-demo-wordmark').forEach((host) => {
+      const img = host.querySelector('img'); if (!img || !img.src.includes(DIR)) return;
+      const s = surface(host); if (!s) return;
+      const base = img.src.replace(/-light(\.webp)/, '$1');
+      const want = s.dark ? base.replace(/(\.webp)/, '-light$1') : base;
+      if (img.src !== want) img.src = want;
+      host.classList.toggle('is-over-photo', s.photo);
+    });
+  }
+  let queued = false;
+  const later = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; apply(); }); };
+  addEventListener('scroll', later, { passive: true });
+  addEventListener('resize', later);
+  addEventListener('load', () => { apply(); setTimeout(apply, 600); setTimeout(apply, 1800); });
+  new MutationObserver(later).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'data-look', 'style'] });
+  later();
+})();

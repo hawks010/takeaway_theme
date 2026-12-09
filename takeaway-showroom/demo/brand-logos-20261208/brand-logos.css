@@ -73,3 +73,21 @@
   .brand.ts-demo-wordmark { max-width: 128px; }
   .nav__inner:has(> .brand.ts-demo-wordmark) { gap: 8px; }
 }
+
+/* 2026-12-09: no ivory pills. The wordmark sits straight on the header or footer.
+ * contrast.js swaps in the reversed "-light" artwork when the surface behind it is dark,
+ * and adds a soft shadow when it sits over a photo. */
+.brand.ts-demo-wordmark .brand__mark,
+.sfoot__name.ts-demo-wordmark {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  overflow: visible;
+}
+.brand.ts-demo-wordmark .brand__mark { height: 46px; }
+.ts-demo-wordmark.is-over-photo img { filter: drop-shadow(0 2px 6px rgb(0 0 0 / 45%)); }
+@media (max-width: 720px) {
+  .brand.ts-demo-wordmark .brand__mark { height: 40px; padding: 0; }
+  .sfoot__name.ts-demo-wordmark { padding: 0; }
+}
