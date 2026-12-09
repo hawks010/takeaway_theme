@@ -1424,3 +1424,54 @@ html, body { overflow-x: clip; }
 /* 2026-12-09: bigger loyalty heading to fill the card */
 .panel--loyalty .h3 { font-size: clamp(1.9rem, 2.9vw, 3rem); line-height: 1; max-width: 14ch; }
 .panel--zones .h3 { font-size: clamp(1.9rem, 2.9vw, 3rem); line-height: 1; max-width: 14ch; }
+
+/* 2026-12-09: miniatures sit on top of the card and may overlap a little; they never make a card bigger */
+.panel--ticket { position: relative; }
+.panel--ticket .mini-stage--kitchen { position: absolute; right: clamp(16px, 2vw, 28px); bottom: clamp(12px, 1.4vw, 20px); margin: 0; padding: 0; z-index: 2; }
+.panel--loyalty .mini-stage--loyalty { height: 0; margin: 0; padding: 0; position: relative; z-index: 2; }
+.panel--loyalty .mini-stage--loyalty .mini-figure { position: absolute; right: 20px; bottom: -8px; width: 100%; }
+
+/* 2026-12-09: space above "You make the food" matches the space below that section (shelf adds 18px of its own) */
+.looks { padding-bottom: calc(clamp(64px, 9vw, 120px) - 18px); }
+.panel--loyalty .mini-stage--loyalty { margin: 0 0 0 auto; }
+#how .mini-stage--setup { height: 0; align-self: end; position: relative; padding: 0; }
+#how .mini-stage--setup .mini-figure { position: absolute; right: 0; bottom: 0; width: 100%; }
+.panel--zones { position: relative; }
+.panel--zones .mini-stage--delivery { position: absolute; right: clamp(20px, 2.2vw, 32px); bottom: calc(clamp(20px, 2.2vw, 32px) + 26px); padding: 0; margin: 0; z-index: 2; }
+.panel--zones .delivery-caption { margin-top: auto; padding-top: 12px; }
+
+/* 2026-12-09: brand card rebuilt as one grid: headline across the top, wider copy left, burger column right */
+.tile--brand { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); grid-template-areas: "title title" "copy food"; column-gap: clamp(16px, 2.4vw, 40px); align-content: start; min-height: 0 !important; }
+.tile--brand .tile__big { grid-area: title; max-width: 16ch; }
+.tile--brand .brand-story { display: contents; }
+.tile--brand .brand-story__copy { grid-area: copy; margin-top: clamp(18px, 2vw, 28px); }
+.tile--brand .tile__text { max-width: 36ch; }
+.tile--brand .food-ad { grid-area: food; position: relative; inset: auto; right: auto; bottom: auto; width: 100%; max-width: 520px; justify-self: center; align-self: end; margin: 0 0 calc(var(--pad) * -.4); }
+.tile--brand .food-ad .tile__food { inset: 0; width: 100%; }
+.tile--brand .mini-stage--brand { left: -14%; bottom: 2%; width: 50%; }
+/* Desktop, where the card is 7 of 12 columns: the burger shares the row with the copy at a modest size */
+@media (min-width: 1081px) { .tile--brand { grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); } }
+/* Phones: one column, burger centred under the copy */
+@media (max-width: 700px) {
+  .tile--brand { grid-template-columns: minmax(0, 1fr); grid-template-areas: "title" "copy" "food"; }
+  .tile--brand .food-ad { width: min(86%, 360px); margin: 18px 0 -8px; }
+  .tile--brand .mini-stage--brand { left: -6%; width: 48%; }
+}
+
+/* 2026-12-09: on phones each card has its own row, so the loyalty and delivery scenes go back in the flow and cover no text */
+@media (max-width: 700px) {
+  .panel--loyalty .mini-stage--loyalty { height: auto; width: 140px; margin: 14px 12px -8px auto; }
+  .panel--loyalty .mini-stage--loyalty .mini-figure { position: static; width: 100%; }
+  .panel--zones .mini-stage--delivery { position: static; width: min(70%, 260px); margin: 16px 0 0 auto; }
+  .panel--zones .mini-stage--delivery .mini-figure { max-height: 130px; }
+  .panel--zones .delivery-caption { margin-top: 6px; padding-top: 0; }
+}
+/* 2026-12-09: compact receipt so the commission card no longer stretches the designs card beside it */
+.receipt { flex: none; padding: 14px 18px 16px; }
+.receipt__head { padding-bottom: 8px; }
+.receipt__lines { flex: none; }
+.receipt__lines li { padding: 5px 0; font-size: 14px; }
+.receipt__zero { margin: 3px -8px; padding: 7px 8px !important; font-size: 15px !important; }
+.receipt__fee { font-size: 13px !important; }
+/* Brand card: on desktop the burger column gets an equal share */
+@media (min-width: 1081px) { .tile--brand { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; } .tile--brand .food-ad { align-self: center; } }
