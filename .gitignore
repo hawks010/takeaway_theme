@@ -2,3 +2,6 @@
 scripts/node_modules
 .superpowers/
 .DS_Store
+
+# Licensed commercial fonts: deployed to sites only, never committed (public repo)
+takeaway-theme/assets/fonts/storefront/licensed/*.woff2
