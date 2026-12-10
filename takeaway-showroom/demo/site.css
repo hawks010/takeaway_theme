@@ -1542,6 +1542,12 @@ body[data-skin="chicken"] button.tcard:nth-child(2)::before {
 body[data-skin="burger"] :is(.hsparks, .hb__sparks) { display: none; }
 body[data-skin="burger"] { --poster-paper: #fff0d5; }
 .hh--poster .hh__in { --fs: clamp(64px, calc(min(89vw, 1600px) / (var(--len, 8) * var(--cw))), 400px); }
+@media (min-width: 721px) {
+	.hh--poster .hh__in { padding-top: calc(var(--nav-h) + clamp(28px, 2.75vw, 36px)); }
+}
+@media (min-width: 1081px) {
+	.hh--poster .hh__in { align-content: start; min-height: 0; }
+}
 .hh--poster .hh__word { rotate: -2.2deg; }
 .hh--poster .hh__stage { margin-top: calc(var(--fs) * -.61); }
 .hh.hh--poster .hh__food { align-self: center; width: fit-content; max-width: 100%; margin: 0; translate: none; }
