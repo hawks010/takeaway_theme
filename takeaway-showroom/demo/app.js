@@ -71,6 +71,8 @@
 	const shop = () => presets[state.preset];
 	const cur = () => state.shops[state.preset];
 	const item = id => shop().items.find(i => i.id === id);
+	// Read-only handle for the owner view (owner.js): the current shop, its menu and orders placed in this visit.
+	window.TS_DEMO = { preset: () => state.preset, shop: () => presets[state.preset], orders: () => state.orders[state.preset] || [], img: n => srcOf(n), money: p => money(p) };
 	const unit = l => { const it = item(l.id); return it.price + l.extras.reduce((s, x) => s + it.extras[x][1], 0); };
 	const count = () => cur().bag.reduce((s, l) => s + l.qty, 0);
 	const tally = () => {
@@ -159,7 +161,7 @@
 		renderChrome();
 		if (r.view === 'checkout' && !cur().bag.length) { location.hash = '#/menu'; return; }
 		if (r.view === 'order' && (!state.last || state.last.preset !== state.preset)) { location.hash = '#/menu'; return; }
-		app.innerHTML = site.views[r.view] ? site.views[r.view](r) : r.view === 'checkout' ? viewCheckout() : r.view === 'order' ? viewOrder() : r.view === 'account' ? viewAccount(r.tab) : viewMenu();
+		app.innerHTML = window.TSAppLayout && window.TSAppLayout.wants(r) ? window.TSAppLayout.home(r) : site.views[r.view] ? site.views[r.view](r) : r.view === 'checkout' ? viewCheckout() : r.view === 'order' ? viewOrder() : r.view === 'account' ? viewAccount(r.tab) : viewMenu();
 		requestAnimationFrame(placeThumbs);
 		if (r.view === 'menu') watchCats();
 		if (r.view === 'order') runTracker();
@@ -600,5 +602,7 @@
 	[sheetEl, bagEl, timeEl].forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
 
 	const site = window.TSSite({ state, presets, esc, icon, money, toast, item, render: () => render(), setMode, route });
+	// App-style layout (layout-app.js) reads the shop through this; it never changes the data itself.
+	window.TS_APP = { state, presets, shop, cur, item, money, esc, icon, srcOf, favs, count, tally, route, toast, render: () => render() };
 	render();
 })();

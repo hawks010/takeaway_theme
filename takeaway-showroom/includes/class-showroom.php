@@ -10,6 +10,7 @@ defined('ABSPATH') || exit;
  */
 final class TSR_Showroom {
 	const QUERY_VAR = 'tsr_demo';
+	const ASSET_VAR = 'tsr_asset';
 	const FRONT_OPTION = 'tsr_use_as_front_page';
 
 	/** @var array<int, array<string, mixed>>|null */
@@ -37,6 +38,43 @@ final class TSR_Showroom {
 		}
 		self::rewrites();
 		flush_rewrite_rules(false);
+		self::ensure_htaccess();
+	}
+
+	/**
+	 * Put the /demo-assets/ rewrite at the top of .htaccess, ahead of the WordPress block,
+	 * so demo files are served by the web server without exposing the plugin path.
+	 */
+	public static function ensure_htaccess(): void {
+		$file = ABSPATH . '.htaccess';
+		$now = is_readable($file) ? (string) file_get_contents($file) : '';
+		if (strpos($now, '# BEGIN Takeaway demo assets') !== false || !is_writable($file)) {
+			return;
+		}
+		$dir = trim((string) wp_parse_url(TSR_URL, PHP_URL_PATH), '/');
+		$block = "# BEGIN Takeaway demo assets\n<IfModule mod_rewrite.c>\nRewriteEngine On\n"
+			. 'RewriteRule ^demo-assets/ui/(demo-bar\\.(?:css|js))$ /' . $dir . "/assets/$1 [L]\n"
+			. 'RewriteRule ^demo-assets/([A-Za-z0-9/_.-]+\\.(?:css|js|webp|png|jpe?g|avif|svg|woff2?|json))$ /' . $dir . "/demo/$1 [L]\n"
+			. "</IfModule>\n# END Takeaway demo assets\n\n";
+		file_put_contents($file, $block . $now);
+	}
+
+	/** Stream one demo file when the .htaccess rewrite is missing. Static files from the demo folder only. */
+	private static function serve_asset(string $rel): void {
+		$types = array('css' => 'text/css', 'js' => 'text/javascript', 'webp' => 'image/webp', 'png' => 'image/png', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'avif' => 'image/avif', 'svg' => 'image/svg+xml', 'woff2' => 'font/woff2', 'woff' => 'font/woff', 'json' => 'application/json');
+		$ext = strtolower(pathinfo($rel, PATHINFO_EXTENSION));
+		$root = strpos($rel, 'ui/') === 0 ? TSR_DIR . 'assets/' : TSR_DIR . 'demo/';
+		$path = realpath($root . (strpos($rel, 'ui/') === 0 ? substr($rel, 3) : $rel));
+		$okroot = realpath($root);
+		if (!isset($types[$ext]) || !preg_match('#^[A-Za-z0-9/_.-]+$#', $rel) || !$path || !$okroot || strpos($path, $okroot . DIRECTORY_SEPARATOR) !== 0 || !is_file($path)) {
+			status_header(404);
+			exit;
+		}
+		status_header(200);
+		header('Content-Type: ' . $types[$ext]);
+		header('Cache-Control: public, max-age=604800');
+		readfile($path);
+		exit;
 	}
 
 	public static function deactivate(): void {
@@ -45,10 +83,13 @@ final class TSR_Showroom {
 
 	public static function rewrites(): void {
 		add_rewrite_rule('^demo/([a-z0-9-]+)/?$', 'index.php?' . self::QUERY_VAR . '=$matches[1]', 'top');
+		// Fallback only: normally /demo-assets/ is an .htaccess rewrite straight to the files (see ensure_htaccess()).
+		add_rewrite_rule('^demo-assets/(.+)$', 'index.php?' . self::ASSET_VAR . '=$matches[1]', 'top');
 	}
 
 	public static function query_vars(array $vars): array {
 		$vars[] = self::QUERY_VAR;
+		$vars[] = self::ASSET_VAR;
 		return $vars;
 	}
 
@@ -80,6 +121,8 @@ final class TSR_Showroom {
 		$assets = array(
 			'demo/index.html', 'demo/app.css', 'demo/site.css', 'demo/content.js',
 			'demo/presets.js', 'demo/site.js', 'demo/app.js', 'assets/demo-bar.css', 'assets/demo-bar.js',
+			'demo/demo-guard.js', 'demo/owner.js', 'demo/owner.css', 'demo/brand-logos-20261208/manifest.js',
+			'demo/brand-logos-20261208/contrast.js', 'demo/brand-logos-20261208/brand-logos.css',
 		);
 		$modified = 0;
 		foreach ($assets as $asset) {
@@ -102,6 +145,10 @@ final class TSR_Showroom {
 	/* ---------- Live demo ---------- */
 
 	public static function maybe_render_demo(): void {
+		$asset = get_query_var(self::ASSET_VAR);
+		if ($asset) {
+			self::serve_asset((string) $asset);
+		}
 		$key = get_query_var(self::QUERY_VAR);
 		if (!$key) {
 			return;
@@ -117,11 +164,13 @@ final class TSR_Showroom {
 			status_header(500);
 			exit;
 		}
-		$base = TSR_URL . 'demo/';
+		// Demo files are served from /demo-assets/ (an .htaccess rewrite to this plugin's demo folder),
+		// so the page never shows where or how the site is built.
+		$base = home_url('/demo-assets/');
 		$v = rawurlencode(self::asset_version());
 
-		// Assets load from the plugin folder; the page itself lives on the pretty /demo/{look}/ URL.
-		$html = preg_replace('/(href|src)="((?:app|site)\.css|(?:content|presets|site|app)\.js)\?v=\d+"/', '$1="' . esc_url($base) . '$2?v=' . $v . '"', $html);
+		// Every relative stylesheet and script in the prototype loads from /demo-assets/ with one cache version.
+		$html = preg_replace('#(href|src)="(?!https?:|/|\#|data:|tel:|mailto:)([a-z0-9][a-z0-9/_.-]*\.(?:css|js))(?:\?v=[^"]*)?"#i', '$1="' . esc_url($base) . '$2?v=' . $v . '"', $html);
 		// Demo shops are fictional, so keep them out of search results and drop prototype-only links.
 		$html = preg_replace('#<meta name="robots"[^>]*>#', '<meta name="robots" content="noindex, follow">', $html);
 		$html = preg_replace('#\s*<link rel="(canonical|alternate|sitemap)"[^>]*>#', '', $html);
@@ -135,11 +184,13 @@ final class TSR_Showroom {
 			}, self::presets()),
 		)) . ';</script>';
 		$html = str_replace('<script src="' . esc_url($base) . 'content.js', $boot . "\n" . '<script src="' . esc_url($base) . 'content.js', $html);
-		$html = str_replace('</head>', '<link rel="stylesheet" href="' . esc_url(TSR_URL . 'assets/demo-bar.css?v=' . $v) . '">' . "\n</head>", $html);
-		$html = str_replace('</body>', '<script src="' . esc_url(TSR_URL . 'assets/demo-bar.js?v=' . $v) . '" defer></script>' . "\n</body>", $html);
+		$html = str_replace('</head>', '<link rel="stylesheet" href="' . esc_url($base . 'ui/demo-bar.css?v=' . $v) . '">' . "\n</head>", $html);
+		$html = str_replace('</body>', '<script src="' . esc_url($base . 'ui/demo-bar.js?v=' . $v) . '" defer></script>' . "\n</body>", $html);
 
 		status_header(200);
-		nocache_headers();
+		header_remove('X-Pingback');
+		header_remove('Link');
+		header('Cache-Control: no-store, max-age=0');
 		header('Content-Type: text/html; charset=utf-8');
 		header('X-Robots-Tag: noindex, follow');
 		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static prototype markup shipped with the plugin.

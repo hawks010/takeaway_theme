@@ -6,7 +6,7 @@
   'use strict';
 
   const VERSION = '20261208';
-  const DIRECTORY = 'https://takeaway.inkfire.dev/wp-content/plugins/takeaway-showroom/demo/brand-logos-20261208/';
+  const DIRECTORY = (window.TS_BASE || '/demo-assets/') + 'brand-logos-20261208/';
   const CONTENT_KEY = 'tsu-site-v1';
   const MIGRATION_KEY = 'tsu-demo-wordmarks-' + VERSION;
   const KEYS = ['burger', 'curry', 'greek', 'italian', 'pizza', 'diner', 'chippy', 'cafe', 'bubble', 'pub', 'kebab', 'mixed', 'african', 'chicken', 'van', 'neon', 'chinese'];

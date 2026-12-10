@@ -27,7 +27,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Shrikhand&family=Archivo+Black&family=Caprasimo&family=DM+Serif+Display&family=Bagel+Fat+One&family=Yellowtail&family=Caveat+Brush&family=Permanent+Marker&family=Bungee&family=Lilita+One&family=Abril+Fatface&family=Rubik+Mono+One&family=Space+Grotesk:wght@500;700&family=Bebas+Neue&family=Young+Serif&display=swap">
 <link rel="stylesheet" href="app.css?v=116">
 <link rel="stylesheet" href="site.css?v=116">
-<link rel="stylesheet" href="https://takeaway.inkfire.dev/wp-content/plugins/takeaway-showroom/demo/brand-logos-20261208/brand-logos.css?v=20261209">
+<link rel="stylesheet" href="owner.css?v=1">
+<link rel="stylesheet" href="brand-logos-20261208/brand-logos.css?v=20261209">
 </head>
 <body data-preset="burger">
 <a class="skip" href="#app">Skip to content</a>
@@ -74,7 +75,7 @@
 <dialog class="drawer drawer--owner" id="bizDrawer" aria-labelledby="bizTitle"></dialog>
 
 <div class="editbar" id="editBar" hidden>
-	<span class="editbar__msg"><svg class="i" aria-hidden="true"><use href="#i-pen"/></svg><b>Editing.</b> Click any words or photo to change them.</span>
+	<span class="editbar__msg"><svg class="i" aria-hidden="true"><use href="#i-pen"/></svg><b>Editing.</b> Click any words or photo to change them. Changes reset when you reload or leave.</span>
 	<button type="button" data-action="open-brand">Brand sheet</button>
 	<button type="button" data-action="open-biz">Shop details</button>
 	<button type="button" class="editbar__done" data-action="toggle-edit">Done</button>
@@ -132,11 +133,13 @@
 		</defs>
 </svg>
 
+<script src="demo-guard.js?v=1"></script>
 <script src="content.js?v=116" defer></script>
 <script src="presets.js?v=116" defer></script>
-<script src="https://takeaway.inkfire.dev/wp-content/plugins/takeaway-showroom/demo/brand-logos-20261208/manifest.js?v=20261209c" defer></script>
-<script src="https://takeaway.inkfire.dev/wp-content/plugins/takeaway-showroom/demo/brand-logos-20261208/contrast.js?v=20261209d" defer></script>
+<script src="brand-logos-20261208/manifest.js?v=20261209c" defer></script>
+<script src="brand-logos-20261208/contrast.js?v=20261209d" defer></script>
 <script src="site.js?v=117" defer></script>
-<script src="app.js?v=116" defer></script>
+<script src="app.js?v=117" defer></script>
+<script src="owner.js?v=1" defer></script>
 </body>
 </html>

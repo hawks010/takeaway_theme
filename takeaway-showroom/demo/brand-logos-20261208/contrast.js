@@ -1,7 +1,7 @@
 /* Takeaway demo wordmarks: pick the normal or reversed artwork for the surface behind each logo. 9 December 2026. */
 (() => {
   'use strict';
-  const DIR = '/demo/brand-logos-20261208/';
+  const DIR = '/brand-logos-20261208/';
   const cv = document.createElement('canvas'); cv.width = cv.height = 1;
   const cx = cv.getContext('2d', { willReadFrequently: true });
   const parse = (c) => {
