@@ -213,7 +213,7 @@ window.TSSite = function (ctx) {
 		burger: ['Parking on the high street'], curry: ['Free parking behind the shop', 'Halal certified'], greek: ['Outdoor tables'], italian: ['Dog friendly', 'Outdoor tables'],
 		pizza: ['Seats for 20', 'Tram stop nearby'], diner: ['Seats for 30', 'Kids menu'], chippy: ['Dog friendly', 'Eat on the harbour wall'], cafe: ['Free Wi-Fi', 'Dog friendly', 'Baby changing'],
 		bubble: ['Free Wi-Fi', 'Seats for 12'], pub: ['Dog friendly', 'Beer garden', 'Free parking'], kebab: ['Open late', 'Halal certified'], mixed: ['Open late', 'Halal certified'],
-		african: ['Halal certified', 'Seats for 10'], chicken: ['Halal certified', 'Open late'], van: ['Free parking on the square', 'Card only'], neon: ['Seats for 16', 'Free Wi-Fi', 'Open late'], chinese: ['Seats for 12']
+		african: ['Halal certified', 'Seats for 10'], chicken: ['Halal certified', 'Open late'], van: ['Free parking on the square', 'Card only'], neon: ['Seats for 16', 'Free Wi-Fi', 'Open late'], chinese: ['Seats for 12'], parlour: ['Seats for 60', 'Kids menu', 'Step-free access']
 	};
 	const facilities = () => {
 		const f = S().biz.facilities;
@@ -406,6 +406,15 @@ window.TSSite = function (ctx) {
 			[quotes[0], clip('glaze-wings-clip', 'Fried wings with dipping sauce', 'Silent food video. Crisp fried chicken wings served with a dipping sauce.'), quotes[1],
 				clip('glaze-bowl-clip', 'A rice and vegetable bowl', 'Silent food video. A fried egg sits on a bowl of rice and colourful vegetables.'), ...quotes.slice(2)].join('') + '</div></div></section>';
 	};
+	// Papa Volpe's: party-tray catering on mustard, a white card beside a tray photo. Only while the tray is on the menu.
+	const partyTrays = () => {
+		const t = state.preset === 'parlour' && ctx.item('tray'); if (!t || t.sold) return '';
+		const pts = ['24 square slices a tray, feeds 10 to 12', 'Any three toppings, mixed how you like', 'Order a day ahead, then collect or we deliver', 'Plates, napkins and a cake knife for the birthday'];
+		return '<section class="sec party"><div class="wrap party__in"><div class="party__card"><p class="eyebrow">Catering</p><h2 class="sh2">Party trays for 10 or 100.</h2>' +
+			'<ul class="party__list">' + pts.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' +
+			'<p class="party__price"><b>' + money(t.price) + '</b> a tray</p><div class="party__acts"><button type="button" class="sbtn sbtn--dark" data-action="item" data-id="tray">Order a party tray ' + arrow + '</button><a class="sbtn sbtn--ghost" href="' + telHref() + '">Call ' + esc(S().biz.phone) + '</a></div></div>' +
+			'<figure class="party__ph"><img src="' + esc(src('parlour-tray')) + '" alt="Three party trays of square-cut pizza and a tray of garlic bread on a checked tablecloth" loading="lazy" decoding="async"></figure></div></section>';
+	};
 	const sliceLine = () => {
 		if (state.preset !== 'pizza') return '';
 		const slice = '<span class="slice-line__slice">' + imgTag('pizza-pepperoni-slice') + '</span>';
@@ -442,8 +451,8 @@ window.TSSite = function (ctx) {
 			'<div class="marquee"><div class="marquee__track"><span data-edit="home.marquee">' + marquee + '</span><span aria-hidden="true">' + marquee + '</span><span aria-hidden="true">' + marquee + '</span></div>' + motionButton('marquee__motion') + '</div>' + vanSection() +
 			'<section class="sec"><div class="wrap"><div class="sec__head"><div class="sec__head-copy">' + T('home.tasterTitle', 'h2', 'sh2') + (pop.length ? landingSketch('favourites') : '') + T('home.tasterLede', 'p', 'slede') + '</div><a class="slink" href="#/menu">See the full menu ' + arrow + '</a></div>' +
 			'<div class="taster">' + pop.map((it, i) => '<button type="button" class="tcard' + (i === 0 ? ' tcard--big' : '') + '" data-action="item" data-id="' + it.id + '">' + (i < 3 ? '<span class="tcard__rank">No.' + (i + 1) + '</span>' : '') + '<span class="tcard__art" aria-hidden="true"><span class="tcard__img">' + imgTag(/^[\w-]+$/.test(it.img || '') ? it.img + '-cut' : it.img) + '</span></span><span class="tcard__body"><span class="tcard__name">' + esc(it.name) + '</span><span class="tcard__meta">' + money(it.price) + (it.tag ? ' · ' + esc(it.tag) : '') + '</span></span><span class="tcard__add" aria-hidden="true">' + icon('plus') + '</span><span class="sr">, view options</span></button>').join('') + menuCard + '</div></div></section>' +
-			sliceLine() +
-			(state.preset === 'neon' && !h.reels.length ? glazeReviews(h) : '<section class="sec sec--reels' + (h.reels.length ? (state.preset === 'burger' ? ' sec--feed-sketch' : '') : ' sec--noreels') + '"><div class="wrap"><div class="sec__head"><div>' + T('home.reelsTitle', 'h2', 'sh2') + T('home.reelsLede', 'p', 'slede') + '</div><div class="shelf__nav"' + (h.reels.length ? '' : ' hidden') + '><button type="button" data-action="reels" data-dir="-1" aria-label="Scroll back">' + icon('back') + '</button><button type="button" data-action="reels" data-dir="1" aria-label="Scroll forward">' + icon('chev') + '</button></div></div></div>' +
+			sliceLine() + partyTrays() +
+			(!h.reels.length && !h.reviews.length ? '' : state.preset === 'neon' && !h.reels.length ? glazeReviews(h) : '<section class="sec sec--reels' + (h.reels.length ? (state.preset === 'burger' ? ' sec--feed-sketch' : '') : ' sec--noreels') + '"><div class="wrap"><div class="sec__head"><div>' + T('home.reelsTitle', 'h2', 'sh2') + T('home.reelsLede', 'p', 'slede') + '</div><div class="shelf__nav"' + (h.reels.length ? '' : ' hidden') + '><button type="button" data-action="reels" data-dir="-1" aria-label="Scroll back">' + icon('back') + '</button><button type="button" data-action="reels" data-dir="1" aria-label="Scroll forward">' + icon('chev') + '</button></div></div></div>' +
 			'<div class="reels" id="reels"' + (h.reels.length ? ' role="region" aria-label="Food reels" tabindex="0"' : '') + '>' + h.reels.map((r, i) => '<article class="reel" style="--d:' + (i * 1.3) + 's">' + PH('home.reels.' + i + '.img', 'reel__img') +
 				'<div class="reel__bar"><i></i></div><div class="reel__top"><span class="reel__av">' + esc(r.handle.slice(1, 2).toUpperCase()) + '</span><span data-edit="home.reels.' + i + '.handle">' + esc(r.handle) + '</span></div>' +
 				'<div class="reel__foot"><p data-edit="home.reels.' + i + '.caption">' + esc(r.caption) + '</p><span class="reel__views">' + icon('play') + '<span data-edit="home.reels.' + i + '.views">' + esc(r.views) + '</span> views</span></div></article>').join('') + '</div>' +

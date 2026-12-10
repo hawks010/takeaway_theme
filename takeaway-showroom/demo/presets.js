@@ -378,6 +378,29 @@
 			about: ['The same roast oven since 1972.', 'Lau Wing opened Golden Lantern on Nelson Street in 1972, a few doors from the Chinatown arch.', 'His grandson Danny runs the kitchen now. The duck still roasts in the original oven and the woks still run hot enough to singe your eyebrows.', 'Real Cantonese cooking is about heat and timing. We’ve had fifty years of practice.', [['Roasted in house', 'Duck and char siu from our own oven.'], ['Real wok hei', 'High heat, cooked to order.'], ['Order direct', 'Same food, no app fees for you.']], 'Hot wok, fast hands, fresh food.', 'Danny, head chef'],
 			faq: [['Do you use MSG?', 'No. We season with soy, ginger, garlic and stock made in house.'], ['Do you have vegetarian dishes?', 'Yes. Salt and pepper tofu, egg fried rice and most stir-fries can be made vegetarian.']],
 		},
+		{ key: 'parlour', label: 'Family pizzeria', name: 'Papa Volpe’s', glyphs: ['slice', 'star'], strip: 'checks', brand: '#c8262c', pop: '#e0a800', mood: 'cream', font: 'anton', hero: 'photo', hours: 'allday',
+			street: '22 Market Place', town: 'Stockport', postcode: 'SK1 1EW', phone: '0161 000 0000', lat: 53.4106, lng: -2.1575, zones: 'SK1, SK2, SK3, SK4', cuisine: ['Pizza', 'Family dining'], price: '£', since: '1974', diet: ['Vegetarian options', 'Kids menu'],
+			fee: 250, min: 1200, pickup: [15, 20], delivery: [30, 40], prefix: 'PV', stamp: 'pizza', google: ['4.7', '1,912'], ta: ['4.5', '640'], partners: { justeat: 1, deliveroo: 1 },
+			aboutImg: 'parlour-table.jpg',
+			cats: [['pizza', 'Pan pizzas', 'Baked in seasoned black pans, the way we have since 1974.'], ['sides', 'Sides'], ['party', 'Party trays', 'Square-cut trays for birthdays, offices and big families.'], ['kids', 'Kids'], ['puds', 'Puddings and drinks']],
+			items: [
+				['pepperoni', 'Deep Pan Pepperoni', 'pizza', 1295, 'a', 'Golden pan crust, double cupped pepperoni and a lot of mozzarella.', 'Best seller', ['Gluten', 'Milk'], 'Pepperoni'],
+				['supreme', 'The Papa Supreme', 'pizza', 1450, 'b', 'Pepperoni, sausage, peppers, red onion, mushrooms and black olives.', 'Since 1974', ['Gluten', 'Milk'], 'Supreme'],
+				['garlic', 'Cheesy Garlic Bread', 'sides', 595, 'c', 'A whole loaf, garlic butter, melted mozzarella and parsley.', 'Vegetarian', ['Gluten', 'Milk'], 'Garlic Bread'],
+				['glory', 'Knickerbocker Glory', 'puds', 650, 'd', 'Vanilla ice cream, strawberry sauce, peaches, cream, nuts and a cherry.', 'Vegetarian', ['Milk', 'Nuts'], 'Sundae'],
+				['margherita', 'Margherita', 'pizza', 1050, '', 'Tomato, mozzarella and basil on our pan crust.', 'Vegetarian', ['Gluten', 'Milk']],
+				['tray', 'Party Tray, 24 squares', 'party', 3600, '', 'Any three toppings, square-cut, feeds 10–12. Order a day ahead.', 'Feeds 10–12', ['Gluten', 'Milk']],
+				['kidsmeal', 'Little Volpe Meal', 'kids', 650, '', 'A 7-inch pizza, garlic bread soldiers, a juice and a scoop of ice cream.', 'Kids', ['Gluten', 'Milk']],
+				['cola', 'Jug of Cola', 'puds', 495, '', 'A 1.2-litre jug, for the table.', '', []],
+			],
+			title: 'Pan pizza the family way since 1974.', lede: 'Thick golden crusts, seasoned black pans and a table big enough for everyone. Three generations of the Volpe family on Stockport’s Market Place.',
+			marquee: 'Seasoned pans since 1974 ✦ Party trays for 10 or 100 ✦ Kids eat free on Tuesdays ✦ Order direct, no app fees',
+			sticker: 'Best seller · £12.95', promo: ['Kids eat free on Tuesdays with any large pizza', 'KIDSFREE'],
+			reviews: [],
+			aboutTitle: 'Three generations, one recipe.', aboutText: 'Papa Enzo Volpe opened on the Market Place in 1974 with two ovens and a stack of black pans. His granddaughter Gina runs the kitchen now, with the same pans.',
+			about: ['The pans are older than the staff.', 'Enzo and Rita Volpe opened the parlour in 1974, after ten years cooking for other people.', 'The dough is still made every morning, the pans are still seasoned by hand and the booths are still red.', 'A pizza should feed a family and start a conversation.', [['Seasoned pans', 'The secret to the crunchy, golden crust.'], ['Made every morning', 'Fresh dough, never frozen.'], ['Party trays', 'Square-cut pizza for birthdays, offices and wakes.']], 'Feed them well and they’ll come back with their kids.', 'Enzo Volpe, founder'],
+			faq: [['Do you do party catering?', 'Yes. Party trays feed 10–12 and we can do as many as you need. Order a day ahead by phone or online.'], ['Do you have a kids menu?', 'Yes. The Little Volpe Meal comes with a pizza, garlic bread, a juice and ice cream. Kids eat free on Tuesdays with any large pizza.'], ['Is there step-free access?', 'Yes. There’s a ramp at the front door and an accessible toilet.']],
+		},
 	];
 
 	/* ---------- Expand specs into the two records ---------- */
@@ -417,7 +440,7 @@
 				tasterTitle: 'Tonight’s favourites', tasterLede: 'The ones people order again and again.',
 				reelsTitle: 'What people are saying', reelsLede: 'Real reviews from real regulars.', reels: [],
 				reviews: s.reviews.map(([name, src, text]) => ({ name, src, text })),
-				aboutTitle: s.aboutTitle, aboutText: s.aboutText, aboutImg: k + '-bg.jpg', aboutImg2: '', locTitle: 'Come and see us.',
+				aboutTitle: s.aboutTitle, aboutText: s.aboutText, aboutImg: s.aboutImg || k + '-bg.jpg', aboutImg2: '', locTitle: 'Come and see us.',
 			},
 			about: { title: aT, lede: aL, img: k + '-bg.jpg', story: aS1, story2: aS2, values: aVals, quote: aQ, quoteBy: aQBy },
 			promo: { on: true, text: s.promo[0], code: s.promo[1], link: '#/menu', cta: 'Order now' },
@@ -442,6 +465,7 @@
 
 // Story at a glance: three milestones, a founder quote and a signature-dish polaroid for each shop's home story block.
 window.TS_STORY = {
+	parlour: { steps: [['1974', 'Enzo and Rita open on the Market Place'], ['1988', 'The first party tray goes out'], ['Today', 'Granddaughter Gina runs the kitchen']], quote: 'Feed them well and they’ll come back with their kids.', by: 'Enzo', dish: 'supreme', cap: 'The Papa Supreme, unchanged since 1974' },
 	burger: { quote: 'Fresh beef, a hot flat-top and no shortcuts. Dad’s rules still stand.', by: 'Jo', dish: 'double', cap: 'The Double Stack, Ray’s way' },
 	curry: { quote: 'Cook it slowly, and cook it like your family is eating it.', by: 'Nani', dish: 'butter', cap: 'Nani’s butter chicken' },
 	greek: { steps: [['Chania', 'Yiannis learns the grill at his mother’s side'], ['2004', 'Kyma opens on Queens Road'], ['Today', 'Their son Nikos runs the pass']], quote: 'If the charcoal isn’t roaring, the grill isn’t ready.', by: 'Yiannis', dish: 'kleftiko', cap: 'Mum’s kleftiko, six hours slow' },

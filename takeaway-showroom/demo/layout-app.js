@@ -115,7 +115,7 @@
 					'<button type="button" class="al-round" data-al="updates" aria-label="Order updates"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15l1.5-2ZM10 20.5a2.2 2.2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg></button>' +
 					'<button type="button" class="al-round" data-action="open-bag" aria-label="Open bag">' + icon('bag') + '<b class="al-round__n" data-bag-count data-zero="' + (A().count() === 0) + '">' + A().count() + '</b></button>' +
 				'</div>' +
-				'<form class="al-search" role="search" data-al="search"><label>' + icon('search') + '<span class="sr">Search the menu</span><input type="search" name="q" placeholder="Search ' + esc(b.name) + '’s menu" autocomplete="off"></label>' +
+				'<form class="al-search" role="search" data-al="search"><label>' + icon('search') + '<span class="sr">Search the menu</span><input type="search" name="q" placeholder="Search ' + esc(/[’']s$/.test(b.name) ? b.name : b.name + '’s') + ' menu" autocomplete="off"></label>' +
 					'<a class="al-round al-filter" href="#/menu" aria-label="Browse and filter the full menu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="16" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="10" cy="17" r="2.2" fill="none" stroke="currentColor" stroke-width="1.9"/></svg></a></form>' +
 			'</header>' +
 			'<section class="al-hero" aria-roledescription="carousel" aria-label="Featured dishes">' +

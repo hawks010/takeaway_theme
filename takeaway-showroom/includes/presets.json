@@ -282,5 +282,21 @@
    "Cantonese"
   ],
   "title": "Cantonese cooking from Chinatown since 1972."
+ },
+ {
+  "key": "parlour",
+  "label": "Family pizzeria",
+  "name": "Papa Volpe’s",
+  "brand": "#c8262c",
+  "pop": "#e0a800",
+  "mood": "cream",
+  "font": "anton",
+  "hero": "photo",
+  "town": "Stockport",
+  "cuisine": [
+   "Pizza",
+   "Family dining"
+  ],
+  "title": "Pan pizza the family way since 1974."
  }
 ]

@@ -2086,3 +2086,49 @@ body[data-skin="van"] .hhp__bg img { object-position: 30% 50%; }
 .slice-line__slice:nth-of-type(3) img { scale: -1 1; }
 .slice-line__credit { display: block; margin-top: 16px; }
 .slice-line__credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+
+/* ---------- Papa Volpe's: 1970s family pizza parlour ----------
+ * Red and cream checkerboard bands, pill buttons with a dark offset shadow,
+ * a mustard catering block and a big wordmark on a dark footer. */
+.site--parlour { --pv-ink: #2b2622; --pv-red: #c8262c; --pv-mustard: #e0a800; --pv-cream: #fbf3dc; --pv-check: repeating-conic-gradient(var(--pv-red) 0 25%, var(--pv-cream) 0 50%) 0 0 / 28px 28px; }
+.site--parlour .marquee { position: relative; margin-top: 14px; }
+.site--parlour .marquee::before { content: ""; position: absolute; inset: -14px 0 auto; height: 14px; background: var(--pv-check); background-size: 14px 14px; }
+.site--parlour .sbtn,
+.site--parlour .pc__row button,
+.site--parlour .pc__row .sbtn { border: 2px solid var(--pv-ink); box-shadow: 4px 4px 0 var(--pv-ink); transition: transform .15s ease, box-shadow .15s ease; }
+.site--parlour .sbtn:hover,
+.site--parlour .pc__row button:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--pv-ink); }
+.site--parlour .sbtn:active,
+.site--parlour .pc__row button:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--pv-ink); }
+.site--parlour .sbtn--ghost { background: #fff; color: var(--pv-ink); }
+.site--parlour .tcard { border: 2px solid var(--pv-ink); box-shadow: 6px 6px 0 var(--pv-ink); }
+.site--parlour .hhp__bg img { object-position: 60% 45%; }
+.site--parlour .story__pol { transform: rotate(4deg); }
+
+/* Catering on mustard: a white card beside a tray photo, checker bands top and bottom. */
+.site--parlour .party { position: relative; background: var(--pv-mustard); padding-block: clamp(64px, 8vw, 112px); }
+.site--parlour .party::before,
+.site--parlour .party::after { content: ""; position: absolute; left: 0; right: 0; height: 28px; background: var(--pv-check); }
+.site--parlour .party::before { top: 0; }
+.site--parlour .party::after { bottom: 0; }
+.party__in { display: grid; gap: 28px; align-items: center; }
+.party__card { position: relative; z-index: 1; background: #fff; color: var(--pv-ink); border: 2px solid var(--pv-ink); border-radius: 28px; box-shadow: 8px 8px 0 var(--pv-ink); padding: clamp(24px, 4vw, 44px); }
+.party__card .eyebrow { color: var(--pv-red); }
+.party__card .sh2 { color: var(--pv-ink); margin: 6px 0 18px; text-wrap: balance; }
+.party__list { list-style: none; margin: 0 0 20px; padding: 0; display: grid; gap: 12px; }
+.party__list li { position: relative; padding-left: 30px; font-size: 17px; line-height: 1.45; }
+.party__list li::before { content: ""; position: absolute; left: 0; top: .2em; width: 18px; height: 18px; border-radius: 50%; background: var(--pv-red); box-shadow: inset 0 0 0 4px #fff, 0 0 0 2px var(--pv-red); }
+.party__price { margin: 0 0 20px; font-size: 17px; }
+.party__price b { font-family: var(--display); font-weight: var(--display-weight); font-size: 34px; color: var(--pv-red); margin-right: 4px; }
+.party__acts { display: flex; flex-wrap: wrap; gap: 14px; }
+.party__ph { position: relative; margin: 0; aspect-ratio: 4 / 3; border: 2px solid var(--pv-ink); border-radius: 28px; box-shadow: 8px 8px 0 var(--pv-ink); overflow: hidden; background: var(--pv-cream); transform: rotate(-2deg); }
+.party__ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+@media (min-width: 900px) {
+  .party__in { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 0; }
+  .party__card { margin-right: -48px; }
+}
+
+/* Dark footer so the red wordmark reads, and a bigger wordmark. */
+.site--parlour .sfoot { background: var(--pv-ink); }
+.site--parlour .sfoot::before { content: ""; display: block; height: 28px; background: var(--pv-check); }
+.site--parlour .sfoot__name.ts-demo-wordmark img { height: clamp(96px, 14vw, 210px); max-width: min(780px, 86vw); }

@@ -29,7 +29,7 @@
     return { dark: false, photo: false };
   }
   // Main colour of each wordmark that is not near-black: used to spot a logo sitting on its own colour.
-  const ACCENT = { pizza: [240, 31, 6], diner: [222, 8, 19], chinese: [147, 10, 13], african: [201, 72, 1], greek: [8, 40, 171], chippy: [245, 197, 9], van: [227, 200, 3] };
+  const ACCENT = { pizza: [240, 31, 6], diner: [222, 8, 19], chinese: [147, 10, 13], parlour: [200, 38, 44], african: [201, 72, 1], greek: [8, 40, 171], chippy: [245, 197, 9], van: [227, 200, 3] };
   const near = (a, c) => Math.hypot(a[0] - c.r, a[1] - c.g, a[2] - c.b) < 130;
   function apply() {
     document.querySelectorAll('.ts-demo-wordmark').forEach((host) => {
