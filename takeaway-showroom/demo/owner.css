@@ -170,3 +170,7 @@ html.ow-open { overflow: hidden; }
 .demo .demo__edit[hidden] { display: none; }
 .ow__side { padding-bottom: 76px; }
 @media (max-width: 760px) { .ow__side { padding-bottom: 8px; } }
+/* Edit bar: fits the screen at every width now it carries the "nothing is kept" note */
+.editbar { max-width: calc(100vw - 20px); }
+.editbar__keep { color: rgba(255, 255, 255, .6); }
+@media (max-width: 1100px) { .editbar__msg { white-space: normal; min-width: 0; flex: 1 1 auto; } .editbar__keep { display: block; } }
