@@ -52,13 +52,15 @@
 	document.body.appendChild(root);
 
 	const TABS = [['orders', 'Orders', 'i-receipt'], ['menu', 'Menu', 'i-menu'], ['customers', 'Customers', 'i-user'], ['reports', 'Reports', 'i-star'], ['settings', 'Settings', 'i-clock']];
+	// Text on the brand colour: dark on light brands (lime, yellow), white on the rest.
+	const onBrand = () => { const h = brand().replace('#', ''); const f = h.length === 3 ? h.split('').map(c => c + c).join('') : h; const [r, g, b] = [0, 2, 4].map(i => { const v = parseInt(f.slice(i, i + 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.32 ? '#17171c' : '#fff'; };
 	const brand = () => { const c = data && data.content.brand; return (c && c.brand) || '#ff6a13'; };
 	// Shipped wordmarks have a light version for the dark sidebar; an uploaded logo sits on a white chip instead.
 	const logo = () => { const m = document.querySelector('.brand__mark img'); if (!m) return { src: '' }; const src = m.getAttribute('src') || ''; return /brand-logos-\d+\/[a-z]+(-light|-mono)?\.webp/.test(src) ? { src: src.replace(/(-light|-mono)?\.webp/, '-light.webp') } : { src, chip: true }; };
 
 	const shell = body => {
 		const s = data.shop;
-		return '<div class="ow__frame" style="--ow-brand:' + esc(brand()) + '">' +
+		return '<div class="ow__frame" style="--ow-brand:' + esc(brand()) + ';--ow-on:' + onBrand() + '">' +
 			'<aside class="ow__side"><div class="ow__shop">' + ((l => l.src ? '<img src="' + esc(l.src) + '" alt=""' + (l.chip ? ' class="is-chip"' : '') + '>' : '')(logo())) + '<b>' + esc(s.name) + '</b><span>Takeaway OS</span></div>' +
 			'<nav class="ow__tabs" aria-label="Back office">' + TABS.map(([k, l, ic]) => '<button type="button" data-ow="tab" data-tab="' + k + '"' + (data.tab === k ? ' aria-current="page"' : '') + '>' + icon(ic) + '<span>' + l + '</span></button>').join('') + '</nav>' +
 			'<p class="ow__demo">Demo data. Nothing you do here is sent or saved.</p></aside>' +

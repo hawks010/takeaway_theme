@@ -194,3 +194,6 @@ html.ow-open { overflow: hidden; }
 	.ow__tabs button { flex: 1 1 0; justify-content: center; padding: 9px 2px; font-size: 13px; min-width: 0; }
 	.ow__tabs .i { display: none; }
 }
+/* Brand-coloured controls: text colour picked for contrast in owner.js (--ow-on) */
+.ow .ow__btn { color: var(--ow-on, #fff); }
+.ow__col--new h3 span { color: var(--ow-on, #fff); }
