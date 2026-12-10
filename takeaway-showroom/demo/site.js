@@ -715,6 +715,10 @@ window.TSSite = function (ctx) {
 		[['og:title', title], ['og:description', desc], ['og:url', url], ['og:image', image], ['og:type', post ? 'article' : 'website'], ['og:site_name', n], ['og:locale', 'en_GB']].forEach(([k, val]) => setMeta('property', k, val));
 		[['twitter:card', 'summary_large_image'], ['twitter:title', title], ['twitter:description', desc], ['twitter:image', image]].forEach(([k, val]) => setMeta('name', k, val));
 		setMeta('name', 'theme-color', getComputedStyle(document.body).getPropertyValue('--hero-bg').trim() || '#ffffff');
+		// Tab icon: the shop's colour with the first letter of its name (skipping a leading "The").
+		{ const bg = S().brand.brand || '#1d1d1f', ch = (n.replace(/^the\s+/i, '').match(/[\p{L}\p{N}]/u) || ['?'])[0].toUpperCase(), el = document.getElementById('shopIcon');
+			const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="' + bg + '"/><text x="32" y="45" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="38" font-weight="700" fill="' + onColor(bg) + '">' + esc(ch) + '</text></svg>';
+			let ic = el; if (!ic) { ic = document.createElement('link'); ic.rel = 'icon'; ic.id = 'shopIcon'; document.head.appendChild(ic); } ic.href = 'data:image/svg+xml,' + encodeURIComponent(svg); }
 
 		const id = base + '#restaurant', so = b.social || {};
 		const diet = it => it.tag === 'Vegetarian' ? { suitableForDiet: 'https://schema.org/VegetarianDiet' } : {};
