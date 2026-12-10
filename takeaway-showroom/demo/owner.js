@@ -52,8 +52,8 @@
 	document.body.appendChild(root);
 
 	const TABS = [['orders', 'Orders', 'i-receipt'], ['menu', 'Menu', 'i-menu'], ['customers', 'Customers', 'i-user'], ['reports', 'Reports', 'i-star'], ['settings', 'Settings', 'i-clock']];
-	// Text on the brand colour: dark on light brands (lime, yellow), white on the rest.
-	const onBrand = () => { const h = brand().replace('#', ''); const f = h.length === 3 ? h.split('').map(c => c + c).join('') : h; const [r, g, b] = [0, 2, 4].map(i => { const v = parseInt(f.slice(i, i + 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.32 ? '#17171c' : '#fff'; };
+	// Text on the brand colour: white or near-black, whichever has more contrast.
+	const onBrand = () => { const h = brand().replace('#', ''); const f = h.length === 3 ? h.split('').map(c => c + c).join('') : h; const [r, g, b] = [0, 2, 4].map(i => { const v = parseInt(f.slice(i, i + 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); const L = 0.2126 * r + 0.7152 * g + 0.0722 * b; return (1.05 / (L + 0.05)) >= ((L + 0.05) / 0.0587) ? '#fff' : '#17171c'; };
 	const brand = () => { const c = data && data.content.brand; return (c && c.brand) || '#ff6a13'; };
 	// Shipped wordmarks have a light version for the dark sidebar; an uploaded logo sits on a white chip instead.
 	const logo = () => { const m = document.querySelector('.brand__mark img'); if (!m) return { src: '' }; const src = m.getAttribute('src') || ''; return /brand-logos-\d+\/[a-z]+(-light|-mono)?\.webp/.test(src) ? { src: src.replace(/(-light|-mono)?\.webp/, '-light.webp') } : { src, chip: true }; };
