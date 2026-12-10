@@ -53,12 +53,13 @@
 
 	const TABS = [['orders', 'Orders', 'i-receipt'], ['menu', 'Menu', 'i-menu'], ['customers', 'Customers', 'i-user'], ['reports', 'Reports', 'i-star'], ['settings', 'Settings', 'i-clock']];
 	const brand = () => { const c = data && data.content.brand; return (c && c.brand) || '#ff6a13'; };
-	const logo = () => { const m = document.querySelector('.brand__mark img'); return m ? m.getAttribute('src') : ''; };
+	// Shipped wordmarks have a light version for the dark sidebar; an uploaded logo sits on a white chip instead.
+	const logo = () => { const m = document.querySelector('.brand__mark img'); if (!m) return { src: '' }; const src = m.getAttribute('src') || ''; return /brand-logos-\d+\/[a-z]+(-light|-mono)?\.webp/.test(src) ? { src: src.replace(/(-light|-mono)?\.webp/, '-light.webp') } : { src, chip: true }; };
 
 	const shell = body => {
 		const s = data.shop;
 		return '<div class="ow__frame" style="--ow-brand:' + esc(brand()) + '">' +
-			'<aside class="ow__side"><div class="ow__shop">' + (logo() ? '<img src="' + esc(logo()) + '" alt="">' : '') + '<b>' + esc(s.name) + '</b><span>Takeaway OS</span></div>' +
+			'<aside class="ow__side"><div class="ow__shop">' + ((l => l.src ? '<img src="' + esc(l.src) + '" alt=""' + (l.chip ? ' class="is-chip"' : '') + '>' : '')(logo())) + '<b>' + esc(s.name) + '</b><span>Takeaway OS</span></div>' +
 			'<nav class="ow__tabs" aria-label="Back office">' + TABS.map(([k, l, ic]) => '<button type="button" data-ow="tab" data-tab="' + k + '"' + (data.tab === k ? ' aria-current="page"' : '') + '>' + icon(ic) + '<span>' + l + '</span></button>').join('') + '</nav>' +
 			'<p class="ow__demo">Demo data. Nothing you do here is sent or saved.</p></aside>' +
 			'<div class="ow__main"><header class="ow__top"><div><h2 class="ow__h">' + esc(TABS.find(t => t[0] === data.tab)[1]) + '</h2><span class="ow__sub">' + esc(s.name) + (s.town ? ' · ' + esc(s.town) : '') + '</span></div>' +
@@ -138,16 +139,16 @@
 	const toast = msg => { const t = root.querySelector('.ow__toast'); if (!t) return; t.textContent = msg; t.classList.add('is-on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('is-on'), 2600); };
 
 	/* ---------- Open / close and the view switch ---------- */
-	let ticker = null, lastFocus = null, seenOwn = 0;
+	let ticker = null, lastFocus = null;
 	const pullOwn = () => {
-		const own = D().orders(); // newest first: the website adds each order to the front
-		const fresh = own.slice(0, own.length - seenOwn);
+		// Only orders placed on the website during this visit ("Today"); the account page's order history is left out.
+		const have = new Set(data.orders.map(o => o.no));
+		const fresh = D().orders().filter(o => o.date === 'Today' && !have.has(o.no));
 		fresh.reverse().forEach(o => data.orders.unshift({ no: o.no, who: 'You (test order)', mode: o.mode, zone: '', lines: (o.lines || []).map(l => { const it = (data.shop.items || []).find(x => x.id === l.id) || { name: l.id, price: 0 }; return { name: it.name, qty: l.qty, price: it.price }; }), total: o.total, mins: 0, stage: 'new', paid: 'Card', note: '' }));
-		seenOwn = own.length;
 	};
 	const open = () => {
 		if (!D()) return;
-		if (!data || data.key !== D().preset()) { data = build(); seenOwn = 0; }
+		if (!data || data.key !== D().preset()) data = build();
 		pullOwn();
 		lastFocus = document.activeElement;
 		root.hidden = false; document.documentElement.classList.add('ow-open');
