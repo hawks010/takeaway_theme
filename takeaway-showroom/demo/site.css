@@ -2138,3 +2138,118 @@ body[data-skin="van"] .hhp__bg img { object-position: 30% 50%; }
 .site--parlour .sfoot { background: var(--pv-ink); }
 .site--parlour .sfoot::before { content: ""; display: block; height: 28px; background: var(--pv-check); }
 .site--parlour .sfoot__name.ts-demo-wordmark img { height: clamp(96px, 14vw, 210px); max-width: min(780px, 86vw); }
+
+/* ---------- Bom Kitchen: modern Korean restaurant ----------
+ * Black, signal red and mint, with diagonal section edges, a red sun behind the hero bowl,
+ * cherry blossom and a seigaiha wave pattern. */
+.site--korean { --k-ink: #121212; --k-ink2: #1b1b1d; --k-red: #d7262e; --k-mint: #9be0c1; --k-cream: #f4ecdf; --k-pink: #f6a7bf; }
+.site--korean .kh2 { font-family: var(--display); font-weight: var(--display-weight); text-transform: uppercase; font-size: clamp(40px, 5.4vw, 76px); line-height: .95; margin: 0; text-wrap: balance; }
+.kh__red { color: var(--k-red); }
+.kh__mintx { color: var(--k-mint); }
+.keyebrow { margin: 0 0 12px; color: var(--k-red); font-size: 13px; font-weight: 800; text-transform: uppercase; }
+.keyebrow--light { color: #fff; }
+.kdash { display: block; width: 44px; height: 4px; border-radius: 2px; background: var(--k-red); margin: 18px 0; }
+.kbtn { min-height: 50px; gap: 10px; font-weight: 750; }
+.kbtn .arr, .kbtn svg { width: 18px; height: 18px; }
+.kbtn--red { background: var(--k-red); color: #fff; }
+.kbtn--red:hover { background: #b81d25; }
+.kbtn--line { background: transparent; color: #fff; box-shadow: inset 0 0 0 2px rgb(255 255 255 / 70%); }
+.kbtn--line:hover { box-shadow: inset 0 0 0 2px #fff; background: rgb(255 255 255 / 6%); }
+.kbtn--mint { background: var(--k-mint); color: var(--k-ink); }
+.kbtn--mint:hover { background: #b6ead2; }
+
+/* Hero */
+.kh { position: relative; overflow: hidden; background: radial-gradient(120% 90% at 80% 20%, #231416 0%, var(--k-ink) 60%); color: #fff; padding: calc(var(--nav-h, 76px) + clamp(28px, 5vw, 64px)) 0 clamp(56px, 7vw, 96px); }
+.kh__in { position: relative; display: grid; gap: 28px; align-items: center; }
+.kh__copy { position: relative; z-index: 2; }
+.kh__kicker { margin: 0 0 14px; color: var(--k-mint); font-size: 14px; font-weight: 800; text-transform: uppercase; }
+.kh__title { margin: 0; font-family: var(--display); font-weight: var(--display-weight); text-transform: uppercase; font-size: clamp(64px, 11vw, 150px); line-height: .9; max-width: 7ch; }
+.kh__head { display: flex; align-items: flex-end; gap: clamp(10px, 1.4vw, 18px); }
+.kh__seal { flex: none; margin-bottom: .6em; display: grid; place-items: center; width: 52px; padding: 8px 0; border: 3px solid var(--k-red); border-radius: 10px; color: var(--k-red); font: 800 22px/1.1 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; writing-mode: vertical-rl; }
+.kh__lede { margin: 22px 0 0; max-width: 34ch; color: #e7e7ea; font-size: clamp(17px, 1.4vw, 20px); line-height: 1.5; }
+.kh__acts { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 28px; }
+.kh__status { display: inline-flex; align-items: center; gap: 8px; margin: 22px 0 0; color: #cfcfd4; font-size: 14px; }
+.kh__status i { width: 8px; height: 8px; border-radius: 50%; background: var(--k-mint); }
+.kh__feats { list-style: none; display: flex; gap: 0; margin: 30px 0 0; padding: 0; }
+.kh__feats li { display: grid; justify-items: center; gap: 8px; padding: 0 22px; text-align: center; font-size: 14px; font-weight: 650; line-height: 1.25; max-width: 120px; }
+.kh__feats li:first-child { padding-left: 0; }
+.kh__feats li + li { border-left: 1px solid rgb(255 255 255 / 18%); }
+.kh__feats svg { width: 34px; height: 34px; color: #fff; }
+.kh__art { position: relative; aspect-ratio: 1; width: min(100%, 640px); justify-self: center; }
+.kh__sun { position: absolute; inset: 6% 2% 10% 14%; border-radius: 50%; background: var(--k-red); }
+.kh__brush { position: absolute; left: -6%; bottom: 8%; width: 62%; transform: rotate(-8deg); }
+.kh__mint { position: absolute; right: -40vw; bottom: -12%; width: 80vw; height: 46%; background: var(--k-mint); transform: skewY(-14deg); transform-origin: right; z-index: 0; }
+.kh__dish { position: absolute; inset: 8% 4% 6% 6%; width: 90%; height: 86%; object-fit: contain; z-index: 1; filter: drop-shadow(0 30px 40px rgb(0 0 0 / 55%)); }
+.kh__blossom { position: absolute; right: -4%; top: -6%; width: 44%; z-index: 2; }
+
+/* Favourites band: cream with diagonal edges */
+.kfav { position: relative; z-index: 1; margin-top: -48px; padding: clamp(80px, 9vw, 120px) 0; background: var(--k-cream); color: var(--k-ink); clip-path: polygon(0 48px, 100% 0, 100% calc(100% - 48px), 0 100%); }
+.kfav__in { display: grid; gap: 32px; align-items: center; }
+.kfav__head p { margin: 0; max-width: 34ch; color: #46423d; font-size: 16px; line-height: 1.55; }
+.kfav__all { display: inline-flex; align-items: center; gap: 6px; margin-top: 18px; color: var(--k-red); font-weight: 750; text-decoration: none; }
+.kfav__cards { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(200px, 1fr); gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 6px 2px 12px; }
+.kcard { position: relative; display: grid; grid-template-rows: auto 1fr; scroll-snap-align: start; padding: 0; border: 0; border-radius: 18px; background: linear-gradient(160deg, #2a2a2d, var(--k-ink)); color: #fff; text-align: left; cursor: pointer; overflow: hidden; box-shadow: 0 18px 30px -18px rgb(0 0 0 / 60%); transform: skewX(-4deg); transition: transform .2s ease; }
+.kcard > * { transform: skewX(4deg); }
+.kcard:hover { transform: skewX(-4deg) translateY(-4px); }
+.kcard__ph { position: relative; display: block; aspect-ratio: 4 / 3; margin: 10px 10px 0; border-radius: 12px; background: radial-gradient(circle at 50% 60%, #3a2a2a, #1a1a1c 70%); }
+.kcard__ph img { position: absolute; inset: 6%; width: 88%; height: 88%; object-fit: contain; }
+.kcard__body { display: grid; gap: 4px; padding: 14px 54px 16px 16px; }
+.kcard__body b { font-size: 17px; }
+.kcard__body small { color: #b9b9c0; font-size: 13px; }
+.kcard__go { position: absolute; right: 14px; bottom: 16px; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: rgb(255 255 255 / 10%); }
+.kcard__go .i { width: 16px; height: 16px; }
+
+/* Experience: the room beside a red panel */
+.kexp { position: relative; display: grid; margin-top: -48px; background: var(--k-ink); color: #fff; }
+.kexp__ph { position: relative; margin: 0; min-height: 320px; }
+.kexp__ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.kexp__panel { position: relative; padding: clamp(48px, 7vw, 96px) clamp(24px, 6vw, 88px); background: linear-gradient(135deg, #c41f27, #9e1219); }
+.kexp__panel p { max-width: 40ch; color: #fbe4e4; font-size: 16px; line-height: 1.6; margin: 18px 0 0; }
+.kexp__feats { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 110px)); gap: 18px; margin: 28px 0 0; padding: 0; }
+.kexp__feats li { display: grid; justify-items: center; align-content: start; gap: 8px; font-size: 14px; font-weight: 700; text-align: center; }
+.kexp__feats svg { width: 32px; height: 32px; }
+
+/* Chef on mint */
+.kchef { position: relative; overflow: hidden; background: var(--k-mint); color: var(--k-ink); clip-path: polygon(0 0, 100% 48px, 100% 100%, 0 100%); margin-top: -1px; padding: clamp(72px, 8vw, 110px) 0 0; }
+.kchef__in { display: grid; gap: 28px; align-items: end; }
+.kchef__copy { padding-bottom: clamp(40px, 6vw, 80px); }
+.kchef__copy p { margin: 0 0 24px; max-width: 36ch; font-size: 16px; line-height: 1.6; color: #1f3a30; }
+.kchef__ph { position: relative; margin: 0; aspect-ratio: 4 / 5; width: min(100%, 420px); justify-self: center; }
+.kchef__sun { position: absolute; left: 6%; right: 6%; bottom: 12%; aspect-ratio: 1; border-radius: 50%; background: var(--k-red); box-shadow: 0 0 0 10px rgb(215 38 46 / 25%); }
+.kchef__ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
+.kchef__dish { position: relative; align-self: center; display: grid; justify-items: center; gap: 10px; padding: 24px; border: 0; border-radius: 26px; background: var(--k-ink); color: #fff; font: inherit; font-weight: 700; cursor: pointer; transform: rotate(-3deg); margin-bottom: clamp(40px, 6vw, 80px); }
+.kchef__dish img { width: 100%; max-width: 320px; aspect-ratio: 4 / 3; object-fit: contain; }
+
+/* Booking bar */
+.kbook { position: relative; overflow: hidden; background: var(--k-ink); color: #fff; text-align: center; padding: clamp(64px, 8vw, 104px) 0; }
+.kbook__in { position: relative; z-index: 1; display: grid; justify-items: center; }
+.kbook__in > p:not(.keyebrow) { margin: 14px 0 0; color: #cfcfd4; }
+.kbook__form { display: grid; gap: 12px; width: min(100%, 860px); margin-top: 30px; }
+.kfield { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 18px; border-radius: 999px; background: #1f1f22; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 16%); }
+.kfield svg { width: 18px; height: 18px; flex: none; color: var(--k-mint); }
+.kfield input, .kfield select { flex: 1; min-width: 0; height: 50px; border: 0; background: transparent; color: #fff; font: inherit; font-size: 15px; color-scheme: dark; }
+.kfield select option { color: #111; }
+.kbook__done { min-height: 1.5em; margin: 16px 0 0; color: var(--k-mint); font-weight: 650; }
+.kwaves { position: absolute; right: -40px; bottom: -40px; width: 340px; height: 200px; opacity: .35; background: radial-gradient(circle at 50% 100%, transparent 18px, var(--k-mint) 19px 21px, transparent 22px 30px, var(--k-mint) 31px 33px, transparent 34px 42px, var(--k-mint) 43px 45px, transparent 46px) 0 0 / 96px 48px; }
+
+/* Footer */
+.site--korean .sfoot { background: #0c0c0d; }
+
+@media (min-width: 700px) {
+  .kbook__form { grid-template-columns: repeat(3, minmax(0, 1fr)) auto; }
+  .kchef__in { grid-template-columns: 1fr 1fr; }
+  .kchef__dish { grid-column: 1 / -1; justify-self: center; }
+}
+@media (min-width: 960px) {
+  .kh__in { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+  .kfav__in { grid-template-columns: minmax(240px, .7fr) minmax(0, 2fr); }
+  .kfav__cards { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: visible; }
+  .kexp { grid-template-columns: 1fr 1fr; }
+  .kexp__panel { clip-path: polygon(12% 0, 100% 0, 100% 100%, 0 100%); margin-left: -10%; padding-left: clamp(80px, 10vw, 150px); }
+  .kchef__in { grid-template-columns: 1fr minmax(260px, 380px) 1fr; }
+  .kchef__dish { grid-column: auto; }
+}
+@media (max-width: 959px) {
+  .kh__art { width: min(100%, 520px); margin-top: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { .kcard, .kcard:hover { transition: none; } }

@@ -213,7 +213,7 @@ window.TSSite = function (ctx) {
 		burger: ['Parking on the high street'], curry: ['Free parking behind the shop', 'Halal certified'], greek: ['Outdoor tables'], italian: ['Dog friendly', 'Outdoor tables'],
 		pizza: ['Seats for 20', 'Tram stop nearby'], diner: ['Seats for 30', 'Kids menu'], chippy: ['Dog friendly', 'Eat on the harbour wall'], cafe: ['Free Wi-Fi', 'Dog friendly', 'Baby changing'],
 		bubble: ['Free Wi-Fi', 'Seats for 12'], pub: ['Dog friendly', 'Beer garden', 'Free parking'], kebab: ['Open late', 'Halal certified'], mixed: ['Open late', 'Halal certified'],
-		african: ['Halal certified', 'Seats for 10'], chicken: ['Halal certified', 'Open late'], van: ['Free parking on the square', 'Card only'], neon: ['Seats for 16', 'Free Wi-Fi', 'Open late'], chinese: ['Seats for 12'], parlour: ['Seats for 60', 'Kids menu', 'Step-free access']
+		african: ['Halal certified', 'Seats for 10'], chicken: ['Halal certified', 'Open late'], van: ['Free parking on the square', 'Card only'], neon: ['Seats for 16', 'Free Wi-Fi', 'Open late'], chinese: ['Seats for 12'], parlour: ['Seats for 60', 'Kids menu', 'Step-free access'], korean: ['Seats for 48', 'Table booking', 'Group dining']
 	};
 	const facilities = () => {
 		const f = S().biz.facilities;
@@ -423,7 +423,58 @@ window.TSSite = function (ctx) {
 			'<a class="sbtn sbtn--dark" href="#/menu">See the pizza menu ' + arrow + '</a>' +
 			'<small class="slice-line__credit">Slice photograph by <a href="https://commons.wikimedia.org/wiki/File:Giorgio%27s_Pizzeria_Slice_of_Pepperoni_Pizza_(transparent_background).png">Willis Lam</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a> · resized and rotated</small></div></section>';
 	};
+	/* ---------- Bom Kitchen: a bespoke Korean home page ----------
+	 * Dark hero with a red sun, mint diagonal and blossom; a cream favourites band; the room beside a red
+	 * experience panel; the chef on mint; and a table booking bar. Words still come from the content store. */
+	const KI = {
+		bowl: '<path d="M6 22h36a18 14 0 0 1-36 0Zm4-6c3-6 25-6 28 0M18 10c0-3 3-3 3-6m6 6c0-3 3-3 3-6"/>',
+		leaf: '<path d="M24 42V20m0 22c-9-2-15-10-14-22 9 0 15 6 14 22Zm0 0c9-2 15-10 14-22-9 0-15 6-14 22ZM24 20c-4-5-3-11 0-15 3 4 4 10 0 15Z"/>',
+		cloche: '<path d="M6 36h36M9 36a15 15 0 0 1 30 0M24 21v-3m-3 0h6"/>',
+		lamp: '<path d="M24 4v6m-9 4h18l4 18H11Zm3 18v8h12v-8"/>',
+		group: '<path d="M16 20a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm16 0a5 5 0 1 0 0-10 5 5 0 0 0 0 10ZM6 38c0-7 4-12 10-12s10 5 10 12m-4-10c2-1 6-2 10-2 6 0 10 5 10 12"/>',
+		star: '<path d="m24 6 5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1Z"/>',
+	};
+	const kIcon = n => '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + KI[n] + '</svg>';
+	const kFlower = (x, y, r, o = 1) => '<g transform="translate(' + x + ' ' + y + ') scale(' + r + ')" opacity="' + o + '">' + [0, 72, 144, 216, 288].map(a => '<ellipse rx="5" ry="8" cy="-7" transform="rotate(' + a + ')" fill="#f6a7bf"/>').join('') + '<circle r="3.4" fill="#d7262e"/></g>';
+	const kBlossom = cls => '<svg class="kb-blossom ' + cls + '" viewBox="0 0 220 160" aria-hidden="true"><path d="M218 6C170 30 140 40 104 70S40 120 4 150M150 34c-6 18-2 30 8 40M104 70c-20 0-34-8-44-22M60 108c10 10 22 14 36 12" fill="none" stroke="#3a2a24" stroke-width="5" stroke-linecap="round"/>' +
+		kFlower(196, 18, 1.2) + kFlower(160, 44, 1) + kFlower(118, 58, 1.3) + kFlower(70, 52, .9) + kFlower(92, 98, 1.1) + kFlower(40, 120, 1) + kFlower(160, 78, .8) + kFlower(14, 146, .7, .9) + '</svg>';
+	const koreanHome = () => {
+		const h = S().home, b = S().biz, t = b.hours[todayIdx()];
+		const title = esc(h.title || '').replace(/\s*(\S+)\s*$/, ' <span class="kh__red">$1</span>');
+		const fav = [['bibimbap', 'Mixed rice bowl'], ['bulgogi', 'Marinated beef'], ['tteokbokki', 'Spicy rice cakes'], ['galbi', 'Charcoal short ribs']].map(([id, sub]) => [ctx.item(id), sub]).filter(([it]) => it && !it.sold);
+		const cut = it => /^[\w-]+$/.test(it.img || '') ? it.img + '-cut' : it.img;
+		const today = new Date().toISOString().slice(0, 10);
+		const times = ['17:00', '17:30', '18:00', '18:30', '19:00', '19:30', '20:00', '20:30', '21:00'];
+		return wrap(
+			'<section class="kh"><div class="kh__in wrap"><div class="kh__copy">' +
+				'<p class="kh__kicker">Authentic Korean cuisine</p>' +
+				'<div class="kh__head"><h1 class="kh__title" data-edit="home.title">' + title + '</h1><span class="kh__seal" aria-hidden="true">한식</span></div>' +
+				'<p class="kh__lede" data-edit="home.lede">' + esc(h.lede) + '</p>' +
+				'<div class="kh__acts"><a class="sbtn kbtn kbtn--red" href="#/menu">Explore menu ' + arrow + '</a><a class="sbtn kbtn kbtn--line" href="#/about"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7Z" fill="currentColor"/></svg>Our story</a></div>' +
+				'<p class="kh__status"><i></i>' + (t[1] ? 'Open today ' + hoursText(t) : 'Closed today, order ahead') + '</p>' +
+				'<ul class="kh__feats">' + [['bowl', 'Authentic recipes'], ['leaf', 'Premium ingredients'], ['cloche', 'Modern ambience']].map(([i, l]) => '<li>' + kIcon(i) + '<span>' + l + '</span></li>').join('') + '</ul></div>' +
+				'<div class="kh__art" aria-hidden="true"><span class="kh__sun"></span><svg class="kh__brush" viewBox="0 0 300 120"><path d="M8 92C60 40 150 18 290 10c-90 22-170 50-230 96-14 8-40 6-52-14Z" fill="#d7262e"/><path d="M30 104c70-40 140-62 230-80" stroke="#d7262e" stroke-width="6" fill="none" stroke-linecap="round" opacity=".7"/></svg><span class="kh__mint"></span>' +
+				'<img class="kh__dish" src="' + esc(src(h.hero)) + '" alt="" fetchpriority="high" decoding="async">' + kBlossom('kh__blossom') + '</div>' +
+			'</div></section>' +
+			'<section class="kfav"><div class="kfav__in wrap"><div class="kfav__head"><p class="keyebrow">Our signature</p><h2 class="kh2">Korean favourites</h2><i class="kdash"></i><p>A short list of Korea’s most loved dishes, cooked the traditional way with a modern twist.</p><a class="kfav__all" href="#/menu">See the full menu ' + arrow + '</a></div>' +
+				'<div class="kfav__cards">' + fav.map(([it, sub]) => '<button type="button" class="kcard" data-action="item" data-id="' + it.id + '"><span class="kcard__ph"><img src="' + esc(src(cut(it))) + '" alt="" loading="lazy" decoding="async"></span><span class="kcard__body"><b>' + esc(it.name) + '</b><small>' + esc(sub) + ' · ' + money(it.price) + '</small></span><span class="kcard__go" aria-hidden="true">' + icon('chev') + '</span><span class="sr">, view options</span></button>').join('') + '</div></div></section>' +
+			'<section class="kexp"><figure class="kexp__ph"><img src="' + esc(src(h.aboutImg)) + '" alt="The dining room at ' + esc(S().brand.name) + ', with red lanterns and a blossom tree" loading="lazy" decoding="async"></figure>' +
+				'<div class="kexp__panel"><p class="keyebrow keyebrow--light">The experience</p><h2 class="kh2">Modern Korean <span class="kh__mintx">dining</span></h2><p>A stylish, lively room for family dinners, friends and special occasions. Big tables, sharing plates and a charcoal grill.</p>' +
+				'<ul class="kexp__feats">' + [['lamp', 'Stylish interiors'], ['group', 'Group friendly'], ['star', 'Premium service']].map(([i, l]) => '<li>' + kIcon(i) + '<span>' + l + '</span></li>').join('') + '</ul></div></section>' +
+			'<section class="kchef"><div class="kchef__in wrap"><div class="kchef__copy"><p class="keyebrow">Meet our chef</p><h2 class="kh2">Chef <span class="kh__red">Min-jun</span></h2><i class="kdash"></i><p data-edit="home.aboutText">' + esc(h.aboutText) + '</p><a class="sbtn kbtn kbtn--red" href="#/about">Our story ' + arrow + '</a></div>' +
+				'<figure class="kchef__ph"><span class="kchef__sun" aria-hidden="true"></span><img src="' + esc(src('korean-chef-cut')) + '" alt="Chef Min-jun in a black chef jacket and leather apron, arms crossed" loading="lazy" decoding="async"></figure>' +
+				(ctx.item('kimbap') ? '<button type="button" class="kchef__dish" data-action="item" data-id="kimbap"><img src="' + esc(src('korean-e-cut')) + '" alt="" loading="lazy" decoding="async"><span>Kimbap · ' + money(ctx.item('kimbap').price) + '</span><span class="sr">, view options</span></button>' : '') + '</div></section>' +
+			'<section class="kbook" id="book"><div class="kbook__in wrap"><p class="keyebrow keyebrow--light">Reservation</p><h2 class="kh2">Book your <span class="kh__red">table</span></h2><p>Reserve your spot and taste the real flavours of Korea.</p>' +
+				'<form class="kbook__form" data-form="kbook" novalidate>' +
+					'<label class="kfield"><span class="sr">Date</span>' + icon('clock') + '<input type="date" name="date" min="' + today + '" value="' + today + '" required></label>' +
+					'<label class="kfield"><span class="sr">Guests</span>' + kIcon('group') + '<select name="guests">' + [1, 2, 3, 4, 5, 6, 7, 8].map(n => '<option' + (n === 2 ? ' selected' : '') + ' value="' + n + '">' + n + (n === 1 ? ' guest' : ' guests') + (n === 8 ? '+' : '') + '</option>').join('') + '</select></label>' +
+					'<label class="kfield"><span class="sr">Time</span>' + icon('clock') + '<select name="time">' + times.map(x => '<option' + (x === '19:00' ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></label>' +
+					'<button type="submit" class="sbtn kbtn kbtn--mint">Book now ' + arrow + '</button></form>' +
+				'<p class="kbook__done" role="status" aria-live="polite"></p></div><span class="kwaves" aria-hidden="true"></span></section>'
+		);
+	};
 	const home = () => {
+		if (state.preset === 'korean') return koreanHome();
 		const h = S().home, s = presets[state.preset], b = S().biz, t = b.hours[todayIdx()];
 		const pop = s.popular.map(ctx.item).filter(i => i && !i.sold);
 		const marquee = esc(h.marquee || '');
@@ -970,6 +1021,14 @@ window.TSSite = function (ctx) {
 		return false;
 	};
 	const onSubmit = (form, e) => {
+		if (form === 'kbook') {
+			const f = new FormData(e.target), d = new Date(f.get('date') + 'T12:00');
+			const when = isNaN(d) ? '' : d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+			const msg = 'Thanks. Your table for ' + f.get('guests') + ' on ' + when + ' at ' + f.get('time') + ' is requested. We’ll text you to confirm.';
+			const out = e.target.parentElement.querySelector('.kbook__done'); if (out) out.textContent = msg;
+			toast('Table request sent');
+			return true;
+		}
 		if (form === 'postcode') {
 			const v = ($('#pcIn') || {}).value || '';
 			state.pcValue = v;

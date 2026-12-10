@@ -9,7 +9,7 @@
   const DIRECTORY = (window.TS_BASE || '/demo-assets/') + 'brand-logos-20261208/';
   const CONTENT_KEY = 'tsu-site-v1';
   const MIGRATION_KEY = 'tsu-demo-wordmarks-' + VERSION;
-  const KEYS = ['burger', 'curry', 'greek', 'italian', 'pizza', 'diner', 'chippy', 'cafe', 'bubble', 'pub', 'kebab', 'mixed', 'african', 'chicken', 'van', 'neon', 'chinese', 'parlour'];
+  const KEYS = ['burger', 'curry', 'greek', 'italian', 'pizza', 'diner', 'chippy', 'cafe', 'bubble', 'pub', 'kebab', 'mixed', 'african', 'chicken', 'van', 'neon', 'chinese', 'parlour', 'korean'];
   const records = window.TS_CONTENT;
   if (!records || window.TS_DEMO_WORDMARKS?.version === VERSION) return;
 

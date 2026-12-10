@@ -298,5 +298,21 @@
    "Family dining"
   ],
   "title": "Pan pizza the family way since 1974."
+ },
+ {
+  "key": "korean",
+  "label": "Korean restaurant",
+  "name": "Bom Kitchen",
+  "brand": "#d7262e",
+  "pop": "#9be0c1",
+  "mood": "dark",
+  "font": "anton",
+  "hero": "photo",
+  "town": "Leeds",
+  "cuisine": [
+   "Korean",
+   "Korean BBQ"
+  ],
+  "title": "Taste of Korea."
  }
 ]

@@ -401,6 +401,29 @@
 			about: ['The pans are older than the staff.', 'Enzo and Rita Volpe opened the parlour in 1974, after ten years cooking for other people.', 'The dough is still made every morning, the pans are still seasoned by hand and the booths are still red.', 'A pizza should feed a family and start a conversation.', [['Seasoned pans', 'The secret to the crunchy, golden crust.'], ['Made every morning', 'Fresh dough, never frozen.'], ['Party trays', 'Square-cut pizza for birthdays, offices and wakes.']], 'Feed them well and they’ll come back with their kids.', 'Enzo Volpe, founder'],
 			faq: [['Do you do party catering?', 'Yes. Party trays feed 10–12 and we can do as many as you need. Order a day ahead by phone or online.'], ['Do you have a kids menu?', 'Yes. The Little Volpe Meal comes with a pizza, garlic bread, a juice and ice cream. Kids eat free on Tuesdays with any large pizza.'], ['Is there step-free access?', 'Yes. There’s a ramp at the front door and an accessible toilet.']],
 		},
+		{ key: 'korean', label: 'Korean restaurant', name: 'Bom Kitchen', glyphs: ['flame', 'star'], strip: 'diamonds', brand: '#d7262e', pop: '#9be0c1', mood: 'dark', font: 'anton', hero: 'photo', hours: 'evening',
+			street: '41 Call Lane', town: 'Leeds', postcode: 'LS1 7BT', phone: '0113 000 0000', lat: 53.7953, lng: -1.5418, zones: 'LS1, LS2, LS6, LS9', cuisine: ['Korean', 'Korean BBQ'], price: '££', since: '2019', diet: ['Vegetarian options', 'Vegan options'],
+			fee: 250, min: 1500, pickup: [15, 20], delivery: [30, 40], prefix: 'BK', stamp: 'banquet', google: ['4.8', '1,204'], ta: ['4.5', '388'], partners: { deliveroo: 1, ubereats: 1 },
+			cats: [['bowls', 'Rice bowls', 'Served in hot stone bowls, so the rice crisps at the bottom.'], ['grill', 'Korean BBQ'], ['street', 'Street food'], ['sides', 'Sides'], ['drinks', 'Drinks']],
+			items: [
+				['bibimbap', 'Dolsot Bibimbap', 'bowls', 1395, 'a', 'Rice in a sizzling stone bowl with beef, five vegetables, gochujang and a fried egg.', 'Signature', ['Egg', 'Soya', 'Sesame', 'Gluten'], 'Bibimbap'],
+				['bulgogi', 'Beef Bulgogi', 'bowls', 1495, 'b', 'Thin-sliced beef marinated in pear, soy and garlic, with onion and spring onion.', 'Best seller', ['Soya', 'Sesame', 'Gluten'], 'Bulgogi'],
+				['tteokbokki', 'Tteokbokki', 'street', 895, 'c', 'Chewy rice cakes and fish cake in a sweet, spicy gochujang sauce, with a boiled egg.', 'Spicy', ['Fish', 'Egg', 'Soya', 'Gluten'], 'Tteokbokki'],
+				['galbi', 'Galbi Short Ribs', 'grill', 1895, 'd', 'Beef short ribs marinated overnight and charred over charcoal.', 'Grilled to order', ['Soya', 'Sesame', 'Gluten'], 'Korean BBQ'],
+				['kimbap', 'Kimbap', 'street', 795, 'e', 'Seaweed rice rolls with egg, pickled radish, spinach, carrot and beef.', '', ['Egg', 'Soya', 'Sesame'], 'Kimbap'],
+				['kfc', 'Korean Fried Chicken', 'street', 1095, '', 'Twice-fried wings in sweet chilli yangnyeom sauce, sesame and peanuts.', 'Spicy', ['Gluten', 'Soya', 'Peanuts', 'Sesame']],
+				['japchae', 'Japchae', 'sides', 795, '', 'Glass noodles stir-fried with vegetables, sesame oil and soy.', 'Vegan', ['Soya', 'Sesame']],
+				['kimchi', 'House Kimchi', 'sides', 395, '', 'Napa cabbage fermented for three weeks in the restaurant.', 'Vegan', []],
+				['yuzu', 'Yuzu Soda', 'drinks', 350, '', 'Sparkling Korean citron.', '', []],
+			],
+			title: 'Taste of Korea.', lede: 'Traditional flavours, a modern room. Stone-bowl bibimbap, charcoal galbi and street food from Seoul on Call Lane, Leeds.',
+			marquee: 'Hot stone bowls ✦ Charcoal-grilled galbi ✦ Kimchi made in house ✦ Order direct, no app fees',
+			sticker: 'Signature · £13.95', promo: ['Free kimchi with every order over £30', 'KIMCHI30'],
+			reviews: [],
+			aboutTitle: 'Chef Min-jun', aboutText: 'Chef Min-jun has cooked for 12 years, from his grandmother’s kitchen in Jeonju to Seoul and now Leeds. He keeps the old recipes and gives them a modern room.',
+			about: ['Grandma’s recipes, a modern room.', 'Min-jun Park opened Bom Kitchen on Call Lane in 2019 after twelve years cooking in Jeonju and Seoul.', 'The kimchi ferments for three weeks in the restaurant, the galbi marinates overnight and every bibimbap goes out in a sizzling stone bowl.', 'Korean food is for sharing. Order more than you need.', [['Authentic recipes', 'Learned in Jeonju, the home of bibimbap.'], ['Premium ingredients', 'Charcoal, aged beef and house kimchi.'], ['Modern ambience', 'Red lanterns, a blossom tree and a long table.']], 'Food tastes better when the whole table is reaching in.', 'Min-jun Park, chef and owner'],
+			faq: [['Do you have vegan dishes?', 'Yes. Japchae, kimchi and a tofu bibimbap are vegan. Ask us and we can make most bowls without meat or egg.'], ['Can I book a table?', 'Yes. Pick a date, time and party size on the home page and we will confirm by text.'], ['Is the food very spicy?', 'Dishes marked Spicy have gochujang heat. Everything else is mild, and we can make most dishes milder.']],
+		},
 	];
 
 	/* ---------- Expand specs into the two records ---------- */
@@ -465,6 +488,7 @@
 
 // Story at a glance: three milestones, a founder quote and a signature-dish polaroid for each shop's home story block.
 window.TS_STORY = {
+	korean: { steps: [['Jeonju', 'Min-jun learns at his grandmother’s side'], ['2019', 'Bom Kitchen opens on Call Lane'], ['Today', 'Kimchi still ferments in the back']], quote: 'Food tastes better when the whole table is reaching in.', by: 'Min-jun', dish: 'galbi', cap: 'Galbi, straight off the charcoal' },
 	parlour: { steps: [['1974', 'Enzo and Rita open on the Market Place'], ['1988', 'The first party tray goes out'], ['Today', 'Granddaughter Gina runs the kitchen']], quote: 'Feed them well and they’ll come back with their kids.', by: 'Enzo', dish: 'supreme', cap: 'The Papa Supreme, unchanged since 1974' },
 	burger: { quote: 'Fresh beef, a hot flat-top and no shortcuts. Dad’s rules still stand.', by: 'Jo', dish: 'double', cap: 'The Double Stack, Ray’s way' },
 	curry: { quote: 'Cook it slowly, and cook it like your family is eating it.', by: 'Nani', dish: 'butter', cap: 'Nani’s butter chicken' },
