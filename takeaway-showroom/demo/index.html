@@ -48,7 +48,7 @@
 			<button type="button" class="icon-btn nav__burger" data-action="open-nav" aria-expanded="false" aria-controls="navPanel" aria-label="Open menu"><span class="burger" aria-hidden="true"><span></span><span></span><span></span></span></button>
 			</div>
 	</div>
-	<section class="socp" id="socPanel" aria-labelledby="socTitle" hidden></section>
+	<section class="socp" id="socPanel" aria-label="Follow the kitchen" data-title="socTitle" hidden></section>
 </header>
 <div class="navp" id="navPanel" role="dialog" aria-modal="true" aria-label="Site menu" hidden></div>
 
@@ -68,12 +68,12 @@
 	<button type="button" class="bagbar__btn" data-action="open-bag"><span class="bagbar__count" data-bag-count>0</span><span>View bag</span><span class="bagbar__total" data-bag-total>£0.00</span></button>
 </div>
 
-<dialog class="sheet" id="itemSheet" aria-labelledby="itemTitle"></dialog>
-<dialog class="drawer" id="bagDrawer" aria-labelledby="bagTitle"></dialog>
-<dialog class="sheet sheet--small" id="timeSheet" aria-labelledby="timeTitle"></dialog>
+<dialog class="sheet" id="itemSheet" aria-label="Dish details" data-title="itemTitle"></dialog>
+<dialog class="drawer" id="bagDrawer" aria-label="Your bag" data-title="bagTitle"></dialog>
+<dialog class="sheet sheet--small" id="timeSheet" aria-label="How and when" data-title="timeTitle"></dialog>
 <dialog class="sheet sheet--small" id="navSheet" aria-label="Site menu"></dialog>
-<dialog class="drawer drawer--owner" id="brandDrawer" aria-labelledby="brandTitle"></dialog>
-<dialog class="drawer drawer--owner" id="bizDrawer" aria-labelledby="bizTitle"></dialog>
+<dialog class="drawer drawer--owner" id="brandDrawer" aria-label="Brand settings" data-title="brandTitle"></dialog>
+<dialog class="drawer drawer--owner" id="bizDrawer" aria-label="Business details" data-title="bizTitle"></dialog>
 
 <div class="editbar" id="editBar" hidden>
 	<span class="editbar__msg"><svg class="i" aria-hidden="true"><use href="#i-pen"/></svg><b>Editing.</b> Click any words or photo to change them. <span class="editbar__keep">Nothing is kept after you leave.</span></span>

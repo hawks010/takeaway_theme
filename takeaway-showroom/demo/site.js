@@ -892,6 +892,9 @@ window.TSSite = function (ctx) {
 	document.addEventListener('click', e => { if (editing() && e.target.closest('[data-edit]')) { e.preventDefault(); e.stopPropagation(); } }, true);
 
 	const picker = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/*', hidden: true });
+	picker.setAttribute('aria-label', 'Choose a photo');
+	// Pop-ups start empty, so they carry a plain name; once their title is drawn they point at it instead (no broken id references).
+	new MutationObserver(() => document.querySelectorAll('[data-title]').forEach(el => { const t = document.getElementById(el.dataset.title); if (t && el.contains(t)) el.setAttribute('aria-labelledby', t.id); else el.removeAttribute('aria-labelledby'); })).observe(document.body, { childList: true, subtree: true });
 	document.body.appendChild(picker);
 	let pickTarget = null;
 	const shrink = (file, max = 1400) => new Promise((res, rej) => {
