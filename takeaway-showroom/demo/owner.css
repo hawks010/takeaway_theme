@@ -187,3 +187,10 @@ html.ow-open { overflow: hidden; }
 	.demo__views { order: -1; width: 100%; }
 	.demo__views button { flex: 1; }
 }
+/* Phones: all five back-office tabs fit across the top, no hidden scroll */
+@media (max-width: 760px) {
+	.ow__side { overflow: visible; padding: 6px; }
+	.ow__tabs { width: 100%; }
+	.ow__tabs button { flex: 1 1 0; justify-content: center; padding: 9px 2px; font-size: 13px; min-width: 0; }
+	.ow__tabs .i { display: none; }
+}
