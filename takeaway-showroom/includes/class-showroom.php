@@ -172,6 +172,8 @@ final class TSR_Showroom {
 		// Every relative stylesheet and script in the prototype loads from /demo-assets/ with one cache version.
 		$html = preg_replace('#(href|src)="(?!https?:|/|\#|data:|tel:|mailto:)([a-z0-9][a-z0-9/_.-]*\.(?:css|js))(?:\?v=[^"]*)?"#i', '$1="' . esc_url($base) . '$2?v=' . $v . '"', $html);
 		// Demo shops are fictional, so keep them out of search results and drop prototype-only links.
+		// Build notes in HTML comments are for us, not visitors.
+		$html = preg_replace('#<!--(?!\[).*?-->\s*#s', '', $html);
 		$html = preg_replace('#<meta name="robots"[^>]*>#', '<meta name="robots" content="noindex, follow">', $html);
 		$html = preg_replace('#\s*<link rel="(canonical|alternate|sitemap)"[^>]*>#', '', $html);
 
