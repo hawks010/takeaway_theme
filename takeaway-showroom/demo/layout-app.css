@@ -1,0 +1,241 @@
+/* App-style layout for the demo storefront (layout-app.js). Every colour comes from the brand sheet
+   roles (--accent, --pop, --display...) so it re-themes with each shop. Food photos are always
+   contained, never cropped. No added letter-spacing anywhere. */
+body.layout-app {
+	--al-bg: color-mix(in srgb, var(--accent) 5%, #fbf7f1);
+	--al-card: #ffffff;
+	--al-ink: #1f1a17;
+	--al-ink-2: #665d56;
+	--al-line: rgba(31, 26, 23, .08);
+	--al-tint: color-mix(in srgb, var(--accent) 9%, #fdf9f4);
+	--al-shadow: 0 14px 34px -18px rgba(70, 40, 20, .34), 0 2px 6px rgba(70, 40, 20, .06);
+	--al-shadow-s: 0 6px 18px -10px rgba(70, 40, 20, .3);
+	--al-r: 26px;
+}
+body.layout-app[data-mood="night"], body.layout-app[data-mood="dark"] {
+	--al-bg: color-mix(in srgb, var(--accent) 7%, #0d0d13);
+	--al-card: color-mix(in srgb, var(--accent) 5%, #1a1a23);
+	--al-ink: #f4f4fa;
+	--al-ink-2: #b6b6c9;
+	--al-line: rgba(255, 255, 255, .09);
+	--al-tint: color-mix(in srgb, var(--accent) 12%, #20202b);
+	--al-shadow: 0 16px 36px -18px rgba(0, 0, 0, .8), 0 2px 6px rgba(0, 0, 0, .3);
+	--al-shadow-s: 0 6px 18px -10px rgba(0, 0, 0, .7);
+}
+body.al-home { background: var(--al-bg); }
+body.al-home #nav, body.al-home #promo { display: none !important; }
+body.al-home #app { padding-top: 0 !important; }
+body.layout-app #bagbar { display: none !important; }
+
+/* Preview bar switch */
+.demo__layout { display: inline-flex; align-items: center; gap: 6px; }
+.demo__layout .i { width: 17px; height: 17px; }
+
+/* ---------- Frame ---------- */
+.al { color: var(--al-ink); max-width: 1240px; margin: 0 auto; padding: max(14px, env(safe-area-inset-top)) 16px 150px; overflow-x: clip; }
+.al .i { width: 22px; height: 22px; }
+.al a { color: inherit; text-decoration: none; }
+.al-arrow { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: currentColor; }
+.al-arrow .i { width: 14px; height: 14px; }
+.al-hero__go .al-arrow .i, .al-offer__go .al-arrow .i { color: var(--al-arrow-ink, #fff); }
+
+/* ---------- Header ---------- */
+.al-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "hi btns" "search search"; gap: 14px 12px; align-items: center; }
+.al-hi { grid-area: hi; min-width: 0; }
+.al-hi__greet { margin: 0 0 2px; font-size: 14px; color: var(--al-ink-2); }
+.al-mark { display: inline-flex; align-items: center; max-width: 100%; }
+.al-mark img { display: block; height: 40px; width: auto; max-width: min(220px, 100%); object-fit: contain; object-position: left center; }
+.al-mark__name { font-family: var(--display); font-weight: var(--display-weight); text-transform: var(--display-case); font-size: 26px; line-height: 1.05; color: var(--accent-text); overflow-wrap: anywhere; }
+.al-hi__line { margin: 4px 0 0; font-size: 13px; color: var(--al-ink-2); display: flex; flex-wrap: wrap; gap: 0 4px; align-items: center; }
+.al-rate { display: inline-flex; align-items: center; gap: 2px; font-weight: 700; color: var(--al-ink); }
+.al-rate .i { width: 14px; height: 14px; color: #f2a516; }
+.al-head__btns { grid-area: btns; display: flex; gap: 10px; align-self: start; }
+.al-round { position: relative; flex: none; display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 16px; background: var(--al-card); color: var(--al-ink); box-shadow: var(--al-shadow-s); cursor: pointer; }
+.al-round:hover { transform: translateY(-1px); }
+.al-round__n, .al-order__n { position: absolute; top: -5px; right: -5px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 11px; font-weight: 800; line-height: 20px; text-align: center; box-shadow: 0 0 0 2px var(--al-bg); }
+.al-round__n[data-zero="true"], .al-order__n[data-zero="true"] { display: none; }
+.al-search { grid-area: search; display: flex; gap: 10px; min-width: 0; }
+.al-search label { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 18px; border-radius: 999px; background: var(--al-card); box-shadow: var(--al-shadow-s); color: var(--al-ink-2); }
+.al-search label:focus-within { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+.al-search input { flex: 1; min-width: 0; border: 0; background: none; font: inherit; font-size: 15px; color: var(--al-ink); outline: none; }
+.al-search input::placeholder { color: var(--al-ink-2); }
+.al-filter { width: 52px; height: 52px; border-radius: 18px; }
+.al-head .al-tabs--top { display: none; }
+
+/* ---------- Hero card ---------- */
+.al-hero { position: relative; margin-top: 18px; display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); grid-template-areas: "copy copy" "act stage"; align-items: end; gap: 8px 6px; padding: 22px 18px 18px; border-radius: var(--al-r); overflow: hidden; color: var(--on-accent); background: radial-gradient(120% 90% at 85% 75%, color-mix(in srgb, #fff 18%, transparent), transparent 60%), var(--accent); box-shadow: var(--al-shadow); }
+.al-hero__copy { grid-area: copy; min-width: 0; }
+.al-hero__kicker { margin: 0 0 8px; font-size: 12px; font-weight: 800; text-transform: uppercase; opacity: .86; }
+.al-hero__title { margin: 0; font-family: var(--display); font-weight: var(--display-weight); text-transform: var(--display-case); font-size: clamp(27px, 7.6vw, 38px); line-height: 1.02; overflow-wrap: break-word; text-wrap: balance; }
+.al-hero__lede { margin: 10px 0 0; font-size: 14px; line-height: 1.4; opacity: .92; max-width: 34ch; }
+.al-hero__act { grid-area: act; display: grid; gap: 16px; justify-items: start; padding-bottom: 4px; }
+.al-hero__go { --al-arrow-ink: var(--on-accent); display: inline-flex; align-items: center; gap: 10px; height: 46px; padding: 0 8px 0 18px; border-radius: 999px; background: var(--on-accent); color: var(--accent) !important; font-weight: 800; font-size: 15px; white-space: nowrap; box-shadow: 0 8px 18px -10px rgba(0, 0, 0, .5); }
+.al-hero__go .al-arrow { background: var(--accent); }
+.al-hero__go .al-arrow .i { color: var(--on-accent); }
+.al-hero__stage { grid-area: stage; position: relative; height: 190px; min-width: 0; }
+.al-slide { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; opacity: 0; transform: translateX(12px) scale(.97); transition: opacity .5s ease, transform .6s cubic-bezier(.2, .8, .2, 1); pointer-events: none; }
+.al-slide.is-on { opacity: 1; transform: none; pointer-events: auto; }
+.al-slide img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 16px 18px rgba(0, 0, 0, .28)); }
+.al-slide__tag { position: absolute; right: 0; bottom: 0; display: flex; gap: 6px; align-items: center; max-width: 100%; padding: 6px 10px; border-radius: 999px; background: color-mix(in srgb, var(--al-card) 94%, transparent); color: var(--al-ink); font-size: 12px; font-weight: 700; box-shadow: var(--al-shadow-s); }
+.al-slide__tag span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.al-slide__tag b { flex: none; color: var(--accent-text); }
+body[data-mood="night"] .al-slide__tag b, body[data-mood="dark"] .al-slide__tag b { color: var(--al-ink); }
+.al-dots { display: flex; gap: 6px; }
+.al-dot { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 999px; background: currentColor; opacity: .45; cursor: pointer; transition: width .3s, opacity .3s; }
+.al-dot[aria-pressed="true"] { width: 22px; opacity: 1; }
+.al-dot::before { content: ""; position: absolute; inset: -10px; }
+.al-dot { position: relative; }
+
+/* ---------- Category chips ---------- */
+.al-sec { margin-top: 24px; }
+.al-chips { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 4px 16px 6px; scroll-snap-type: x proximity; }
+.al-chips::-webkit-scrollbar { display: none; }
+.al-chip { flex: none; display: grid; justify-items: center; gap: 7px; width: 74px; padding: 0; border: 0; background: none; color: var(--al-ink); cursor: pointer; scroll-snap-align: start; font: inherit; }
+.al-chip__ph { position: relative; display: grid; place-items: center; width: 70px; height: 70px; border-radius: 50%; background: var(--al-card); box-shadow: var(--al-shadow-s); overflow: hidden; transition: box-shadow .2s, transform .2s; }
+.al-chip__ph img { position: absolute; inset: 10%; width: 80%; height: 80%; object-fit: contain; }
+.al-chip:hover .al-chip__ph { transform: translateY(-2px); }
+.al-chip[aria-pressed="true"] .al-chip__ph { background: var(--al-tint); box-shadow: 0 0 0 2.5px var(--accent-text), var(--al-shadow-s); }
+.al-chip__label { font-size: 13px; line-height: 1.2; text-align: center; max-width: 100%; overflow-wrap: anywhere; }
+.al-chip[aria-pressed="true"] .al-chip__label { color: var(--accent-text); font-weight: 800; }
+.al-ini { font-family: var(--display); font-weight: var(--display-weight); font-size: 30px; line-height: 1; color: var(--accent-text); text-transform: uppercase; }
+
+/* ---------- Product cards ---------- */
+.al-sec__head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.al-h2 { margin: 0; font-family: var(--display); font-weight: var(--display-weight); text-transform: var(--display-case); font-size: 24px; line-height: 1.1; }
+.al-more { display: inline-flex; align-items: center; gap: 6px; flex: none; font-size: 14px; font-weight: 800; color: var(--accent-text) !important; }
+.al-more .al-arrow { width: 18px; height: 18px; background: none; }
+.al-more .al-arrow .i { width: 16px; height: 16px; color: var(--accent-text); }
+.al-row { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 4px 16px 18px; scroll-snap-type: x mandatory; }
+.al-row::-webkit-scrollbar { display: none; }
+.al-card { position: relative; flex: none; width: 172px; display: flex; flex-direction: column; padding: 10px 10px 12px; border-radius: 22px; background: var(--al-card); box-shadow: var(--al-shadow-s); scroll-snap-align: start; }
+.al-card.is-sold { opacity: .72; }
+.al-badge { position: absolute; z-index: 2; top: 12px; left: 12px; max-width: calc(100% - 64px); padding: 4px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 800; text-transform: uppercase; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.al-badge.is-best { background: var(--accent); color: var(--on-accent); }
+.al-badge.is-pop { background: var(--pop); color: var(--on-pop); }
+.al-badge.is-tag { background: var(--al-tint); color: var(--accent-text); }
+.al-badge.is-sold { background: var(--al-ink); color: var(--al-card); }
+.al .al-fav { top: 8px; right: 8px; width: 34px; height: 34px; background: var(--al-card); color: var(--al-ink); box-shadow: none; }
+.al .al-fav .i { width: 19px; height: 19px; }
+.al .al-fav[aria-pressed="true"] { color: #d6204f; }
+.al-card__open { display: flex; flex-direction: column; flex: 1; gap: 4px; padding: 0; border: 0; background: none; color: inherit; text-align: left; font: inherit; cursor: pointer; }
+.al-card__ph { position: relative; display: grid; place-items: center; aspect-ratio: 1 / .82; margin: 30px 0 8px; border-radius: 16px; overflow: hidden; }
+.al-card__ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
+.al-card:hover .al-card__ph img { transform: scale(1.04); }
+.al-card__ph .al-ini { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--al-tint); }
+.al-card__name { font-weight: 800; font-size: 15px; line-height: 1.2; }
+.al-card__desc { font-size: 12.5px; line-height: 1.35; color: var(--al-ink-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.al-card__opt { margin-top: 2px; font-size: 12px; color: var(--accent-text); font-weight: 700; }
+body[data-mood="night"] .al-card__opt, body[data-mood="dark"] .al-card__opt { color: var(--al-ink-2); }
+.al-card__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
+.al-card__price { font-weight: 800; font-size: 18px; }
+#app .al .al-plus { position: static; flex: none; display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 0; border-radius: 50%; background: var(--accent); color: var(--on-accent); box-shadow: 0 6px 14px -6px color-mix(in srgb, var(--accent) 80%, #000); cursor: pointer; transition: transform .2s; }
+#app .al .al-plus:hover { transform: scale(1.08); }
+#app .al .al-plus:disabled { background: var(--al-line); color: var(--al-ink-2); box-shadow: none; cursor: not-allowed; }
+#app .al .al-plus .i { width: 20px; height: 20px; }
+.al-empty { color: var(--al-ink-2); }
+
+/* ---------- Offer banner ---------- */
+.al-offer { position: relative; margin-top: 10px; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); align-items: center; gap: 10px; min-height: 168px; padding: 18px 16px 18px 20px; border-radius: var(--al-r); background: linear-gradient(100deg, var(--al-tint), color-mix(in srgb, var(--pop) 14%, var(--al-card))); overflow: hidden; box-shadow: var(--al-shadow-s); }
+.al-offer__copy { min-width: 0; position: relative; z-index: 1; }
+.al-offer__kicker { margin: 0 0 6px; font-size: 11.5px; font-weight: 800; text-transform: uppercase; color: var(--accent-text); }
+.al-offer__title { margin: 0; font-family: var(--display); font-weight: var(--display-weight); text-transform: var(--display-case); font-size: clamp(19px, 5vw, 24px); line-height: 1.1; overflow-wrap: break-word; }
+.al-offer__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+.al-offer__go { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 6px 0 14px; border-radius: 999px; background: var(--accent); color: var(--on-accent) !important; font-weight: 800; font-size: 14px; white-space: nowrap; }
+.al-offer__go .al-arrow { background: var(--on-accent); }
+.al-offer__go .al-arrow .i { color: var(--accent); }
+.al-code { display: inline-flex; align-items: center; gap: 5px; height: 34px; padding: 0 10px; border: 1.5px dashed var(--accent-text); border-radius: 999px; background: none; color: var(--accent-text); font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
+body[data-mood="night"] .al-code, body[data-mood="dark"] .al-code { color: var(--al-ink); border-color: var(--al-ink-2); }
+.al-code .i { width: 14px; height: 14px; }
+.al-offer__ph { position: relative; height: 132px; display: grid; place-items: center; align-self: end; }
+.al-offer__ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 12px 14px rgba(0, 0, 0, .22)); }
+.al-offer__badge { position: absolute; z-index: 2; top: 12px; right: 12px; margin: 0; display: grid; place-items: center; align-content: center; width: 72px; height: 72px; border-radius: 50%; background: var(--accent); color: var(--on-accent); text-align: center; line-height: 1; box-shadow: 0 10px 22px -10px color-mix(in srgb, var(--accent) 80%, #000); transform: rotate(-8deg); }
+.al-offer__badge b { font-family: var(--display); font-weight: var(--display-weight); font-size: 22px; text-transform: var(--display-case); }
+.al-offer__badge span { font-size: 11px; font-weight: 800; text-transform: uppercase; margin-top: 2px; }
+.al-foot { margin: 26px 0 0; text-align: center; font-size: 13px; color: var(--al-ink-2); }
+.al-foot a { text-decoration: underline !important; text-underline-offset: 3px; }
+
+/* ---------- Floating tab bar ---------- */
+.al-bar { position: fixed; z-index: 40; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); display: flex; justify-content: center; pointer-events: none; }
+.al-bar[hidden] { display: none; }
+.al-tabs { display: flex; align-items: center; }
+.al-tabs--bar { pointer-events: auto; width: 100%; max-width: 480px; height: 66px; padding: 0 6px; justify-content: space-around; border-radius: 26px; background: color-mix(in srgb, var(--al-card) 94%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 18px 40px -16px rgba(40, 25, 15, .45), 0 0 0 1px var(--al-line); color: var(--al-ink-2); }
+.al-tab { flex: 1; display: grid; justify-items: center; gap: 3px; padding: 8px 0; font-size: 11.5px; font-weight: 700; color: var(--al-ink-2); text-decoration: none; }
+.al-tab .i { width: 23px; height: 23px; }
+.al-tab[aria-current="page"] { color: var(--accent-text); }
+body[data-mood="night"] .al-tab[aria-current="page"], body[data-mood="dark"] .al-tab[aria-current="page"] { color: var(--al-ink); }
+.al-order { position: relative; flex: none; display: grid; justify-items: center; align-content: center; align-items: center; gap: 1px; width: 70px; height: 70px; margin: -26px 4px 0; padding: 0; border: 4px solid var(--al-bg); border-radius: 50%; background: var(--accent); color: var(--on-accent); font: inherit; font-size: 11px; font-weight: 800; cursor: pointer; box-shadow: 0 12px 24px -10px color-mix(in srgb, var(--accent) 85%, #000); }
+.al-order .i { width: 24px; height: 24px; }
+.al-order__n { top: -2px; right: -2px; background: var(--al-ink); color: var(--al-card); }
+.al-tab:focus-visible, .al-order:focus-visible, .al-chip:focus-visible, .al-card__open:focus-visible, .al-plus:focus-visible, .al-round:focus-visible { outline: 2.5px solid var(--accent-text); outline-offset: 3px; border-radius: 14px; }
+
+/* Room for the tab bar and the Preview bar above it */
+body.layout-app:not(.al-home) #app { padding-bottom: 96px; }
+@media (max-width: 1023px) {
+	body.layout-app .demo { bottom: calc(112px + env(safe-area-inset-bottom)); }
+	.demo__layout span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+	.demo__layout { padding: 7px 9px !important; }
+	body.layout-app.has-bag .demo { display: flex; }
+}
+
+/* ---------- Tablet ---------- */
+@media (min-width: 700px) {
+	.al { padding: 22px 28px 150px; }
+	.al-mark img { height: 46px; }
+	.al-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "copy stage" "act stage"; align-items: center; padding: 34px 34px 28px; min-height: 330px; margin-top: 22px; }
+	.al-hero__copy { align-self: end; }
+	.al-hero__act { align-self: start; padding-top: 10px; }
+	.al-hero__title { font-size: clamp(34px, 4.6vw, 52px); }
+	.al-hero__lede { font-size: 15px; }
+	.al-hero__stage { height: 100%; min-height: 270px; }
+	.al-chips { margin: 0; padding: 4px 2px 8px; }
+	.al-chip { width: 86px; }
+	.al-chip__ph { width: 80px; height: 80px; }
+	.al-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); overflow: visible; margin: 0; padding: 4px 0 18px; }
+	.al-card { width: auto; }
+	.al-offer { grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); padding: 28px 30px; min-height: 200px; }
+	.al-offer__title { font-size: 28px; }
+	.al-offer__ph { height: 170px; }
+	.al-offer__badge { width: 88px; height: 88px; top: 18px; right: 22px; }
+	.al-offer__badge b { font-size: 27px; }
+	.al-sec { margin-top: 30px; }
+	.al-h2 { font-size: 28px; }
+}
+
+/* ---------- Desktop: the tabs move up into the header, the bottom bar goes ---------- */
+@media (min-width: 1024px) {
+	.al { padding: 26px 40px 80px; }
+	.al-head { grid-template-columns: auto minmax(220px, 1fr) auto auto; grid-template-areas: "hi search tabs btns"; gap: 24px; }
+	.al-search { max-width: 460px; }
+	.al-head .al-tabs--top { grid-area: tabs; display: flex; gap: 2px; padding: 5px; border-radius: 999px; background: var(--al-card); box-shadow: var(--al-shadow-s); }
+	.al-tabs--top .al-tab { display: inline-flex; align-items: center; gap: 6px; padding: 9px 13px; border-radius: 999px; font-size: 14px; }
+	.al-tabs--top .al-tab .i { width: 19px; height: 19px; }
+	.al-tabs--top .al-tab[aria-current="page"] { background: var(--al-tint); }
+	.al-tabs--top .al-order { width: auto; height: 42px; margin: 0 4px; padding: 0 16px 0 12px; border: 0; border-radius: 999px; display: inline-flex; gap: 7px; font-size: 14px; box-shadow: none; }
+	.al-tabs--top .al-order .i { width: 19px; height: 19px; }
+	.al-tabs--top .al-order__n { position: static; box-shadow: none; }
+	.al-head__btns { align-self: center; }
+	.al-head__btns [data-action="open-bag"] { display: none; }
+	.al-bar { display: none !important; }
+	body.layout-app:not(.al-home) #app { padding-bottom: 0; }
+	.al-hero { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); min-height: 430px; padding: 48px 56px 40px; margin-top: 28px; border-radius: 34px; }
+	.al-hero__title { font-size: clamp(44px, 4.2vw, 64px); }
+	.al-hero__lede { font-size: 17px; margin-top: 14px; }
+	.al-hero__stage { min-height: 350px; }
+	.al-chips { justify-content: flex-start; gap: 18px; }
+	.al-row { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+	.al-card { padding: 12px 12px 14px; border-radius: 24px; }
+	.al-card__name { font-size: 16.5px; }
+	.al-card__desc { font-size: 13.5px; }
+	.al-offer { min-height: 230px; padding: 34px 44px; }
+	.al-offer__title { font-size: 34px; max-width: 20ch; }
+	.al-offer__ph { height: 200px; }
+	.al-offer__badge { width: 104px; height: 104px; top: 22px; right: 30px; }
+	.al-offer__badge b { font-size: 32px; }
+}
+@media (min-width: 1024px) and (max-width: 1180px) {
+	.al-tabs--top .al-tab span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+	.al-tabs--top .al-tab { padding: 9px 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.al-slide, .al-card__ph img, .al-dot { transition: none; }
+}
