@@ -14,7 +14,9 @@
   function surface(host) {
     const r = host.getBoundingClientRect(); if (!r.width) return null;
     const x = r.left + r.width / 2, y = r.top + r.height / 2;
-    const stack = document.elementsFromPoint(x, y).filter((el) => !host.contains(el));
+    const stack = x >= 0 && y >= 0 && x < innerWidth && y < innerHeight ? document.elementsFromPoint(x, y).filter((el) => !host.contains(el)) : [];
+    // Off screen (a footer before it is scrolled to): judge by the logo's own parents instead.
+    if (!stack.length) for (let el = host.parentElement; el; el = el.parentElement) stack.push(el);
     for (const el of stack) {
       if (el.tagName === 'IMG' || el.tagName === 'VIDEO' || el.tagName === 'PICTURE') return { dark: true, photo: true };
       const cs = getComputedStyle(el);

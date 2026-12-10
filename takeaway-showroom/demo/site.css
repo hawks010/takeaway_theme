@@ -2186,7 +2186,7 @@ body[data-skin="van"] .hhp__bg img { object-position: 30% 50%; }
 .kfav { position: relative; z-index: 1; margin-top: -48px; padding: clamp(80px, 9vw, 120px) 0; background: var(--k-cream); color: var(--k-ink); clip-path: polygon(0 48px, 100% 0, 100% calc(100% - 48px), 0 100%); }
 .kfav__in { display: grid; gap: 32px; align-items: center; }
 .kfav__head p { margin: 0; max-width: 34ch; color: #46423d; font-size: 16px; line-height: 1.55; }
-.kfav__all { display: inline-flex; align-items: center; gap: 6px; margin-top: 18px; color: var(--k-red); font-weight: 750; text-decoration: none; }
+.kfav__all { display: inline-flex; align-items: center; gap: 6px; margin-top: 18px; color: #b01c24; font-weight: 750; text-decoration: none; }
 .kfav__cards { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(200px, 1fr); gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 6px 2px 12px; }
 .kcard { position: relative; display: grid; grid-template-rows: auto 1fr; scroll-snap-align: start; padding: 0; border: 0; border-radius: 18px; background: linear-gradient(160deg, #2a2a2d, var(--k-ink)); color: #fff; text-align: left; cursor: pointer; overflow: hidden; box-shadow: 0 18px 30px -18px rgb(0 0 0 / 60%); transform: skewX(-4deg); transition: transform .2s ease; }
 .kcard > * { transform: skewX(4deg); }
@@ -2230,7 +2230,8 @@ body[data-skin="van"] .hhp__bg img { object-position: 30% 50%; }
 .kfield input, .kfield select { flex: 1; min-width: 0; height: 50px; border: 0; background: transparent; color: #fff; font: inherit; font-size: 15px; color-scheme: dark; }
 .kfield select option { color: #111; }
 .kbook__done { min-height: 1.5em; margin: 16px 0 0; color: var(--k-mint); font-weight: 650; }
-.kwaves { position: absolute; right: -40px; bottom: -40px; width: 340px; height: 200px; opacity: .35; background: radial-gradient(circle at 50% 100%, transparent 18px, var(--k-mint) 19px 21px, transparent 22px 30px, var(--k-mint) 31px 33px, transparent 34px 42px, var(--k-mint) 43px 45px, transparent 46px) 0 0 / 96px 48px; }
+.kwaves { position: absolute; z-index: 0; top: 28px; right: -48px; width: 288px; height: 144px; opacity: .2; pointer-events: none; background: radial-gradient(circle at 50% 100%, transparent 18px, var(--k-mint) 19px 21px, transparent 22px 30px, var(--k-mint) 31px 33px, transparent 34px 42px, var(--k-mint) 43px 45px, transparent 46px) 0 0 / 96px 48px; }
+@media (max-width: 1099px) { .kwaves { display: none; } }
 
 /* Footer */
 .site--korean .sfoot { background: #0c0c0d; }
@@ -2253,3 +2254,58 @@ body[data-skin="van"] .hhp__bg img { object-position: 30% 50%; }
   .kh__art { width: min(100%, 520px); margin-top: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { .kcard, .kcard:hover { transition: none; } }
+
+
+/* ---------- Bom Kitchen, part 2 (10 Dec 2026): seams without gaps, then every other page in the same look ---------- */
+/* Home: the shared seam rule rounds each section and pulls it up. Here each slant is cut into the section on top, so the one behind always shows through, never the page. */
+.site.site--korean > :is(section, footer) + :is(section, footer) { margin-top: 0; border-radius: 0; }
+.site.site--korean > .kfav { margin-top: -48px; clip-path: polygon(0 48px, 100% 0, 100% 100%, 0 100%); padding-bottom: calc(clamp(80px, 9vw, 120px) + 48px); }
+.site.site--korean > .kexp { z-index: 2; margin-top: -48px; clip-path: polygon(0 48px, 100% 0, 100% 100%, 0 100%); }
+.site.site--korean > .kchef { z-index: 3; margin-top: -48px; clip-path: polygon(0 0, 100% 48px, 100% 100%, 0 100%); }
+.site.site--korean > .kbook { z-index: 3; }
+.kexp__panel { padding-top: clamp(80px, 9vw, 120px); padding-bottom: clamp(80px, 9vw, 120px); }
+
+/* Every page of this shop: dark, red and mint instead of the red brand band and the flame pattern. */
+body[data-preset="korean"] { --k-ink: #121212; --k-ink2: #1b1b1d; --k-red: #d7262e; --k-mint: #9be0c1; --k-cream: #f4ecdf; --hero-bg: #121212 !important; --on-hero: #ffffff !important; --hero-pop: #9be0c1 !important; --hero-pop-text: #9be0c1 !important; }
+body[data-preset="korean"] .motif,
+body[data-preset="korean"] .sfoot::after,
+body[data-preset="korean"] .pg-hero::before,
+body[data-preset="korean"] .pg-art::before { display: none; }
+body[data-preset="korean"] .sfoot { background: #0c0c0d; padding-top: clamp(56px, 8vw, 96px); box-shadow: inset 0 1px 0 rgb(255 255 255 / 8%); }
+body[data-preset="korean"] .sfoot::before { display: none; }
+body[data-preset="korean"] .sfoot__h { color: var(--k-mint); }
+
+/* Page heroes (about, contact, policies, journal): the home hero's red sun and mint slant. */
+body[data-preset="korean"] .pg-hero--band { background: radial-gradient(120% 90% at 80% 20%, #231416 0%, var(--k-ink) 60%); }
+body[data-preset="korean"] .pg-hero--band::after { inset: auto 0 -1px 0; height: clamp(90px, 14vw, 200px); background: var(--k-mint); border-radius: 0; transform: none; opacity: 1; clip-path: polygon(52% 100%, 100% 8%, 100% 100%); }
+body[data-preset="korean"] .pg-hero--band .eyebrow { color: var(--k-mint); }
+body[data-preset="korean"] .pg-art__disc { background: var(--k-red); box-shadow: none; }
+body[data-preset="korean"] .pg-frame::before { background: var(--k-red); }
+body[data-preset="korean"] .site--sub > section + section { border-radius: 0; }
+body[data-preset="korean"] .sec--tint { background: var(--k-cream); color: var(--k-ink); }
+body[data-preset="korean"] .sec--tint .sh2 { color: var(--k-ink); }
+body[data-preset="korean"] .quote { background: linear-gradient(135deg, #c41f27, #9e1219); color: #fff; }
+body[data-preset="korean"] .quote::before, body[data-preset="korean"] .quote::after { display: none; }
+
+/* Menu page hero */
+body[data-preset="korean"] .mhero { background: radial-gradient(120% 90% at 80% 20%, #231416 0%, var(--k-ink) 60%); color: #fff; }
+body[data-preset="korean"] .mhero::before, body[data-preset="korean"] .mhero::after { display: none; }
+body[data-preset="korean"] .mhero__disc { background: var(--k-red); box-shadow: none; }
+
+/* Sign-in, bag, dish sheet and checkout: warm paper with ink and red, not plain white. */
+body[data-preset="korean"] .drawer__panel,
+body[data-preset="korean"] .sheet__panel { background: #fbf7f0; --bg-2: #f1e8da; --line: #e3d7c4; }
+body[data-preset="korean"] .co { background: #fbf7f0; --bg-2: #f1e8da; --line: #e3d7c4; }
+body[data-preset="korean"] .co__title { font-family: var(--display); font-weight: var(--display-weight); text-transform: uppercase; letter-spacing: 0; font-size: clamp(40px, 4vw, 56px); line-height: .95; }
+body[data-preset="korean"] .co__aside { background: var(--k-ink); color: #fff; border-left: 0; --ink: #ffffff; --ink-2: #d0d0d5; --ink-3: #a9a9b0; --line: rgb(255 255 255 / 14%); --bg: #1f1f22; --bg-2: #1f1f22; }
+body[data-preset="korean"] .co__aside input { background: #1f1f22; color: #fff; border-color: rgb(255 255 255 / 22%); }
+body[data-preset="korean"] .co__aside .points { background: #1f1f22; color: #d0d0d5; }
+body[data-preset="korean"] .co__secure { font-family: var(--font); text-transform: none; font-size: 13px; line-height: 1.2; background: #efe4d2; }
+body[data-preset="korean"] { background: #121212; }
+body[data-preset="korean"] .aband { min-height: calc(100vh - var(--nav-h, 64px)); display: grid; align-content: center; background: radial-gradient(120% 90% at 50% 0%, #231416 0%, var(--k-ink) 60%); }
+body[data-preset="korean"] .aband::before { background: radial-gradient(circle at 50% 0%, rgb(215 38 46 / 22%), transparent 55%); }
+body[data-preset="korean"] .mhero__disc { inset: -2% -4% 16% 16%; }
+body[data-preset="korean"] .sec--story { background: var(--k-ink); }
+body[data-preset="korean"] .sec--warm { background: var(--k-ink2); }
+body[data-preset="korean"] .seg button[aria-pressed="true"] { color: #1d1d1f; }
+body[data-preset="korean"] .faq { background: var(--k-ink); }
