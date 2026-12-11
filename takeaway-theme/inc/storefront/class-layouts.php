@@ -1,0 +1,31 @@
+<?php
+/** Saved composition choices for the shared marketing views. */
+
+defined('ABSPATH') || exit;
+
+final class TT_Layouts {
+	const FIELDS = array(
+		'home.heroStyle'    => array('Home hero', array('stage', 'photo', 'bento')),
+		'home.composition'  => array('Homepage composition', array('preset', 'food-led', 'story-led', 'visit-led', 'quick-order', 'mobile-trading')),
+		'about.layout'      => array('About layout', array('story-and-values', 'short-story', 'history-and-visit')),
+		'contact.layout'    => array('Contact layout', array('form-and-details', 'details-first', 'details-and-map')),
+	);
+
+	const HOME_FIRST = array(
+		'food-led'       => array('taster', 'reels', 'offers'),
+		'story-led'      => array('story', 'history', 'reels'),
+		'visit-led'      => array('location', 'zones', 'faq'),
+		'quick-order'   => array('taster', 'offers', 'cta'),
+		'mobile-trading' => array('van', 'location', 'taster'),
+	);
+
+	public static function choice(string $path, $value): string {
+		$options = self::FIELDS[$path][1];
+		return in_array($value, $options, true) ? $value : $options[0];
+	}
+
+	public static function home_order(string $composition, array $sections): array {
+		$first = self::HOME_FIRST[$composition] ?? array();
+		return array_values(array_unique(array_merge(array_intersect($first, $sections), $sections)));
+	}
+}

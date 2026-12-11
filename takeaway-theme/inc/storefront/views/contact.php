@@ -7,7 +7,8 @@
 
 defined('ABSPATH') || exit;
 
-$form = $h->section('show.contact.form', static function () use ($h) {
+$layout = TT_Layouts::choice('contact.layout', $h->str('contact.layout'));
+$form = $layout === 'details-and-map' ? '' : $h->section('show.contact.form', static function () use ($h) {
 	$nonce = function_exists('wp_create_nonce') ? wp_create_nonce('tt_contact_submit') : '';
 	$topics = '';
 	foreach (array('topicGeneral', 'topicAllergens', 'topicCatering', 'topicFeedback') as $t) {
@@ -28,13 +29,15 @@ $cards = $h->section('show.contact.cards', static function () use ($h) {
 		. '<a class="ccard" href="' . esc_url($h->directions()) . '" target="_blank" rel="noopener">' . $h->icon('pin') . '<span><b>' . $h->e($h->str('biz.street')) . '</b><small>' . $h->e($h->str('biz.town') . ' ' . $h->str('biz.postcode')) . '</small></span></a>';
 });
 
-return $h->wrap(
-	$h->pg_head('<p class="eyebrow">' . $h->U('getInTouch') . '</p>' . $h->T('contact.title', 'h1', 'sh1') . $h->T('contact.lede', 'p', 'slede slede--lg'))
-	. '<section class="sec sec--warm"><div class="wrap contact">' . $form
-	. '<aside class="contact__side">' . $cards
+$details = '<aside class="contact__side">' . $cards
 	. ($h->on('show.site.socials') ? '<div class="contact__soc">' . $h->socials() . '</div>' : '')
 	. ($h->on('show.site.map') ? '<div class="loc__map loc__map--sm">' . $h->map_frame() . '</div>' : '')
-	. '</aside></div></section>'
+	. '</aside>';
+$body = $layout === 'details-first' ? $details . $form : $form . $details;
+
+return $h->wrap(
+	$h->pg_head('<p class="eyebrow">' . $h->U('getInTouch') . '</p>' . $h->T('contact.title', 'h1', 'sh1') . $h->T('contact.lede', 'p', 'slede slede--lg'))
+	. '<section class="sec sec--warm"><div class="wrap contact' . ($form === '' ? ' contact--details' : '') . '">' . $body . '</div></section>'
 	. $h->section('show.contact.faq', static function () use ($h) { return $h->part('faq'); }),
 	'site--sub'
 );

@@ -10,6 +10,7 @@ defined('ABSPATH') || exit;
 
 final class TT_Routes {
 	const PAGES = array('menu' => 'menu', 'about' => 'about', 'contact' => 'contact', 'journal' => 'journal');
+	const POLICY_ANCHORS = array('privacy', 'cookies', 'terms', 'delivery', 'refunds', 'accessibility');
 
 	public static function init(): void {
 		add_action('init', array(__CLASS__, 'rewrites'));
@@ -57,18 +58,24 @@ final class TT_Routes {
 		if (in_array($view, array('journal', 'browse'), true)) {
 			return $view;
 		}
-		if ((function_exists('is_cart') && is_cart()) || (function_exists('is_checkout') && is_checkout()) || (function_exists('is_account_page') && is_account_page())) {
+		if ((function_exists('is_cart') && is_cart()) || (function_exists('is_checkout') && is_checkout()) || (function_exists('is_account_page') && is_account_page()) || (function_exists('is_product') && is_product())) {
 			return 'woo';
 		}
 		if (is_front_page()) {
 			return 'home';
 		}
 		if (is_page() && is_callable(array('TTOS_Page_Manager', 'get_page_id'))) {
+			$about = TTOS_Page_Manager::get_page_id('about');
+			if ($about && is_page($about)) return 'about';
 			$contact = TTOS_Page_Manager::get_page_id('contact');
 			if ($contact && is_page($contact)) return 'contact';
 			foreach (array('tracker', 'policies', 'allergens', 'delivery', 'meal_deals', 'rewards', 'policy_privacy', 'policy_cookies', 'policy_terms', 'policy_refunds', 'policy_delivery', 'policy_accessibility', 'policy_hygiene', 'policy_business') as $key) {
 				$id = TTOS_Page_Manager::get_page_id($key);
 				if ($id && is_page($id)) return 'woo';
+			}
+			$specs = TTOS_Page_Manager::specs();
+			foreach (self::POLICY_ANCHORS as $anchor) {
+				if (is_page($specs['policy_' . $anchor]['slug'])) return 'woo';
 			}
 		}
 		if (function_exists('is_shop') && is_shop()) {
@@ -83,14 +90,45 @@ final class TT_Routes {
 	}
 
 	public static function template_redirect(): void {
+		if (TT_Store::master_preview_host() && current_user_can('manage_options')) {
+			nocache_headers();
+		}
 		if (self::checkout_login_requested() && is_user_logged_in()) {
 			wp_safe_redirect(wc_get_checkout_url());
+			exit;
+		}
+		$policy = self::policy_destination();
+		if ($policy !== '') {
+			wp_safe_redirect($policy, 302);
 			exit;
 		}
 		$view = self::view();
 		if ($view !== '' && $view !== 'home' && self::maybe_render($view)) {
 			exit;
 		}
+	}
+
+	public static function policy_destination(): string {
+		if (!is_page() || !TT_Store::look() || !class_exists('TTOS_Page_Manager')) {
+			return '';
+		}
+		$overview = TTOS_Page_Manager::get_page_id('policies');
+		if (!$overview || is_page($overview) || get_post_status($overview) !== 'publish') {
+			return '';
+		}
+		$specs = TTOS_Page_Manager::specs();
+		foreach (self::POLICY_ANCHORS as $anchor) {
+			$key = 'policy_' . $anchor;
+			$spec = $specs[$key];
+			$id = TTOS_Page_Manager::get_page_id($key);
+			if ($id && is_page($id) && TTOS_Page_Manager::content_ready($id, $key, $spec)) {
+				return get_permalink($overview) . '#' . $anchor;
+			}
+			if (is_page($spec['slug']) && TT_Store::master_preview_host()) {
+				return get_permalink($overview) . '#' . $anchor;
+			}
+		}
+		return '';
 	}
 
 	public static function uses_account_entry(): bool {
@@ -146,9 +184,15 @@ final class TT_Routes {
 				remove_action('woocommerce_before_checkout_form', 'woocommerce_checkout_login_form', 10);
 				add_action('woocommerce_before_checkout_form', array(__CLASS__, 'checkout_login_link'), 10);
 			}
-			// The page's own content (WooCommerce blocks or shortcodes), rendered before wp_head so its assets enqueue.
 			$args['title'] = (string) get_the_title((int) get_queried_object_id());
-			$args['content'] = (string) apply_filters('the_content', (string) get_post_field('post_content', (int) get_queried_object_id()));
+			if (function_exists('is_product') && is_product() && function_exists('woocommerce_content')) {
+				ob_start();
+				woocommerce_content();
+				$args['content'] = '<div class="woocommerce">' . ob_get_clean() . '</div>';
+			} else {
+				// Render the existing WooCommerce blocks and shortcodes before wp_head so their assets enqueue.
+				$args['content'] = (string) apply_filters('the_content', (string) get_post_field('post_content', (int) get_queried_object_id()));
+			}
 		}
 		$html = TT_Renderer::page($view === 'menu' ? 'menu-landing' : $view, $args);
 		if ($html === '') {

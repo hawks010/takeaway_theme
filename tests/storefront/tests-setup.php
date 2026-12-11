@@ -19,6 +19,21 @@ function tt_ready_site(): void {
 }
 function tt_fixes(array $items): array { return array_values(array_filter($items, fn($i) => $i['status'] === 'fix')); }
 
+test('The master design preview is conditional and never selects a client preset', function () {
+	update_option('tt_master_preview_look', 'foundation');
+	tt_host('takeaway.inkfire.dev', 'takeaway.inkfire.dev');
+	$GLOBALS['caps']['manage_options'] = false;
+	eq(TT_Store::look()['key'], 'foundation');
+	update_user_meta(get_current_user_id(), 'tt_master_preview_look', 'burger');
+	eq(TT_Store::look()['key'], 'foundation', 'guests never see an administrator preview');
+	$GLOBALS['caps']['manage_options'] = true;
+	eq(TT_Store::look()['key'], 'burger', 'the chosen preview persists for the administrator');
+	eq(TT_Store::published()['look'], '');
+	check(is_wp_error(TT_Site_Guard::check()), 'client provisioning remains locked');
+	tt_host('client.example', 'client.example');
+	eq(TT_Store::look(), null);
+});
+
 test('content import is all or nothing', function () {
 	tt_host('client.example', 'client.example');
 	$GLOBALS['caps']['manage_options'] = true;

@@ -38,7 +38,7 @@ final class TT_Looks {
 			return null;
 		}
 		if (!array_key_exists($key, $cache)) {
-			$file = self::dir() . $key . '.json';
+			$file = self::dir() . ($key === 'foundation' ? 'foundation/base' : $key) . '.json';
 			$look = is_readable($file) ? json_decode((string) file_get_contents($file), true) : null;
 			if (!is_array($look) || ($look['key'] ?? '') !== $key || !isset($look['site'], $look['brand'])) {
 				$look = null;

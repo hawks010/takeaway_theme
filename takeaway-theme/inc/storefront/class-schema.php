@@ -107,6 +107,10 @@ final class TT_Schema {
 		foreach (self::SECTIONS as $key => $rule) {
 			$out[$key] = self::field('toggle', 'Show ' . self::label(substr($key, 5)), 'show', self::section_default($def['site'], $rule));
 		}
+		foreach (TT_Layouts::FIELDS as $path => list($label, $options)) {
+			$default = TT_Layouts::choice($path, self::dig($def['site'], $path));
+			$out[$path] = self::field('choice', $label, 'layouts', $default, $options);
+		}
 		return $out;
 	}
 

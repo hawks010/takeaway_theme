@@ -175,28 +175,8 @@
 		if (!c) return;
 		const t = c.totals || {};
 		$$('[data-bag-total]').forEach(x => { x.textContent = money(minor(t.total_price, t)); });
-		const lines = c.items.map(l => '<div class="sline"><div class="sline__img">' + (l.images && l.images[0] ? '<img src="' + esc(l.images[0].thumbnail) + '" alt="">' : esc(l.name.slice(0, 1))) + '</div><div><div class="sline__name">' + esc(l.name) + '</div>'
-			+ (l.item_data?.length ? '<dl class="sline__options">' + l.item_data.map(item => '<div><dt>' + esc(item.key) + '</dt><dd>' + esc(item.value) + '</dd></div>').join('') + '</dl>' : '')
-			+ '<div class="stepper stepper--sm"><button type="button" data-action="line-qty" data-step="-1" data-key="' + esc(l.key) + '" data-q="' + (l.quantity - 1) + '" aria-label="' + esc(ui(l.quantity < 2 ? 'removeItem' : 'oneFewer', { name: l.name })) + '"><svg class="i" aria-hidden="true"><use href="#i-' + (l.quantity < 2 ? 'close' : 'minus') + '"/></svg></button><output>' + l.quantity + '</output>'
-			+ '<button type="button" data-action="line-qty" data-step="1" data-key="' + esc(l.key) + '" data-q="' + (l.quantity + 1) + '" aria-label="' + esc(ui('oneMore', { name: l.name })) + '"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></div></div>'
-			+ '<div class="sline__price num">' + money(minor(l.totals.line_subtotal, l.totals)) + '</div></div>').join('');
 		$$('#sbag, [data-bag-content]').forEach(bag => {
-			const empty = $('.sbag__empty', bag), old = $('.sbag__filled', bag);
-			const focused = old?.contains(document.activeElement) ? document.activeElement : null;
-			if (old) old.remove();
-			if (empty) empty.hidden = c.items.length > 0;
-			if (!c.items.length) {
-				if (focused) ($('.sbag__empty a', bag) || $('button', bag) || $('#tt-basket form button'))?.focus();
-				return;
-			}
-			const wrap = document.createElement('div'); wrap.className = 'sbag__filled';
-			wrap.innerHTML = '<div class="sbag__lines">' + lines + '</div><dl class="totals"><div><dt>' + esc(ui('subtotal')) + '</dt><dd class="num">' + money(minor(t.total_items, t)) + '</dd></div><div class="total"><dt>' + esc(ui('total')) + '</dt><dd class="num">' + money(minor(t.total_price, t)) + '</dd></div></dl>'
-				+ '<a class="btn btn--primary btn--block btn--split" href="' + esc(S.checkoutUrl) + '"><span>' + esc(ui('checkout')) + '</span><span class="num">' + money(minor(t.total_price, t)) + '</span></a>';
-			bag.appendChild(wrap);
-			if (focused) {
-				const same = $$('[data-step]', wrap).find(b => b.dataset.key === focused.dataset.key && b.dataset.step === focused.dataset.step);
-				(same || $('button, a', wrap))?.focus({ preventScroll: true });
-			}
+			window.TT_RenderBasket?.(bag, c, { ui, amount: (value, totals) => money(minor(value, totals)), checkoutUrl: S.checkoutUrl });
 		});
 	};
 	const loadBag = () => api('cart').then(paintBag).catch(() => {});
@@ -382,7 +362,7 @@
 			}
 			case 'open-time': openMethod(); break;
 			case 'open-bag':
-				if (!drawer?.showModal) { location.href = S.cartUrl; break; }
+				if (!drawer?.showModal || !window.TT_RenderBasket) { location.href = S.cartUrl; break; }
 				closePanels();
 				bagOpener = a;
 				drawer.showModal();

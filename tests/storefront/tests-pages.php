@@ -3,6 +3,24 @@
 
 const TT_PAGES = ['home', 'menu', 'about', 'contact', 'journal'];
 
+test('Marketing layout choices are validated and leave the ordering layout shared', function () {
+	tt_seed_menu('burger');
+	$GLOBALS['caps']['manage_options'] = true;
+	TT_Store::apply_look('burger');
+	$menu = TT_Renderer::page('menu');
+	check(TT_Store::set('home.heroStyle', 'photo') === true);
+	check(TT_Store::set('home.composition', 'story-led') === true);
+	check(TT_Store::set('about.layout', 'short-story') === true);
+	check(TT_Store::set('contact.layout', 'details-and-map') === true);
+	check(is_wp_error(TT_Store::set('contact.layout', 'unknown')));
+	$home = TT_Renderer::page('home');
+	check(isset(tt_classes($home)['hhp']), 'selected photo hero');
+	check(strpos($home, 'data-tt-section="story"') < strpos($home, 'data-tt-section="taster"'), 'story comes first');
+	check(!isset(tt_classes(TT_Renderer::page('about'))['values']), 'short story skips the values block');
+	check(!isset(tt_classes(TT_Renderer::page('contact'))['contact__form']), 'details layout skips the form');
+	eq(TT_Renderer::page('menu'), $menu, 'shared ordering page is unaffected');
+});
+
 /** Render a page for a look with every editable string set to Ʃ and products named Ʃ. */
 function tt_sigma_page(string $key, string $view): string {
 	tt_test_reset();

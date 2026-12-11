@@ -7,7 +7,7 @@
 
 defined('ABSPATH') || exit;
 
-$style = $h->str('home.heroStyle');
+$style = TT_Layouts::choice('home.heroStyle', $h->str('home.heroStyle'));
 $hero = $h->section('show.home.hero', static function () use ($h, $style) {
 	if ($style === 'bento') {
 		return $h->view_file('hero-bento');
@@ -43,7 +43,9 @@ $sections = array(
 	}),
 );
 $body = '';
-foreach (TT_Store::order('home', array_keys($sections)) as $key) {
+$composition = TT_Layouts::choice('home.composition', $h->str('home.composition'));
+$section_order = TT_Layouts::home_order($composition, array_keys($sections));
+foreach (TT_Store::order('home', $section_order) as $key) {
 	$body .= $h->mark($key, $sections[$key]);
 }
 

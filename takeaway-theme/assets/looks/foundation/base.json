@@ -1,0 +1,35 @@
+{
+  "key": "foundation",
+  "label": "Takeaway foundation",
+  "brand": {
+    "name": "Takeaway OS",
+    "brand": "#e34b28",
+    "pop": "#f8d59e",
+    "mood": "light",
+    "font": "bricolage",
+    "button": "pill"
+  },
+  "site": {
+    "home": {
+      "heroStyle": "photo",
+      "heroBg": "mixed-bg.jpg",
+      "title": "Takeaway storefront preview",
+      "lede": "Explore the menu, basket and customer pages in the shared Takeaway storefront. This site is for development and review."
+    },
+    "menuPage": {
+      "lede": "Browse the sample menu and explore the ordering experience."
+    },
+    "about": {
+      "title": "About this storefront",
+      "lede": "A Takeaway storefront brings a shop’s menu, opening hours and ordering options together.",
+      "story": "This development site shows the shared pages before a shop’s own branding and content are applied.",
+      "img": "mixed-bg.jpg",
+      "layout": "short-story"
+    },
+    "contact": {
+      "title": "Contact",
+      "lede": "Contact details and opening hours come from the shop’s saved settings.",
+      "layout": "details-and-map"
+    }
+  }
+}

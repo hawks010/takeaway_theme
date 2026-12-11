@@ -9,6 +9,7 @@ defined('ABSPATH') || exit;
 
 final class TT_Storefront_Admin {
 	const PAGE = 'takeaway-storefront';
+	const PREVIEW_PAGE = 'takeaway-master-preview';
 
 	public static function init(): void {
 		add_action('admin_menu', array(__CLASS__, 'menu'), 30);
@@ -20,6 +21,11 @@ final class TT_Storefront_Admin {
 	}
 
 	public static function menu(): void {
+		if (TT_Store::master_preview_host() && current_user_can('manage_options')) {
+			$label = __('Preset preview', 'takeaway-theme');
+			$hook = add_submenu_page('takeaway-os', $label, $label, 'manage_options', self::PREVIEW_PAGE, array(__CLASS__, 'render_preview'));
+			add_action('load-' . $hook, array(__CLASS__, 'save_preview'));
+		}
 		if (!TT_Store::look() || !TT_Schema::can_edit()) {
 			return;
 		}
@@ -28,6 +34,44 @@ final class TT_Storefront_Admin {
 		$label = __('Storefront content', 'takeaway-theme');
 		$hook = add_submenu_page($parent, $label, $label, $cap, self::PAGE, array(__CLASS__, 'render'));
 		add_action('load-' . $hook, array(__CLASS__, 'save'));
+	}
+
+	public static function save_preview(): void {
+		if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || !TT_Store::master_preview_host() || !current_user_can('manage_options')) {
+			return;
+		}
+		check_admin_referer(self::PREVIEW_PAGE);
+		$key = sanitize_key(self::request_string($_POST, 'look'));
+		if (!TT_Looks::get($key)) {
+			wp_die(esc_html__('Choose an available preset.', 'takeaway-theme'), '', array('response' => 400));
+		}
+		update_user_meta(get_current_user_id(), 'tt_master_preview_look', $key);
+		wp_safe_redirect(home_url('/'));
+		exit;
+	}
+
+	public static function render_preview(): void {
+		if (!TT_Store::master_preview_host() || !current_user_can('manage_options')) {
+			return;
+		}
+		$looks = array('foundation' => TT_Looks::get('foundation')) + TT_Looks::all();
+		$selected = TT_Store::master_preview_key();
+		?>
+		<div class="wrap">
+			<h1><?php esc_html_e('Preset preview', 'takeaway-theme'); ?></h1>
+			<p><?php esc_html_e('Preview a design on this development site using your signed-in account.', 'takeaway-theme'); ?></p>
+			<form method="post">
+				<?php wp_nonce_field(self::PREVIEW_PAGE); ?>
+				<label for="tt-master-look"><?php esc_html_e('Choose a design', 'takeaway-theme'); ?></label>
+				<select name="look" id="tt-master-look">
+					<?php foreach ($looks as $key => $look) : ?>
+						<option value="<?php echo esc_attr($key); ?>" <?php selected($selected, $key); ?>><?php echo esc_html($look['label']); ?></option>
+					<?php endforeach; ?>
+				</select>
+				<?php submit_button(__('Preview design', 'takeaway-theme')); ?>
+			</form>
+		</div>
+		<?php
 	}
 
 	/** Edit storefront opens the on-page editor (the home page from wp-admin, the current page on the site). */
@@ -110,7 +154,7 @@ final class TT_Storefront_Admin {
 				$options[$definition['group']][$key] = $definition['label'];
 			}
 		}
-		$value = TT_Store::value($path);
+		$value = TT_Store::value($path) ?? $field['default'];
 		?>
 		<div class="wrap">
 			<h1><?php esc_html_e('Storefront content', 'takeaway-theme'); ?></h1>
@@ -155,6 +199,7 @@ final class TT_Storefront_Admin {
 			$choices = $field['type'] === 'toggle' ? array('1' => __('Show', 'takeaway-theme'), '0' => __('Hide', 'takeaway-theme')) : array_combine($field['options'], $field['options']);
 			echo '<select id="tt-storefront-value" name="value">';
 			foreach ($choices as $key => $label) {
+				$label = $field['group'] === 'layouts' ? ucfirst(str_replace('-', ' ', $label)) : $label;
 				echo '<option value="' . esc_attr((string) $key) . '"' . selected((string) (is_bool($value) ? (int) $value : $value), (string) $key, false) . '>' . esc_html($label) . '</option>';
 			}
 			echo '</select>';

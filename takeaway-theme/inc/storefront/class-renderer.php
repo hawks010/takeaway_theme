@@ -304,7 +304,7 @@ final class TT_Renderer {
 				return get_permalink($policies) . '#' . $page;
 			}
 		}
-		$map = array('menu' => 'menu', 'contact' => 'contact', 'account' => 'account', 'tracker' => 'tracker', 'privacy' => 'policy_privacy', 'terms' => 'policy_terms', 'refunds' => 'policy_refunds', 'allergens' => 'allergens', 'cookies' => 'policy_cookies', 'rewards' => 'rewards', 'meal-deals' => 'meal_deals');
+		$map = array('menu' => 'menu', 'about' => 'about', 'contact' => 'contact', 'account' => 'account', 'tracker' => 'tracker', 'privacy' => 'policy_privacy', 'terms' => 'policy_terms', 'refunds' => 'policy_refunds', 'allergens' => 'allergens', 'cookies' => 'policy_cookies', 'rewards' => 'rewards', 'meal-deals' => 'meal_deals');
 		if (isset($map[$page]) && class_exists('TTOS_Page_Manager') && method_exists('TTOS_Page_Manager', 'get_page_id') && function_exists('get_permalink')) {
 			$id = (int) TTOS_Page_Manager::get_page_id($map[$page]);
 			if ($id > 0) {

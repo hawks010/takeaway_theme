@@ -1,0 +1,11 @@
+{
+  "name": "takeaway-storefront-assets",
+  "private": true,
+  "scripts": {
+    "build": "tailwindcss -i storefront-basket.css -o ../css/storefront-basket.css --minify"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "4.3.5",
+    "tailwindcss": "4.3.5"
+  }
+}

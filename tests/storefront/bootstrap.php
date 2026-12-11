@@ -34,7 +34,7 @@ if (!function_exists('wp_get_attachment_image_url')) { function wp_get_attachmen
 if (!function_exists('get_permalink')) { function get_permalink($id) { return home_url('/?p=' . (int) $id); } }
 if (!function_exists('wp_parse_url')) { function wp_parse_url($u, $c = -1) { return parse_url($u, $c); } }
 function tt_require(string $file): void { if (file_exists(TT_STOREFRONT_DIR . $file)) require_once TT_STOREFRONT_DIR . $file; }
-foreach (['class-brand-roles.php', 'class-looks.php', 'class-schema.php', 'class-store.php', 'class-menu-source.php', 'class-renderer.php', 'class-routes.php', 'class-cart.php', 'class-features-front.php', 'class-site-guard.php', 'class-cli.php', 'class-editor-api.php', 'class-admin.php'] as $f) tt_require($f);
+foreach (['class-brand-roles.php', 'class-looks.php', 'class-layouts.php', 'class-schema.php', 'class-store.php', 'class-menu-source.php', 'class-renderer.php', 'class-routes.php', 'class-cart.php', 'class-features-front.php', 'class-site-guard.php', 'class-cli.php', 'class-editor-api.php', 'class-admin.php'] as $f) tt_require($f);
 
 // WooCommerce doubles for the menu source (Task 4).
 $GLOBALS['terms'] = [];

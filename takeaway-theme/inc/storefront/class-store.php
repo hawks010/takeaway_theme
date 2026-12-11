@@ -100,11 +100,34 @@ final class TT_Store {
 
 	/** The active look. Admins can preview another look with ?tt_look={key}; that is never saved. */
 	public static function look(): ?array {
-		if (isset($_GET['tt_look']) && current_user_can('manage_options')) {
-			return TT_Looks::get(sanitize_key(wp_unslash((string) $_GET['tt_look'])));
+		if (is_string($_GET['tt_look'] ?? null) && current_user_can('manage_options')) {
+			return TT_Looks::get(sanitize_key(wp_unslash($_GET['tt_look'])));
 		}
 		$key = self::data()['look'];
-		return $key !== '' ? TT_Looks::get($key) : null;
+		if ($key !== '') {
+			return TT_Looks::get($key);
+		}
+		if (!self::master_preview_host()) {
+			return null;
+		}
+		return TT_Looks::get(self::master_preview_key());
+	}
+
+	public static function master_preview_host(): bool {
+		$host = TT_Site_Guard::home_host();
+		return in_array($host, TT_Site_Guard::MASTER_HOSTS, true)
+			&& TT_Site_Guard::site_host() === $host && TT_Site_Guard::request_host() === $host;
+	}
+
+	public static function master_preview_key(): string {
+		if (current_user_can('manage_options')) {
+			$key = get_user_meta(get_current_user_id(), 'tt_master_preview_look', true);
+			if (is_string($key) && TT_Looks::get($key)) {
+				return $key;
+			}
+		}
+		$default = get_option('tt_master_preview_look', '');
+		return is_string($default) ? $default : '';
 	}
 
 	public static function site(): array {

@@ -65,6 +65,12 @@ final class TTOS_Page_Manager {
                 'content' => '[takeaway_rewards]',
                 'label' => 'Customer rewards page',
             ),
+            'about' => array(
+                'title' => 'About',
+                'slug' => 'about',
+                'content' => '',
+                'label' => 'About page',
+            ),
             'contact' => array(
                 'title' => 'Contact',
                 'slug' => 'contact',
@@ -154,6 +160,8 @@ final class TTOS_Page_Manager {
 
     public static function content_ready(int $page_id, string $key, array $spec): bool {
         if (!$page_id) return false;
+        // The About view gets its content from the storefront, with the existing page as its route.
+        if ($key === 'about') return true;
         $content = (string) get_post_field('post_content', $page_id);
         if (strpos($content, self::marker($key)) !== false) return true;
         if (strpos($content, $spec['content']) !== false) return true;
