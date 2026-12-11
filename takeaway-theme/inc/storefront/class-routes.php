@@ -222,8 +222,9 @@ final class TT_Routes {
 		}
 		$ver = defined('TTHEME_VERSION') ? TTHEME_VERSION : null;
 		$base = trailingslashit(get_template_directory_uri()) . 'assets/css/';
+		$css_version = (string) filemtime(get_template_directory() . '/assets/css/storefront.css');
 		wp_enqueue_style('tt-storefront-base', $base . 'storefront-base.css', array(), $ver);
-		wp_enqueue_style('tt-storefront', $base . 'storefront.css', array('tt-storefront-base'), $ver);
+		wp_enqueue_style('tt-storefront', $base . 'storefront.css', array('tt-storefront-base'), $css_version);
 		wp_enqueue_style('tt-storefront-font', trailingslashit(get_template_directory_uri()) . 'assets/fonts/storefront/fonts.css', array(), $ver);
 	}
 }

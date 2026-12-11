@@ -632,7 +632,7 @@ body.is-site .nav { position: fixed; top: 0; left: 0; right: 0; border: 1px soli
 body.is-site:not(.is-hero) #app { padding-top: var(--nav-h); }
 body.is-site:not(.is-scrolled) .nav { background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; border-color: transparent; }
 body.is-site .nav::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; background: var(--on-hero); -webkit-mask: var(--motif) 0 0 / calc(var(--motif-size) * .6) repeat; mask: var(--motif) 0 0 / calc(var(--motif-size) * .6) repeat; transition: opacity .35s; }
-body.is-site.is-scrolled .nav { --pill-w: min(1240px, 100vw - 24px); top: 12px; left: calc((100vw - var(--pill-w)) / 2); right: calc((100vw - var(--pill-w)) / 2); height: 60px; border-radius: 999px; background: var(--hero-bg); color: var(--on-hero); border-color: color-mix(in srgb, var(--on-hero) 16%, transparent); box-shadow: 0 20px 44px -20px rgba(0,0,0,.5), 0 2px 6px rgba(0,0,0,.12); backdrop-filter: none; -webkit-backdrop-filter: none; }
+body.is-site.is-scrolled .nav { --pill-w: 96vw; top: 12px; left: calc((100vw - var(--pill-w)) / 2); right: calc((100vw - var(--pill-w)) / 2); height: 60px; border-radius: 999px; background: var(--hero-bg); color: var(--on-hero); border-color: color-mix(in srgb, var(--on-hero) 16%, transparent); box-shadow: 0 20px 44px -20px rgba(0,0,0,.5), 0 2px 6px rgba(0,0,0,.12); backdrop-filter: none; -webkit-backdrop-filter: none; }
 body.is-site.is-scrolled .nav::before { opacity: .07; }
 body.is-site.is-scrolled .nav__inner { position: relative; width: calc(100% - 22px); }
 body.is-site.is-scrolled .nav .brand, body.is-site.is-scrolled .nav .icon-btn, body.is-site.is-scrolled .nav .bag-btn, body.is-site.is-scrolled .nav__burger { color: var(--on-hero); }
@@ -1761,8 +1761,7 @@ body[data-skin="van"] .hhp__bg img { object-position: 30% 50%; }
 /* Shared marketing sections. Presets supply the colour, lettering and media. */
 body.tt-storefront { --wrap: 90%; font-size: 1rem; }
 body.tt-storefront .nav__links a,
-body.tt-storefront .nav__phone { font-size: .95rem; }
-body.tt-storefront.is-site.is-scrolled .nav { width: min(96%, 1600px); }
+body.tt-storefront .nav__cta { font-size: .95rem; }
 .site :is(.hh__lede, .slede, .story__copy > p) { font-size: 1rem; }
 .site .marquee { transform: none; margin-inline: 0; }
 .site .sec__head > svg,
