@@ -16,22 +16,24 @@ $name = static function () use ($h): string {
 $parts = array();
 
 /* Postcode / collection picker in the hero dock. storefront.js handles the switch and the check. */
-$parts['pc_block'] = static function (bool $live = true, string $input_id = 'pcIn') use ($h): string {
+$parts['pc_block'] = static function (bool $live = true, string $input_id = 'pcIn', bool $details = false) use ($h): string {
 	$has_service = class_exists('TTOS_Operations');
 	$method = $has_service ? TTOS_Operations::current_checkout_method() : 'delivery';
 	$tabs = '';
 	foreach (array('delivery' => array('bike', 'delivery'), 'collection' => array('store', 'collection')) as $mode => $m) {
 		$tabs .= '<button type="button" data-action="pc-mode" data-mode="' . $mode . '" aria-pressed="' . ($mode === $method ? 'true' : 'false') . '">' . $h->icon($m[0]) . $h->U($m[1]) . '</button>';
 	}
-	if (!$h->can_add()) {
+	if (!$h->can_add() && !TT_Store::reviewing_recipe()) {
 		return '<a class="sbtn sbtn--accent" href="' . esc_url($h->url('menu')) . '">' . $h->U('seeFullMenu') . '</a>';
 	}
-	$fields = $has_service ? '<input type="hidden" name="ttos_action" value="select_fulfilment"><input type="hidden" name="ttos_confirm" value="1"><input type="hidden" name="ttos_fulfilment_method" value="' . $h->a($method) . '">'
+	$review = TT_Store::reviewing_recipe();
+	$fields = $has_service && !$review ? '<input type="hidden" name="ttos_action" value="select_fulfilment"><input type="hidden" name="ttos_confirm" value="1"><input type="hidden" name="ttos_fulfilment_method" value="' . $h->a($method) . '">'
 		. '<input type="hidden" name="ttos_fulfilment_nonce" value="' . $h->a(wp_create_nonce('ttos_select_fulfilment')) . '">' : '';
-	return '<form class="pc" data-form="postcode" method="' . ($has_service ? 'post' : 'get') . '" action="' . esc_url($h->url('menu')) . '">' . $fields . '<div class="pc__tabs" role="group" aria-label="' . $h->a($h->ux('orderMethod')) . '">' . $tabs . '</div>'
-		. '<div class="pc__row"><label class="sr" for="' . $h->a($input_id) . '">' . $h->U('yourPostcode') . '</label><input id="' . $h->a($input_id) . '" name="ttos_postcode" placeholder="' . $h->a($h->ux('enterPostcode')) . '" autocomplete="postal-code" maxlength="12"><button type="submit" class="sbtn sbtn--accent">' . $h->U($h->cta_key()) . '</button></div>'
+	return '<form class="pc" ' . ($review ? '' : 'data-form="postcode" ') . 'method="' . ($has_service && !$review ? 'post' : 'get') . '" action="' . esc_url($h->url('menu')) . '">' . $fields . '<div class="pc__tabs" role="group" aria-label="' . $h->a($h->ux('orderMethod')) . '">' . $tabs . '</div>'
+		. '<div class="pc__row"><label class="sr" for="' . $h->a($input_id) . '">' . $h->U('yourPostcode') . '</label><input id="' . $h->a($input_id) . '" name="ttos_postcode" placeholder="' . $h->a($h->ux('enterPostcode')) . '" autocomplete="postal-code" maxlength="12"><button type="submit" class="sbtn sbtn--accent">' . $h->U($review ? 'seeFullMenu' : $h->cta_key()) . '</button></div>'
 		. '<p class="pc__error" role="status" hidden></p>'
 		. ($live ? '<p class="pc__live"><i></i>' . $h->e($h->ux('times', array('pickup' => $h->range('pickup'), 'delivery' => $h->range('delivery')))) . '</p>' : '')
+		. ($details ? '<div class="pc__details"><span class="hh__status"><i></i>' . $h->e($h->status_text()) . '</span>' . $h->part('proof') . '</div>' : '')
 		. '</form>';
 };
 
@@ -140,7 +142,7 @@ $parts['taster'] = static function () use ($h): string {
 	foreach ($h->items((array) $h->get('home.popular')) as $i => $it) {
 		$cards .= '<button type="button" class="tcard' . ($i === 0 ? ' tcard--big' : '') . '" data-action="item" data-id="' . $h->a($it['id']) . '"' . ($h->can_add() ? '' : ' disabled aria-disabled="true"') . '>'
 			. ($i < 3 ? '<span class="tcard__rank">' . $h->e($h->ux('rank', array('n' => $i + 1))) . '</span>' : '')
-			. '<span class="tcard__img">' . $h->img($h->cut($it), (string) $it['name']) . '</span><span class="tcard__body"><span class="tcard__name">' . $h->e($it['name']) . '</span><span class="tcard__meta">' . $h->money((int) $it['price']) . ($it['badge'] !== '' ? ' · ' . $h->e($it['badge']) : '') . '</span></span>'
+			. '<span class="tcard__img">' . $h->img((!empty($it['taster']) ? $it['taster'] : ($it['img'] ?: $h->cut($it))), (string) $it['name']) . '</span><span class="tcard__body"><span class="tcard__name">' . $h->e($it['name']) . '</span><span class="tcard__meta">' . $h->money((int) $it['price']) . ($it['badge'] !== '' ? ' · ' . $h->e($it['badge']) : '') . '</span></span>'
 			. ($h->can_add() ? '<span class="tcard__add" aria-hidden="true">' . $h->icon('plus') . '</span>' : '') . ($h->can_add() ? '<span class="sr">' . $h->U('viewOptions') . '</span>' : '') . '</button>';
 	}
 	return '<section class="sec sec--taster"><div class="wrap"><div class="sec__head"><div>' . $h->T('home.tasterTitle', 'h2', 'sh2') . $h->T('home.tasterLede', 'p', 'slede') . '</div><a class="slink" href="' . esc_url($h->url('menu')) . '">' . $h->U('seeFullMenu') . ' ' . $h->arrow() . '</a></div>'
@@ -148,7 +150,7 @@ $parts['taster'] = static function () use ($h): string {
 };
 
 /* Reels shelf and the reviews grid share one section. */
-$parts['reels'] = static function () use ($h): string {
+$parts['reels'] = static function (string $marquee = '') use ($h): string {
 	$reels = $h->on('show.home.reels') ? array_values(array_filter((array) $h->get('home.reels'), 'is_array')) : array();
 	$reviews = $h->on('show.home.reviews') ? array_values(array_filter((array) $h->get('home.reviews'), 'is_array')) : array();
 	if (!$reels && !$reviews) {
@@ -166,7 +168,7 @@ $parts['reels'] = static function () use ($h): string {
 		$v_html .= '<figure class="review">' . $h->stars(5) . $h->T('home.reviews.' . $i . '.text', 'blockquote') . '<figcaption>' . $h->T('home.reviews.' . $i . '.name', 'b') . ' · ' . $h->e($r['src'] ?? '') . '</figcaption></figure>';
 	}
 	$has = (bool) $reels;
-	return '<section class="sec sec--reels' . ($has ? '' : ' sec--noreels') . '"><div class="wrap"><div class="sec__head"><div>' . ($has ? $h->T('home.reelsTitle', 'h2', 'sh2') . $h->T('home.reelsLede', 'p', 'slede') : '') . '</div><div class="shelf__nav"' . ($has ? '' : ' hidden') . '><button type="button" data-action="reels" data-dir="-1" aria-label="' . $h->a($h->ux('scrollBack')) . '">' . $h->icon('back') . '</button><button type="button" data-action="reels" data-dir="1" aria-label="' . $h->a($h->ux('scrollForward')) . '">' . $h->icon('chev') . '</button></div></div></div>'
+	return '<section class="sec sec--reels' . ($marquee !== '' ? ' sec--order-poster-reviews' : '') . ($has ? '' : ' sec--noreels') . '">' . $marquee . '<div class="wrap"><div class="sec__head"><div>' . $h->T('home.reelsTitle', 'h2', 'sh2') . $h->T('home.reelsLede', 'p', 'slede') . '</div><div class="shelf__nav"' . ($has ? '' : ' hidden') . '><button type="button" data-action="reels" data-dir="-1" aria-label="' . $h->a($h->ux('scrollBack')) . '">' . $h->icon('back') . '</button><button type="button" data-action="reels" data-dir="1" aria-label="' . $h->a($h->ux('scrollForward')) . '">' . $h->icon('chev') . '</button></div></div></div>'
 		. ($has ? '<div class="reels" id="reels" tabindex="0" role="region" aria-label="' . $h->a($h->str('home.reelsTitle')) . '">' . $r_html . '</div>' : '')
 		. ($v_html !== '' ? '<div class="wrap"><div class="reviews" id="reviews">' . $v_html . '</div></div>' : '')
 		. '</section>';

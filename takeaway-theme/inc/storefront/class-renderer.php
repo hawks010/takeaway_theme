@@ -81,6 +81,12 @@ final class TT_Renderer {
 		$b = TT_Store::brand();
 		$vars = TT_Brand_Roles::vars($b, (string) $b['font'], (array) $b['overrides']);
 		$skin = array();
+		foreach (array('centre', 'mid', 'edge', 'reviews') as $role) {
+			$colour = sanitize_hex_color((string) ($b['posterColours'][$role] ?? ''));
+			if ($colour) {
+				$skin['--poster-' . $role] = $colour;
+			}
+		}
 		foreach ((array) ($look['skinVars'] ?? array()) as $k => $v) {
 			if (preg_match('/^--(motif|strip)[a-z-]*$/', (string) $k)) {
 				$skin[$k] = $v;
@@ -262,8 +268,12 @@ final class TT_Renderer {
 				$alt = $stored_alt;
 			}
 		}
-		return '<figure class="ph ' . $this->a($cls) . '"' . ($this->edit ? ' data-edit-img="' . $this->a($path) . '"' : '') . '><img src="' . esc_url($this->src($value)) . '" alt="' . $this->a($alt) . '"'
-			. ($eager ? ' fetchpriority="high"' : ' loading="lazy"') . ' decoding="async">'
+		$src = $this->src($value);
+		if ($src === '' && !$this->edit) {
+			return '';
+		}
+		return '<figure class="ph ' . $this->a($cls) . '"' . ($this->edit ? ' data-edit-img="' . $this->a($path) . '"' : '') . '>' . ($src !== '' ? '<img src="' . esc_url($src) . '" alt="' . $this->a($alt) . '"'
+			. ($eager ? ' fetchpriority="high"' : ' loading="lazy"') . ' decoding="async">' : '')
 			. ($this->edit && class_exists('TT_Storefront_Admin') ? '<a class="ph__swap" href="' . esc_url(TT_Storefront_Admin::url($path)) . '">' . $this->icon('camera') . $this->U('replacePhoto') . '</a>' : '')
 			. '</figure>';
 	}
@@ -444,7 +454,7 @@ final class TT_Renderer {
 
 	/** False when the shop takes no orders at all (closed, no pre-orders). */
 	public function can_add(): bool {
-		return $this->ordering['mode'] !== 'closed';
+		return !TT_Store::reviewing_recipe() && $this->ordering['mode'] !== 'closed';
 	}
 
 	/** The ui key for the main order call to action. */

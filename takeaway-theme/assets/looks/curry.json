@@ -4,23 +4,17 @@
 	"skin": "curry",
 	"brand": {
 		"name": "Tamarind House",
-		"logo": null,
+		"logo": "wordmarks/curry.webp",
 		"brand": "#1f6a4f",
 		"pop": "#e9a23b",
 		"mood": "cream",
 		"font": "orlando"
 	},
 	"heroStyle": "photo",
-	"glyphs": [
-		"flame",
-		"leaf"
-	],
-	"sketch": false,
 	"skinVars": {},
 	"flags": {
 		"sparks": false,
-		"playful": false,
-		"heroInk": "light"
+		"playful": false
 	},
 	"site": {
 		"biz": {
@@ -339,13 +333,12 @@
 			"quote": "Cook it slowly, and cook it like your family is eating it.",
 			"by": "Nani",
 			"dish": "butter",
-			"cap": "Nani’s butter chicken",
-			"steps": []
+			"cap": "Nani’s butter chicken"
 		},
 		"menuPage": {
 			"lede": "Slow-cooked Indian favourites, fresh from our kitchen to your table.",
 			"area": "B13",
-			"hero": "curry-a-cut"
+			"hero": "curry-a"
 		},
 		"order": {
 			"fee": 295,
@@ -546,30 +539,8 @@
 			35,
 			45
 		],
-		"prefix": "TH"
+		"prefix": "TH",
+		"stamp": "order"
 	},
-	"vars": {
-		"--accent": "#1f6a4f",
-		"--on-accent": "#ffffff",
-		"--accent-ink": "#ffffff",
-		"--accent-text": "#1f6a4f",
-		"--pop": "#e9a23b",
-		"--on-pop": "#1d1d1f",
-		"--pop-ink": "#ba822f",
-		"--surface": "#fbf6ee",
-		"--surface-2": "#f3e9d8",
-		"--text": "#2b2118",
-		"--text-2": "#6b5a4a",
-		"--s-line": "rgba(43,33,24,.12)",
-		"--hero-bg": "#1f6a4f",
-		"--on-hero": "#ffffff",
-		"--hero-pop": "#eaa643",
-		"--hero-pop-text": "#f5d6a9",
-		"--display": "'Orlando', 'Avenir Next', 'Arial Black', sans-serif",
-		"--display-case": "none",
-		"--display-track": "-0.01em",
-		"--display-weight": "400",
-		"--cw": "0.61",
-		"--display-lh": "0.95"
-	}
+	"recipeVersion": "2026-12-11"
 }

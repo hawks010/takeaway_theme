@@ -1,14 +1,27 @@
 <?php
-/** Saved composition choices for the shared marketing views. */
+/** Shared marketing sections and compositions. Recipes supply content and branding. */
 
 defined('ABSPATH') || exit;
 
 final class TT_Layouts {
 	const FIELDS = array(
-		'home.heroStyle'    => array('Home hero', array('stage', 'photo', 'bento')),
+		'home.heroStyle'    => array('Home hero', array('stage', 'photo', 'bento', 'poster', 'editorial', 'split', 'screening', 'feature-grid', 'panoramic', 'paper')),
 		'home.composition'  => array('Homepage composition', array('preset', 'food-led', 'story-led', 'visit-led', 'quick-order', 'mobile-trading')),
 		'about.layout'      => array('About layout', array('story-and-values', 'short-story', 'history-and-visit')),
 		'contact.layout'    => array('Contact layout', array('form-and-details', 'details-first', 'details-and-map')),
+	);
+
+	const HERO_VIEWS = array(
+		'stage'        => 'hero-stage',
+		'poster'       => 'hero-stage',
+		'photo'        => 'hero-photo',
+		'bento'        => 'hero-bento',
+		'editorial'    => 'hero-editorial',
+		'split'        => 'hero-editorial',
+		'screening'    => 'hero-editorial',
+		'feature-grid' => 'hero-editorial',
+		'panoramic'    => 'hero-editorial',
+		'paper'        => 'hero-editorial',
 	);
 
 	const HOME_FIRST = array(

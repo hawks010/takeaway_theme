@@ -38,6 +38,8 @@ final class TT_Brand_Roles {
 		'youngserif'   => array('cw' => .58, 'lh' => .98, 'label' => 'Soulful serif',      'css' => "'Young Serif', Georgia, serif", 'upper' => false, 'track' => '-0.015em', 'weight' => 400),
 		'bagel'        => array('cw' => .62, 'lh' => .92, 'label' => 'Fun & bubbly',       'css' => "'Bagel Fat One', 'Cooper Black', sans-serif", 'upper' => false, 'track' => '0', 'weight' => 400),
 		// Licensed display fonts (assets/fonts/storefront/licensed). cw = 0.9 x measured uppercase advance.
+		'ronce'        => array('cw' => .57, 'lh' => 1.04, 'label' => 'Traditional inn', 'css' => "'Ronce', 'Young Serif', Georgia, serif", 'upper' => false, 'track' => '-0.02em', 'weight' => 400),
+		'bruge'        => array('cw' => .56, 'lh' => 1.02, 'label' => 'Classic pizzeria', 'css' => "'Bruge Vibes', 'DM Serif Display', Georgia, serif", 'upper' => true, 'track' => '-0.01em', 'weight' => 400),
 		'bargo'        => array('cw' => .57, 'lh' => .92, 'label' => 'Bouncy & round',     'css' => "'Bargo', 'Arial Rounded MT Bold', 'Arial Black', sans-serif", 'upper' => false, 'track' => '0', 'weight' => 400),
 		'davors'       => array('cw' => .58, 'lh' => .9,  'label' => 'Clean geometric',    'css' => "'Davors', 'Avenir Next', 'Helvetica Neue', sans-serif", 'upper' => false, 'track' => '-0.02em', 'weight' => 700),
 		'delicio'      => array('cw' => .53, 'lh' => .95, 'label' => 'Soft & delicious',   'css' => "'Delicio', 'Arial Rounded MT Bold', 'Arial Black', sans-serif", 'upper' => false, 'track' => '0', 'weight' => 400),

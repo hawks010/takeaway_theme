@@ -31,7 +31,7 @@ test('Admin preview shows a look without saving it', function () {
 });
 
 test('Schema covers every string and image in every look', function () {
-	check(count(TT_Looks::all()) === 17, 'expected 17 looks, got ' . count(TT_Looks::all()));
+	check(count(TT_Looks::all()) === 20, 'expected 20 looks, got ' . count(TT_Looks::all()));
 	foreach (TT_Looks::all() as $key => $look) {
 		$fields = TT_Schema::fields($key);
 		$leaves = [];

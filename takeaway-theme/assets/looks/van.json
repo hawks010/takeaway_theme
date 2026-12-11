@@ -4,18 +4,17 @@
 	"skin": "van",
 	"brand": {
 		"name": "Kerbside Grill",
-		"logo": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2218%22%20fill%3D%22%23ff2e63%22%2F%3E%3Cg%20transform%3D%22translate(10%2010)%20scale(.9)%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%223.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M27%204%2010%2028h13l-4%2016%2019-26H25Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E",
-		"brand": "#ffe600",
-		"pop": "#ff2e63",
+		"logo": "wordmarks/van.webp",
+		"brand": "#FF5A1F",
+		"pop": "#FF2E88",
 		"mood": "dark",
-		"font": "karage"
+		"font": "karage",
+		"overrides": {
+			"--hero-bg": "#161619",
+			"--on-hero": "#fffdf7"
+		}
 	},
-	"heroStyle": "photo",
-	"glyphs": [
-		"bolt",
-		"skewer"
-	],
-	"sketch": false,
+	"heroStyle": "panoramic",
 	"skinVars": {
 		"--motif": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22200%22%20viewBox%3D%220%200%20200%20200%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20transform%3D%22translate(22%2022)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M27%204%2010%2028h13l-4%2016%2019-26H25Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(118%20112)%20rotate(14%2028%2028)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M6%2042%2042%206%22%2F%3E%3Crect%20x%3D%2212%22%20y%3D%2225%22%20width%3D%2210%22%20height%3D%2210%22%20rx%3D%223%22%20transform%3D%22rotate(-45%2017%2030)%22%2F%3E%3Crect%20x%3D%2222%22%20y%3D%2215%22%20width%3D%2210%22%20height%3D%2210%22%20rx%3D%223%22%20transform%3D%22rotate(-45%2027%2020)%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M96%2026v14M89%2033h14M38%20154v12M32%20160h12%22%2F%3E%3Cg%20fill%3D%22black%22%20stroke%3D%22none%22%3E%3Ccircle%20cx%3D%22176%22%20cy%3D%2240%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%22104%22%20cy%3D%22186%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%22104%22%20r%3D%222.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\")",
 		"--motif-size": "200px",
@@ -24,9 +23,8 @@
 		"--strip-h": "20px"
 	},
 	"flags": {
-		"sparks": true,
-		"playful": true,
-		"heroInk": "dark"
+		"sparks": false,
+		"playful": false
 	},
 	"site": {
 		"biz": {
@@ -152,7 +150,7 @@
 			"word": "Munchy Box",
 			"title": "Hot food from the hatch till late.",
 			"lede": "Doner off the spit, smashed burgers and loaded chips from our van on Market Square. Order on your phone, skip the queue, and we’ll text you when it’s up.",
-			"hero": "van-a-cut.webp",
+			"hero": "approved/van-munchy-cutout.webp",
 			"rotator": [
 				{
 					"id": "munchy",
@@ -172,8 +170,8 @@
 				}
 			],
 			"sticker": "Best seller · £11.50",
-			"heroStyle": "photo",
-			"heroBg": "van-bg.jpg",
+			"heroStyle": "panoramic",
+			"heroBg": "approved/van-hatch-counter.webp",
 			"marquee": "Halal ✦ Order ahead, skip the queue ✦ Till 1:30am Fri and Sat ✦ Market Square every night ✦ We text you when it’s ready",
 			"tasterTitle": "Tonight’s favourites",
 			"tasterLede": "The ones people order again and again.",
@@ -259,10 +257,6 @@
 		},
 		"posts": [],
 		"story": {
-			"quote": "Spit on by five, and we don’t leave till the last one’s fed.",
-			"by": "Ray",
-			"dish": "munchy",
-			"cap": "The Munchy Box. Legend.",
 			"steps": [
 				[
 					"1994",
@@ -276,12 +270,16 @@
 					"Today",
 					"His son Kai runs the hatch"
 				]
-			]
+			],
+			"quote": "Spit on by five, and we don’t leave till the last one’s fed.",
+			"by": "Ray",
+			"dish": "munchy",
+			"cap": "The Munchy Box. Legend."
 		},
 		"menuPage": {
 			"lede": "Doner off the spit, smashed burgers and loaded chips from our van on Market Square. Order on your phone, skip the queue, and we’ll text you when it’s up.",
 			"area": "NN12",
-			"hero": "van-a-cut"
+			"hero": "van-a"
 		},
 		"order": {
 			"fee": 100,
@@ -486,28 +484,5 @@
 		"prefix": "KG",
 		"stamp": "munchy box"
 	},
-	"vars": {
-		"--accent": "#ffe600",
-		"--on-accent": "#1d1d1f",
-		"--accent-ink": "#1d1d1f",
-		"--accent-text": "#ffe600",
-		"--pop": "#ff2e63",
-		"--on-pop": "#1d1d1f",
-		"--pop-ink": "#ff2e63",
-		"--surface": "#121212",
-		"--surface-2": "#1e1e20",
-		"--text": "#f5f5f7",
-		"--text-2": "#a1a1a6",
-		"--s-line": "rgba(255,255,255,.12)",
-		"--hero-bg": "#ffe600",
-		"--on-hero": "#1d1d1f",
-		"--hero-pop": "#f52c5f",
-		"--hero-pop-text": "#b82147",
-		"--display": "'Karage', Impact, 'Arial Narrow', sans-serif",
-		"--display-case": "uppercase",
-		"--display-track": "0",
-		"--display-weight": "400",
-		"--cw": "0.53",
-		"--display-lh": "0.9"
-	}
+	"recipeVersion": "2026-12-11"
 }

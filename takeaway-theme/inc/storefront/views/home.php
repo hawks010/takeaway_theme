@@ -9,13 +9,11 @@ defined('ABSPATH') || exit;
 
 $style = TT_Layouts::choice('home.heroStyle', $h->str('home.heroStyle'));
 $hero = $h->section('show.home.hero', static function () use ($h, $style) {
-	if ($style === 'bento') {
-		return $h->view_file('hero-bento');
+	$view = TT_Layouts::HERO_VIEWS[$style];
+	if (($style === 'stage' || ($style === 'poster' && !$h->get('home.hero'))) && $h->on('show.home.rotator') && !TT_Menu_Source::hero_ready((array) $h->get('home.rotator'))) {
+		$view = 'hero-photo';
 	}
-	if ($style === 'photo' || ($h->on('show.home.rotator') && !TT_Menu_Source::hero_ready((array) $h->get('home.rotator')))) {
-		return $h->view_file('hero-photo');
-	}
-	return $h->view_file('hero-stage');
+	return $h->view_file($view);
 });
 
 $marquee = $h->section('show.home.marquee', static function () use ($h) {
@@ -28,7 +26,7 @@ $sections = array(
 	'van'        => $h->section('show.home.van', static function () use ($h) { return $h->part('van'); }),
 	'taster'     => $h->section('show.home.taster', static function () use ($h) { return $h->part('taster'); }),
 	'offers'     => $h->feature('promo_engine', 'offers'),
-	'reels'      => $h->part('reels'),
+	'reels'      => $h->part('reels', $style === 'poster' ? $marquee : ''),
 	'booking'    => $h->legacy_home_section('booking'),
 	'story'      => $h->section('show.home.story', static function () use ($h) { return $h->part('story'); }),
 	'stamps'     => $h->feature('stamp_cards', 'stamps'),
@@ -49,4 +47,4 @@ foreach (TT_Store::order('home', $section_order) as $key) {
 	$body .= $h->mark($key, $sections[$key]);
 }
 
-return $h->wrap($hero . $marquee . $body);
+return $h->wrap($hero . ($style === 'poster' && $sections['reels'] !== '' ? '' : $marquee) . $body);

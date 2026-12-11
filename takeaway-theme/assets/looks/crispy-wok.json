@@ -1,0 +1,340 @@
+{
+	"key": "crispy-wok",
+	"label": "Market town Chinese takeaway",
+	"skin": "crispy-wok",
+	"brand": {
+		"name": "The Crispy Wok",
+		"logo": "approved/crispy-wok-logo.webp",
+		"brand": "#8f0c19",
+		"pop": "#ffcd45",
+		"mood": "cream",
+		"font": "bricolage"
+	},
+	"heroStyle": "feature-grid",
+	"skinVars": {},
+	"flags": {
+		"sparks": false,
+		"playful": false
+	},
+	"site": {
+		"biz": {
+			"street": "Market Hill",
+			"town": "Buckingham",
+			"postcode": "MK18 1AA",
+			"phone": "07700 900 000",
+			"email": "hello@crispy-wok.example",
+			"map": {
+				"lat": 51.999,
+				"lng": -0.986
+			},
+			"hours": [
+				[
+					"Monday",
+					"",
+					""
+				],
+				[
+					"Tuesday",
+					"17:00",
+					"22:00"
+				],
+				[
+					"Wednesday",
+					"17:00",
+					"22:00"
+				],
+				[
+					"Thursday",
+					"17:00",
+					"22:00"
+				],
+				[
+					"Friday",
+					"17:00",
+					"23:00"
+				],
+				[
+					"Saturday",
+					"17:00",
+					"23:00"
+				],
+				[
+					"Sunday",
+					"17:00",
+					"22:00"
+				]
+			],
+			"zones": "MK18",
+			"social": {},
+			"tripadvisor": "",
+			"apps": {},
+			"partners": {},
+			"google": {
+				"rating": "—",
+				"count": "0"
+			},
+			"ta": {
+				"rating": "—",
+				"count": "0"
+			},
+			"hygiene": "5",
+			"cuisine": [
+				"Chinese"
+			],
+			"price": "££",
+			"since": "",
+			"diet": [
+				"Vegetarian dishes"
+			],
+			"blog": false
+		},
+		"home": {
+			"word": "Salt & Pepper",
+			"title": "Fancy a Chinese?",
+			"lede": "Chicken chow mein, crispy duck and all your usual favourites, fresh from the wok.",
+			"hero": "approved/chowmein.webp",
+			"rotator": [
+				{
+					"id": "chowmein",
+					"word": "Chicken chow mein"
+				},
+				{
+					"id": "chicken",
+					"word": "Salt & pepper chicken"
+				},
+				{
+					"id": "duck",
+					"word": "Crispy aromatic duck"
+				},
+				{
+					"id": "dimsum",
+					"word": "Dim sum basket"
+				}
+			],
+			"sticker": "Best seller · £8.95",
+			"heroStyle": "feature-grid",
+			"heroBg": "approved/wok.webp",
+			"marquee": "Duck roasted in house ✦ Dim sum steamed to order ✦ Real wok hei ✦ Order direct, no app fees",
+			"tasterTitle": "Tonight’s favourites",
+			"tasterLede": "The ones people order again and again.",
+			"reelsTitle": "What people are saying",
+			"reelsLede": "Real reviews from real regulars.",
+			"reels": [],
+			"reviews": [],
+			"aboutTitle": "Straight from the wok.",
+			"aboutText": "The trick to our chow mein is a hot wok and a quick toss. The noodles pick up the soy and a little char, while the beansprouts keep their crunch.",
+			"aboutImg": "approved/wok.webp",
+			"aboutImg2": "",
+			"locTitle": "Come and see us.",
+			"popular": [
+				"chowmein",
+				"chicken",
+				"duck",
+				"dimsum"
+			]
+		},
+		"about": {
+			"title": "Straight from the wok.",
+			"lede": "Chicken chow mein, crispy duck and all your usual favourites, fresh from the wok.",
+			"img": "approved/wok.webp",
+			"story": "The trick to our chow mein is a hot wok and a quick toss. The noodles pick up the soy and a little char, while the beansprouts keep their crunch.",
+			"story2": "",
+			"values": [],
+			"quote": "",
+			"quoteBy": ""
+		},
+		"promo": {},
+		"faq": [
+			[
+				"Do you offer collection?",
+				"Yes. Choose collection when you place your demo order."
+			],
+			[
+				"What about allergens?",
+				"The sample menu is illustrative. For a real takeaway, ask the kitchen before ordering."
+			]
+		],
+		"contact": {
+			"title": "Say hello.",
+			"lede": "Questions about allergens, a big order or just want to say thanks? We read everything."
+		},
+		"posts": [],
+		"story": {},
+		"menuPage": {
+			"lede": "Chicken chow mein, crispy duck and all your usual favourites, fresh from the wok.",
+			"area": "MK18",
+			"hero": "approved/chowmein.webp"
+		},
+		"order": {
+			"fee": 250,
+			"min": 1200,
+			"pickup": [
+				15,
+				25
+			],
+			"delivery": [
+				30,
+				45
+			],
+			"stamp": "order"
+		}
+	},
+	"menu": {
+		"categories": [
+			[
+				"mains",
+				"Mains"
+			],
+			[
+				"starters",
+				"Starters"
+			],
+			[
+				"sets",
+				"Set meals"
+			],
+			[
+				"drinks",
+				"Drinks"
+			]
+		],
+		"popular": [
+			"chowmein",
+			"chicken",
+			"duck",
+			"dimsum"
+		],
+		"items": [
+			{
+				"id": "chowmein",
+				"name": "Chicken chow mein",
+				"cat": "mains",
+				"price": 895,
+				"desc": "Wok-fried egg noodles, chicken, beansprouts and spring onions in soy sauce.",
+				"allergens": [
+					"Wheat",
+					"Egg",
+					"Soy"
+				],
+				"img": "approved/chowmein.webp",
+				"extras": [
+					[
+						"Extra chilli oil",
+						75
+					]
+				]
+			},
+			{
+				"id": "chicken",
+				"name": "Salt & pepper chicken",
+				"cat": "mains",
+				"price": 895,
+				"desc": "Crispy chicken tossed with peppers, garlic, spring onions and black pepper.",
+				"allergens": [
+					"Wheat",
+					"Soy"
+				],
+				"img": "approved/chicken.webp",
+				"extras": [
+					[
+						"Steamed rice",
+						250
+					]
+				]
+			},
+			{
+				"id": "duck",
+				"name": "Crispy aromatic duck",
+				"cat": "mains",
+				"price": 1695,
+				"desc": "A quarter duck with pancakes, cucumber, spring onion and hoisin.",
+				"allergens": [
+					"Wheat",
+					"Soy"
+				],
+				"img": "approved/duck.webp",
+				"extras": [
+					[
+						"Extra pancakes",
+						175
+					],
+					[
+						"Extra hoisin",
+						75
+					]
+				]
+			},
+			{
+				"id": "dimsum",
+				"name": "Dim sum basket",
+				"cat": "starters",
+				"price": 795,
+				"desc": "Prawn har gow and pork siu mai with chilli dip.",
+				"allergens": [
+					"Wheat",
+					"Crustaceans",
+					"Soy"
+				],
+				"img": "approved/dimsum.webp",
+				"extras": [
+					[
+						"Extra chilli dip",
+						75
+					]
+				]
+			},
+			{
+				"id": "wings",
+				"name": "Sticky soy wings",
+				"cat": "starters",
+				"price": 825,
+				"desc": "Crisp chicken wings glazed with sweet soy, ginger and sesame.",
+				"allergens": [
+					"Wheat",
+					"Soy",
+					"Sesame"
+				],
+				"img": "approved/wings.webp",
+				"extras": []
+			},
+			{
+				"id": "feast",
+				"name": "Set meal for two",
+				"cat": "sets",
+				"price": 2250,
+				"desc": "Chicken chow mein, salt and pepper chicken and a dim sum basket.",
+				"allergens": [
+					"Wheat",
+					"Egg",
+					"Soy",
+					"Crustaceans"
+				],
+				"img": "approved/chicken.webp",
+				"extras": []
+			},
+			{
+				"id": "mango",
+				"name": "Mango & passion fruit",
+				"cat": "drinks",
+				"price": 450,
+				"desc": "A blend of mango and passion fruit with fruit pearls.",
+				"allergens": [],
+				"img": "approved/mango.webp",
+				"extras": []
+			}
+		],
+		"fee": 250,
+		"min": 1200,
+		"pickup": [
+			15,
+			25
+		],
+		"delivery": [
+			30,
+			45
+		],
+		"prefix": "CW",
+		"stamp": "order"
+	},
+	"recipeVersion": "2026-12-11"
+}

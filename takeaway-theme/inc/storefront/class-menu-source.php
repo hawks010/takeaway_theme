@@ -20,6 +20,9 @@ final class TT_Menu_Source {
 
 	/** @return array<int, array{0:string,1:string,2:string}> [slug, name, description], categories with items only. */
 	public static function cats(): array {
+		if (TT_Store::reviewing_recipe()) {
+			return TT_Store::look()['menu']['categories'];
+		}
 		if (self::$cats === null) {
 			$used = array();
 			foreach (self::items() as $it) {
@@ -41,6 +44,22 @@ final class TT_Menu_Source {
 			return self::$items;
 		}
 		self::$items = array();
+		if (TT_Store::reviewing_recipe()) {
+			$renderer = new TT_Renderer();
+			foreach (TT_Store::look()['menu']['items'] as $item) {
+				$image = (string) ($item['img'] ?? '');
+				$cut = preg_match('/^[a-z0-9-]+$/', $image) && is_file(TT_Looks::dir() . 'img/' . $image . '-cut.webp') ? $image . '-cut' : $image;
+				$item['img'] = $renderer->src($image);
+				$item['cut'] = $renderer->src($cut);
+				$item['taster'] = $renderer->src($item['taster'] ?? '');
+				$item['badge'] = $item['tag'] ?? '';
+				$item['sold'] = false;
+				$item['left'] = 0;
+				$item['pid'] = 0;
+				self::$items[$item['id']] = $item;
+			}
+			return self::$items;
+		}
 		if (!function_exists('wc_get_products')) {
 			return self::$items;
 		}

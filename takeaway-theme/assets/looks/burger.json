@@ -4,23 +4,17 @@
 	"skin": "burger",
 	"brand": {
 		"name": "Stack & Sear",
-		"logo": "stack-sear-wordmark.webp",
+		"logo": "wordmarks/burger.webp",
 		"brand": "#ff6a13",
 		"pop": "#141414",
 		"mood": "pop",
 		"font": "delicio"
 	},
-	"heroStyle": "stage",
-	"glyphs": [
-		"bolt",
-		"star"
-	],
-	"sketch": false,
+	"heroStyle": "poster",
 	"skinVars": {},
 	"flags": {
-		"sparks": true,
-		"playful": true,
-		"heroInk": "dark"
+		"sparks": false,
+		"playful": false
 	},
 	"site": {
 		"biz": {
@@ -123,7 +117,7 @@
 			"word": "Smashed",
 			"title": "Burgers worth crossing town for.",
 			"lede": "Two thin patties seared hard on the flat-top, American cheese, pickles and our stack sauce. Made the second you order.",
-			"hero": "burger-cut.webp?v=2",
+			"hero": "burger-cut.webp",
 			"rotator": [
 				{
 					"id": "double",
@@ -143,7 +137,7 @@
 				}
 			],
 			"sticker": "Best seller · £10.50",
-			"heroStyle": "stage",
+			"heroStyle": "poster",
 			"heroBg": "burger-herobg.jpg",
 			"marquee": "Smashed to order ✦ Fresh beef, never frozen ✦ Collection in 15 minutes ✦ Order direct, no app fees",
 			"tasterTitle": "Tonight’s favourites",
@@ -333,13 +327,12 @@
 			"quote": "Fresh beef, a hot flat-top and no shortcuts. Dad’s rules still stand.",
 			"by": "Jo",
 			"dish": "double",
-			"cap": "The Double Stack, Ray’s way",
-			"steps": []
+			"cap": "The Double Stack, Ray’s way"
 		},
 		"menuPage": {
 			"lede": "Smashed burgers, golden fries and very good sauce. Made to order, ready fast.",
 			"area": "MK18",
-			"hero": "burger-a-cut"
+			"hero": "burger-a"
 		},
 		"order": {
 			"fee": 250,
@@ -532,30 +525,8 @@
 			30,
 			40
 		],
-		"prefix": "SS"
+		"prefix": "SS",
+		"stamp": "order"
 	},
-	"vars": {
-		"--accent": "#ff6a13",
-		"--on-accent": "#1d1d1f",
-		"--accent-ink": "#1d1d1f",
-		"--accent-text": "#a3440c",
-		"--pop": "#141414",
-		"--on-pop": "#ffffff",
-		"--pop-ink": "#141414",
-		"--surface": "#f3eee4",
-		"--surface-2": "#ffffff",
-		"--text": "#141414",
-		"--text-2": "#4a4a4a",
-		"--s-line": "rgba(20,20,20,.12)",
-		"--hero-bg": "#ff6a13",
-		"--on-hero": "#1d1d1f",
-		"--hero-pop": "#141414",
-		"--hero-pop-text": "#141414",
-		"--display": "'Delicio', 'Arial Rounded MT Bold', 'Arial Black', sans-serif",
-		"--display-case": "none",
-		"--display-track": "0",
-		"--display-weight": "400",
-		"--cw": "0.53",
-		"--display-lh": "0.95"
-	}
+	"recipeVersion": "2026-12-11"
 }

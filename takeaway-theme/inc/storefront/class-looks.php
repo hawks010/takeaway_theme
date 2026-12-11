@@ -1,6 +1,6 @@
 <?php
 /**
- * The 17 looks exported from the prototype (assets/looks/{key}.json).
+ * The approved preset recipes (assets/looks/{key}.json).
  * Shared interface strings live in assets/looks/ui.json and are merged into every look's `ui`.
  */
 
@@ -21,7 +21,7 @@ final class TT_Looks {
 			foreach ((array) glob(self::dir() . '*.json') as $file) {
 				$key = basename((string) $file, '.json');
 				$look = self::get($key);
-				if ($look) {
+				if ($look && $key !== 'chinese') {
 					self::$all[$key] = $look;
 				}
 			}

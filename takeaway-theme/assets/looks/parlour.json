@@ -1,0 +1,439 @@
+{
+	"key": "parlour",
+	"label": "Family pizzeria",
+	"skin": "parlour",
+	"brand": {
+		"name": "Papa Volpe’s",
+		"logo": "wordmarks/parlour.webp",
+		"brand": "#c8262c",
+		"pop": "#e0a800",
+		"mood": "cream",
+		"font": "bruge",
+		"overrides": {
+			"--surface": "#f9f1dc",
+			"--text": "#2e231a"
+		}
+	},
+	"heroStyle": "screening",
+	"skinVars": {
+		"--motif": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22200%22%20viewBox%3D%220%200%20200%20200%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20transform%3D%22translate(22%2022)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M6%209c12-7%2024-7%2036%200L24%2044Z%22%2F%3E%3Cpath%20d%3D%22M8%2015c10-5%2022-5%2032%200%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2222%22%20r%3D%222.5%22%2F%3E%3Ccircle%20cx%3D%2229%22%20cy%3D%2225%22%20r%3D%222.5%22%2F%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2233%22%20r%3D%222.5%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(118%20112)%20rotate(14%2028%2028)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M24%204l5%2013h14l-11%209%204%2014-12-8-12%208%204-14L5%2017h14Z%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M96%2026v14M89%2033h14M38%20154v12M32%20160h12%22%2F%3E%3Cg%20fill%3D%22black%22%20stroke%3D%22none%22%3E%3Ccircle%20cx%3D%22176%22%20cy%3D%2240%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%22104%22%20cy%3D%22186%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%22104%22%20r%3D%222.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\")",
+		"--motif-size": "200px",
+		"--strip": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M0%200h12v12H0zM12%2012h12v12H12z%22%20fill%3D%22black%22%20stroke%3D%22none%22%2F%3E%3C%2Fsvg%3E\")",
+		"--strip-size": "24px 24px",
+		"--strip-h": "24px"
+	},
+	"flags": {
+		"sparks": false,
+		"playful": false
+	},
+	"site": {
+		"biz": {
+			"street": "22 Market Place",
+			"town": "Stockport",
+			"postcode": "SK1 1EW",
+			"phone": "0161 000 0000",
+			"email": "hello@papavolpes.example",
+			"map": {
+				"lat": 53.4106,
+				"lng": -2.1575
+			},
+			"hours": [
+				[
+					"Monday",
+					"12:00",
+					"21:00"
+				],
+				[
+					"Tuesday",
+					"12:00",
+					"21:00"
+				],
+				[
+					"Wednesday",
+					"12:00",
+					"21:00"
+				],
+				[
+					"Thursday",
+					"12:00",
+					"22:00"
+				],
+				[
+					"Friday",
+					"12:00",
+					"22:00"
+				],
+				[
+					"Saturday",
+					"11:00",
+					"22:00"
+				],
+				[
+					"Sunday",
+					"11:00",
+					"20:00"
+				]
+			],
+			"zones": "SK1, SK2, SK3, SK4",
+			"social": {
+				"instagram": "https://www.instagram.com/",
+				"tiktok": "https://www.tiktok.com/",
+				"facebook": "https://www.facebook.com/"
+			},
+			"tripadvisor": "https://www.tripadvisor.co.uk/",
+			"apps": {
+				"ios": "https://apps.apple.com/",
+				"android": "https://play.google.com/"
+			},
+			"partners": {
+				"deliveroo": "https://deliveroo.co.uk/",
+				"justeat": "https://www.just-eat.co.uk/",
+				"ubereats": ""
+			},
+			"google": {
+				"rating": "4.7",
+				"count": "1,912"
+			},
+			"ta": {
+				"rating": "4.5",
+				"count": "640"
+			},
+			"hygiene": "5",
+			"cuisine": [
+				"Pizza",
+				"Family dining"
+			],
+			"price": "£",
+			"since": "1974",
+			"diet": [
+				"Vegetarian options",
+				"Kids menu"
+			],
+			"blog": false
+		},
+		"home": {
+			"word": "Pepperoni",
+			"title": "Pan pizza the family way since 1974.",
+			"lede": "Thick golden crusts, seasoned black pans and a table big enough for everyone. Three generations of the Volpe family on Stockport’s Market Place.",
+			"hero": "parlour-a-cut.webp",
+			"rotator": [
+				{
+					"id": "pepperoni",
+					"word": "Pepperoni"
+				},
+				{
+					"id": "supreme",
+					"word": "Supreme"
+				},
+				{
+					"id": "garlic",
+					"word": "Garlic Bread"
+				},
+				{
+					"id": "glory",
+					"word": "Sundae"
+				}
+			],
+			"sticker": "Best seller · £12.95",
+			"heroStyle": "screening",
+			"heroBg": "approved/parlour-lifestyle.jpg",
+			"marquee": "Seasoned pans since 1974 ✦ Party trays for 10 or 100 ✦ Kids eat free on Tuesdays ✦ Order direct, no app fees",
+			"tasterTitle": "Tonight’s favourites",
+			"tasterLede": "The ones people order again and again.",
+			"reelsTitle": "What people are saying",
+			"reelsLede": "Real reviews from real regulars.",
+			"reels": [],
+			"reviews": [],
+			"aboutTitle": "Three generations, one recipe.",
+			"aboutText": "Papa Enzo Volpe opened on the Market Place in 1974 with two ovens and a stack of black pans. His granddaughter Gina runs the kitchen now, with the same pans.",
+			"aboutImg": "parlour-table.jpg",
+			"aboutImg2": "",
+			"locTitle": "Come and see us.",
+			"popular": [
+				"pepperoni",
+				"supreme",
+				"garlic",
+				"glory"
+			],
+			"heroFilm": "approved/parlour-lifestyle.mp4"
+		},
+		"about": {
+			"title": "The pans are older than the staff.",
+			"lede": "Enzo and Rita Volpe opened the parlour in 1974, after ten years cooking for other people.",
+			"img": "parlour-bg.jpg",
+			"story": "The dough is still made every morning, the pans are still seasoned by hand and the booths are still red.",
+			"story2": "A pizza should feed a family and start a conversation.",
+			"values": [
+				[
+					"Seasoned pans",
+					"The secret to the crunchy, golden crust."
+				],
+				[
+					"Made every morning",
+					"Fresh dough, never frozen."
+				],
+				[
+					"Party trays",
+					"Square-cut pizza for birthdays, offices and wakes."
+				]
+			],
+			"quote": "Feed them well and they’ll come back with their kids.",
+			"quoteBy": "Enzo Volpe, founder"
+		},
+		"promo": {
+			"on": true,
+			"text": "Kids eat free on Tuesdays with any large pizza",
+			"code": "KIDSFREE",
+			"link": "#/menu",
+			"cta": "Order now"
+		},
+		"faq": [
+			[
+				"Do you do party catering?",
+				"Yes. Party trays feed 10–12 and we can do as many as you need. Order a day ahead by phone or online."
+			],
+			[
+				"Do you have a kids menu?",
+				"Yes. The Little Volpe Meal comes with a pizza, garlic bread, a juice and ice cream. Kids eat free on Tuesdays with any large pizza."
+			],
+			[
+				"Is there step-free access?",
+				"Yes. There’s a ramp at the front door and an accessible toilet."
+			]
+		],
+		"contact": {
+			"title": "Say hello.",
+			"lede": "Questions about allergens, a big order or just want to say thanks? We read everything."
+		},
+		"posts": [],
+		"story": {
+			"steps": [
+				[
+					"1974",
+					"Enzo and Rita open on the Market Place"
+				],
+				[
+					"1988",
+					"The first party tray goes out"
+				],
+				[
+					"Today",
+					"Granddaughter Gina runs the kitchen"
+				]
+			],
+			"quote": "Feed them well and they’ll come back with their kids.",
+			"by": "Enzo",
+			"dish": "supreme",
+			"cap": "The Papa Supreme, unchanged since 1974"
+		},
+		"menuPage": {
+			"lede": "Thick golden crusts, seasoned black pans and a table big enough for everyone. Three generations of the Volpe family on Stockport’s Market Place.",
+			"area": "SK1",
+			"hero": "parlour-a"
+		},
+		"order": {
+			"fee": 250,
+			"min": 1200,
+			"pickup": [
+				15,
+				20
+			],
+			"delivery": [
+				30,
+				40
+			],
+			"stamp": "pizza"
+		}
+	},
+	"menu": {
+		"categories": [
+			[
+				"pizza",
+				"Pan pizzas",
+				"Baked in seasoned black pans, the way we have since 1974."
+			],
+			[
+				"sides",
+				"Sides"
+			],
+			[
+				"party",
+				"Party trays",
+				"Square-cut trays for birthdays, offices and big families."
+			],
+			[
+				"kids",
+				"Kids"
+			],
+			[
+				"puds",
+				"Puddings and drinks"
+			]
+		],
+		"popular": [
+			"pepperoni",
+			"supreme",
+			"garlic",
+			"glory"
+		],
+		"items": [
+			{
+				"id": "pepperoni",
+				"name": "Deep Pan Pepperoni",
+				"cat": "pizza",
+				"price": 1295,
+				"desc": "Golden pan crust, double cupped pepperoni and a lot of mozzarella.",
+				"allergens": [
+					"Gluten",
+					"Milk"
+				],
+				"img": "parlour-a",
+				"tag": "Best seller",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "supreme",
+				"name": "The Papa Supreme",
+				"cat": "pizza",
+				"price": 1450,
+				"desc": "Pepperoni, sausage, peppers, red onion, mushrooms and black olives.",
+				"allergens": [
+					"Gluten",
+					"Milk"
+				],
+				"img": "parlour-b",
+				"tag": "Since 1974",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "garlic",
+				"name": "Cheesy Garlic Bread",
+				"cat": "sides",
+				"price": 595,
+				"desc": "A whole loaf, garlic butter, melted mozzarella and parsley.",
+				"allergens": [
+					"Gluten",
+					"Milk"
+				],
+				"img": "parlour-c",
+				"tag": "Vegetarian",
+				"extras": []
+			},
+			{
+				"id": "glory",
+				"name": "Knickerbocker Glory",
+				"cat": "puds",
+				"price": 650,
+				"desc": "Vanilla ice cream, strawberry sauce, peaches, cream, nuts and a cherry.",
+				"allergens": [
+					"Milk",
+					"Nuts"
+				],
+				"img": "parlour-d",
+				"tag": "Vegetarian",
+				"extras": []
+			},
+			{
+				"id": "margherita",
+				"name": "Margherita",
+				"cat": "pizza",
+				"price": 1050,
+				"desc": "Tomato, mozzarella and basil on our pan crust.",
+				"allergens": [
+					"Gluten",
+					"Milk"
+				],
+				"tag": "Vegetarian",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "tray",
+				"name": "Party Tray, 24 squares",
+				"cat": "party",
+				"price": 3600,
+				"desc": "Any three toppings, square-cut, feeds 10–12. Order a day ahead.",
+				"allergens": [
+					"Gluten",
+					"Milk"
+				],
+				"tag": "Feeds 10–12",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "kidsmeal",
+				"name": "Little Volpe Meal",
+				"cat": "kids",
+				"price": 650,
+				"desc": "A 7-inch pizza, garlic bread soldiers, a juice and a scoop of ice cream.",
+				"allergens": [
+					"Gluten",
+					"Milk"
+				],
+				"tag": "Kids",
+				"extras": []
+			},
+			{
+				"id": "cola",
+				"name": "Jug of Cola",
+				"cat": "puds",
+				"price": 495,
+				"desc": "A 1.2-litre jug, for the table.",
+				"allergens": [],
+				"extras": []
+			}
+		],
+		"fee": 250,
+		"min": 1200,
+		"pickup": [
+			15,
+			20
+		],
+		"delivery": [
+			30,
+			40
+		],
+		"prefix": "PV",
+		"stamp": "pizza"
+	},
+	"recipeVersion": "2026-12-11"
+}

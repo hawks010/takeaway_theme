@@ -4,18 +4,22 @@
 	"skin": "diner",
 	"brand": {
 		"name": "Red Line Burgers",
-		"logo": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2218%22%20fill%3D%22%237ee0c3%22%2F%3E%3Cg%20transform%3D%22translate(10%2010)%20scale(.9)%22%20fill%3D%22none%22%20stroke%3D%22%231d1d1f%22%20stroke-width%3D%223.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M24%204l5%2013h14l-11%209%204%2014-12-8-12%208%204-14L5%2017h14Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E",
-		"brand": "#e5243b",
-		"pop": "#7ee0c3",
+		"logo": "wordmarks/diner.webp",
+		"brand": "#ddd92a",
+		"pop": "#2d2a32",
 		"mood": "light",
-		"font": "snackback"
+		"font": "snackback",
+		"overrides": {
+			"--surface": "#fafdf6",
+			"--text": "#2d2a32"
+		},
+		"posterColours": {
+			"centre": "#fafdf6",
+			"mid": "#eae151",
+			"edge": "#ddd92a"
+		}
 	},
-	"heroStyle": "stage",
-	"glyphs": [
-		"star",
-		"peanut"
-	],
-	"sketch": true,
+	"heroStyle": "poster",
 	"skinVars": {
 		"--motif": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22200%22%20viewBox%3D%220%200%20200%20200%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20transform%3D%22translate(22%2022)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M24%204l5%2013h14l-11%209%204%2014-12-8-12%208%204-14L5%2017h14Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(118%20112)%20rotate(14%2028%2028)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M24%204c-8%200-11%208-6%2014-5%206-2%2016%206%2016s11-10%206-16c5-6%202-14-6-14Z%22%2F%3E%3Cpath%20d%3D%22M20%2012h1M27%2015h1M21%2026h1M27%2029h1%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M96%2026v14M89%2033h14M38%20154v12M32%20160h12%22%2F%3E%3Cg%20fill%3D%22black%22%20stroke%3D%22none%22%3E%3Ccircle%20cx%3D%22176%22%20cy%3D%2240%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%22104%22%20cy%3D%22186%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%22104%22%20r%3D%222.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\")",
 		"--motif-size": "200px",
@@ -24,9 +28,8 @@
 		"--strip-h": "24px"
 	},
 	"flags": {
-		"sparks": true,
-		"playful": true,
-		"heroInk": "light"
+		"sparks": false,
+		"playful": false
 	},
 	"site": {
 		"biz": {
@@ -151,7 +154,7 @@
 				}
 			],
 			"sticker": "Best seller · £9.95",
-			"heroStyle": "stage",
+			"heroStyle": "poster",
 			"heroBg": "diner-bg.jpg",
 			"marquee": "Never frozen ✦ 15 free toppings ✦ Fries cooked twice in peanut oil ✦ Order direct, no app fees",
 			"tasterTitle": "Tonight’s favourites",
@@ -234,10 +237,6 @@
 		},
 		"posts": [],
 		"story": {
-			"quote": "If it’s not fresh, it doesn’t go on the grill.",
-			"by": "Marcus",
-			"dish": "cajun",
-			"cap": "Cajun fries, hand cut",
 			"steps": [
 				[
 					"2012",
@@ -251,12 +250,16 @@
 					"Today",
 					"Toppings are still free"
 				]
-			]
+			],
+			"quote": "If it’s not fresh, it doesn’t go on the grill.",
+			"by": "Marcus",
+			"dish": "cajun",
+			"cap": "Cajun fries, hand cut"
 		},
 		"menuPage": {
 			"lede": "Two hand-pressed patties, any of fifteen toppings at no extra cost, and fries cooked twice in peanut oil. Wrapped in foil, packed in a paper bag, always too many fries.",
 			"area": "RG1",
-			"hero": "diner-a-cut"
+			"hero": "diner-a"
 		},
 		"order": {
 			"fee": 250,
@@ -431,28 +434,5 @@
 		"prefix": "RL",
 		"stamp": "burger"
 	},
-	"vars": {
-		"--accent": "#e5243b",
-		"--on-accent": "#ffffff",
-		"--accent-ink": "#ffffff",
-		"--accent-text": "#ca2034",
-		"--pop": "#7ee0c3",
-		"--on-pop": "#1d1d1f",
-		"--pop-ink": "#5ba18c",
-		"--surface": "#ffffff",
-		"--surface-2": "#f5f5f7",
-		"--text": "#1d1d1f",
-		"--text-2": "#5d5d63",
-		"--s-line": "rgba(0,0,0,.09)",
-		"--hero-bg": "#e5243b",
-		"--on-hero": "#ffffff",
-		"--hero-pop": "#8de4ca",
-		"--hero-pop-text": "#ffffff",
-		"--display": "'Snackback', 'Arial Black', sans-serif",
-		"--display-case": "uppercase",
-		"--display-track": "0",
-		"--display-weight": "400",
-		"--cw": "0.54",
-		"--display-lh": "0.92"
-	}
+	"recipeVersion": "2026-12-11"
 }

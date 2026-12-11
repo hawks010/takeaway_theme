@@ -9,6 +9,7 @@
 
 defined('ABSPATH') || exit;
 
+$poster = $h->str('home.heroStyle') === 'poster';
 $name = (string) $h->brand['name'];
 $rotator = array_values(array_filter((array) $h->get('home.rotator'), 'is_array'));
 $slides = array();
@@ -16,7 +17,7 @@ if ($h->on('show.home.rotator') && TT_Menu_Source::hero_ready($rotator)) {
 	foreach ($rotator as $i => $r) {
 		$it = TT_Menu_Source::item((string) ($r['id'] ?? ''));
 		if ($it && !$it['sold']) {
-			$slides[] = array_merge($it, array('word' => ($r['word'] ?? '') !== '' ? (string) $r['word'] : $it['name'], 'path' => 'home.rotator.' . $i . '.word', 'img' => $h->cut($it)));
+			$slides[] = array_merge($it, array('word' => ($r['word'] ?? '') !== '' ? (string) $r['word'] : $it['name'], 'path' => 'home.rotator.' . $i . '.word', 'img' => TT_Store::reviewing_recipe() && !empty($r['img']) ? $h->src($r['img']) : $h->cut($it)));
 		}
 	}
 }
@@ -34,12 +35,14 @@ $words = '';
 $stage = '';
 $thumbs = '';
 foreach ($slides as $i => $x) {
-	$words .= '<span class="hh__w' . ($i === 0 ? ' is-on' : '') . '"' . $h->de($x['path']) . '>' . $h->e($x['word']) . '</span>';
+	$lettering = TT_Store::reviewing_recipe() ? $h->get('home.lettering.' . $i) : '';
+	$word = $lettering ? '<img class="hh__lettering" src="' . $h->src_attr($lettering) . '" alt="' . $h->a($x['word']) . '">' : $h->e($x['word']);
+	$words .= '<span class="hh__w' . ($i === 0 ? ' is-on' : '') . '"' . $h->de($x['path']) . '>' . $word . '</span>';
 	$sticker = '';
-	if ($h->on('show.home.sticker') && $h->can_add()) {
+	if ($h->on('show.home.sticker') && ($h->can_add() || TT_Store::reviewing_recipe())) {
 		$label = $i === 0 ? $h->str('home.sticker') : (($x['badge'] !== '' ? $x['badge'] . ' · ' : '') . $h->money((int) $x['price']));
 		$add_label = $h->ux('addToBagLabel', array('name' => $x['name'], 'price' => $h->money((int) $x['price'])));
-		$sticker = '<button type="button" class="sticker" data-action="item" data-id="' . $h->a($x['id']) . '"' . ($i ? ' tabindex="-1"' : '') . ' aria-label="' . $h->a(trim($label . ' ' . $add_label)) . '"><span' . ($i === 0 ? $h->de('home.sticker') : '') . '>' . $h->e($label) . '</span>' . '<i aria-hidden="true">' . $h->icon('plus') . '</i></button>';
+		$sticker = TT_Store::reviewing_recipe() ? '<span class="sticker">' . $h->e($label) . '</span>' : '<button type="button" class="sticker" data-action="item" data-id="' . $h->a($x['id']) . '"' . ($i ? ' tabindex="-1"' : '') . ' aria-label="' . $h->a(trim($label . ' ' . $add_label)) . '"><span' . ($i === 0 ? $h->de('home.sticker') : '') . '>' . $h->e($label) . '</span>' . '<i aria-hidden="true">' . $h->icon('plus') . '</i></button>';
 	}
 	$stage .= '<div class="hh__slide' . ($i === 0 ? ' is-on' : '') . '" role="group" aria-roledescription="slide" aria-label="' . $h->a($x['name']) . '"' . ($i ? ' aria-hidden="true"' : '') . '>'
 		. ($i === 0 ? $h->PH('home.hero', 'hh__food', true, (string) $x['name']) : '<figure class="ph hh__food"><img src="' . esc_url((string) $x['img']) . '" alt="' . $h->a($x['name']) . '" loading="lazy" decoding="async"></figure>')
@@ -51,17 +54,24 @@ foreach ($slides as $i => $x) {
 	}
 }
 $z = $h->zones();
-$spin = $h->e(implode(' ✦ ', array_fill(0, 3, $h->ux($h->cta_key()))) . ' ✦');
+$review = TT_Store::reviewing_recipe();
+$title = $review && $h->str('home.posterTagline') !== ''
+	? '<h1 class="hh__title"><span class="hh__title-label">' . $h->e($h->str('home.posterLabel')) . '</span> ' . $h->e($h->str('home.posterTagline')) . '</h1>'
+	: $h->T('home.title', 'h1', 'hh__title');
+$spin = $h->e(implode(' ✦ ', array_fill(0, 3, $h->ux($review ? 'orderNow' : $h->cta_key()))) . ' ✦');
 
-return '<section class="hh hh--intro"><div class="hh__in wrap" style="--len:' . (int) $len . '">'
+$dock = '<div class="hh__dock">' . $h->part('pc_block', true, 'pcIn', $poster) . ($poster ? '' : $h->part('proof')) . '</div>';
+
+return '<section class="hh hh--intro' . ($poster ? ' hh--order-poster' : '') . '"><div class="hh__in wrap" style="--len:' . (int) $len . '">'
 	. '<span class="hh__card" aria-hidden="true"></span><div class="hh__word" aria-hidden="' . ($multi ? 'true' : 'false') . '">' . $words . '</div>'
 	. '<div class="hh__stage" aria-roledescription="carousel" aria-label="' . $h->a($h->ux('signatureDishes')) . '">' . $stage
 	. ($multi ? '<div class="hh__thumbs" role="tablist" aria-label="' . $h->a($h->ux('chooseDish')) . '">' . $thumbs . '</div>' : '')
 	. '</div>'
 	. '<div class="hh__copy"><div class="hh__text">'
 	. '<a class="spin" data-action="start-order" href="' . esc_url($h->url('menu')) . '"><span class="sr">' . $h->U($h->cta_key()) . '</span><svg viewBox="0 0 120 120" aria-hidden="true"><path id="spinPath" fill="none" d="M60 60m-45 0a45 45 0 1 1 90 0a45 45 0 1 1-90 0"/><text><textPath href="#spinPath" textLength="280" lengthAdjust="spacing">' . $spin . '</textPath></text></svg><span class="spin__core">' . $h->arrow() . '</span></a>'
-	. $h->T('home.title', 'h1', 'hh__title') . $h->T('home.lede', 'p', 'hh__lede')
-	. '<p class="hh__status"><i></i>' . $h->e($h->status_text()) . ($z ? '<span> · ' . $h->e($h->ux('deliveringTo', array('zones' => implode(', ', $z)))) . '</span>' : '') . '</p>'
+	. $title . $h->T('home.lede', 'p', 'hh__lede')
+	. ($poster ? '' : '<p class="hh__status"><i></i>' . $h->e($h->status_text()) . ($z ? '<span> · ' . $h->e($h->ux('deliveringTo', array('zones' => implode(', ', $z)))) . '</span>' : '') . '</p>')
 	. $h->part('hero_apps') . '</div></div>'
-	. '<div class="hh__order">' . $h->part('hero_reviews') . $h->part('hero_also', true) . '<div class="hh__dock">' . $h->part('pc_block', true) . $h->part('proof') . '</div></div>'
+	. '<div class="hh__order">' . $h->part('hero_reviews') . $h->part('hero_also', true) . ($poster ? '' : $dock) . '</div>'
+	. ($poster ? $dock : '')
 	. '</div></section>';

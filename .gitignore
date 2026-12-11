@@ -9,3 +9,4 @@ takeaway-theme/assets/fonts/storefront/licensed/*.woff2
 takeaway-showroom/demo/fonts/*.woff2
 !takeaway-showroom/demo/fonts/atkinson-hyperlegible-next-*.woff2
 takeaway-showroom/sales/assets/fonts/davors-*
+takeaway-theme/assets/fonts/storefront/licensed/*.ttf

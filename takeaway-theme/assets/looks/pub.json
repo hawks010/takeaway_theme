@@ -4,18 +4,17 @@
 	"skin": "pub",
 	"brand": {
 		"name": "The Fox & Lantern",
-		"logo": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2218%22%20fill%3D%22%23d9a441%22%2F%3E%3Cg%20transform%3D%22translate(10%2010)%20scale(.9)%22%20fill%3D%22none%22%20stroke%3D%22%231d1d1f%22%20stroke-width%3D%223.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%208h24l-3%2036H15Z%22%2F%3E%3Cpath%20d%3D%22M12%2017h24%22%2F%3E%3Cpath%20d%3D%22M17%208c0-4%2014-4%2014%200%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E",
+		"logo": "wordmarks/pub.webp",
 		"brand": "#1f3a2e",
 		"pop": "#d9a441",
 		"mood": "cream",
-		"font": "snackback"
+		"font": "ronce",
+		"overrides": {
+			"--hero-bg": "#263a2c",
+			"--on-hero": "#fff7e4"
+		}
 	},
-	"heroStyle": "photo",
-	"glyphs": [
-		"pint",
-		"hop"
-	],
-	"sketch": true,
+	"heroStyle": "editorial",
 	"skinVars": {
 		"--motif": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22200%22%20viewBox%3D%220%200%20200%20200%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20transform%3D%22translate(22%2022)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M12%208h24l-3%2036H15Z%22%2F%3E%3Cpath%20d%3D%22M12%2017h24%22%2F%3E%3Cpath%20d%3D%22M17%208c0-4%2014-4%2014%200%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(118%20112)%20rotate(14%2028%2028)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M24%204c-7%204-7%2010%200%2014%207-4%207-10%200-14Z%22%2F%3E%3Cpath%20d%3D%22M24%2018c-8%204-8%2011%200%2015%208-4%208-11%200-15Z%22%2F%3E%3Cpath%20d%3D%22M24%2033c-6%203-6%208%200%2011%206-3%206-8%200-11Z%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M96%2026v14M89%2033h14M38%20154v12M32%20160h12%22%2F%3E%3Cg%20fill%3D%22black%22%20stroke%3D%22none%22%3E%3Ccircle%20cx%3D%22176%22%20cy%3D%2240%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%22104%22%20cy%3D%22186%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%22104%22%20r%3D%222.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\")",
 		"--motif-size": "200px",
@@ -25,8 +24,7 @@
 	},
 	"flags": {
 		"sparks": false,
-		"playful": false,
-		"heroInk": "light"
+		"playful": false
 	},
 	"site": {
 		"biz": {
@@ -132,7 +130,7 @@
 			"word": "Steak & Ale",
 			"title": "Pies, roasts and proper puddings since 1742.",
 			"lede": "A Cotswold coaching inn cooking honest food from scratch. Steak and ale pie with our own bitter, roasts on Sunday and sticky toffee pudding every day.",
-			"hero": "pub-a-cut.webp",
+			"hero": "approved/pub-overhead-feast-bleed.webp",
 			"rotator": [
 				{
 					"id": "pie",
@@ -152,7 +150,7 @@
 				}
 			],
 			"sticker": "House favourite · £16.50",
-			"heroStyle": "photo",
+			"heroStyle": "editorial",
 			"heroBg": "pub-bg.jpg",
 			"marquee": "Cotswold beef and lamb ✦ Gravy made from the bones ✦ Real ale on tap ✦ Order direct, no app fees",
 			"tasterTitle": "Tonight’s favourites",
@@ -187,7 +185,8 @@
 				"roast",
 				"bangers",
 				"toffee"
-			]
+			],
+			"composition": "visit-led"
 		},
 		"about": {
 			"title": "Honest food from an old coaching inn.",
@@ -235,10 +234,6 @@
 		},
 		"posts": [],
 		"story": {
-			"quote": "Proper roast, proper gravy, and a fire lit by noon.",
-			"by": "Chef Tom",
-			"dish": "roast",
-			"cap": "Sunday roast, every Sunday since",
 			"steps": [
 				[
 					"1742",
@@ -252,12 +247,16 @@
 					"Today",
 					"Chef Tom has run the kitchen for 11 years"
 				]
-			]
+			],
+			"quote": "Proper roast, proper gravy, and a fire lit by noon.",
+			"by": "Chef Tom",
+			"dish": "roast",
+			"cap": "Sunday roast, every Sunday since"
 		},
 		"menuPage": {
 			"lede": "A Cotswold coaching inn cooking honest food from scratch. Steak and ale pie with our own bitter, roasts on Sunday and sticky toffee pudding every day.",
 			"area": "GL7",
-			"hero": "pub-a-cut"
+			"hero": "pub-a"
 		},
 		"order": {
 			"fee": 300,
@@ -460,28 +459,5 @@
 		"prefix": "FL",
 		"stamp": "roast"
 	},
-	"vars": {
-		"--accent": "#1f3a2e",
-		"--on-accent": "#ffffff",
-		"--accent-ink": "#ffffff",
-		"--accent-text": "#1f3a2e",
-		"--pop": "#d9a441",
-		"--on-pop": "#1d1d1f",
-		"--pop-ink": "#ae8334",
-		"--surface": "#fbf6ee",
-		"--surface-2": "#f3e9d8",
-		"--text": "#2b2118",
-		"--text-2": "#6b5a4a",
-		"--s-line": "rgba(43,33,24,.12)",
-		"--hero-bg": "#1f3a2e",
-		"--on-hero": "#ffffff",
-		"--hero-pop": "#d9a441",
-		"--hero-pop-text": "#d9a441",
-		"--display": "'Snackback', 'Arial Black', sans-serif",
-		"--display-case": "uppercase",
-		"--display-track": "0",
-		"--display-weight": "400",
-		"--cw": "0.54",
-		"--display-lh": "0.92"
-	}
+	"recipeVersion": "2026-12-11"
 }

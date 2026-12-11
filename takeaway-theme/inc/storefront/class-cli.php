@@ -178,6 +178,40 @@ if (defined('WP_CLI') && WP_CLI && class_exists('WP_CLI_Command')) {
 		}
 
 		/**
+		 * Initialise or finish a clean client setup.
+		 *
+		 * ## OPTIONS
+		 * <action>
+		 * [<preset>]
+		 * [--hero=<layout>]
+		 * [--home=<layout>]
+		 * [--about=<layout>]
+		 * [--contact=<layout>]
+		 */
+		public function provision(array $args, array $assoc): void {
+			switch ($args[0]) {
+				case 'start':
+					$result = TT_Provisioning::start();
+					break;
+				case 'select':
+					$result = TT_Provisioning::select($args[1] ?? '', array(
+						'home.heroStyle' => $assoc['hero'] ?? '',
+						'home.composition' => $assoc['home'] ?? '',
+						'about.layout' => $assoc['about'] ?? '',
+						'contact.layout' => $assoc['contact'] ?? '',
+					));
+					break;
+				case 'finish':
+					$result = TT_Provisioning::finish();
+					break;
+				default:
+					WP_CLI::error('Use start, select or finish.');
+					return;
+			}
+			$this->result($result, $assoc, 'Client setup saved.');
+		}
+
+		/**
 		 * Looks: `look list`, `look apply <key>`.
 		 *
 		 * ## OPTIONS

@@ -261,7 +261,7 @@ test('Built-in look logos survive URL escaping', function () {
 	tt_seed_menu('african');
 	$html = tt_home('african');
 	check(strpos($html, '<img src="" ') === false && strpos($html, '<img src="">') === false, 'no empty image');
-	check(strpos($html, 'class="brand__mark has-logo" aria-hidden="true"><img src="data:image/svg+xml,') !== false, 'the look logo renders');
+	check(strpos($html, 'class="brand__mark has-logo" aria-hidden="true"><img src="' . TT_LOOKS_URL . 'img/wordmarks/african.webp') !== false, 'the look logo renders');
 });
 
 test('Phones get a View bag bar on the home and menu pages', function () {

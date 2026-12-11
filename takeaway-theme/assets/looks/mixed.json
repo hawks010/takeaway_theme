@@ -4,18 +4,13 @@
 	"skin": "mixed",
 	"brand": {
 		"name": "Late Plate",
-		"logo": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2218%22%20fill%3D%22%23ffd60a%22%2F%3E%3Cg%20transform%3D%22translate(10%2010)%20scale(.9)%22%20fill%3D%22none%22%20stroke%3D%22%231d1d1f%22%20stroke-width%3D%223.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M27%204%2010%2028h13l-4%2016%2019-26H25Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E",
+		"logo": "wordmarks/mixed.webp",
 		"brand": "#2f5bff",
 		"pop": "#ffd60a",
 		"mood": "pop",
 		"font": "orlando"
 	},
-	"heroStyle": "stage",
-	"glyphs": [
-		"bolt",
-		"smile"
-	],
-	"sketch": false,
+	"heroStyle": "poster",
 	"skinVars": {
 		"--motif": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22200%22%20viewBox%3D%220%200%20200%20200%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20transform%3D%22translate(22%2022)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M27%204%2010%2028h13l-4%2016%2019-26H25Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(118%20112)%20rotate(14%2028%2028)%20scale(1.15)%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%2219%22%2F%3E%3Cpath%20d%3D%22M15%2028c4%206%2014%206%2018%200%22%2F%3E%3Cpath%20d%3D%22M17%2018v2M31%2018v2%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M96%2026v14M89%2033h14M38%20154v12M32%20160h12%22%2F%3E%3Cg%20fill%3D%22black%22%20stroke%3D%22none%22%3E%3Ccircle%20cx%3D%22176%22%20cy%3D%2240%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%22104%22%20cy%3D%22186%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%22104%22%20r%3D%222.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\")",
 		"--motif-size": "200px",
@@ -24,9 +19,8 @@
 		"--strip-h": "24px"
 	},
 	"flags": {
-		"sparks": true,
-		"playful": true,
-		"heroInk": "light"
+		"sparks": false,
+		"playful": false
 	},
 	"site": {
 		"biz": {
@@ -153,7 +147,7 @@
 				}
 			],
 			"sticker": "Best seller · £10.99",
-			"heroStyle": "stage",
+			"heroStyle": "poster",
 			"heroBg": "mixed-bg.jpg",
 			"marquee": "Pizza ✦ Burgers ✦ Wings ✦ Loaded fries ✦ All in one bag ✦ Order direct, no app fees",
 			"tasterTitle": "Tonight’s favourites",
@@ -236,10 +230,6 @@
 		},
 		"posts": [],
 		"story": {
-			"quote": "No more arguing about what to order. Have the lot.",
-			"by": "Ali & Kev",
-			"dish": "double",
-			"cap": "Double bacon, Kev’s favourite",
 			"steps": [
 				[
 					"2015",
@@ -253,12 +243,16 @@
 					"Today",
 					"Burgers, wings and pizza from one kitchen"
 				]
-			]
+			],
+			"quote": "No more arguing about what to order. Have the lot.",
+			"by": "Ali & Kev",
+			"dish": "double",
+			"cap": "Double bacon, Kev’s favourite"
 		},
 		"menuPage": {
 			"lede": "Can’t agree what to eat? Don’t. Pizza for one, a burger for another, wings for the table, all in one bag in 25 minutes.",
 			"area": "LU1",
-			"hero": "mixed-a-cut"
+			"hero": "mixed-a"
 		},
 		"order": {
 			"fee": 200,
@@ -446,28 +440,5 @@
 		"prefix": "LP",
 		"stamp": "meal"
 	},
-	"vars": {
-		"--accent": "#2f5bff",
-		"--on-accent": "#ffffff",
-		"--accent-ink": "#ffffff",
-		"--accent-text": "#2950e0",
-		"--pop": "#ffd60a",
-		"--on-pop": "#1d1d1f",
-		"--pop-ink": "#998006",
-		"--surface": "#f3eee4",
-		"--surface-2": "#ffffff",
-		"--text": "#141414",
-		"--text-2": "#4a4a4a",
-		"--s-line": "rgba(20,20,20,.12)",
-		"--hero-bg": "#2f5bff",
-		"--on-hero": "#ffffff",
-		"--hero-pop": "#ffd60a",
-		"--hero-pop-text": "#fff4ba",
-		"--display": "'Orlando', 'Avenir Next', 'Arial Black', sans-serif",
-		"--display-case": "none",
-		"--display-track": "-0.01em",
-		"--display-weight": "400",
-		"--cw": "0.61",
-		"--display-lh": "0.95"
-	}
+	"recipeVersion": "2026-12-11"
 }

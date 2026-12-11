@@ -105,7 +105,8 @@ final class TT_Store {
 		}
 		$key = self::data()['look'];
 		if ($key !== '') {
-			return TT_Looks::get($key);
+			$recipe = (array) get_option('tt_client_recipe', array());
+			return ($recipe['key'] ?? '') === $key ? $recipe : TT_Looks::get($key);
 		}
 		if (!self::master_preview_host()) {
 			return null;
@@ -113,9 +114,18 @@ final class TT_Store {
 		return TT_Looks::get(self::master_preview_key());
 	}
 
+	/** Fictional catalogue data is limited to Inkfire's private design review. */
+	public static function reviewing_recipe(): bool {
+		if (!self::master_preview_host() || !current_user_can('manage_options') || self::published()['look'] !== '') {
+			return false;
+		}
+		$look = self::look();
+		return !empty($look['recipeVersion']);
+	}
+
 	public static function master_preview_host(): bool {
 		$host = TT_Site_Guard::home_host();
-		return in_array($host, TT_Site_Guard::MASTER_HOSTS, true)
+		return in_array($host, TT_Site_Guard::masters(), true)
 			&& TT_Site_Guard::site_host() === $host && TT_Site_Guard::request_host() === $host;
 	}
 
@@ -146,7 +156,7 @@ final class TT_Store {
 		foreach ($edits as $path => $value) {
 			self::put($site, (string) $path, $value);
 		}
-		foreach (self::overlay() as $path => $value) {
+		foreach (self::reviewing_recipe() ? array() : self::overlay() as $path => $value) {
 			self::put($site, $path, $value);
 		}
 		return self::$site = $site;
@@ -174,15 +184,18 @@ final class TT_Store {
 			return array();
 		}
 		$b = array_merge(array('name' => '', 'logo' => null, 'brand' => '', 'pop' => '', 'mood' => 'light', 'font' => 'bricolage', 'button' => 'pill'), $look['brand']);
-		$b['overrides'] = array();
+		$b['overrides'] = (array) ($b['overrides'] ?? array());
 		foreach ($edits as $k => $v) {
+			if (in_array($k, array('brand', 'pop'), true) && $v !== $b[$k]) {
+				unset($b['posterColours'], $b['overrides']['--hero-bg'], $b['overrides']['--on-hero']);
+			}
 			if (strpos((string) $k, 'overrides.') === 0) {
 				$b['overrides'][substr((string) $k, 10)] = $v;
 			} else {
 				$b[$k] = $v;
 			}
 		}
-		$name = self::ttos_name();
+		$name = self::reviewing_recipe() ? '' : self::ttos_name();
 		if ($name !== '') {
 			$b['name'] = $name;
 		}
@@ -429,7 +442,8 @@ final class TT_Store {
 
 	/** Switch look. Admins only. Owner edits whose paths still exist are kept. */
 	public static function apply_look(string $key): bool {
-		if (!current_user_can('manage_options') || !TT_Looks::get($key)) {
+		$pinned = (array) get_option('tt_client_recipe', array());
+		if (!current_user_can('manage_options') || !TT_Looks::get($key) || ($pinned && ($pinned['key'] ?? '') !== $key)) {
 			return false;
 		}
 		$fields = TT_Schema::fields($key);

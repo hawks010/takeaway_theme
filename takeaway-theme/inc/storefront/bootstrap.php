@@ -1,6 +1,6 @@
 <?php
 /**
- * Storefront looks: the 17 prototype looks rebuilt on real WooCommerce and Takeaway OS data.
+ * Storefront looks: the approved prototype looks rebuilt on real WooCommerce and Takeaway OS data.
  * Nothing changes on the front end until a look is applied (option ttos_storefront.look).
  */
 
@@ -19,11 +19,13 @@ require_once __DIR__ . '/class-features-front.php';
 require_once __DIR__ . '/class-site-guard.php';
 require_once __DIR__ . '/class-cli.php';
 require_once __DIR__ . '/class-admin.php';
+require_once __DIR__ . '/class-provisioning.php';
 require_once __DIR__ . '/class-editor-api.php';
 
 add_filter('ttos_content_external_sections', array('TT_Store', 'external_section'));
 add_action('ttos_setup_branding_saved', array('TT_Store', 'apply_setup_branding'), 10, 2);
 TT_Storefront_Admin::init();
+TT_Provisioning::init();
 TT_Routes::init();
 TT_Editor_API::init();
 TT_Cart::init();

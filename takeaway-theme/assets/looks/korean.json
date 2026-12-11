@@ -1,0 +1,494 @@
+{
+	"key": "korean",
+	"label": "Korean restaurant",
+	"skin": "korean",
+	"brand": {
+		"name": "Bom Kitchen",
+		"logo": "wordmarks/korean.webp",
+		"brand": "#d7262e",
+		"pop": "#9be0c1",
+		"mood": "dark",
+		"font": "anton",
+		"overrides": {
+			"--hero-bg": "#151313",
+			"--on-hero": "#ffffff"
+		}
+	},
+	"heroStyle": "split",
+	"skinVars": {
+		"--motif": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22200%22%20viewBox%3D%220%200%20200%20200%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20transform%3D%22translate(22%2022)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M24%2045c-10%200-16-8-14-16%202-7%209-9%209-17%206%204%208%209%208%2013%202-2%204-5%204-8%206%205%209%2012%207%2019-2%206-7%209-14%209Z%22%2F%3E%3Cpath%20d%3D%22M24%2045c-4%200-6-3-5-6%201-3%204-4%204-7%204%203%206%206%205%209-1%203-2%204-4%204Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(118%20112)%20rotate(14%2028%2028)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M24%204l5%2013h14l-11%209%204%2014-12-8-12%208%204-14L5%2017h14Z%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M96%2026v14M89%2033h14M38%20154v12M32%20160h12%22%2F%3E%3Cg%20fill%3D%22black%22%20stroke%3D%22none%22%3E%3Ccircle%20cx%3D%22176%22%20cy%3D%2240%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%22104%22%20cy%3D%22186%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%22104%22%20r%3D%222.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\")",
+		"--motif-size": "200px",
+		"--strip": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2240%22%20height%3D%2220%22%20viewBox%3D%220%200%2040%2020%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%203l7%207-7%207-7-7Z%22%20fill%3D%22black%22%20stroke%3D%22none%22%2F%3E%3Cpath%20d%3D%22M0%201h40M0%2019h40%22%20stroke-width%3D%222%22%2F%3E%3C%2Fsvg%3E\")",
+		"--strip-size": "40px 20px",
+		"--strip-h": "20px"
+	},
+	"flags": {
+		"sparks": false,
+		"playful": false
+	},
+	"site": {
+		"biz": {
+			"street": "41 Call Lane",
+			"town": "Leeds",
+			"postcode": "LS1 7BT",
+			"phone": "0113 000 0000",
+			"email": "hello@bomkitchen.example",
+			"map": {
+				"lat": 53.7953,
+				"lng": -1.5418
+			},
+			"hours": [
+				[
+					"Monday",
+					"",
+					""
+				],
+				[
+					"Tuesday",
+					"16:30",
+					"22:00"
+				],
+				[
+					"Wednesday",
+					"16:30",
+					"22:00"
+				],
+				[
+					"Thursday",
+					"16:30",
+					"22:30"
+				],
+				[
+					"Friday",
+					"16:00",
+					"23:00"
+				],
+				[
+					"Saturday",
+					"12:00",
+					"23:00"
+				],
+				[
+					"Sunday",
+					"12:00",
+					"21:30"
+				]
+			],
+			"zones": "LS1, LS2, LS6, LS9",
+			"social": {
+				"instagram": "https://www.instagram.com/",
+				"tiktok": "https://www.tiktok.com/",
+				"facebook": "https://www.facebook.com/"
+			},
+			"tripadvisor": "https://www.tripadvisor.co.uk/",
+			"apps": {
+				"ios": "https://apps.apple.com/",
+				"android": "https://play.google.com/"
+			},
+			"partners": {
+				"deliveroo": "https://deliveroo.co.uk/",
+				"justeat": "",
+				"ubereats": "https://www.ubereats.com/"
+			},
+			"google": {
+				"rating": "4.8",
+				"count": "1,204"
+			},
+			"ta": {
+				"rating": "4.5",
+				"count": "388"
+			},
+			"hygiene": "5",
+			"cuisine": [
+				"Korean",
+				"Korean BBQ"
+			],
+			"price": "££",
+			"since": "2019",
+			"diet": [
+				"Vegetarian options",
+				"Vegan options"
+			],
+			"blog": false
+		},
+		"home": {
+			"word": "Bibimbap",
+			"title": "Taste of Korea.",
+			"lede": "Traditional flavours, a modern room. Stone-bowl bibimbap, charcoal galbi and street food from Seoul on Call Lane, Leeds.",
+			"hero": "korean-a-cut.webp",
+			"rotator": [
+				{
+					"id": "bibimbap",
+					"word": "Bibimbap"
+				},
+				{
+					"id": "bulgogi",
+					"word": "Bulgogi"
+				},
+				{
+					"id": "tteokbokki",
+					"word": "Tteokbokki"
+				},
+				{
+					"id": "galbi",
+					"word": "Korean BBQ"
+				},
+				{
+					"id": "kimbap",
+					"word": "Kimbap"
+				}
+			],
+			"sticker": "Signature · £13.95",
+			"heroStyle": "split",
+			"heroBg": "",
+			"marquee": "Hot stone bowls ✦ Charcoal-grilled galbi ✦ Kimchi made in house ✦ Order direct, no app fees",
+			"tasterTitle": "Tonight’s favourites",
+			"tasterLede": "The ones people order again and again.",
+			"reelsTitle": "What people are saying",
+			"reelsLede": "Real reviews from real regulars.",
+			"reels": [],
+			"reviews": [],
+			"aboutTitle": "Chef Min-jun",
+			"aboutText": "Chef Min-jun has cooked for 12 years, from his grandmother’s kitchen in Jeonju to Seoul and now Leeds. He keeps the old recipes and gives them a modern room.",
+			"aboutImg": "korean-bg.jpg",
+			"aboutImg2": "",
+			"locTitle": "Come and see us.",
+			"popular": [
+				"bibimbap",
+				"bulgogi",
+				"tteokbokki",
+				"galbi",
+				"kimbap"
+			],
+			"posterLabel": "Taste of",
+			"posterTagline": "Korea."
+		},
+		"about": {
+			"title": "Grandma’s recipes, a modern room.",
+			"lede": "Min-jun Park opened Bom Kitchen on Call Lane in 2019 after twelve years cooking in Jeonju and Seoul.",
+			"img": "korean-bg.jpg",
+			"story": "The kimchi ferments for three weeks in the restaurant, the galbi marinates overnight and every bibimbap goes out in a sizzling stone bowl.",
+			"story2": "Korean food is for sharing. Order more than you need.",
+			"values": [
+				[
+					"Authentic recipes",
+					"Learned in Jeonju, the home of bibimbap."
+				],
+				[
+					"Premium ingredients",
+					"Charcoal, aged beef and house kimchi."
+				],
+				[
+					"Modern ambience",
+					"Red lanterns, a blossom tree and a long table."
+				]
+			],
+			"quote": "Food tastes better when the whole table is reaching in.",
+			"quoteBy": "Min-jun Park, chef and owner"
+		},
+		"promo": {
+			"on": true,
+			"text": "Free kimchi with every order over £30",
+			"code": "KIMCHI30",
+			"link": "#/menu",
+			"cta": "Order now"
+		},
+		"faq": [
+			[
+				"Do you have vegan dishes?",
+				"Yes. Japchae, kimchi and a tofu bibimbap are vegan. Ask us and we can make most bowls without meat or egg."
+			],
+			[
+				"Can I book a table?",
+				"Yes. Pick a date, time and party size on the home page and we will confirm by text."
+			],
+			[
+				"Is the food very spicy?",
+				"Dishes marked Spicy have gochujang heat. Everything else is mild, and we can make most dishes milder."
+			]
+		],
+		"contact": {
+			"title": "Say hello.",
+			"lede": "Questions about allergens, a big order or just want to say thanks? We read everything."
+		},
+		"posts": [],
+		"story": {
+			"steps": [
+				[
+					"Jeonju",
+					"Min-jun learns at his grandmother’s side"
+				],
+				[
+					"2019",
+					"Bom Kitchen opens on Call Lane"
+				],
+				[
+					"Today",
+					"Kimchi still ferments in the back"
+				]
+			],
+			"quote": "Food tastes better when the whole table is reaching in.",
+			"by": "Min-jun",
+			"dish": "galbi",
+			"cap": "Galbi, straight off the charcoal"
+		},
+		"menuPage": {
+			"lede": "Traditional flavours, a modern room. Stone-bowl bibimbap, charcoal galbi and street food from Seoul on Call Lane, Leeds.",
+			"area": "LS1",
+			"hero": "korean-a"
+		},
+		"order": {
+			"fee": 250,
+			"min": 1500,
+			"pickup": [
+				15,
+				20
+			],
+			"delivery": [
+				30,
+				40
+			],
+			"stamp": "banquet"
+		}
+	},
+	"menu": {
+		"categories": [
+			[
+				"bowls",
+				"Rice bowls",
+				"Served in hot stone bowls, so the rice crisps at the bottom."
+			],
+			[
+				"grill",
+				"Korean BBQ"
+			],
+			[
+				"street",
+				"Street food"
+			],
+			[
+				"sides",
+				"Sides"
+			],
+			[
+				"drinks",
+				"Drinks"
+			]
+		],
+		"popular": [
+			"bibimbap",
+			"bulgogi",
+			"tteokbokki",
+			"galbi",
+			"kimbap"
+		],
+		"items": [
+			{
+				"id": "bibimbap",
+				"name": "Dolsot Bibimbap",
+				"cat": "bowls",
+				"price": 1395,
+				"desc": "Rice in a sizzling stone bowl with beef, five vegetables, gochujang and a fried egg.",
+				"allergens": [
+					"Egg",
+					"Soya",
+					"Sesame",
+					"Gluten"
+				],
+				"img": "korean-a",
+				"tag": "Signature",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "bulgogi",
+				"name": "Beef Bulgogi",
+				"cat": "bowls",
+				"price": 1495,
+				"desc": "Thin-sliced beef marinated in pear, soy and garlic, with onion and spring onion.",
+				"allergens": [
+					"Soya",
+					"Sesame",
+					"Gluten"
+				],
+				"img": "korean-b",
+				"tag": "Best seller",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "tteokbokki",
+				"name": "Tteokbokki",
+				"cat": "street",
+				"price": 895,
+				"desc": "Chewy rice cakes and fish cake in a sweet, spicy gochujang sauce, with a boiled egg.",
+				"allergens": [
+					"Fish",
+					"Egg",
+					"Soya",
+					"Gluten"
+				],
+				"img": "korean-c",
+				"tag": "Spicy",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "galbi",
+				"name": "Galbi Short Ribs",
+				"cat": "grill",
+				"price": 1895,
+				"desc": "Beef short ribs marinated overnight and charred over charcoal.",
+				"allergens": [
+					"Soya",
+					"Sesame",
+					"Gluten"
+				],
+				"img": "korean-d",
+				"tag": "Grilled to order",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "kimbap",
+				"name": "Kimbap",
+				"cat": "street",
+				"price": 795,
+				"desc": "Seaweed rice rolls with egg, pickled radish, spinach, carrot and beef.",
+				"allergens": [
+					"Egg",
+					"Soya",
+					"Sesame"
+				],
+				"img": "korean-e",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "kfc",
+				"name": "Korean Fried Chicken",
+				"cat": "street",
+				"price": 1095,
+				"desc": "Twice-fried wings in sweet chilli yangnyeom sauce, sesame and peanuts.",
+				"allergens": [
+					"Gluten",
+					"Soya",
+					"Peanuts",
+					"Sesame"
+				],
+				"tag": "Spicy",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "japchae",
+				"name": "Japchae",
+				"cat": "sides",
+				"price": 795,
+				"desc": "Glass noodles stir-fried with vegetables, sesame oil and soy.",
+				"allergens": [
+					"Soya",
+					"Sesame"
+				],
+				"tag": "Vegan",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "kimchi",
+				"name": "House Kimchi",
+				"cat": "sides",
+				"price": 395,
+				"desc": "Napa cabbage fermented for three weeks in the restaurant.",
+				"allergens": [],
+				"tag": "Vegan",
+				"extras": []
+			},
+			{
+				"id": "yuzu",
+				"name": "Yuzu Soda",
+				"cat": "drinks",
+				"price": 350,
+				"desc": "Sparkling Korean citron.",
+				"allergens": [],
+				"extras": []
+			}
+		],
+		"fee": 250,
+		"min": 1500,
+		"pickup": [
+			15,
+			20
+		],
+		"delivery": [
+			30,
+			40
+		],
+		"prefix": "BK",
+		"stamp": "banquet"
+	},
+	"recipeVersion": "2026-12-11"
+}

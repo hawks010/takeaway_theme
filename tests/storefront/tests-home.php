@@ -40,7 +40,7 @@ test('Home renders skin class and brand variables', function () {
 	check(strpos($body['style'], '--accent:#ff6a13') !== false, 'accent var: ' . $body['style']);
 	check(strpos($body['style'], "--display:'Delicio'") !== false || strpos($body['style'], '--display:&#039;Delicio') !== false, 'display font');
 	eq($body['data-skin'], 'burger');
-	check(in_array('has-sparks', $body['class'], true), 'sparks flag');
+	check(!in_array('has-sparks', $body['class'], true), 'no decorative sparks');
 	tt_seed_menu('curry');
 	check(isset(tt_classes(tt_home('curry'))['hhp']), 'photo hero');
 	tt_seed_menu('neon');

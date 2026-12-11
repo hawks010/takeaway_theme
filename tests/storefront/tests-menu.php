@@ -53,6 +53,7 @@ test('Stage hero falls back when a dish has no cut-out', function () {
 	check(!TT_Menu_Source::hero_ready([['id' => 'nope']]), 'nothing to show');
 	check(!TT_Menu_Source::hero_ready([]));
 	TT_Store::apply_look('burger');
+	TT_Store::set('home.heroStyle', 'stage');
 	TT_Store::set('home.rotator', [['id' => 'double', 'word' => 'Double'], ['id' => 'fries', 'word' => 'Fries']]);
 	$html = TT_Renderer::page('home');
 	check(isset(tt_classes($html)['hhp']), 'missing cut-out uses the photo template');

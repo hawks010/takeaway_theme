@@ -1,0 +1,327 @@
+{
+	"key": "hot-fold",
+	"label": "City dumpling bar",
+	"skin": "hot-fold",
+	"brand": {
+		"name": "Hot Fold",
+		"logo": "approved/hot-fold-logo.webp",
+		"brand": "#b92318",
+		"pop": "#ffdc44",
+		"mood": "cream",
+		"font": "anton",
+		"overrides": {
+			"--hero-bg": "#cd2a1b",
+			"--on-hero": "#fff4d7"
+		}
+	},
+	"heroStyle": "split",
+	"skinVars": {},
+	"flags": {
+		"sparks": false,
+		"playful": false
+	},
+	"site": {
+		"biz": {
+			"street": "Berwick Street",
+			"town": "Soho, London",
+			"postcode": "W1F 8AA",
+			"phone": "07700 900 000",
+			"email": "hello@hot-fold.example",
+			"map": {
+				"lat": 51.513,
+				"lng": -0.135
+			},
+			"hours": [
+				[
+					"Monday",
+					"12:00",
+					"22:00"
+				],
+				[
+					"Tuesday",
+					"12:00",
+					"22:00"
+				],
+				[
+					"Wednesday",
+					"12:00",
+					"22:00"
+				],
+				[
+					"Thursday",
+					"12:00",
+					"22:00"
+				],
+				[
+					"Friday",
+					"12:00",
+					"23:00"
+				],
+				[
+					"Saturday",
+					"12:00",
+					"23:00"
+				],
+				[
+					"Sunday",
+					"12:00",
+					"21:00"
+				]
+			],
+			"zones": "W1F",
+			"social": {},
+			"tripadvisor": "",
+			"apps": {},
+			"partners": {},
+			"google": {
+				"rating": "—",
+				"count": "0"
+			},
+			"ta": {
+				"rating": "—",
+				"count": "0"
+			},
+			"hygiene": "5",
+			"cuisine": [
+				"Chinese"
+			],
+			"price": "££",
+			"since": "",
+			"diet": [
+				"Vegetarian dishes"
+			],
+			"blog": false
+		},
+		"home": {
+			"word": "Salt & Pepper",
+			"title": "Big dumpling energy.",
+			"lede": "Hand-folded dumplings, punchy sauces and cold drinks in the heart of Soho.",
+			"hero": "approved/wontons.webp",
+			"rotator": [
+				{
+					"id": "wontons",
+					"word": "Chilli oil wontons"
+				},
+				{
+					"id": "dimsum",
+					"word": "Dim sum basket"
+				},
+				{
+					"id": "bao",
+					"word": "Pork belly bao"
+				},
+				{
+					"id": "chicken",
+					"word": "Salt & pepper chicken"
+				}
+			],
+			"sticker": "Best seller · £8.95",
+			"heroStyle": "split",
+			"heroBg": "",
+			"marquee": "Duck roasted in house ✦ Dim sum steamed to order ✦ Real wok hei ✦ Order direct, no app fees",
+			"tasterTitle": "Tonight’s favourites",
+			"tasterLede": "The ones people order again and again.",
+			"reelsTitle": "What people are saying",
+			"reelsLede": "Real reviews from real regulars.",
+			"reels": [],
+			"reviews": [],
+			"aboutTitle": "Fold by fold.",
+			"aboutText": "Our wontons start with a square of dough, a spoonful of pork and chives, and a pinch at each corner. The last move is yours. Give them a swirl in chilli oil.",
+			"aboutImg": "approved/folding.webp",
+			"aboutImg2": "",
+			"locTitle": "Come and see us.",
+			"popular": [
+				"wontons",
+				"dimsum",
+				"bao",
+				"chicken"
+			]
+		},
+		"about": {
+			"title": "Fold by fold.",
+			"lede": "Hand-folded dumplings, punchy sauces and cold drinks in the heart of Soho.",
+			"img": "approved/folding.webp",
+			"story": "Our wontons start with a square of dough, a spoonful of pork and chives, and a pinch at each corner. The last move is yours. Give them a swirl in chilli oil.",
+			"story2": "",
+			"values": [],
+			"quote": "",
+			"quoteBy": ""
+		},
+		"promo": {},
+		"faq": [
+			[
+				"Do you offer collection?",
+				"Yes. Choose collection when you place your demo order."
+			],
+			[
+				"What about allergens?",
+				"The sample menu is illustrative. For a real takeaway, ask the kitchen before ordering."
+			]
+		],
+		"contact": {
+			"title": "Say hello.",
+			"lede": "Questions about allergens, a big order or just want to say thanks? We read everything."
+		},
+		"posts": [],
+		"story": {},
+		"menuPage": {
+			"lede": "Hand-folded dumplings, punchy sauces and cold drinks in the heart of Soho.",
+			"area": "W1F",
+			"hero": "approved/wontons.webp"
+		},
+		"order": {
+			"fee": 250,
+			"min": 1200,
+			"pickup": [
+				15,
+				20
+			],
+			"delivery": [
+				25,
+				35
+			],
+			"stamp": "order"
+		}
+	},
+	"menu": {
+		"categories": [
+			[
+				"dumplings",
+				"Dumplings"
+			],
+			[
+				"bao",
+				"Bao"
+			],
+			[
+				"sides",
+				"Sides"
+			],
+			[
+				"drinks",
+				"Drinks"
+			]
+		],
+		"popular": [
+			"wontons",
+			"dimsum",
+			"bao",
+			"chicken"
+		],
+		"items": [
+			{
+				"id": "wontons",
+				"name": "Chilli oil wontons",
+				"cat": "dumplings",
+				"price": 950,
+				"desc": "Pork and chive wontons with black vinegar and chilli crisp.",
+				"allergens": [
+					"Wheat",
+					"Soy",
+					"Sesame"
+				],
+				"img": "approved/wontons.webp",
+				"extras": [
+					[
+						"Extra chilli oil",
+						75
+					]
+				]
+			},
+			{
+				"id": "dimsum",
+				"name": "Dim sum basket",
+				"cat": "dumplings",
+				"price": 795,
+				"desc": "Prawn har gow and pork siu mai with chilli dip.",
+				"allergens": [
+					"Wheat",
+					"Crustaceans",
+					"Soy"
+				],
+				"img": "approved/dimsum.webp",
+				"extras": [
+					[
+						"Extra chilli dip",
+						75
+					]
+				]
+			},
+			{
+				"id": "bao",
+				"name": "Pork belly bao",
+				"cat": "bao",
+				"price": 1150,
+				"desc": "Three buns with sticky pork belly, cucumber and herbs.",
+				"allergens": [
+					"Wheat",
+					"Soy"
+				],
+				"img": "approved/bao.webp",
+				"extras": [
+					[
+						"Extra chilli oil",
+						75
+					]
+				]
+			},
+			{
+				"id": "chicken",
+				"name": "Salt & pepper chicken",
+				"cat": "sides",
+				"price": 895,
+				"desc": "Crispy chicken tossed with peppers, garlic, spring onions and black pepper.",
+				"allergens": [
+					"Wheat",
+					"Soy"
+				],
+				"img": "approved/chicken.webp",
+				"extras": [
+					[
+						"Steamed rice",
+						250
+					]
+				]
+			},
+			{
+				"id": "wings",
+				"name": "Sticky soy wings",
+				"cat": "sides",
+				"price": 825,
+				"desc": "Crisp chicken wings glazed with sweet soy, ginger and sesame.",
+				"allergens": [
+					"Wheat",
+					"Soy",
+					"Sesame"
+				],
+				"img": "approved/wings.webp",
+				"extras": []
+			},
+			{
+				"id": "tea",
+				"name": "Brown sugar milk tea",
+				"cat": "drinks",
+				"price": 495,
+				"desc": "Cold black tea, milk, brown sugar syrup and tapioca pearls.",
+				"allergens": [
+					"Milk"
+				],
+				"img": "approved/tea.webp",
+				"extras": []
+			}
+		],
+		"fee": 250,
+		"min": 1200,
+		"pickup": [
+			15,
+			20
+		],
+		"delivery": [
+			25,
+			35
+		],
+		"prefix": "HF",
+		"stamp": "order"
+	},
+	"recipeVersion": "2026-12-11"
+}

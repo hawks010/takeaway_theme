@@ -11,7 +11,8 @@ defined('ABSPATH') || exit;
 $b = $h->brand;
 $view = $h->view;
 $name = (string) $b['name'];
-$ordering_enabled = TT_Cart::enabled();
+$review = TT_Store::reviewing_recipe();
+$ordering_enabled = TT_Cart::enabled() && !$review;
 $links = array(array('menu', 'navMenu'), array('about', 'navAbout'));
 if ($h->get('biz.blog')) {
 	$links[] = array('blog', 'navJournal');
@@ -36,7 +37,7 @@ foreach ($links as $l) {
 }
 $logo = $b['logo'] ? $h->src_attr($b['logo']) : '';
 $header = '<header class="nav" id="nav"><div class="nav__inner">'
-	. '<a class="brand" href="' . esc_url($h->url('')) . '"><span class="brand__mark' . ($logo ? ' has-logo' : '') . '" aria-hidden="true">' . ($logo ? '<img src="' . $logo . '" alt="">' : '') . '</span><span class="brand__name"' . ($h->edit ? ' data-edit="brand.name"' : '') . '>' . $h->e($name) . '</span></a>'
+	. '<a class="brand' . ($review ? ' brand--wordmark' : '') . '" href="' . esc_url($h->url('')) . '"><span class="brand__mark' . ($logo ? ' has-logo' : '') . '" aria-hidden="true">' . ($logo ? '<img src="' . $logo . '" alt="">' : '') . '</span><span class="brand__name"' . ($h->edit ? ' data-edit="brand.name"' : '') . '>' . $h->e($name) . '</span></a>'
 	. '<nav class="nav__links" id="navLinks" aria-label="' . $h->a($h->ux('siteNav')) . '">' . $nav . '</nav>'
 	. '<div class="nav__service" id="navService"></div>'
 	. '<div class="nav__actions">'
