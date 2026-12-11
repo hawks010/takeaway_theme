@@ -151,8 +151,8 @@
 			"heroStyle": "paper",
 			"heroBg": "chippy-bg.jpg",
 			"marquee": "Line-caught North Sea fish ✦ Fried in beef dripping ✦ Potatoes from Yorkshire farms ✦ Order direct, no app fees",
-			"tasterTitle": "Tonight’s favourites",
-			"tasterLede": "The ones people order again and again.",
+			"tasterTitle": "The usual. Unusually good.",
+			"tasterLede": "Some things never go out of style. Pick your favourites. We’ll take it from here.",
 			"reelsTitle": "What people are saying",
 			"reelsLede": "Real reviews from real regulars.",
 			"reels": [],
@@ -173,7 +173,7 @@
 					"text": "Ordered online and skipped the queue. Still piping hot at the B&B."
 				}
 			],
-			"aboutTitle": "Three generations, one fryer range.",
+			"aboutTitle": "A little old-school. A lot to love.",
 			"aboutText": "Grandad Albert opened in 1956 with a coal-fired range. We fry on gas now, but the batter recipe hasn’t changed a gram.",
 			"aboutImg": "chippy-bg.jpg",
 			"aboutImg2": "",
@@ -185,7 +185,9 @@
 				"scampi"
 			],
 			"posterLabel": "Proper fish.",
-			"posterTagline": "Golden chips."
+			"posterTagline": "Golden chips.",
+			"paperTitle": "The Daily Haddock",
+			"paperAction": "Unwrap the haddock"
 		},
 		"about": {
 			"title": "Albert’s batter, unchanged since 1956.",

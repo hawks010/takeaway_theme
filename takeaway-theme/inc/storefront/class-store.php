@@ -211,7 +211,7 @@ final class TT_Store {
 		if (array_key_exists($key, $show)) {
 			return (bool) $show[$key];
 		}
-		return TT_Schema::section_default(self::site(), TT_Schema::SECTIONS[$key]);
+		return (bool) ($look['show'][$key] ?? TT_Schema::section_default(self::site(), TT_Schema::SECTIONS[$key]));
 	}
 
 	public static function value(string $path) {

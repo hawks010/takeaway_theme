@@ -202,7 +202,17 @@
 				"approved/lettering-dough-balls.svg"
 			],
 			"posterLabel": "Sourdough pizza,",
-			"posterTagline": "90 seconds from fire to box."
+			"posterTagline": "90 seconds from fire to box.",
+			"display": {
+				"title": "Good things are on the line.",
+				"img": "approved/pizza-pepperoni-slice.webp",
+				"credit": "Slice photograph by Willis Lam",
+				"creditUrl": "https://commons.wikimedia.org/wiki/File:Giorgio%27s_Pizzeria_Slice_of_Pepperoni_Pizza_(transparent_background).png",
+				"licence": "CC BY-SA 2.0",
+				"licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+				"modifications": "resized and rotated",
+				"linkLabel": "See the pizza menu"
+			}
 		},
 		"about": {
 			"title": "Kevin the starter is eight years old.",

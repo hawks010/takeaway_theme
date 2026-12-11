@@ -33,6 +33,10 @@ final class TT_Schema {
 		'show.home.marquee'       => 'home.marquee',
 		'show.home.van'           => 'biz.van',
 		'show.home.taster'        => true,
+		'show.home.arrival'       => 'home.arrival.title',
+		'show.home.display'       => 'home.display.title',
+		'show.home.feature'       => 'home.feature.title',
+		'show.home.people'        => 'home.people.title',
 		'show.home.reels'         => 'home.reels',
 		'show.home.reviews'       => 'home.reviews',
 		'show.home.story'         => true,
@@ -70,7 +74,7 @@ final class TT_Schema {
 	);
 
 	/** Home sections an owner can reorder (the hero always comes first). */
-	const HOME_SECTIONS = array('van', 'taster', 'offers', 'reels', 'booking', 'story', 'stamps', 'history', 'location', 'zones', 'faq', 'blog', 'newsletter', 'cta');
+	const HOME_SECTIONS = array('van', 'arrival', 'taster', 'display', 'feature', 'people', 'offers', 'reels', 'booking', 'story', 'stamps', 'history', 'location', 'zones', 'faq', 'blog', 'newsletter', 'cta');
 
 	/** @var array<string, array>|null union of field shapes across all looks */
 	private static $shape = null;
@@ -105,7 +109,7 @@ final class TT_Schema {
 			$out['brand.overrides.' . $role] = self::field('colour', 'Colour for ' . trim(str_replace('-', ' ', $role)), 'brand', '');
 		}
 		foreach (self::SECTIONS as $key => $rule) {
-			$out[$key] = self::field('toggle', 'Show ' . self::label(substr($key, 5)), 'show', self::section_default($def['site'], $rule));
+			$out[$key] = self::field('toggle', 'Show ' . self::label(substr($key, 5)), 'show', ($def['show'][$key] ?? self::section_default($def['site'], $rule)));
 		}
 		foreach (TT_Layouts::FIELDS as $path => list($label, $options)) {
 			$default = TT_Layouts::choice($path, self::dig($def['site'], $path));

@@ -186,7 +186,11 @@
 				"bangers",
 				"toffee"
 			],
-			"composition": "visit-led"
+			"composition": "preset",
+			"arrival": {
+				"title": "Visit the pub",
+				"img": "approved/pub-market-town.webp"
+			}
 		},
 		"about": {
 			"title": "Honest food from an old coaching inn.",

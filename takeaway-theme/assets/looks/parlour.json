@@ -155,7 +155,14 @@
 				"garlic",
 				"glory"
 			],
-			"heroFilm": "approved/parlour-lifestyle.mp4"
+			"heroFilm": "approved/parlour-lifestyle.mp4",
+			"feature": {
+				"title": "Party trays for 10 or 100.",
+				"img": "approved/parlour-tray.webp",
+				"text": "24 square slices a tray, feeds 10 to 12. Any three toppings, mixed how you like. Order a day ahead, then collect or we deliver.",
+				"linkLabel": "See the menu",
+				"target": "menu"
+			}
 		},
 		"about": {
 			"title": "The pans are older than the staff.",

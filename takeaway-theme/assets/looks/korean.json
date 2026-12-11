@@ -142,7 +142,7 @@
 			"heroStyle": "split",
 			"heroBg": "",
 			"marquee": "Hot stone bowls ✦ Charcoal-grilled galbi ✦ Kimchi made in house ✦ Order direct, no app fees",
-			"tasterTitle": "Tonight’s favourites",
+			"tasterTitle": "Korean favourites",
 			"tasterLede": "The ones people order again and again.",
 			"reelsTitle": "What people are saying",
 			"reelsLede": "Real reviews from real regulars.",
@@ -161,7 +161,19 @@
 				"kimbap"
 			],
 			"posterLabel": "Taste of",
-			"posterTagline": "Korea."
+			"posterTagline": "Korea.",
+			"feature": {
+				"title": "Modern Korean dining",
+				"img": "korean-bg.jpg",
+				"text": "A stylish, lively room for family dinners, friends and special occasions. Big tables, sharing plates and a charcoal grill."
+			},
+			"people": {
+				"title": "Chef Min-jun",
+				"img": "approved/korean-chef-cut.webp",
+				"linkLabel": "Our story",
+				"target": "about",
+				"text": "Chef Min-jun has cooked for 12 years, from his grandmother’s kitchen in Jeonju to Seoul and now Leeds. He keeps the old recipes and gives them a modern room."
+			}
 		},
 		"about": {
 			"title": "Grandma’s recipes, a modern room.",
@@ -490,5 +502,8 @@
 		"prefix": "BK",
 		"stamp": "banquet"
 	},
-	"recipeVersion": "2026-12-11"
+	"recipeVersion": "2026-12-11",
+	"show": {
+		"show.home.story": false
+	}
 }

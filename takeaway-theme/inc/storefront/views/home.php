@@ -22,9 +22,14 @@ $marquee = $h->section('show.home.marquee', static function () use ($h) {
 });
 
 // Movable sections, keyed as TT_Schema::HOME_SECTIONS. The owner's saved order decides the sequence; the hero stays first.
+$optional = include __DIR__ . '/marketing-sections.php';
 $sections = array(
 	'van'        => $h->section('show.home.van', static function () use ($h) { return $h->part('van'); }),
+	'arrival'    => $optional['arrival'],
 	'taster'     => $h->section('show.home.taster', static function () use ($h) { return $h->part('taster'); }),
+	'display'    => $optional['display'],
+	'feature'    => $optional['feature'],
+	'people'     => $optional['people'],
 	'offers'     => $h->feature('promo_engine', 'offers'),
 	'reels'      => $h->part('reels', $style === 'poster' ? $marquee : ''),
 	'booking'    => $h->legacy_home_section('booking'),

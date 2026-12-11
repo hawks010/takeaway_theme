@@ -51,12 +51,13 @@ test('Home renders skin class and brand variables', function () {
 });
 
 test('Every show toggle removes its markup', function () {
-	$markers = ['hero' => 'hh__in', 'rotator' => 'hh__thumbs', 'sticker' => 'sticker', 'hero_reviews' => 'hrev', 'proof' => 'hh__proof', 'marquee' => 'marquee', 'taster' => 'taster', 'reels' => 'reel', 'reviews' => 'review', 'story' => 'story', 'history' => 'hist', 'location' => 'loc', 'zones' => 'zones', 'faq' => 'faq', 'blog' => 'posts', 'cta' => 'cta', 'van' => 'van__in'];
+	$markers = ['hero' => 'hh__in', 'rotator' => 'hh__thumbs', 'sticker' => 'sticker', 'hero_reviews' => 'hrev', 'proof' => 'hh__proof', 'marquee' => 'marquee', 'taster' => 'taster', 'arrival' => 'marketing-feature--arrival', 'display' => 'image-display', 'feature' => 'marketing-feature--feature', 'people' => 'marketing-feature--people', 'reels' => 'reel', 'reviews' => 'review', 'story' => 'story', 'history' => 'hist', 'location' => 'loc', 'zones' => 'zones', 'faq' => 'faq', 'blog' => 'posts', 'cta' => 'cta', 'van' => 'van__in'];
 	foreach (array_keys(TT_Schema::SECTIONS) as $key) {
 		if (strpos($key, 'show.home.') !== 0) continue;
 		$name = substr($key, 10);
 		check(isset($markers[$name]), "no marker for $key");
-		$look = $name === 'van' ? 'van' : 'burger';
+		$examples = ['van' => 'van', 'arrival' => 'pub', 'display' => 'pizza', 'feature' => 'parlour', 'people' => 'korean'];
+		$look = $examples[$name] ?? 'burger';
 		tt_seed_menu($look);
 		$GLOBALS['caps']['manage_options'] = true;
 		TT_Store::apply_look($look);

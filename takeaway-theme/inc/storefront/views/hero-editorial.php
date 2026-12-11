@@ -30,6 +30,14 @@ ob_start();
 				<video controls playsinline preload="none" poster="<?php echo $h->src_attr($h->get($photo)); ?>" aria-label="<?php echo $h->a($h->brand['name']); ?>">
 					<source src="<?php echo $h->src_attr($h->get('home.heroFilm')); ?>" type="video/mp4">
 				</video>
+			<?php elseif ($layout === 'paper' && $h->get($photo) && $h->str('home.paperTitle') !== '') : ?>
+				<details class="layout-paper">
+					<summary>
+						<?php echo $h->T('home.paperTitle', 'strong'); ?>
+						<?php echo $h->T('home.paperAction', 'span'); ?>
+					</summary>
+					<?php echo $h->PH($photo, 'layout-hero__food', true); ?>
+				</details>
 			<?php elseif ($h->get($photo)) : ?>
 				<?php echo $h->PH($photo, 'layout-hero__food', true); ?>
 			<?php endif; ?>

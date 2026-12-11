@@ -115,8 +115,8 @@
 			"heroStyle": "feature-grid",
 			"heroBg": "approved/wok.webp",
 			"marquee": "Duck roasted in house ✦ Dim sum steamed to order ✦ Real wok hei ✦ Order direct, no app fees",
-			"tasterTitle": "Tonight’s favourites",
-			"tasterLede": "The ones people order again and again.",
+			"tasterTitle": "Pick your favourites.",
+			"tasterLede": "Buckingham’s Chinese takeaway",
 			"reelsTitle": "What people are saying",
 			"reelsLede": "Real reviews from real regulars.",
 			"reels": [],
@@ -125,13 +125,20 @@
 			"aboutText": "The trick to our chow mein is a hot wok and a quick toss. The noodles pick up the soy and a little char, while the beansprouts keep their crunch.",
 			"aboutImg": "approved/wok.webp",
 			"aboutImg2": "",
-			"locTitle": "Come and see us.",
+			"locTitle": "Buckingham.",
 			"popular": [
 				"chowmein",
 				"chicken",
 				"duck",
 				"dimsum"
-			]
+			],
+			"feature": {
+				"title": "Set meal for two.",
+				"text": "Chicken chow mein, salt and pepper chicken and dim sum.",
+				"linkLabel": "See the menu",
+				"target": "menu",
+				"img": "approved/chicken.webp"
+			}
 		},
 		"about": {
 			"title": "Straight from the wok.",
