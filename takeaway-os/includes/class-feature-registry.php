@@ -29,6 +29,7 @@ final class TTOS_Feature_Registry {
         $rewards = array('account.rewards', 'nav.rewards', 'page.rewards', 'shortcode.takeaway_rewards');
         self::$definitions = array(
             // Core: included with every site, on unless switched off.
+            'online_ordering' => $f('Online ordering', 'core', 'core', 'ready', array('menu.ordering', 'page.basket', 'page.checkout')),
             'content_manager' => $f('Content manager', 'core', 'core', 'ready', array('admin.content_manager')),
             'drivers' => $f('Drivers', 'operations', 'core', 'ready', array('desk.assign_driver', 'page.driver', 'tracker.driver_stage', 'driver.eta')),
             'delivery_eta' => $f('Predicted delivery time', 'operations', 'core', 'ready', array('checkout.eta', 'tracker.eta', 'desk.eta', 'driver.eta')),
@@ -37,7 +38,7 @@ final class TTOS_Feature_Registry {
             // Add-ons: off until switched on.
             'loyalty' => $f('Loyalty points', 'growth', 'addon', 'ready', array_merge($rewards, array('account.points_balance', 'checkout.loyalty_points'))),
             'stamp_cards' => $f('Stamp cards', 'growth', 'addon', 'ready', array_merge($rewards, array('account.stamp_card'))),
-            'meal_deals' => $f('Meal deal builder', 'ordering', 'addon', 'ready', array('nav.meal_deals', 'page.meal_deals', 'shortcode.takeaway_meal_deals', 'menu.meal_deals')),
+            'meal_deals' => $f('Meal deal builder', 'ordering', 'addon', 'ready', array('nav.meal_deals', 'page.meal_deals', 'shortcode.takeaway_meal_deals', 'menu.meal_deals'), array('online_ordering')),
             'crm_pro' => $f('CRM Pro', 'growth', 'addon', 'ready', array('admin.crm_segments', 'admin.campaigns')),
             'accounting' => $f('Accounting export', 'operations', 'addon', 'ready', array('admin.accounting_export')),
             'advanced_zones' => $f('Advanced delivery zones', 'ordering', 'addon', 'ready', array('checkout.zone_fee', 'admin.zones')),

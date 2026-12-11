@@ -4,7 +4,7 @@
 	"skin": "burger",
 	"brand": {
 		"name": "Stack & Sear",
-		"logo": null,
+		"logo": "stack-sear-wordmark.webp",
 		"brand": "#ff6a13",
 		"pop": "#141414",
 		"mood": "pop",

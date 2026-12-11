@@ -626,22 +626,44 @@ final class TTOS_Features {
     }
 
     public static function validate_meal_deal_add_to_cart(bool $passed, int $product_id, int $quantity): bool {
-        if (empty($_POST['ttos_meal_deal_add'])) return $passed;
-        $deal_id = sanitize_key(wp_unslash($_POST['ttos_meal_deal_id'] ?? ''));
-        if (empty($_POST['ttos_meal_deal_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['ttos_meal_deal_nonce'])), 'ttos_meal_deal_' . $deal_id)) return false;
-        $deals = self::meal_deals(); $deal = $deals[$deal_id] ?? null;
-        if (!$deal || (int) ($deal['product_id'] ?? 0) !== $product_id) { wc_add_notice('Meal deal is unavailable.', 'error'); return false; }
-        $parts = isset($_POST['ttos_meal_parts']) && is_array($_POST['ttos_meal_parts']) ? array_map('absint', wp_unslash($_POST['ttos_meal_parts'])) : array();
-        foreach (array('main','side','drink') as $part) {
-            if (!empty($deal[$part . '_cats']) && empty($parts[$part])) { wc_add_notice('Please choose a ' . $part . ' for the meal deal.', 'error'); return false; }
+        if (!$passed) return false;
+        $product = wc_get_product($product_id);
+        if (!$product || $product->get_meta('_ttos_is_meal_deal') !== '1') {
+            return empty($_POST['ttos_meal_deal_add']);
         }
-        return $passed;
+        $deal_id = is_string($_POST['ttos_meal_deal_id'] ?? null) ? sanitize_key(wp_unslash($_POST['ttos_meal_deal_id'])) : '';
+        $nonce = $_POST['ttos_meal_deal_nonce'] ?? null;
+        $deals = self::meal_deals(); $deal = $deals[$deal_id] ?? null;
+        if (!TTOS_Feature_Registry::enabled('meal_deals') || empty($deal['active'])
+            || (int) ($deal['product_id'] ?? 0) !== $product_id) {
+            wc_add_notice(__('This meal deal is unavailable.', 'takeaway-os'), 'error');
+            return false;
+        }
+        if (empty($_POST['ttos_meal_deal_add']) || !is_string($nonce) || !wp_verify_nonce(wp_unslash($nonce), 'ttos_meal_deal_' . $deal_id)) {
+            wc_add_notice(__('Choose your meal deal components from the Meal deals page.', 'takeaway-os'), 'error');
+            return false;
+        }
+        $parts = isset($_POST['ttos_meal_parts']) && is_array($_POST['ttos_meal_parts']) ? array_map('absint', wp_unslash($_POST['ttos_meal_parts'])) : array();
+        $parts = array_intersect_key($parts, array('main' => 1, 'side' => 1, 'drink' => 1));
+        foreach (array('main','side','drink') as $part) {
+            $categories = array_map('absint', (array) ($deal[$part . '_cats'] ?? array()));
+            $choice = !empty($parts[$part]) ? wc_get_product($parts[$part]) : false;
+            if (!$categories && !$choice && empty($parts[$part])) continue;
+            if (!$choice || !$choice->is_type('simple') || !$choice->is_purchasable() || !$choice->is_in_stock()
+                || $choice->get_meta('_ttos_is_meal_deal') === '1'
+                || !array_intersect($categories, $choice->get_category_ids())) {
+                wc_add_notice(__('Please choose an available dish for each meal deal component.', 'takeaway-os'), 'error');
+                return false;
+            }
+        }
+        return true;
     }
 
     public static function add_meal_deal_cart_item_data(array $cart_item_data, int $product_id, int $variation_id): array {
         if (empty($_POST['ttos_meal_deal_add'])) return $cart_item_data;
         $deal_id = sanitize_key(wp_unslash($_POST['ttos_meal_deal_id'] ?? ''));
         $parts = isset($_POST['ttos_meal_parts']) && is_array($_POST['ttos_meal_parts']) ? array_map('absint', wp_unslash($_POST['ttos_meal_parts'])) : array();
+        $parts = array_intersect_key($parts, array('main' => 1, 'side' => 1, 'drink' => 1));
         $cart_item_data['ttos_meal_deal_id'] = $deal_id;
         $cart_item_data['ttos_meal_parts'] = $parts;
         $cart_item_data['ttos_unique_key'] = md5($deal_id . wp_json_encode($parts) . microtime(true));

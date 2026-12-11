@@ -39,7 +39,7 @@ $sections = array(
 	'blog'       => $h->section('show.home.blog', static function () use ($h) { return $h->part('blog'); }),
 	'newsletter' => $h->legacy_home_section('newsletter'),
 	'cta'        => $h->section('show.home.cta', static function () use ($h) {
-		return '<section class="cta"><div class="wrap cta__in"><h2>' . $h->U('ctaTitle') . '</h2><p>' . $h->U('ctaText') . '</p><a class="sbtn sbtn--dark" href="' . esc_url($h->url('menu')) . '">' . $h->U($h->cta_key()) . ' ' . $h->arrow() . '</a></div></section>';
+		return '<section class="cta"><div class="wrap cta__in"><h2>' . $h->U('ctaTitle') . '</h2><p>' . $h->U('ctaText') . '</p><a class="sbtn sbtn--dark" data-action="start-order" href="' . esc_url($h->url('menu')) . '">' . $h->U($h->cta_key()) . ' ' . $h->arrow() . '</a></div></section>';
 	}),
 );
 $body = '';

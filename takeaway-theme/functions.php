@@ -37,6 +37,9 @@ add_filter('woocommerce_add_to_cart_fragments', function (array $fragments): arr
 });
 
 add_action('woocommerce_before_customer_login_form', function (): void {
+    if (TT_Routes::uses_account_entry()) {
+        return;
+    }
     $phone = tt_phone();
     $email = tt_email();
     $address = tt_address_lines();
@@ -71,7 +74,9 @@ add_action('woocommerce_before_customer_login_form', function (): void {
 });
 
 add_action('woocommerce_after_customer_login_form', function (): void {
-    echo '</div></section>';
+    if (!TT_Routes::uses_account_entry()) {
+        echo '</div></section>';
+    }
 });
 
 add_action('after_setup_theme', 'ttheme_setup');

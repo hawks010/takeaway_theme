@@ -71,6 +71,12 @@ final class TTOS_Page_Manager {
                 'content' => '[takeaway_contact]',
                 'label' => 'Contact page',
             ),
+            'policies' => array(
+                'title' => 'Policies',
+                'slug' => 'policies',
+                'content' => '[takeaway_policies]',
+                'label' => 'Policies overview',
+            ),
             'policy_privacy' => array(
                 'title' => 'Privacy Policy',
                 'slug' => 'privacy-policy',

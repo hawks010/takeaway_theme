@@ -184,7 +184,8 @@ final class TTOS_Admin {
             // Merge over the currently saved section so keys the form did not
             // post (including legacy secondary/dark/cream) are preserved
             // instead of falling back to defaults.
-            $branding = TTOS_Settings::get('branding');
+            $previous_branding = TTOS_Settings::get('branding');
+            $branding = $previous_branding;
             foreach (array('logo_id', 'favicon_id', 'hero_image_id') as $key) {
                 if (array_key_exists($key, $raw)) $branding[$key] = absint($raw[$key]);
             }
@@ -221,6 +222,7 @@ final class TTOS_Admin {
                 $branding[$key] = preg_replace('/[^a-zA-Z0-9 ,\-\'"]+/', '', (string) $raw[$key]);
             }
             TTOS_Settings::update_section('branding', $branding);
+            do_action('ttos_setup_branding_saved', $branding, $previous_branding);
             self::redirect_notice('branding-saved');
         }
 
@@ -1853,12 +1855,8 @@ final class TTOS_Admin {
         foreach ($order->get_items() as $item) {
             echo '<li><span>' . esc_html((string) $item->get_quantity()) . '×</span><strong>' . esc_html($item->get_name()) . '</strong>';
             $meta_lines = array();
-            foreach ($item->get_meta_data() as $meta) {
-                $key = is_object($meta) ? $meta->key : '';
-                $value = is_object($meta) ? $meta->value : '';
-                if ($key === '' || strpos($key, '_') === 0) continue;
-                if (is_array($value) || is_object($value)) continue;
-                $meta_lines[] = $key . ': ' . $value;
+            foreach (TTOS_WooCommerce::order_item_choices($item) as $choice) {
+                $meta_lines[] = $choice['label'] . ': ' . $choice['value'];
             }
             if ($meta_lines) echo '<small>' . esc_html(implode(' · ', $meta_lines)) . '</small>';
             foreach (TTOS_WooCommerce::order_item_allergen_rows($item) as $row) {

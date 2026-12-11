@@ -1947,7 +1947,8 @@ final class TTOS_Client_Intake {
         TTOS_Settings::sync_business_runtime($business);
         TTOS_Settings::sync_business_to_site_content($business);
 
-        $branding = TTOS_Settings::get('branding');
+        $previous_branding = TTOS_Settings::get('branding');
+        $branding = $previous_branding;
         foreach (array(
             'primary_color'    => 'primary',
             'accent_color'     => 'accent',
@@ -1986,6 +1987,7 @@ final class TTOS_Client_Intake {
             $branding['hero_image_id'] = $hero_attachment;
         }
         TTOS_Settings::update_section('branding', $branding);
+        do_action('ttos_setup_branding_saved', $branding, $previous_branding);
 
         $homepage = TTOS_Site_Content::get('homepage');
         if ($hero_attachment > 0) {

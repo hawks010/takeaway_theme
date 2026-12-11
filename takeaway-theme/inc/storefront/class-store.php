@@ -426,6 +426,51 @@ final class TT_Store {
 		return true;
 	}
 
+	/** Share Launchpad branding edits with the active storefront while keeping the preset defaults. */
+	public static function apply_setup_branding(array $branding, array $previous): void {
+		$store = self::published();
+		if (is_wp_error(TT_Site_Guard::check())) {
+			return;
+		}
+
+		$brand = $store['brand'];
+		$roles = array(
+			'primary'      => 'brand',
+			'accent'       => 'pop',
+			'bg'           => 'overrides.--surface',
+			'surface'      => 'overrides.--surface',
+			'surface_soft' => 'overrides.--surface-2',
+			'text'         => 'overrides.--text',
+			'muted'        => 'overrides.--text-2',
+		);
+		foreach ($roles as $setting => $role) {
+			if (isset($branding[$setting]) && $branding[$setting] !== ($previous[$setting] ?? null)) {
+				$colour = sanitize_hex_color($branding[$setting]);
+				if ($colour) {
+					$store['brand'][$role] = $colour;
+					if ($setting === 'primary' || $setting === 'accent') {
+						$override = $setting === 'primary' ? 'overrides.--accent' : 'overrides.--pop';
+						unset($store['brand'][$override]);
+					}
+				}
+			}
+		}
+
+		$logo = (int) ($branding['logo_id'] ?? 0);
+		if (isset($branding['logo_id']) && $logo !== (int) ($previous['logo_id'] ?? 0)) {
+			if ($logo === 0) {
+				unset($store['brand']['logo']);
+			} elseif (wp_attachment_is_image($logo)) {
+				$store['brand']['logo'] = $logo;
+			}
+		}
+
+		if ($store['brand'] !== $brand) {
+			update_option(self::OPTION, $store, true);
+			self::flush();
+		}
+	}
+
 	/* ---------- Internals ---------- */
 
 	private static function sync_branding(): void {

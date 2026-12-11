@@ -31,6 +31,7 @@ if (!function_exists('get_template_directory')) { function get_template_director
 if (!function_exists('get_template_directory_uri')) { function get_template_directory_uri() { return 'https://fixture.invalid/wp-content/themes/takeaway-theme'; } }
 if (!function_exists('wp_json_encode')) { function wp_json_encode($v, $f = 0) { return json_encode($v, $f); } }
 if (!function_exists('wp_get_attachment_image_url')) { function wp_get_attachment_image_url($id, $size = 'full') { return $id ? 'https://fixture.invalid/uploads/' . $id . '.jpg' : false; } }
+if (!function_exists('get_permalink')) { function get_permalink($id) { return home_url('/?p=' . (int) $id); } }
 if (!function_exists('wp_parse_url')) { function wp_parse_url($u, $c = -1) { return parse_url($u, $c); } }
 function tt_require(string $file): void { if (file_exists(TT_STOREFRONT_DIR . $file)) require_once TT_STOREFRONT_DIR . $file; }
 foreach (['class-brand-roles.php', 'class-looks.php', 'class-schema.php', 'class-store.php', 'class-menu-source.php', 'class-renderer.php', 'class-routes.php', 'class-cart.php', 'class-features-front.php', 'class-site-guard.php', 'class-cli.php', 'class-editor-api.php', 'class-admin.php'] as $f) tt_require($f);
@@ -44,6 +45,7 @@ class TT_Fixture_Product extends WC_Product_Simple {
 	function get_meta($k, $single = true, $ctx = 'view') { return $this->meta[$k] ?? ''; }
 }
 function tt_product(int $id, array $data = [], array $meta = []): TT_Fixture_Product { return $GLOBALS['products'][$id] = new TT_Fixture_Product($id, $data, $meta); }
+if (!function_exists('get_post_meta')) { function get_post_meta($id, $key, $single = false) { return ($GLOBALS['products'][$id] ?? null)?->get_meta($key, $single) ?? ''; } }
 function tt_term(int $id, string $slug, string $name, string $desc = ''): void { $GLOBALS['terms'][$id] = (object) ['term_id' => $id, 'slug' => $slug, 'name' => $name, 'description' => $desc]; }
 if (!function_exists('wc_get_products')) { function wc_get_products($args = []) { $rows = array_values(array_filter($GLOBALS['products'] ?? [], fn($p) => ($p->data['status'] ?? 'publish') === 'publish')); usort($rows, fn($a, $b) => $a->data['menu_order'] <=> $b->data['menu_order'] ?: $a->id <=> $b->id); return $rows; } }
 if (!function_exists('get_terms')) { function get_terms($args = []) { return array_values($GLOBALS['terms']); } }

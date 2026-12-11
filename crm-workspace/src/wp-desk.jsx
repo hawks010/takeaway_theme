@@ -67,6 +67,21 @@ function OrderCard({ order, drivers, config, money, onSaved, onConflict }) {
         {order.eta && <div><dt>Predicted arrival</dt><dd>{order.eta}</dd></div>}
         {order.driver && <div><dt>Driver</dt><dd>{order.driver.name}</dd></div>}
       </dl>
+      {!!order.items?.length && (
+        <details>
+          <summary>Order items</summary>
+          <ul>
+            {order.items.map(item => (
+              <li key={item.id}>
+                <strong>{item.quantity} × {item.name}</strong>
+                {item.choices.length > 0 && (
+                  <ul>{item.choices.map(({ label, value }) => <li key={JSON.stringify([label, value])}>{label}: {value}</li>)}</ul>
+                )}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
       {order.actions.length > 0 && (
         <div className="tm-desk-actions">
           {order.actions.includes('ttos-prepping') && (

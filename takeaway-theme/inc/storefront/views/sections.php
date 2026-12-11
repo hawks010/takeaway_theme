@@ -16,16 +16,21 @@ $name = static function () use ($h): string {
 $parts = array();
 
 /* Postcode / collection picker in the hero dock. storefront.js handles the switch and the check. */
-$parts['pc_block'] = static function (bool $live = true) use ($h): string {
+$parts['pc_block'] = static function (bool $live = true, string $input_id = 'pcIn') use ($h): string {
+	$has_service = class_exists('TTOS_Operations');
+	$method = $has_service ? TTOS_Operations::current_checkout_method() : 'delivery';
 	$tabs = '';
 	foreach (array('delivery' => array('bike', 'delivery'), 'collection' => array('store', 'collection')) as $mode => $m) {
-		$tabs .= '<button type="button" data-action="pc-mode" data-mode="' . $mode . '" aria-pressed="' . ($mode === 'delivery' ? 'true' : 'false') . '">' . $h->icon($m[0]) . $h->U($m[1]) . '</button>';
+		$tabs .= '<button type="button" data-action="pc-mode" data-mode="' . $mode . '" aria-pressed="' . ($mode === $method ? 'true' : 'false') . '">' . $h->icon($m[0]) . $h->U($m[1]) . '</button>';
 	}
 	if (!$h->can_add()) {
 		return '<a class="sbtn sbtn--accent" href="' . esc_url($h->url('menu')) . '">' . $h->U('seeFullMenu') . '</a>';
 	}
-	return '<form class="pc" data-form="postcode" method="get" action="' . esc_url($h->url('menu')) . '"><div class="pc__tabs" role="group" aria-label="' . $h->a($h->ux('orderMethod')) . '">' . $tabs . '</div>'
-		. '<div class="pc__row"><label class="sr" for="pcIn">' . $h->U('yourPostcode') . '</label><input id="pcIn" placeholder="' . $h->a($h->ux('enterPostcode')) . '" autocomplete="postal-code" value=""><button type="submit" class="sbtn sbtn--accent">' . $h->U($h->cta_key()) . '</button></div>'
+	$fields = $has_service ? '<input type="hidden" name="ttos_action" value="select_fulfilment"><input type="hidden" name="ttos_confirm" value="1"><input type="hidden" name="ttos_fulfilment_method" value="' . $h->a($method) . '">'
+		. '<input type="hidden" name="ttos_fulfilment_nonce" value="' . $h->a(wp_create_nonce('ttos_select_fulfilment')) . '">' : '';
+	return '<form class="pc" data-form="postcode" method="' . ($has_service ? 'post' : 'get') . '" action="' . esc_url($h->url('menu')) . '">' . $fields . '<div class="pc__tabs" role="group" aria-label="' . $h->a($h->ux('orderMethod')) . '">' . $tabs . '</div>'
+		. '<div class="pc__row"><label class="sr" for="' . $h->a($input_id) . '">' . $h->U('yourPostcode') . '</label><input id="' . $h->a($input_id) . '" name="ttos_postcode" placeholder="' . $h->a($h->ux('enterPostcode')) . '" autocomplete="postal-code" maxlength="12"><button type="submit" class="sbtn sbtn--accent">' . $h->U($h->cta_key()) . '</button></div>'
+		. '<p class="pc__error" role="status" hidden></p>'
 		. ($live ? '<p class="pc__live"><i></i>' . $h->e($h->ux('times', array('pickup' => $h->range('pickup'), 'delivery' => $h->range('delivery')))) . '</p>' : '')
 		. '</form>';
 };

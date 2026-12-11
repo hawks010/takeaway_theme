@@ -28,6 +28,10 @@ final class TT_Cart {
 		return array('mode' => $mode, 'open' => $mode === 'open', 'preorder' => $mode === 'preorder');
 	}
 
+	public static function enabled(): bool {
+		return !class_exists('TTOS_Feature_Registry') || TTOS_Feature_Registry::enabled('online_ordering');
+	}
+
 	/** window.TT_STORE. */
 	public static function config(): array {
 		$s = self::state();
@@ -35,6 +39,7 @@ final class TT_Cart {
 			'url' => home_url('/'),
 			'nonce' => wp_create_nonce('ttos_select_fulfilment'),
 			'method' => TTOS_Operations::current_checkout_method(),
+			'confirmed' => TTOS_Operations::confirmed_fulfilment(),
 			'allowed' => TTOS_Operations::available_fulfilment_methods(),
 		) : null;
 		return array(
@@ -46,6 +51,7 @@ final class TT_Cart {
 			'contact'     => admin_url('admin-ajax.php'),
 			'state'       => array('open' => $s['open'], 'preorder' => $s['preorder']),
 			'items'       => array_column(TT_Menu_Source::items(), 'pid', 'id'),
+			'variableProducts' => array_filter(array_column(TT_Menu_Source::items(), 'product_url', 'id')),
 			'ui'          => array_combine(self::UI, array_map(array('TT_Store', 'ui'), self::UI)),
 		);
 	}

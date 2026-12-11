@@ -55,7 +55,7 @@ final class TT_Renderer {
 		$h = new self();
 		$h->view = $view;
 		$h->args = $args;
-		$body = $h->view_file($view);
+		$body = $h->view_file($view === 'browse' ? 'menu' : $view);
 		return $h->view_file('chrome') . '<main id="app" tabindex="-1">' . $body . '</main>';
 	}
 
@@ -289,7 +289,22 @@ final class TT_Renderer {
 	}
 
 	public function url(string $page = ''): string {
-		$map = array('menu' => 'menu', 'contact' => 'contact', 'account' => 'account', 'tracker' => 'tracker', 'privacy' => 'policy_privacy', 'terms' => 'policy_terms', 'refunds' => 'policy_refunds', 'allergens' => 'allergens', 'cookies' => 'policy_cookies');
+		if ($page === 'browse') {
+			$menu = $this->url('menu');
+			return get_option('permalink_structure')
+				? trailingslashit($menu) . user_trailingslashit('browse')
+				: add_query_arg(array('tt_view' => 'browse'), $menu);
+		}
+		if ($page === 'menu' && function_exists('wc_get_page_id') && wc_get_page_id('shop') > 0) {
+			return wc_get_page_permalink('shop');
+		}
+		if (in_array($page, array('privacy', 'terms', 'refunds', 'cookies'), true) && is_callable(array('TTOS_Page_Manager', 'get_page_id'))) {
+			$policies = TTOS_Page_Manager::get_page_id('policies');
+			if ($policies && get_post_status($policies) === 'publish') {
+				return get_permalink($policies) . '#' . $page;
+			}
+		}
+		$map = array('menu' => 'menu', 'contact' => 'contact', 'account' => 'account', 'tracker' => 'tracker', 'privacy' => 'policy_privacy', 'terms' => 'policy_terms', 'refunds' => 'policy_refunds', 'allergens' => 'allergens', 'cookies' => 'policy_cookies', 'rewards' => 'rewards', 'meal-deals' => 'meal_deals');
 		if (isset($map[$page]) && class_exists('TTOS_Page_Manager') && method_exists('TTOS_Page_Manager', 'get_page_id') && function_exists('get_permalink')) {
 			$id = (int) TTOS_Page_Manager::get_page_id($map[$page]);
 			if ($id > 0) {

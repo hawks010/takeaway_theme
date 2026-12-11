@@ -7,7 +7,9 @@ final class TTOS_WooCommerce {
     public static function hooks(): void {
         add_action('init', array(__CLASS__, 'register_order_statuses'));
         add_action('init', array(__CLASS__, 'register_taxonomies'));
-        add_filter('woocommerce_add_to_cart_validation', array(__CLASS__, 'validate_configured_add_to_cart'), 10, 3);
+        add_filter('woocommerce_add_to_cart_validation', array(__CLASS__, 'validate_configured_add_to_cart'), 10, 6);
+        add_filter('woocommerce_store_api_add_to_cart_data', array(__CLASS__, 'store_api_configured_cart_data'), 10, 2);
+        add_action('woocommerce_before_add_to_cart_button', array(__CLASS__, 'render_product_configuration'));
         add_filter('wc_order_statuses', array(__CLASS__, 'add_order_statuses'));
         add_filter('woocommerce_account_menu_items', array(__CLASS__, 'account_menu_items'));
         add_filter('woocommerce_add_cart_item_data', array(__CLASS__, 'add_configured_cart_item_data'), 10, 3);
@@ -514,18 +516,62 @@ final class TTOS_WooCommerce {
         return is_array($groups) ? $groups : array();
     }
 
+    public static function render_product_configuration(): void {
+        global $product;
+        if (!$product instanceof WC_Product) return;
+        $groups = self::get_option_groups($product->get_id());
+        if (!$groups) return;
+        echo '<input type="hidden" name="ttos_configured_add" value="1">';
+        wp_nonce_field('ttos_configure_product_' . $product->get_id(), 'ttos_config_nonce');
+        echo self::product_allergen_markup(self::product_allergen_details($product->get_id()), true); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+        self::render_option_groups($groups);
+        echo '<label class="ttos-item-note">' . esc_html__('Kitchen note', 'takeaway-os') . ' <textarea name="ttos_item_note" rows="2" maxlength="500"></textarea></label>';
+    }
+
+    /** Render the same choices on the product page, fallback menu and native menu. */
+    public static function render_option_groups(array $groups): void {
+        foreach ($groups as $g_index => $group) {
+            if (!is_array($group) || empty($group['options'])) continue;
+            $type = ($group['type'] ?? 'multiple') === 'single' ? 'radio' : 'checkbox';
+            $name = $type === 'radio' ? 'ttos_options[' . esc_attr((string) $g_index) . ']' : 'ttos_options[' . esc_attr((string) $g_index) . '][]';
+            $min = !empty($group['required']) ? max(1, absint($group['min'] ?? 1)) : absint($group['min'] ?? 0);
+            $max = absint($group['max'] ?? ($type === 'radio' ? 1 : 99));
+            if ($type === 'radio') {
+                $max = 1;
+            }
+            echo '<fieldset class="ttos-config-fieldset" data-min="' . esc_attr((string) $min) . '" data-max="' . esc_attr((string) $max) . '" data-type="' . esc_attr($type) . '"><legend>' . esc_html($group['name'] ?? 'Options') . (!empty($group['required']) ? ' *' : '') . '</legend>';
+            if (!empty($group['min']) || !empty($group['max'])) {
+                echo '<small class="ttos-choice-rule">Choose ' . esc_html((string) ($group['min'] ?? 0)) . '–' . esc_html((string) ($group['max'] ?? ($type === 'radio' ? 1 : 99))) . '</small>';
+            }
+            foreach ($group['options'] as $option) {
+                if (!is_array($option) || empty($option['label'])) continue;
+                $disabled = !empty($option['sold_out']);
+                $price = (float) ($option['price'] ?? 0);
+                echo '<label class="ttos-config-option"><input type="' . esc_attr($type) . '" name="' . esc_attr($name) . '" value="' . esc_attr($option['label']) . '" data-price="' . esc_attr((string) $price) . '" ' . checked(!empty($option['default']), true, false) . ' ' . disabled($disabled, true, false) . '> <span>' . esc_html($option['label']) . ($price > 0 ? ' +' . wp_strip_all_tags(wc_price($price)) : '') . ($disabled ? ' - sold out' : '') . '</span></label>';
+            }
+            echo '</fieldset>';
+        }
+    }
+
     public static function validate_selected_options(int $product_id, array $posted): array {
         $groups = self::get_option_groups($product_id);
         $selected = array();
         $extra_total = 0.0;
         $errors = array();
+        if (array_diff_key($posted, $groups)) {
+            $errors[] = __('Some meal options are no longer available. Please choose again.', 'takeaway-os');
+        }
         foreach ($groups as $g_index => $group) {
             if (!is_array($group)) continue;
             $group_name = sanitize_text_field($group['name'] ?? ('Option ' . ($g_index + 1)));
             $type = ($group['type'] ?? 'multiple') === 'single' ? 'single' : 'multiple';
             $choices = $posted[$g_index] ?? array();
             if (!is_array($choices)) $choices = array($choices);
-            $choices = array_values(array_unique(array_map('sanitize_text_field', $choices)));
+            $string_choices = array_filter($choices, 'is_string');
+            if (count($string_choices) !== count($choices)) {
+                $errors[] = __('Please check your meal options and try again.', 'takeaway-os');
+            }
+            $choices = array_values(array_unique(array_map('sanitize_text_field', $string_choices)));
             $valid_labels = array();
             $count = 0;
             foreach (($group['options'] ?? array()) as $option) {
@@ -541,16 +587,20 @@ final class TTOS_WooCommerce {
             $min = !empty($group['required']) ? max(1, absint($group['min'] ?? 1)) : absint($group['min'] ?? 0);
             $max = absint($group['max'] ?? ($type === 'single' ? 1 : 99));
             if ($type === 'single') $max = 1;
+            if (array_diff($choices, $valid_labels)) {
+                $errors[] = sprintf(__('%s has a choice that is no longer available.', 'takeaway-os'), $group_name);
+            }
             if ($count < $min) $errors[] = sprintf('%s requires at least %d choice(s).', $group_name, $min);
             if ($max > 0 && $count > $max) $errors[] = sprintf('%s allows up to %d choice(s).', $group_name, $max);
         }
         return array('items' => $selected, 'extra_total' => $extra_total, 'errors' => $errors);
     }
 
-    public static function validate_configured_add_to_cart(bool $passed, int $product_id, int $quantity): bool {
-        if (!self::is_configured_add_request_for_product($product_id)) return $passed;
-        if (empty($_POST['ttos_config_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['ttos_config_nonce'])), 'ttos_configure_product_' . $product_id)) return false;
-        $posted = isset($_POST['ttos_options']) && is_array($_POST['ttos_options']) ? wp_unslash($_POST['ttos_options']) : array();
+    public static function validate_configured_add_to_cart(bool $passed, int $product_id, $quantity, int $variation_id = 0, array $variation = array(), array $cart_item_data = array()): bool {
+        if (!$passed || !empty($cart_item_data['ttos_options'])) return $passed;
+        $configured = self::is_configured_add_request_for_product($product_id);
+        if ($configured && !self::valid_configured_nonce($product_id)) return false;
+        $posted = $configured && is_array($_POST['ttos_options'] ?? null) ? wp_unslash($_POST['ttos_options']) : array();
         $validated = self::validate_selected_options($product_id, $posted);
         if (!empty($validated['errors'])) {
             foreach ($validated['errors'] as $error) wc_add_notice($error, 'error');
@@ -560,20 +610,13 @@ final class TTOS_WooCommerce {
     }
 
     public static function add_configured_cart_item_data(array $cart_item_data, int $product_id, int $variation_id): array {
-        if (!self::is_configured_add_request_for_product($product_id) || empty($_POST['ttos_config_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['ttos_config_nonce'])), 'ttos_configure_product_' . $product_id)) {
+        if (!self::is_configured_add_request_for_product($product_id) || !self::valid_configured_nonce($product_id)) {
             return $cart_item_data;
         }
         $posted = isset($_POST['ttos_options']) && is_array($_POST['ttos_options']) ? wp_unslash($_POST['ttos_options']) : array();
         $validated = self::validate_selected_options($product_id, $posted);
-        $note = isset($_POST['ttos_item_note']) ? sanitize_textarea_field(wp_unslash($_POST['ttos_item_note'])) : '';
-        if ($note !== '') {
-            $cart_item_data['ttos_item_note'] = $note;
-        }
-        if (!empty($validated['items'])) {
-            $cart_item_data['ttos_options'] = $validated['items'];
-            $cart_item_data['ttos_extra_total'] = (float) $validated['extra_total'];
-            $cart_item_data['ttos_unique_key'] = md5(wp_json_encode($validated['items']) . microtime(true));
-        }
+        $note = is_string($_POST['ttos_item_note'] ?? null) ? wp_unslash($_POST['ttos_item_note']) : '';
+        $cart_item_data = array_merge($cart_item_data, self::configuration_data($validated, $note));
         $suggested_ids = isset($_POST['ttos_suggested_products']) && is_array($_POST['ttos_suggested_products'])
             ? array_values(array_unique(array_filter(array_map('absint', wp_unslash($_POST['ttos_suggested_products'])))))
             : array();
@@ -581,6 +624,40 @@ final class TTOS_WooCommerce {
             $cart_item_data['ttos_suggested_products'] = $suggested_ids;
         }
         return $cart_item_data;
+    }
+
+    /** Woo validates the product, its variation, quantity and stock after adding our configuration. */
+    public static function store_api_configured_cart_data(array $data, WP_REST_Request $request): array {
+        $product = wc_get_product((int) ($data['id'] ?? 0));
+        if (!$product) return $data;
+        $product_id = $product->is_type('variation') ? $product->get_parent_id() : $product->get_id();
+        $options = $request->get_param('ttos_options') ?? array();
+        $note = $request->get_param('ttos_item_note') ?? '';
+        if (!is_array($options) || !is_string($note)) {
+            throw new \Automattic\WooCommerce\StoreApi\Exceptions\RouteException('ttos_invalid_configuration', __('Please check your meal options and try again.', 'takeaway-os'), 400);
+        }
+        $validated = self::validate_selected_options($product_id, $options);
+        if ($validated['errors']) {
+            throw new \Automattic\WooCommerce\StoreApi\Exceptions\RouteException('ttos_invalid_configuration', implode(' ', $validated['errors']), 400);
+        }
+        $data['cart_item_data'] = array_merge($data['cart_item_data'], self::configuration_data($validated, $note));
+        return $data;
+    }
+
+    private static function configuration_data(array $validated, string $note): array {
+        $data = array();
+        $note = sanitize_textarea_field($note);
+        if ($note !== '') $data['ttos_item_note'] = $note;
+        if ($validated['items']) {
+            $data['ttos_options'] = $validated['items'];
+            $data['ttos_extra_total'] = (float) $validated['extra_total'];
+        }
+        return $data;
+    }
+
+    private static function valid_configured_nonce(int $product_id): bool {
+        $nonce = $_POST['ttos_config_nonce'] ?? '';
+        return is_string($nonce) && (bool) wp_verify_nonce(wp_unslash($nonce), 'ttos_configure_product_' . $product_id);
     }
 
     private static function is_configured_add_request_for_product(int $product_id): bool {
@@ -592,11 +669,10 @@ final class TTOS_WooCommerce {
     }
 
     public static function display_configured_cart_item_data(array $item_data, array $cart_item): array {
-        if (empty($cart_item['ttos_options']) || !is_array($cart_item['ttos_options'])) return $item_data;
         if (!empty($cart_item['ttos_item_note'])) { $item_data[] = array('name' => 'Item note', 'value' => sanitize_textarea_field($cart_item['ttos_item_note'])); }
-        foreach ($cart_item['ttos_options'] as $option) {
+        foreach ((array) ($cart_item['ttos_options'] ?? array()) as $option) {
             $price = !empty($option['price']) ? ' +' . wc_price((float) $option['price']) : '';
-            $item_data[] = array('name' => sanitize_text_field($option['group'] ?? 'Option'), 'value' => sanitize_text_field($option['label'] ?? '') . wp_strip_all_tags($price));
+            $item_data[] = array('name' => sanitize_text_field($option['group'] ?? 'Option'), 'value' => sanitize_text_field($option['label'] ?? '') . html_entity_decode(wp_strip_all_tags($price), ENT_QUOTES, 'UTF-8'));
         }
         return $item_data;
     }
@@ -606,7 +682,7 @@ final class TTOS_WooCommerce {
         if (!$cart || !method_exists($cart, 'get_cart')) return;
         foreach ($cart->get_cart() as $cart_item) {
             if (empty($cart_item['ttos_extra_total']) || empty($cart_item['data']) || !is_object($cart_item['data'])) continue;
-            $product_id = (int) ($cart_item['product_id'] ?? 0);
+            $product_id = (int) (($cart_item['variation_id'] ?? 0) ?: ($cart_item['product_id'] ?? 0));
             $base = get_post_meta($product_id, '_price', true);
             // Clamp to ≥ 0 — prevents negative session values from underpricing items.
             $cart_item['data']->set_price(max(0.0, (float) $base + (float) $cart_item['ttos_extra_total']));
@@ -627,7 +703,7 @@ final class TTOS_WooCommerce {
             $group = sanitize_text_field($option['group'] ?? 'Option');
             $price = !empty($option['price']) ? ' +' . wc_price((float) $option['price']) : '';
             if ($label === '') continue;
-            $item->add_meta_data($group, $label . wp_strip_all_tags($price), true);
+            $item->add_meta_data($group, $label . wp_strip_all_tags($price));
             $choices[] = array('group' => $group, 'label' => $label);
         }
         if ($choices) $item->add_meta_data('_ttos_reorder_options', $choices, true);
@@ -636,6 +712,20 @@ final class TTOS_WooCommerce {
     public static function order_item_allergen_rows($item): array {
         $saved = $item->get_meta('_ttos_order_allergens');
         return is_array($saved) ? $saved : array();
+    }
+
+    /** Public line metadata recorded at checkout, for authenticated staff views. */
+    public static function order_item_choices($item): array {
+        $choices = array();
+        foreach ($item->get_meta_data() as $meta) {
+            $key = (string) $meta->key;
+            if ($key === '' || $key[0] === '_' || !is_scalar($meta->value)) continue;
+            $choices[] = array(
+                'label' => $key,
+                'value' => html_entity_decode(wp_strip_all_tags((string) $meta->value), ENT_QUOTES, 'UTF-8'),
+            );
+        }
+        return $choices;
     }
 
     public static function render_order_item_allergens($item_id, $item, $order, bool $plain_text = false): void {

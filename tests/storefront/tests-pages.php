@@ -126,6 +126,10 @@ test('Routes do nothing without a look', function () {
 	$out = ob_get_clean();
 	eq($done, true, 'with a look it renders');
 	check(strpos($out, '<!doctype html>') === 0, 'full document');
-	check(strpos($out, 'class="menu__sec"') !== false, 'menu markup');
+	check(strpos($out, 'menu-landing-hero') !== false, 'menu landing markup');
 	check(strpos($out, 'data-preset="burger"') !== false, 'body attrs');
+	ob_start();
+	eq(TT_Routes::maybe_render('browse'), true);
+	$browse = ob_get_clean();
+	check(strpos($browse, 'class="menu__sec"') !== false, 'Browse contains the full catalogue');
 });

@@ -79,6 +79,14 @@ final class TTOS_Manager_Orders {
             'service_preference' => in_array($preference, array('delivery', 'collection'), true) ? $preference : '',
             'total' => $order->get_total(),
             'currency' => $order->get_currency(),
+            'items' => array_values(array_map(static function ($item): array {
+                return array(
+                    'id' => $item->get_id(),
+                    'name' => $item->get_name(),
+                    'quantity' => $item->get_quantity(),
+                    'choices' => TTOS_WooCommerce::order_item_choices($item),
+                );
+            }, $order->get_items())),
             'customer' => sanitize_text_field((string) ($order->get_shipping_first_name() ?: $order->get_billing_first_name())),
             'postcode' => $postcode !== '' ? self::display_postcode($postcode) : '',
             'due' => ($due = TTOS_WooCommerce::active_prep_due($order)) ? wp_date('H:i', $due) : '',

@@ -11,6 +11,7 @@ defined('ABSPATH') || exit;
 $b = $h->brand;
 $view = $h->view;
 $name = (string) $b['name'];
+$ordering_enabled = TT_Cart::enabled();
 $links = array(array('menu', 'navMenu'), array('about', 'navAbout'));
 if ($h->get('biz.blog')) {
 	$links[] = array('blog', 'navJournal');
@@ -30,7 +31,8 @@ if (!empty($pr['on']) && !empty($pr['text']) && $view !== 'checkout' && $h->on('
 /* Header */
 $nav = '';
 foreach ($links as $l) {
-	$nav .= '<a href="' . esc_url($h->url($l[0])) . '"' . ($view === $l[0] ? ' aria-current="page"' : '') . '>' . $h->U($l[1]) . '</a>';
+	$current = $view === $l[0] || ($l[0] === 'menu' && in_array($view, array('browse', 'menu-landing'), true));
+	$nav .= '<a href="' . esc_url($h->url($l[0])) . '"' . ($current ? ' aria-current="page"' : '') . '>' . $h->U($l[1]) . '</a>';
 }
 $logo = $b['logo'] ? $h->src_attr($b['logo']) : '';
 $header = '<header class="nav" id="nav"><div class="nav__inner">'
@@ -41,7 +43,7 @@ $header = '<header class="nav" id="nav"><div class="nav__inner">'
 	. '<button type="button" class="icon-btn nav__share" data-action="toggle-social" aria-expanded="false" aria-controls="socPanel" aria-label="' . $h->a($h->ux('openSocial')) . '">' . $h->icon('share') . '</button>'
 	. '<a class="icon-btn" href="' . esc_url($h->url('account')) . '" data-route="account" aria-label="' . $h->a($h->ux('yourAccount')) . '">' . $h->icon('user') . '</a>'
 	. (!in_array($view, array('checkout', 'order'), true) ? '<a class="nav__cta nav__tel" id="navCta" href="' . esc_url($h->tel_href()) . '" aria-label="' . $h->a($h->ux('callLabel', array('name' => $name, 'phone' => $h->str('biz.phone')))) . '">' . $h->icon('phone') . '<span class="nav__telnum">' . $h->e($h->str('biz.phone')) . '</span></a>' : '')
-	. '<button type="button" class="bag-btn" data-action="open-bag" aria-haspopup="dialog" aria-controls="tt-basket" aria-label="' . $h->a($h->ux('openBag', array('n' => 0))) . '">' . $h->icon('bag') . '<span class="bag-btn__count" data-bag-count>0</span></button>'
+	. ($ordering_enabled ? '<button type="button" class="bag-btn" data-action="open-bag" aria-haspopup="dialog" aria-controls="tt-basket" aria-label="' . $h->a($h->ux('openBag', array('n' => 0))) . '">' . $h->icon('bag') . '<span class="bag-btn__count" data-bag-count>0</span></button>' : '')
 	. '<button type="button" class="icon-btn nav__burger" data-action="open-nav" aria-expanded="false" aria-controls="navPanel" aria-label="' . $h->a($h->ux('openMenu')) . '"><span class="burger" aria-hidden="true"><span></span><span></span><span></span></span></button>'
 	. '</div></div>'
 	. '<section class="socp" id="socPanel" aria-labelledby="socTitle" hidden>' . $h->part('social_panel') . '</section>'
@@ -82,14 +84,15 @@ $panel = '<div class="navp" id="navPanel" role="dialog" aria-modal="true" aria-l
 $sprite = (string) file_get_contents(__DIR__ . '/sprite.svg');
 
 /* Closed: no orders and no pre-orders right now (Takeaway OS decides). */
-$closed = $h->can_add() ? '' : '<div class="oclosed" role="status"><div class="oclosed__in">' . $h->icon('clock') . '<p><b>' . $h->U('closedCta') . '</b> ' . $h->e($h->status_text()) . '</p><a class="oclosed__go" href="' . esc_url($h->url('contact')) . '">' . $h->U('callUs') . '</a></div></div>';
+$closed = !$ordering_enabled || $h->can_add() ? '' : '<div class="oclosed" role="status"><div class="oclosed__in">' . $h->icon('clock') . '<p><b>' . $h->U('closedCta') . '</b> ' . $h->e($h->status_text()) . '</p><a class="oclosed__go" href="' . esc_url($h->url('contact')) . '">' . $h->U('callUs') . '</a></div></div>';
 
 $basket = '<dialog id="tt-basket" class="basket-drawer" aria-labelledby="tt-basket-title"><div class="sbag__head"><h2 id="tt-basket-title">' . $h->U('yourOrder') . '</h2><span data-bag-label aria-live="polite" aria-atomic="true">' . $h->e($h->ux('itemsCount', array('n' => 0))) . '</span><form method="dialog"><button type="submit" class="icon-btn" aria-label="' . $h->a($h->ux('closeBasket')) . '">' . $h->icon('close') . '</button></form></div>'
 	. '<div data-bag-content><div class="sbag__empty"><p><b>' . $h->U('bagEmpty') . '</b> ' . $h->U('bagEmptyText') . '</p><a href="' . esc_url($h->url('menu')) . '">' . $h->U('navMenu') . '</a></div></div></dialog>';
 
 // Phones: the header bag button is hidden, so this bar opens the bag once it has something in it (storefront.js).
-$bagbar = in_array($view, array('home', 'menu'), true)
+$bagbar = $ordering_enabled && in_array($view, array('home', 'menu', 'menu-landing', 'browse'), true)
 	? '<div class="bagbar" id="bagbar" hidden><button type="button" class="bagbar__btn" data-action="open-bag" aria-haspopup="dialog" aria-controls="tt-basket"><span class="bagbar__count" data-bag-count>0</span><span>' . $h->U('viewBag') . '</span><span class="bagbar__total num" data-bag-total></span></button></div>'
 	: '';
 
-return $sprite . '<a class="tt-skip-link" href="#app">' . $h->U('skipToContent') . '</a>' . $promo . $header . $closed . $panel . $basket . $bagbar;
+return $sprite . '<a class="tt-skip-link" href="#app">' . $h->U('skipToContent') . '</a>' . $promo . $header . $closed . $panel . ($ordering_enabled ? $basket : '') . $bagbar
+	. (in_array($view, array('home', 'menu', 'menu-landing', 'browse'), true) ? $h->view_file('order-dialogs') : '');

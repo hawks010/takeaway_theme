@@ -7,9 +7,9 @@ final class TTOS_Packages {
     public static function profiles(): array {
         $base = array('content_manager' => true, 'allergen_filters' => true, 'inventory_lite' => true);
         return array(
-            'website' => array('label' => 'Website', 'modules' => array_merge($base, array('meal_deals' => false, 'loyalty' => false, 'stamp_cards' => false, 'crm_pro' => false, 'analytics_pro' => false, 'promo_engine' => false))),
-            'ordering' => array('label' => 'Ordering', 'modules' => array_merge($base, array('meal_deals' => true, 'loyalty' => false, 'stamp_cards' => false, 'crm_pro' => false, 'analytics_pro' => false, 'promo_engine' => false))),
-            'growth' => array('label' => 'Growth', 'modules' => array_merge($base, array('meal_deals' => true, 'loyalty' => true, 'stamp_cards' => true, 'crm_pro' => true, 'analytics_pro' => true, 'promo_engine' => true))),
+            'website' => array('label' => 'Website', 'modules' => array_merge($base, array('online_ordering' => false, 'meal_deals' => false, 'loyalty' => false, 'stamp_cards' => false, 'crm_pro' => false, 'analytics_pro' => false, 'promo_engine' => false))),
+            'ordering' => array('label' => 'Ordering', 'modules' => array_merge($base, array('online_ordering' => true, 'meal_deals' => true, 'loyalty' => false, 'stamp_cards' => false, 'crm_pro' => false, 'analytics_pro' => false, 'promo_engine' => false))),
+            'growth' => array('label' => 'Growth', 'modules' => array_merge($base, array('online_ordering' => true, 'meal_deals' => true, 'loyalty' => true, 'stamp_cards' => true, 'crm_pro' => true, 'analytics_pro' => true, 'promo_engine' => true))),
         );
     }
 

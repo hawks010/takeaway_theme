@@ -50,6 +50,21 @@ test('setup check flags master leftovers', function () {
 	eq(array_column(tt_fixes(TT_Setup::check()), 'id'), ['showroom', 'leads', 'siteurl', 'stripe', 'search']);
 });
 
+test('Setup branding survives applying another preset', function () {
+	tt_host('client.example', 'client.example');
+	$GLOBALS['caps']['manage_options'] = true;
+	$old = ['primary' => '#d83a16', 'accent' => '#d99a22'];
+	$new = ['primary' => '#345740', 'accent' => '#e6bb76', 'surface' => '#fbf7ec'];
+	TT_Store::apply_setup_branding($new, $old);
+	eq(TT_Store::apply_look('pizza'), true);
+	eq(TT_Store::brand()['brand'], '#345740');
+	eq(TT_Store::brand()['pop'], '#e6bb76');
+	eq(TT_Store::brand()['overrides']['--surface'], '#fbf7ec');
+	tt_host('takeaway.inkfire.dev', 'takeaway.inkfire.dev');
+	TT_Store::apply_setup_branding(['primary' => '#123456'], $new);
+	eq(TT_Store::brand()['brand'], '#345740');
+});
+
 test('features set refuses roadmap modules', function () {
 	tt_host('client.example', 'client.example');
 	check(is_wp_error(TT_Setup::feature('multi_location', true)), 'roadmap refused');

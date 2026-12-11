@@ -13,6 +13,7 @@ final class TTOS_Operations {
         add_filter('body_class', array(__CLASS__, 'front_body_class'));
 
         add_action('template_redirect', array(__CLASS__, 'handle_fulfilment_selection'), 5);
+        add_action('wp', array(__CLASS__, 'maybe_hide_product_purchase'));
         add_action('woocommerce_checkout_update_order_review', array(__CLASS__, 'sync_checkout_method'), 5);
         add_filter('woocommerce_checkout_fields', array(__CLASS__, 'checkout_fields'));
         add_filter('woocommerce_checkout_get_value', array(__CLASS__, 'checkout_postcode'), 10, 2);
@@ -20,6 +21,7 @@ final class TTOS_Operations {
         add_filter('woocommerce_add_to_cart_validation', array(__CLASS__, 'validate_add_to_cart_window'), 5, 3);
         add_action('woocommerce_checkout_process', array(__CLASS__, 'sync_posted_checkout_method'), 5);
         add_action('woocommerce_checkout_process', array(__CLASS__, 'validate_checkout'));
+        add_action('woocommerce_store_api_checkout_update_order_from_request', array(__CLASS__, 'validate_store_api_ordering'));
         add_action('woocommerce_after_checkout_validation', array(__CLASS__, 'validate_delivery_destination'), 10, 2);
         add_action('woocommerce_after_checkout_validation', array(__CLASS__, 'validate_shipping_service'), 10, 2);
         add_action('woocommerce_checkout_create_order', array(__CLASS__, 'save_order_meta'), 20, 2);
@@ -340,6 +342,10 @@ final class TTOS_Operations {
     }
 
     public static function validate_checkout(): void {
+        if (!TTOS_Feature_Registry::enabled('online_ordering')) {
+            wc_add_notice(self::online_ordering_unavailable(), 'error');
+            return;
+        }
         $trading = TTOS_Settings::get('trading');
         $method = sanitize_key(wp_unslash($_POST['ttos_fulfilment_method'] ?? ''));
         if ($method === '') {
@@ -378,16 +384,37 @@ final class TTOS_Operations {
         }
     }
 
+    public static function validate_store_api_ordering(): void {
+        if (!TTOS_Feature_Registry::enabled('online_ordering')) {
+            throw new \Automattic\WooCommerce\StoreApi\Exceptions\RouteException('ttos_ordering_disabled', self::online_ordering_unavailable(), 403);
+        }
+    }
+
+    public static function maybe_hide_product_purchase(): void {
+        if (!TTOS_Feature_Registry::enabled('online_ordering') && function_exists('is_product') && is_product()) {
+            remove_action('woocommerce_single_product_summary', 'woocommerce_template_single_add_to_cart', 30);
+        }
+    }
+
+    private static function online_ordering_unavailable(): string {
+        return __('This shop does not take online orders.', 'takeaway-os');
+    }
+
     /** Validate the destination WooCommerce resolved, not inactive fields in the form. */
     public static function validate_delivery_destination(array $data, $errors): void {
         if (self::current_checkout_method() !== 'delivery') return;
-        $allowed = self::postcode_prefixes();
-        if (!$allowed) return;
-        $postcode = self::checkout_delivery_postcode($data);
-        foreach ($allowed as $prefix) {
-            if ($prefix !== '' && strpos($postcode, $prefix) === 0) return;
-        }
+        if (self::covers_delivery_postcode(self::checkout_delivery_postcode($data))) return;
         $errors->add('ttos_delivery_area', __('Sorry, this postcode is outside the current delivery area.', 'takeaway-os'));
+    }
+
+    public static function covers_delivery_postcode(string $postcode): bool {
+        $allowed = self::postcode_prefixes();
+        if (!$allowed) return true;
+        $postcode = strtoupper(preg_replace('/\s+/', '', $postcode));
+        foreach ($allowed as $prefix) {
+            if ($prefix !== '' && strpos($postcode, $prefix) === 0) return true;
+        }
+        return false;
     }
 
     /** Keep WooCommerce rates and totals authoritative while rejecting incompatible native rates. */
@@ -525,6 +552,12 @@ final class TTOS_Operations {
             'message'           => __('We are currently closed.', 'takeaway-os'),
         );
 
+        if (!TTOS_Feature_Registry::enabled('online_ordering')) {
+            $state['preorder_enabled'] = false;
+            $state['label'] = self::online_ordering_unavailable();
+            return $state;
+        }
+
         if (TTOS_Production::is_paused()) {
             $state['preorder_enabled'] = false;
             $state['label'] = __('Ordering paused', 'takeaway-os');
@@ -608,7 +641,7 @@ final class TTOS_Operations {
             return $passed;
         }
         if (function_exists('wc_add_notice')) {
-            wc_add_notice(self::closed_notice_message($state), 'error');
+            wc_add_notice(TTOS_Feature_Registry::enabled('online_ordering') ? self::closed_notice_message($state) : self::online_ordering_unavailable(), 'error');
         }
         return false;
     }
@@ -653,6 +686,7 @@ final class TTOS_Operations {
 
     /** The same available choices used by checkout and the menu form. */
     public static function available_fulfilment_methods(): array {
+        if (!TTOS_Feature_Registry::enabled('online_ordering')) return array();
         $trading = TTOS_Settings::get('trading');
         $methods = array();
         foreach (array('delivery', 'collection') as $method) {
@@ -682,8 +716,22 @@ final class TTOS_Operations {
     public static function set_fulfilment_method($method): bool {
         if (!is_string($method) || !in_array($method, self::available_fulfilment_methods(), true)
             || !function_exists('WC') || !WC()->session) return false;
+        if (WC()->session->get('ttos_fulfilment_method') !== $method) {
+            WC()->session->__unset('ttos_confirmed_fulfilment');
+        }
         WC()->session->set('ttos_fulfilment_method', $method);
         return true;
+    }
+
+    public static function confirmed_fulfilment(): string {
+        if (!function_exists('WC') || !WC()->session) return '';
+        $method = (string) WC()->session->get('ttos_confirmed_fulfilment', '');
+        if (!in_array($method, self::available_fulfilment_methods(), true)) return '';
+        $state = self::ordering_state($method);
+        if (!$state['open'] && !$state['preorder_enabled']) return '';
+        if ($method === 'collection') return $method;
+        $postcode = (string) WC()->session->get('ttos_order_postcode', '');
+        return $postcode !== '' && self::covers_delivery_postcode($postcode) ? $method : '';
     }
 
     /** WooCommerce has already checked its own update-order-review nonce. */
@@ -708,19 +756,41 @@ final class TTOS_Operations {
         }
         $method = is_string($_POST['ttos_fulfilment_method'] ?? null)
             ? wp_unslash($_POST['ttos_fulfilment_method']) : null;
+        if (!in_array($method, self::available_fulfilment_methods(), true)) {
+            self::fulfilment_error('unavailable_method', __('This order type is unavailable. Please choose another option.', 'takeaway-os'));
+        }
+        $confirm = ($_POST['ttos_confirm'] ?? '') === '1';
         $postcode = '';
         if ($method === 'delivery' && is_string($_POST['ttos_postcode'] ?? null)) {
             $country = wc_get_base_location()['country'] ?? '';
             $postcode = wc_format_postcode(wp_unslash($_POST['ttos_postcode']), $country);
             if ($postcode !== '' && !WC_Validation::is_postcode($postcode, $country)) {
-                wp_send_json_error(array('code' => 'invalid_postcode'), 400);
+                self::fulfilment_error('invalid_postcode', __('Enter a valid delivery postcode.', 'takeaway-os'));
+            }
+        }
+        if ($confirm && $method === 'delivery' && $postcode === '') {
+            self::fulfilment_error('invalid_postcode', __('Enter a valid delivery postcode.', 'takeaway-os'));
+        }
+        if ($postcode !== '' && !self::covers_delivery_postcode($postcode)) {
+            $message = in_array('collection', self::available_fulfilment_methods(), true)
+                ? __('We do not deliver to this postcode. You can choose collection instead.', 'takeaway-os')
+                : __('We do not deliver to this postcode.', 'takeaway-os');
+            self::fulfilment_error('outside_delivery_area', $message);
+        }
+        if ($confirm) {
+            $state = self::ordering_state($method);
+            if (!$state['open'] && !$state['preorder_enabled']) {
+                self::fulfilment_error('closed', self::closed_notice_message($state));
             }
         }
         if (!self::set_fulfilment_method($method)) {
-            wp_die(__('This order type is unavailable. Return to the menu and choose an available option.', 'takeaway-os'), '', array('response' => 400));
+            self::fulfilment_error('unavailable_method', __('This order type is unavailable. Please choose another option.', 'takeaway-os'));
         }
         if ($postcode !== '') {
             WC()->session->set('ttos_order_postcode', $postcode);
+        }
+        if ($confirm || $method === 'collection' || $postcode !== '') {
+            WC()->session->set('ttos_confirmed_fulfilment', $method);
         }
         // Retain a guest's choice even before their first item is added.
         WC()->session->set_customer_session_cookie(true);
@@ -730,6 +800,14 @@ final class TTOS_Operations {
         }
         wp_safe_redirect(wc_get_page_permalink('shop'), 303);
         exit;
+    }
+
+    private static function fulfilment_error(string $code, string $message): void {
+        nocache_headers();
+        if (($_POST['ttos_async'] ?? '') === '1') {
+            wp_send_json_error(array('code' => $code, 'message' => $message), 400);
+        }
+        wp_die(esc_html($message), '', array('response' => 400, 'back_link' => true));
     }
 
     /** Use the postcode entered at the start of this delivery without updating the customer's saved address. */

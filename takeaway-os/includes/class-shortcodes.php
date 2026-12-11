@@ -11,6 +11,7 @@ final class TTOS_Shortcodes {
         add_shortcode('takeaway_allergens', array(__CLASS__, 'allergens'));
         add_shortcode('takeaway_contact', array(__CLASS__, 'contact'));
         add_shortcode('takeaway_policy', array(__CLASS__, 'policy'));
+        add_shortcode('takeaway_policies', array(__CLASS__, 'policies'));
         add_shortcode('takeaway_kitchen_screen', array(__CLASS__, 'kitchen_screen'));
         add_action('wp_enqueue_scripts', array(__CLASS__, 'assets'));
         add_action('template_redirect', array(__CLASS__, 'tracker_response_headers'));
@@ -261,27 +262,7 @@ final class TTOS_Shortcodes {
         echo '<div class="ttos-config-main">';
         if ($groups) {
             echo '<div class="ttos-config-fields">';
-            foreach ($groups as $g_index => $group) {
-                if (!is_array($group) || empty($group['options'])) continue;
-                $type = ($group['type'] ?? 'multiple') === 'single' ? 'radio' : 'checkbox';
-                $name = $type === 'radio' ? 'ttos_options[' . esc_attr((string) $g_index) . ']' : 'ttos_options[' . esc_attr((string) $g_index) . '][]';
-                $min = !empty($group['required']) ? max(1, absint($group['min'] ?? 1)) : absint($group['min'] ?? 0);
-                $max = absint($group['max'] ?? ($type === 'radio' ? 1 : 99));
-                if ($type === 'radio') {
-                    $max = 1;
-                }
-                echo '<fieldset class="ttos-config-fieldset" data-min="' . esc_attr((string) $min) . '" data-max="' . esc_attr((string) $max) . '" data-type="' . esc_attr($type) . '"><legend>' . esc_html($group['name'] ?? 'Options') . (!empty($group['required']) ? ' *' : '') . '</legend>';
-                if (!empty($group['min']) || !empty($group['max'])) {
-                    echo '<small class="ttos-choice-rule">Choose ' . esc_html((string) ($group['min'] ?? 0)) . '–' . esc_html((string) ($group['max'] ?? ($type === 'radio' ? 1 : 99))) . '</small>';
-                }
-                foreach ($group['options'] as $option) {
-                    if (!is_array($option) || empty($option['label'])) continue;
-                    $disabled = !empty($option['sold_out']);
-                    $price = (float) ($option['price'] ?? 0);
-                    echo '<label class="ttos-config-option"><input type="' . esc_attr($type) . '" name="' . esc_attr($name) . '" value="' . esc_attr($option['label']) . '" data-price="' . esc_attr((string) $price) . '" ' . checked(!empty($option['default']), true, false) . ' ' . disabled($disabled, true, false) . '> <span>' . esc_html($option['label']) . ($price > 0 ? ' +' . wp_strip_all_tags(wc_price($price)) : '') . ($disabled ? ' - sold out' : '') . '</span></label>';
-                }
-                echo '</fieldset>';
-            }
+            TTOS_WooCommerce::render_option_groups($groups);
             echo '</div>';
         }
         echo '<div class="ttos-config-side">';
@@ -551,6 +532,23 @@ final class TTOS_Shortcodes {
         }
         echo '</div></div>';
         return ob_get_clean();
+    }
+
+    public static function policies(): string {
+        $labels = array(
+            'privacy' => __('Privacy', 'takeaway-os'), 'cookies' => __('Cookies', 'takeaway-os'),
+            'terms' => __('Terms and conditions', 'takeaway-os'), 'delivery' => __('Delivery', 'takeaway-os'),
+            'refunds' => __('Refunds and cancellations', 'takeaway-os'), 'accessibility' => __('Accessibility', 'takeaway-os'),
+        );
+        $nav = '';
+        $sections = '';
+        foreach ($labels as $id => $label) {
+            $nav .= '<li><a href="#' . esc_attr($id) . '">' . esc_html($label) . '</a></li>';
+            $sections .= '<section id="' . esc_attr($id) . '" tabindex="-1"><h2>' . esc_html($label) . '</h2>'
+                . self::policy(array('key' => $id)) . '</section>';
+        }
+        return '<div class="ttos-policies"><nav class="ttos-policies__nav" aria-label="' . esc_attr__('Policy sections', 'takeaway-os')
+            . '"><ul>' . $nav . '</ul></nav><div class="ttos-policies__content">' . $sections . '</div></div>';
     }
 
     /**

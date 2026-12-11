@@ -19,6 +19,7 @@ $diets = array(
 	'spicy'  => array('dietSpicy', array('Spicy')),
 );
 $allergens_on = $h->on('show.menu.allergens');
+$ordering_enabled = TT_Cart::enabled();
 
 $heart = static function (array $it) use ($h): string {
 	return '<button type="button" class="fav" data-action="fav" data-id="' . $h->a($it['id']) . '" aria-pressed="false" aria-label="' . $h->a($h->ux('saveFav', array('name' => $it['name']))) . '">' . $h->icon('heart') . '</button>';
@@ -104,36 +105,30 @@ $note = $h->section('show.menu.allergens', static function () use ($h) {
 /* Order panel: empty until the basket loads. */
 $pick = $h->can_add() ? ($h->items((array) $h->get('home.popular'))[0] ?? null) : null;
 $side = '<div class="sbag__head"><h2>' . $h->U('yourOrder') . '</h2><span data-bag-label>' . $h->e($h->ux('itemsCount', array('n' => 0))) . '</span></div>'
-	. '<button type="button" class="sbag__svc" data-action="open-time" aria-haspopup="dialog" aria-controls="tt-method">' . $h->icon('bike') . '<span><b data-method-label>' . $h->U('delivery') . '</b>' . $h->U('asap') . '</span><span class="link">' . $h->U('change') . '</span></button>'
+	. ($h->can_add() ? '<button type="button" class="sbag__svc" data-action="open-time" aria-haspopup="dialog" aria-controls="tt-method">' . $h->icon('bike') . '<span><b data-method-label>' . $h->U('delivery') . '</b>' . $h->U('asap') . '</span><span class="link">' . $h->U('change') . '</span></button>' : '')
 	. '<div class="sbag__empty"><span class="sbag__ic">' . $h->icon('bag') . '</span><p><b>' . $h->U('bagEmpty') . '</b>' . $h->U('bagEmptyText') . '</p>'
 	. ($pick ? '<button type="button" class="mini" data-action="quick" data-id="' . $h->a($pick['id']) . '" data-pid="' . (int) $pick['pid'] . '"><span class="mini__name">' . $h->e($h->ux('tryDish', array('name' => $pick['name']))) . '</span><span class="mini__row"><span class="num">' . $h->money((int) $pick['price']) . '</span>' . $h->icon('plus') . '</span></button>' : '')
 	. '</div>';
 
 
-$method = '<dialog id="tt-method" class="storefront-method" aria-labelledby="tt-method-title">'
-	. '<h2 id="tt-method-title">' . $h->U('orderMethod') . '</h2>'
-	. '<div class="seg" role="group" aria-labelledby="tt-method-title">'
-	. '<button type="button" data-seg="method" data-value="delivery" aria-pressed="true">' . $h->U('delivery') . '</button>'
-	. '<button type="button" data-seg="method" data-value="collection" aria-pressed="false">' . $h->U('collection') . '</button></div>'
-	. '<form method="dialog"><button type="submit" class="sbtn sbtn--accent">' . $h->U('done') . '</button></form></dialog>';
-
-$hero_img = $h->src($h->get('menuPage.hero'));
+$hero_img = $h->src($h->get('home.heroBg')) ?: $h->src($h->get('menuPage.hero'));
 $area = $h->str('menuPage.area');
 
-return '<section class="mhero"><div class="wrap mhero__in"><div class="mhero__copy">'
+return '<section class="mhero menu-photo">' . ($hero_img !== '' ? '<img src="' . esc_url($hero_img) . '" alt="" class="menu-photo__img" fetchpriority="high">' : '')
+	. '<div class="menu-photo__copy">'
 	. '<p class="mhero__status"><span class="mhero__dot" aria-hidden="true"></span>' . $h->e($h->status_text()) . ' · <span' . $h->de('biz.town') . '>' . $h->e($h->str('biz.town')) . '</span></p>'
 	. '<h1 class="mhero__title">' . $h->e($h->brand['name']) . '</h1>' . $h->T('menuPage.lede', 'p', 'mhero__lede')
 	. '<ul class="mhero__facts"><li>' . $h->icon('store') . $h->e($h->ux('collectIn', array('range' => $h->range('pickup')))) . '</li>'
 	. '<li>' . $h->icon('bike') . $h->e($h->ux('deliveryFee', array('fee' => $h->money((int) $h->order('fee'))))) . ($area !== '' ? ' · <span' . $h->de('menuPage.area') . '>' . $h->e($area) . '</span>' : '') . '</li>'
-	. '<li>' . $h->icon('shield') . $h->U('noAccount') . '</li></ul></div>'
-	. '<div class="mhero__art" aria-hidden="true"><span class="mhero__disc"></span>' . ($hero_img !== '' ? '<img src="' . esc_url($hero_img) . '" alt="" fetchpriority="high"' . ($h->edit ? ' data-edit-img="menuPage.hero"' : '') . '>' : '') . '</div></div></section>'
+	. '<li>' . $h->icon('shield') . $h->U('noAccount') . '</li></ul></div></section>'
 	. '<div class="mlay">'
 	. '<aside class="mrail" aria-label="' . $h->a($h->ux('menuSections')) . '"><div class="mrail__in"><p class="mrail__h">' . $h->U('onTheMenu') . '</p>'
 	. '<button type="button" class="mrail__link" data-action="cat" data-cat="all" aria-current="true">' . $h->U('everything') . '<span>' . count($items) . '</span></button>' . $rail . $h->feature('loyalty', 'points') . $loyalty . '</div></aside>'
-	. '<div class="mlay__main"><div class="mobile-service"><div class="seg" role="group" aria-label="' . $h->a($h->ux('orderMethod')) . '"><span class="seg__thumb" aria-hidden="true"></span>'
+	. '<div class="mlay__main">'
+	. ($h->can_add() ? '<div class="mobile-service"><div class="seg" role="group" aria-label="' . $h->a($h->ux('orderMethod')) . '"><span class="seg__thumb" aria-hidden="true"></span>'
 	. '<button type="button" data-seg="method" data-value="delivery" aria-pressed="true">' . $h->icon('bike') . $h->U('delivery') . '</button>'
 	. '<button type="button" data-seg="method" data-value="collection" aria-pressed="false">' . $h->icon('store') . $h->U('collection') . '</button></div>'
-	. '<button type="button" class="time-chip" data-action="open-time" aria-haspopup="dialog" aria-controls="tt-method">' . $h->icon('clock') . '<span>' . $h->U('asap') . '</span></button></div>'
+	. '<button type="button" class="time-chip" data-action="open-time" aria-haspopup="dialog" aria-controls="tt-method">' . $h->icon('clock') . '<span>' . $h->U('asap') . '</span></button></div>' : '')
 	. $shelf
 	. $h->feature('meal_deals', 'deals')
 	. '<div class="mtools"><div class="cats__filters" role="group" aria-label="' . $h->a($h->ux('filters')) . '"><button type="button" class="chip chip--fav" data-action="fav-only" aria-pressed="false">' . $h->icon('heart') . $h->U('favourites') . '<span class="chip__n" data-fav-count>0</span></button>' . $chips . '</div>' . $search . '</div>'
@@ -141,6 +136,6 @@ return '<section class="mhero"><div class="wrap mhero__in"><div class="mhero__co
 	. $note
 	. '<nav class="cats" aria-label="' . $h->a($h->ux('menuSections')) . '"><div class="cats__inner"><div class="cats__list"><button type="button" class="pill" data-action="cat" data-cat="all" aria-current="true">' . $h->U('everything') . '</button>' . $pills . '</div></div></nav>'
 	. '<div class="menu">' . $sections . '</div></div>'
-	. '<aside class="mside" aria-label="' . $h->a($h->ux('yourOrder')) . '"><div class="mside__in" id="sbag">' . $side . '</div></aside>'
+	. ($ordering_enabled ? '<aside class="mside" aria-label="' . $h->a($h->ux('yourOrder')) . '"><div class="mside__in" id="sbag">' . $side . '</div></aside>' : '')
 	. '</div>'
-	. $method . '<div class="site site--menu">' . $h->view_file('footer') . '</div>';
+	. '<div class="site site--menu">' . $h->view_file('footer') . '</div>';

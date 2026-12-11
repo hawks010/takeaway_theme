@@ -21,6 +21,7 @@ require_once __DIR__ . '/class-admin.php';
 require_once __DIR__ . '/class-editor-api.php';
 
 add_filter('ttos_content_external_sections', array('TT_Store', 'external_section'));
+add_action('ttos_setup_branding_saved', array('TT_Store', 'apply_setup_branding'), 10, 2);
 TT_Storefront_Admin::init();
 TT_Routes::init();
 TT_Editor_API::init();

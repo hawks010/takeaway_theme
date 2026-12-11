@@ -14,10 +14,29 @@ final class TT_Routes {
 	public static function init(): void {
 		add_action('init', array(__CLASS__, 'rewrites'));
 		add_filter('query_vars', array(__CLASS__, 'query_vars'));
+		add_filter('request', array(__CLASS__, 'browse_request'));
+		add_filter('redirect_canonical', array(__CLASS__, 'browse_canonical'));
 		add_filter('woocommerce_checkout_coupon_message', array(__CLASS__, 'coupon_message'));
+		add_action('woocommerce_login_form_end', array(__CLASS__, 'checkout_login_return_field'));
 		add_action('template_redirect', array(__CLASS__, 'template_redirect'), 20);
 		add_action('wp_enqueue_scripts', array(__CLASS__, 'enqueue'), 20);
 		add_action('after_switch_theme', 'flush_rewrite_rules');
+	}
+
+	/** Resolve Browse beneath the configured shop page, including existing installs. */
+	public static function browse_request(array $vars): array {
+		global $wp;
+		if (!TT_Store::look()) return $vars;
+		$shop = (int) get_option('woocommerce_shop_page_id');
+		$uri = $shop > 0 ? get_page_uri($shop) : '';
+		if ($uri && trim($wp->request, '/') === $uri . '/browse') {
+			return array('page_id' => $shop, 'tt_view' => 'browse');
+		}
+		return $vars;
+	}
+
+	public static function browse_canonical($redirect) {
+		return get_query_var('tt_view') === 'browse' && TT_Store::look() ? false : $redirect;
 	}
 
 	/** /journal/ and /journal/{slug}/ work even without a WordPress page or posts. */
@@ -34,8 +53,9 @@ final class TT_Routes {
 
 	/** The storefront view for this request, or '' when another template should handle it. */
 	public static function view(): string {
-		if (get_query_var('tt_view') === 'journal') {
-			return 'journal';
+		$view = get_query_var('tt_view');
+		if (in_array($view, array('journal', 'browse'), true)) {
+			return $view;
 		}
 		if ((function_exists('is_cart') && is_cart()) || (function_exists('is_checkout') && is_checkout()) || (function_exists('is_account_page') && is_account_page())) {
 			return 'woo';
@@ -43,10 +63,12 @@ final class TT_Routes {
 		if (is_front_page()) {
 			return 'home';
 		}
-		if (is_callable(array('TTOS_Page_Manager', 'get_page_id'))) {
-			$tracker = TTOS_Page_Manager::get_page_id('tracker');
-			if ($tracker && is_page($tracker)) {
-				return 'woo';
+		if (is_page() && is_callable(array('TTOS_Page_Manager', 'get_page_id'))) {
+			$contact = TTOS_Page_Manager::get_page_id('contact');
+			if ($contact && is_page($contact)) return 'contact';
+			foreach (array('tracker', 'policies', 'allergens', 'delivery', 'meal_deals', 'rewards', 'policy_privacy', 'policy_cookies', 'policy_terms', 'policy_refunds', 'policy_delivery', 'policy_accessibility', 'policy_hygiene', 'policy_business') as $key) {
+				$id = TTOS_Page_Manager::get_page_id($key);
+				if ($id && is_page($id)) return 'woo';
 			}
 		}
 		if (function_exists('is_shop') && is_shop()) {
@@ -61,10 +83,36 @@ final class TT_Routes {
 	}
 
 	public static function template_redirect(): void {
+		if (self::checkout_login_requested() && is_user_logged_in()) {
+			wp_safe_redirect(wc_get_checkout_url());
+			exit;
+		}
 		$view = self::view();
 		if ($view !== '' && $view !== 'home' && self::maybe_render($view)) {
 			exit;
 		}
+	}
+
+	public static function uses_account_entry(): bool {
+		return function_exists('is_account_page') && is_account_page()
+			&& !is_user_logged_in() && (bool) TT_Store::look();
+	}
+
+	private static function checkout_login_requested(): bool {
+		return function_exists('is_account_page') && is_account_page() && !is_wc_endpoint_url()
+			&& ($_GET['tt_from'] ?? '') === 'checkout' && (bool) TT_Store::look();
+	}
+
+	public static function checkout_login_return_field(): void {
+		if (self::checkout_login_requested()) {
+			echo '<input type="hidden" name="redirect" value="' . esc_url(wc_get_checkout_url()) . '">';
+		}
+	}
+
+	public static function checkout_login_link(): void {
+		if (is_user_logged_in() || get_option('woocommerce_enable_checkout_login_reminder') !== 'yes') return;
+		$url = add_query_arg(array('tt_from' => 'checkout'), wc_get_page_permalink('myaccount'));
+		echo '<p class="woo-shell__login"><a href="' . esc_url($url) . '">' . esc_html__('Sign in to your account', 'takeaway-theme') . '</a></p>';
 	}
 
 	/** Keep the visible WooCommerce label as the accessible name in the new theme. */
@@ -94,11 +142,15 @@ final class TT_Routes {
 			}
 		}
 		if ($view === 'woo') {
+			if (function_exists('is_checkout') && is_checkout() && !is_wc_endpoint_url()) {
+				remove_action('woocommerce_before_checkout_form', 'woocommerce_checkout_login_form', 10);
+				add_action('woocommerce_before_checkout_form', array(__CLASS__, 'checkout_login_link'), 10);
+			}
 			// The page's own content (WooCommerce blocks or shortcodes), rendered before wp_head so its assets enqueue.
 			$args['title'] = (string) get_the_title((int) get_queried_object_id());
 			$args['content'] = (string) apply_filters('the_content', (string) get_post_field('post_content', (int) get_queried_object_id()));
 		}
-		$html = TT_Renderer::page($view, $args);
+		$html = TT_Renderer::page($view === 'menu' ? 'menu-landing' : $view, $args);
 		if ($html === '') {
 			return false;
 		}

@@ -59,7 +59,7 @@ return '<section class="hh hh--intro"><div class="hh__in wrap" style="--len:' . 
 	. ($multi ? '<div class="hh__thumbs" role="tablist" aria-label="' . $h->a($h->ux('chooseDish')) . '">' . $thumbs . '</div>' : '')
 	. '</div>'
 	. '<div class="hh__copy"><div class="hh__text">'
-	. '<a class="spin" href="' . esc_url($h->url('menu')) . '"><span class="sr">' . $h->U($h->cta_key()) . '</span><svg viewBox="0 0 120 120" aria-hidden="true"><path id="spinPath" fill="none" d="M60 60m-45 0a45 45 0 1 1 90 0a45 45 0 1 1-90 0"/><text><textPath href="#spinPath" textLength="280" lengthAdjust="spacing">' . $spin . '</textPath></text></svg><span class="spin__core">' . $h->arrow() . '</span></a>'
+	. '<a class="spin" data-action="start-order" href="' . esc_url($h->url('menu')) . '"><span class="sr">' . $h->U($h->cta_key()) . '</span><svg viewBox="0 0 120 120" aria-hidden="true"><path id="spinPath" fill="none" d="M60 60m-45 0a45 45 0 1 1 90 0a45 45 0 1 1-90 0"/><text><textPath href="#spinPath" textLength="280" lengthAdjust="spacing">' . $spin . '</textPath></text></svg><span class="spin__core">' . $h->arrow() . '</span></a>'
 	. $h->T('home.title', 'h1', 'hh__title') . $h->T('home.lede', 'p', 'hh__lede')
 	. '<p class="hh__status"><i></i>' . $h->e($h->status_text()) . ($z ? '<span> · ' . $h->e($h->ux('deliveringTo', array('zones' => implode(', ', $z)))) . '</span>' : '') . '</p>'
 	. $h->part('hero_apps') . '</div></div>'
