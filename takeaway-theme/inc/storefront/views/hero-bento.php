@@ -44,11 +44,28 @@ foreach (array_slice($picks, 0, 3) as $i => $x) {
 	$list .= '<li><span class="hb__thumb hb__thumb--' . $i . '"><img src="' . $cut($x) . '" alt=""></span><b>' . $h->e($x['name']) . '</b><span class="hb__desc">' . $h->e($desc) . '</span><span class="hb__pr">' . $h->money((int) $x['price']) . '</span>' . ($h->can_add() ? '<button type="button" class="hb__add" data-action="item" data-id="' . $h->a($x['id']) . '"' . ($h->can_add() ? '' : ' disabled aria-disabled="true"') . ' aria-label="' . $h->a($h->ux('addItem', array('name' => $x['name']))) . '">' . $h->icon('plus') . '</button>' : '') . '</li>';
 }
 $times = $h->e($h->ux('times', array('pickup' => $h->range('pickup'), 'delivery' => $h->range('delivery'))));
+$banner = TT_Layouts::choice('home.bentoStyle', $h->str('home.bentoStyle')) === 'banner';
+$title = $banner && $h->str('home.posterLabel') !== ''
+	? '<h1 class="hb__title">' . $h->T('home.posterLabel') . ' ' . $h->T('home.posterTagline', 'em') . '</h1>'
+	: $h->T('home.title', 'h1', 'hb__title');
+$dish_image = $banner ? $h->src($h->get('home.hero')) : '';
+$hero_dish = '';
+if ($it) {
+	$price = $h->money((int) $it['price']);
+	$badge = $banner
+		? '<span class="hb__dish-link">' . $h->e($it['name']) . ' · ' . $price . ' ' . $h->arrow() . '</span>'
+		: '<span class="hb__oval" aria-hidden="true"><small>' . $h->U('from') . '</small>' . $price . '</span>';
+	$hero_dish = '<button type="button" class="hb__hero" data-action="item" data-id="' . $h->a($it['id']) . '"'
+		. ($h->can_add() ? '' : ' disabled aria-disabled="true"') . ' aria-label="' . $h->a($it['name'] . ', ' . $price) . '">'
+		. '<span class="hb__sparks" aria-hidden="true"><i></i><i></i><i></i></span>'
+		. '<img src="' . ($dish_image ? esc_url($dish_image) : $cut($it)) . '" alt="" fetchpriority="high">'
+		. $badge . '</button>';
+}
 $club = class_exists('TT_Features_Front') && TT_Features_Front::on('stamp_cards');
 
-return '<section class="hb hb--intro"><div class="wrap hb__grid">'
-	. '<div class="hb__t hb__t--main"><p class="hb__status"><i></i>' . $h->e($h->status_text()) . '</p>' . $h->T('home.title', 'h1', 'hb__title')
-	. ($it ? '<button type="button" class="hb__hero" data-action="item" data-id="' . $h->a($it['id']) . '"' . ($h->can_add() ? '' : ' disabled aria-disabled="true"') . ' aria-label="' . $h->a($it['name'] . ', ' . $h->money((int) $it['price'])) . '"><span class="hb__sparks" aria-hidden="true"><i></i><i></i><i></i></span><img src="' . $cut($it) . '" alt="" fetchpriority="high"><span class="hb__oval" aria-hidden="true"><small>' . $h->U('from') . '</small>' . $h->money((int) $it['price']) . '</span></button>' : '')
+return '<section class="hb hb--intro' . ($banner ? ' hb--banner' : '') . '"><div class="wrap hb__grid">'
+	. '<div class="hb__t hb__t--main"><p class="hb__status"><i></i>' . $h->e($h->status_text()) . '</p>' . $title
+	. $hero_dish
 	. ($h->on('show.home.sticker') ? '<span class="hb__sticker" aria-hidden="true"' . $h->de('home.bentoSticker') . '>' . $h->e($h->str('home.bentoSticker')) . '</span>' : '')
 	. '<div class="hb__foot"><div>' . $h->T('home.lede', 'p', 'hb__lede') . '<a class="hb__cta" href="' . esc_url($h->url('menu')) . '">' . $h->U($h->cta_key()) . ' ' . $h->arrow() . '</a></div>'
 	. ($h->on('show.home.hero_reviews') ? '<button type="button" class="hb__rate" data-action="jump" data-to="reviews"><span aria-hidden="true">(</span><b>' . $h->e($h->str('biz.google.rating')) . '</b><small>' . $h->e($h->ux('reviewsCount', array('count' => $h->str('biz.google.count')))) . '</small><span aria-hidden="true">)</span></button>' : '')

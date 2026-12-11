@@ -11,8 +11,10 @@
 		"font": "karage",
 		"overrides": {
 			"--hero-bg": "#161619",
-			"--on-hero": "#fffdf7"
-		}
+			"--on-hero": "#fffdf7",
+			"--hero-pop-text": "#ff783d"
+		},
+		"heroArtwork": "#2af5c5"
 	},
 	"heroStyle": "panoramic",
 	"skinVars": {
@@ -205,7 +207,11 @@
 				"doner",
 				"double",
 				"cheesy"
-			]
+			],
+			"marqueePosition": "after-favourites",
+			"favouritesStyle": "photo-grid",
+			"orderHeading": "Delivery or collection?",
+			"visitLink": "Get directions"
 		},
 		"about": {
 			"title": "Same square. Same hatch.",

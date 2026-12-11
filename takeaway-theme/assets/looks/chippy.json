@@ -10,7 +10,7 @@
 		"mood": "cream",
 		"font": "anton",
 		"overrides": {
-			"--hero-bg": "#56678d",
+			"--hero-bg": "#526186",
 			"--on-hero": "#fff5d9"
 		}
 	},
@@ -187,7 +187,13 @@
 			"posterLabel": "Proper fish.",
 			"posterTagline": "Golden chips.",
 			"paperTitle": "The Daily Haddock",
-			"paperAction": "Unwrap the haddock"
+			"paperAction": "Unwrap the haddock",
+			"favouritesStyle": "photo-grid",
+			"heroKicker": "A little seaside soul",
+			"orderHeading": "Let’s get you fed.",
+			"marqueePosition": "hidden",
+			"paperCaption": "Haddock and Chips",
+			"paperKicker": "The house favourite"
 		},
 		"about": {
 			"title": "Albert’s batter, unchanged since 1956.",

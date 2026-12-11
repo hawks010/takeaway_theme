@@ -8,9 +8,15 @@
 		"brand": "#8f0c19",
 		"pop": "#ffcd45",
 		"mood": "cream",
-		"font": "bricolage"
+		"font": "bricolage",
+		"overrides": {
+			"--hero-bg": "#ffcd45",
+			"--on-hero": "#420812",
+			"--hero-pop-text": "#8f0c19"
+		},
+		"heroArtwork": "#b81c28"
 	},
-	"heroStyle": "feature-grid",
+	"heroStyle": "plate",
 	"skinVars": {},
 	"flags": {
 		"sparks": false,
@@ -112,7 +118,7 @@
 				}
 			],
 			"sticker": "Best seller · £8.95",
-			"heroStyle": "feature-grid",
+			"heroStyle": "plate",
 			"heroBg": "approved/wok.webp",
 			"marquee": "Duck roasted in house ✦ Dim sum steamed to order ✦ Real wok hei ✦ Order direct, no app fees",
 			"tasterTitle": "Pick your favourites.",
@@ -138,7 +144,14 @@
 				"linkLabel": "See the menu",
 				"target": "menu",
 				"img": "approved/chicken.webp"
-			}
+			},
+			"favouritesStyle": "signature",
+			"heroKicker": "Buckingham’s Chinese takeaway",
+			"posterLabel": "Fancy a",
+			"posterTagline": "Chinese?",
+			"heroSeal": "大火快炒",
+			"marqueePosition": "after-hero",
+			"orderButton": "Start order"
 		},
 		"about": {
 			"title": "Straight from the wok.",

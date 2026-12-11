@@ -11,7 +11,8 @@
 		"font": "bruge",
 		"overrides": {
 			"--surface": "#f9f1dc",
-			"--text": "#2e231a"
+			"--text": "#2e231a",
+			"--hero-bg": "#c8262c"
 		}
 	},
 	"heroStyle": "screening",
@@ -148,7 +149,7 @@
 			"aboutText": "Papa Enzo Volpe opened on the Market Place in 1974 with two ovens and a stack of black pans. His granddaughter Gina runs the kitchen now, with the same pans.",
 			"aboutImg": "parlour-table.jpg",
 			"aboutImg2": "",
-			"locTitle": "Come and see us.",
+			"locTitle": "Visit us in Stockport",
 			"popular": [
 				"pepperoni",
 				"supreme",
@@ -162,7 +163,10 @@
 				"text": "24 square slices a tray, feeds 10 to 12. Any three toppings, mixed how you like. Order a day ahead, then collect or we deliver.",
 				"linkLabel": "See the menu",
 				"target": "menu"
-			}
+			},
+			"marqueePosition": "after-feature",
+			"favouritesStyle": "photo-grid",
+			"filmLabel": "Play the parlour film"
 		},
 		"about": {
 			"title": "The pans are older than the staff.",

@@ -182,7 +182,8 @@
 				"double",
 				"wings",
 				"loaded"
-			]
+			],
+			"marqueePosition": "reviews"
 		},
 		"about": {
 			"title": "Everyone gets what they want.",

@@ -10,7 +10,7 @@
 		"mood": "cream",
 		"font": "ronce",
 		"overrides": {
-			"--hero-bg": "#263a2c",
+			"--hero-bg": "#26382a",
 			"--on-hero": "#fff7e4"
 		}
 	},
@@ -190,7 +190,11 @@
 			"arrival": {
 				"title": "Visit the pub",
 				"img": "approved/pub-market-town.webp"
-			}
+			},
+			"marqueePosition": "after-favourites",
+			"favouritesStyle": "photo-grid",
+			"orderHeading": "Order from the kitchen",
+			"visitLink": "Find the pub"
 		},
 		"about": {
 			"title": "Honest food from an old coaching inn.",

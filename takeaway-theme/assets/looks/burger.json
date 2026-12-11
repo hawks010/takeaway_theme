@@ -203,7 +203,9 @@
 				"chicken",
 				"fries",
 				"halloumi"
-			]
+			],
+			"heroFoodScale": 1.12,
+			"marqueePosition": "reviews"
 		},
 		"about": {
 			"title": "Two people, one flat-top, zero shortcuts.",

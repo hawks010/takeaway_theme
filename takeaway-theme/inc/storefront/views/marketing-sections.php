@@ -48,7 +48,16 @@ $feature = static function (string $key) use ($h): string {
 		. $h->PH($path . '.img', 'marketing-feature__photo') . '</div></section>';
 };
 
+$booking = '';
+if ($h->str('home.bookHeading') !== '') {
+	$target = $h->url('contact');
+	$booking = '<section class="sec marketing-booking"><div class="wrap marketing-booking__inner"><div>'
+		. $h->T('home.bookHeading', 'h2', 'sh2') . $h->T('home.bookIntro', 'p', 'slede')
+		. '</div><a class="sbtn sbtn--accent" href="' . esc_url($target) . '">' . $h->U('navContact') . ' ' . $h->arrow() . '</a></div></section>';
+}
+
 return array(
+	'booking' => $booking,
 	'arrival' => $h->section('show.home.arrival', static function () use ($feature) { return $feature('arrival'); }),
 	'display' => $h->section('show.home.display', $display),
 	'feature' => $h->section('show.home.feature', static function () use ($feature) { return $feature('feature'); }),

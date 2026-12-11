@@ -330,6 +330,20 @@
 		const act = a.dataset.action;
 		switch (act) {
 			case 'hero-go': heroGo(+a.dataset.i, true); break;
+			case 'pause-marquee': {
+				const paused = a.closest('.marquee').classList.toggle('is-paused');
+				a.setAttribute('aria-pressed', String(paused));
+				break;
+			}
+			case 'play-hero-film': {
+				const video = a.parentElement.querySelector('video');
+				if (!video) break;
+				video.play().then(() => {
+					a.hidden = true;
+					video.focus();
+				}).catch(() => video.focus());
+				break;
+			}
 			case 'still': { const on = !body.classList.contains('is-still'); localStorage.setItem('tt-still', on ? '1' : '0'); body.classList.toggle('is-still', on); a.setAttribute('aria-pressed', String(on)); break; }
 			case 'open-nav': openNav(); break;
 			case 'toggle-social': openSocial(); break;

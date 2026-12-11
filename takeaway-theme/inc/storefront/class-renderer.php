@@ -42,7 +42,7 @@ final class TT_Renderer {
 		$this->look = (array) TT_Store::look();
 		$this->site = TT_Store::site();
 		$this->brand = TT_Store::brand();
-		$this->edit = TT_Schema::can_edit();
+		$this->edit = TT_Schema::can_edit() && !TT_Store::reviewing_recipe();
 		$this->today = ((int) wp_date('N')) - 1;
 		$this->ordering = class_exists('TT_Cart') ? TT_Cart::state() : array('mode' => 'open', 'open' => true, 'preorder' => false);
 	}
@@ -81,6 +81,10 @@ final class TT_Renderer {
 		$b = TT_Store::brand();
 		$vars = TT_Brand_Roles::vars($b, (string) $b['font'], (array) $b['overrides']);
 		$skin = array();
+		$artwork = sanitize_hex_color((string) ($b['heroArtwork'] ?? ''));
+		if ($artwork) {
+			$skin['--hero-artwork'] = $artwork;
+		}
 		foreach (array('centre', 'mid', 'edge', 'reviews') as $role) {
 			$colour = sanitize_hex_color((string) ($b['posterColours'][$role] ?? ''));
 			if ($colour) {
@@ -95,6 +99,9 @@ final class TT_Renderer {
 		$site_view = in_array($view, array('home', 'about', 'contact', 'journal', 'legal'), true);
 		$flags = (array) ($look['flags'] ?? array());
 		$cls = array('tt-storefront');
+		if (TT_Store::reviewing_recipe()) {
+			$cls[] = 'tt-recipe-preview';
+		}
 		if (class_exists('TT_Editor_API') && TT_Editor_API::editing()) {
 			$cls[] = 'is-editing';
 		}

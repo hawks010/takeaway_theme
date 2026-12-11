@@ -12,6 +12,13 @@ defined('ABSPATH') || exit;
 $poster = $h->str('home.heroStyle') === 'poster';
 $name = (string) $h->brand['name'];
 $rotator = array_values(array_filter((array) $h->get('home.rotator'), 'is_array'));
+$preferred = TT_Store::reviewing_recipe() ? $h->str('home.rotatorFirst') : '';
+foreach ($rotator as $index => $slide) {
+	if ($preferred !== '' && ($slide['id'] ?? '') === $preferred) {
+		$rotator = array_merge(array_slice($rotator, $index), array_slice($rotator, 0, $index));
+		break;
+	}
+}
 $slides = array();
 if ($h->on('show.home.rotator') && TT_Menu_Source::hero_ready($rotator)) {
 	foreach ($rotator as $i => $r) {
@@ -31,6 +38,13 @@ foreach ($slides as $x) {
 	$len = max($len, mb_strlen((string) $x['word']));
 }
 
+$lead_label = $preferred !== '' ? $h->str('home.rotatorLabel') : '';
+if ($lead_label !== '') {
+	$slides[0]['word'] = $lead_label;
+}
+$first_image = $h->src($h->get('home.hero')) ?: (string) $slides[0]['img'];
+$food_scale = $h->get('home.heroFoodScale');
+$food_scale = is_numeric($food_scale) ? max(1, min(1.2, (float) $food_scale)) : 1;
 $words = '';
 $stage = '';
 $thumbs = '';
@@ -42,15 +56,21 @@ foreach ($slides as $i => $x) {
 	if ($h->on('show.home.sticker') && ($h->can_add() || TT_Store::reviewing_recipe())) {
 		$label = $i === 0 ? $h->str('home.sticker') : (($x['badge'] !== '' ? $x['badge'] . ' · ' : '') . $h->money((int) $x['price']));
 		$add_label = $h->ux('addToBagLabel', array('name' => $x['name'], 'price' => $h->money((int) $x['price'])));
-		$sticker = TT_Store::reviewing_recipe() ? '<span class="sticker">' . $h->e($label) . '</span>' : '<button type="button" class="sticker" data-action="item" data-id="' . $h->a($x['id']) . '"' . ($i ? ' tabindex="-1"' : '') . ' aria-label="' . $h->a(trim($label . ' ' . $add_label)) . '"><span' . ($i === 0 ? $h->de('home.sticker') : '') . '>' . $h->e($label) . '</span>' . '<i aria-hidden="true">' . $h->icon('plus') . '</i></button>';
+		$sticker = TT_Store::reviewing_recipe() ? '<span class="sticker">' . $h->e($label) . '<i aria-hidden="true">' . $h->icon('plus') . '</i></span>' : '<button type="button" class="sticker" data-action="item" data-id="' . $h->a($x['id']) . '"' . ($i ? ' tabindex="-1"' : '') . ' aria-label="' . $h->a(trim($label . ' ' . $add_label)) . '"><span' . ($i === 0 ? $h->de('home.sticker') : '') . '>' . $h->e($label) . '</span>' . '<i aria-hidden="true">' . $h->icon('plus') . '</i></button>';
+	}
+	$food = '';
+	if ($i === 0 && ($h->get('home.hero') || $first_image === '')) {
+		$food = $h->PH('home.hero', 'hh__food', true, (string) $x['name']);
+	} elseif ($x['img'] !== '') {
+		$food = '<figure class="ph hh__food">' . $h->img((string) $x['img'], (string) $x['name']) . '</figure>';
 	}
 	$stage .= '<div class="hh__slide' . ($i === 0 ? ' is-on' : '') . '" role="group" aria-roledescription="slide" aria-label="' . $h->a($x['name']) . '"' . ($i ? ' aria-hidden="true"' : '') . '>'
-		. ($i === 0 ? $h->PH('home.hero', 'hh__food', true, (string) $x['name']) : '<figure class="ph hh__food"><img src="' . esc_url((string) $x['img']) . '" alt="' . $h->a($x['name']) . '" loading="lazy" decoding="async"></figure>')
+		. $food
 		. ($x['price'] ? '<span class="hoval" aria-hidden="true"><small>' . $h->U('from') . '</small>' . $h->money((int) $x['price']) . '</span>' : '')
 		. '<span class="hsparks" aria-hidden="true"><i></i><i></i><i></i></span><span class="spk spk--food" aria-hidden="true"></span>'
 		. $sticker . '</div>';
 	if ($multi) {
-		$thumbs .= '<button type="button" class="hh__thumb" role="tab" data-action="hero-go" data-i="' . $i . '" aria-selected="' . ($i === 0 ? 'true' : 'false') . '" aria-label="' . $h->a($x['name']) . '"><img src="' . esc_url($i === 0 ? $h->src($h->get('home.hero')) : (string) $x['img']) . '" alt="" loading="lazy"><svg class="hh__ring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5"/></svg></button>';
+		$thumbs .= '<button type="button" class="hh__thumb" role="tab" data-action="hero-go" data-i="' . $i . '" aria-selected="' . ($i === 0 ? 'true' : 'false') . '" aria-label="' . $h->a($x['name']) . '"><img src="' . esc_url($i === 0 ? $first_image : (string) $x['img']) . '" alt="" loading="lazy"><svg class="hh__ring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5"/></svg></button>';
 	}
 }
 $z = $h->zones();
@@ -62,7 +82,7 @@ $spin = $h->e(implode(' ✦ ', array_fill(0, 3, $h->ux($review ? 'orderNow' : $h
 
 $dock = '<div class="hh__dock">' . $h->part('pc_block', true, 'pcIn', $poster) . ($poster ? '' : $h->part('proof')) . '</div>';
 
-return '<section class="hh hh--intro' . ($poster ? ' hh--order-poster' : '') . '"><div class="hh__in wrap" style="--len:' . (int) $len . '">'
+return '<section class="hh hh--intro' . ($poster ? ' hh--order-poster' : '') . '"><div class="hh__in wrap" style="--len:' . (int) $len . ';--food-scale:' . $h->a((string) $food_scale) . '">'
 	. '<span class="hh__card" aria-hidden="true"></span><div class="hh__word" aria-hidden="' . ($multi ? 'true' : 'false') . '">' . $words . '</div>'
 	. '<div class="hh__stage" aria-roledescription="carousel" aria-label="' . $h->a($h->ux('signatureDishes')) . '">' . $stage
 	. ($multi ? '<div class="hh__thumbs" role="tablist" aria-label="' . $h->a($h->ux('chooseDish')) . '">' . $thumbs . '</div>' : '')

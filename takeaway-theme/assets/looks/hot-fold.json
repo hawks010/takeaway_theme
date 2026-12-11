@@ -10,11 +10,12 @@
 		"mood": "cream",
 		"font": "anton",
 		"overrides": {
-			"--hero-bg": "#cd2a1b",
+			"--hero-bg": "#d12617",
 			"--on-hero": "#fff4d7"
-		}
+		},
+		"heroArtwork": "#ffdc44"
 	},
-	"heroStyle": "split",
+	"heroStyle": "street-food",
 	"skinVars": {},
 	"flags": {
 		"sparks": false,
@@ -116,7 +117,7 @@
 				}
 			],
 			"sticker": "Best seller · £8.95",
-			"heroStyle": "split",
+			"heroStyle": "street-food",
 			"heroBg": "",
 			"marquee": "Duck roasted in house ✦ Dim sum steamed to order ✦ Real wok hei ✦ Order direct, no app fees",
 			"tasterTitle": "THE MENU.",
@@ -135,7 +136,14 @@
 				"dimsum",
 				"bao",
 				"chicken"
-			]
+			],
+			"favouritesStyle": "signature",
+			"heroKicker": "Chinese dumpling bar · Soho, London",
+			"posterLabel": "Big",
+			"posterTagline": "Dumpling energy.",
+			"heroSeal": "手工现包",
+			"marqueePosition": "after-hero",
+			"orderButton": "Start order"
 		},
 		"about": {
 			"title": "Fold by fold.",

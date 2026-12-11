@@ -64,7 +64,7 @@ final class TT_Cart {
 		$assets = trailingslashit(get_template_directory_uri()) . 'assets/';
 		wp_enqueue_style('tt-storefront-basket', $assets . 'css/storefront-basket.css', array('tt-storefront'), $ver);
 		wp_enqueue_script('tt-storefront-basket', $assets . 'js/storefront-basket.js', array('wp-element'), $ver, array('in_footer' => true, 'strategy' => 'defer'));
-		wp_enqueue_script('tt-storefront', $assets . 'js/storefront.js', array('tt-storefront-basket'), $ver, array('in_footer' => true, 'strategy' => 'defer'));
+		wp_enqueue_script('tt-storefront', $assets . 'js/storefront.js', array('tt-storefront-basket'), (string) filemtime(get_template_directory() . '/assets/js/storefront.js'), array('in_footer' => true, 'strategy' => 'defer'));
 		wp_add_inline_script('tt-storefront', 'window.TT_STORE=' . wp_json_encode(self::config()) . ';', 'before');
 	}
 }

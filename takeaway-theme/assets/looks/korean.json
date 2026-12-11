@@ -12,9 +12,10 @@
 		"overrides": {
 			"--hero-bg": "#151313",
 			"--on-hero": "#ffffff"
-		}
+		},
+		"heroArtwork": "#d7262e"
 	},
-	"heroStyle": "split",
+	"heroStyle": "restaurant",
 	"skinVars": {
 		"--motif": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22200%22%20viewBox%3D%220%200%20200%20200%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20transform%3D%22translate(22%2022)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M24%2045c-10%200-16-8-14-16%202-7%209-9%209-17%206%204%208%209%208%2013%202-2%204-5%204-8%206%205%209%2012%207%2019-2%206-7%209-14%209Z%22%2F%3E%3Cpath%20d%3D%22M24%2045c-4%200-6-3-5-6%201-3%204-4%204-7%204%203%206%206%205%209-1%203-2%204-4%204Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(118%20112)%20rotate(14%2028%2028)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M24%204l5%2013h14l-11%209%204%2014-12-8-12%208%204-14L5%2017h14Z%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M96%2026v14M89%2033h14M38%20154v12M32%20160h12%22%2F%3E%3Cg%20fill%3D%22black%22%20stroke%3D%22none%22%3E%3Ccircle%20cx%3D%22176%22%20cy%3D%2240%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%22104%22%20cy%3D%22186%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%22104%22%20r%3D%222.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\")",
 		"--motif-size": "200px",
@@ -139,7 +140,7 @@
 				}
 			],
 			"sticker": "Signature · £13.95",
-			"heroStyle": "split",
+			"heroStyle": "restaurant",
 			"heroBg": "",
 			"marquee": "Hot stone bowls ✦ Charcoal-grilled galbi ✦ Kimchi made in house ✦ Order direct, no app fees",
 			"tasterTitle": "Korean favourites",
@@ -173,7 +174,17 @@
 				"linkLabel": "Our story",
 				"target": "about",
 				"text": "Chef Min-jun has cooked for 12 years, from his grandmother’s kitchen in Jeonju to Seoul and now Leeds. He keeps the old recipes and gives them a modern room."
-			}
+			},
+			"favouritesStyle": "signature",
+			"heroKicker": "Authentic Korean cuisine",
+			"heroHighlights": [
+				"Authentic recipes",
+				"Premium ingredients",
+				"Modern ambience"
+			],
+			"bookHeading": "Book your table",
+			"bookIntro": "Reserve your spot and taste the real flavours of Korea.",
+			"marqueePosition": "hidden"
 		},
 		"about": {
 			"title": "Grandma’s recipes, a modern room.",
@@ -504,6 +515,11 @@
 	},
 	"recipeVersion": "2026-12-11",
 	"show": {
-		"show.home.story": false
+		"show.home.story": false,
+		"show.home.reels": false,
+		"show.home.reviews": false,
+		"show.home.location": false,
+		"show.home.faq": false,
+		"show.home.cta": false
 	}
 }

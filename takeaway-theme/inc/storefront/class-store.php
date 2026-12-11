@@ -187,7 +187,7 @@ final class TT_Store {
 		$b['overrides'] = (array) ($b['overrides'] ?? array());
 		foreach ($edits as $k => $v) {
 			if (in_array($k, array('brand', 'pop'), true) && $v !== $b[$k]) {
-				unset($b['posterColours'], $b['overrides']['--hero-bg'], $b['overrides']['--on-hero']);
+				unset($b['posterColours'], $b['heroArtwork'], $b['overrides']['--hero-bg'], $b['overrides']['--on-hero'], $b['overrides']['--hero-pop-text']);
 			}
 			if (strpos((string) $k, 'overrides.') === 0) {
 				$b['overrides'][substr((string) $k, 10)] = $v;

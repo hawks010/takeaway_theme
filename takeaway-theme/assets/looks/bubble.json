@@ -180,7 +180,8 @@
 				"mango",
 				"oreo",
 				"matcha"
-			]
+			],
+			"marqueePosition": "reviews"
 		},
 		"about": {
 			"title": "Fresh pearls, every two hours.",

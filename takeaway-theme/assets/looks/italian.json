@@ -179,7 +179,10 @@
 				"carbonara",
 				"burrata",
 				"tiramisu"
-			]
+			],
+			"marqueePosition": "reviews",
+			"rotatorFirst": "carbonara",
+			"rotatorLabel": "Pasta"
 		},
 		"about": {
 			"title": "Rosa’s recipes, rolled by hand.",

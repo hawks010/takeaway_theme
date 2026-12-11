@@ -27,10 +27,12 @@ $parts['pc_block'] = static function (bool $live = true, string $input_id = 'pcI
 		return '<a class="sbtn sbtn--accent" href="' . esc_url($h->url('menu')) . '">' . $h->U('seeFullMenu') . '</a>';
 	}
 	$review = TT_Store::reviewing_recipe();
+	$button = $h->str('home.orderButton');
+	$button = $button !== '' ? $h->e($button) : $h->U($review ? 'orderNow' : $h->cta_key());
 	$fields = $has_service && !$review ? '<input type="hidden" name="ttos_action" value="select_fulfilment"><input type="hidden" name="ttos_confirm" value="1"><input type="hidden" name="ttos_fulfilment_method" value="' . $h->a($method) . '">'
 		. '<input type="hidden" name="ttos_fulfilment_nonce" value="' . $h->a(wp_create_nonce('ttos_select_fulfilment')) . '">' : '';
 	return '<form class="pc" ' . ($review ? '' : 'data-form="postcode" ') . 'method="' . ($has_service && !$review ? 'post' : 'get') . '" action="' . esc_url($h->url('menu')) . '">' . $fields . '<div class="pc__tabs" role="group" aria-label="' . $h->a($h->ux('orderMethod')) . '">' . $tabs . '</div>'
-		. '<div class="pc__row"><label class="sr" for="' . $h->a($input_id) . '">' . $h->U('yourPostcode') . '</label><input id="' . $h->a($input_id) . '" name="ttos_postcode" placeholder="' . $h->a($h->ux('enterPostcode')) . '" autocomplete="postal-code" maxlength="12"><button type="submit" class="sbtn sbtn--accent">' . $h->U($review ? 'seeFullMenu' : $h->cta_key()) . '</button></div>'
+		. '<div class="pc__row"><label class="sr" for="' . $h->a($input_id) . '">' . $h->U('yourPostcode') . '</label><input id="' . $h->a($input_id) . '" name="ttos_postcode" placeholder="' . $h->a($h->ux('enterPostcode')) . '" autocomplete="postal-code" maxlength="12"><button type="submit" class="sbtn sbtn--accent">' . $button . '</button></div>'
 		. '<p class="pc__error" role="status" hidden></p>'
 		. ($live ? '<p class="pc__live"><i></i>' . $h->e($h->ux('times', array('pickup' => $h->range('pickup'), 'delivery' => $h->range('delivery')))) . '</p>' : '')
 		. ($details ? '<div class="pc__details"><span class="hh__status"><i></i>' . $h->e($h->status_text()) . '</span>' . $h->part('proof') . '</div>' : '')
@@ -49,7 +51,7 @@ $parts['proof'] = static function () use ($h): string {
 
 /* Google rating card with rotating reviews. */
 $parts['hero_reviews'] = static function () use ($h): string {
-	if (!$h->on('show.home.hero_reviews')) {
+	if (!$h->on('show.home.hero_reviews') || !$h->get('home.reviews')) {
 		return '';
 	}
 	$rv = array_values(array_filter((array) $h->get('home.reviews'), 'is_array'));
@@ -138,14 +140,19 @@ $parts['van'] = static function () use ($h): string {
 
 /* Tonight's favourites. */
 $parts['taster'] = static function () use ($h): string {
+	$layout = TT_Layouts::choice('home.favouritesStyle', $h->str('home.favouritesStyle'));
 	$cards = '';
 	foreach ($h->items((array) $h->get('home.popular')) as $i => $it) {
+		$photo = !empty($it['taster']) ? $it['taster'] : ($layout === 'taster' ? $h->cut($it) : ($it['img'] ?: $h->cut($it)));
 		$cards .= '<button type="button" class="tcard' . ($i === 0 ? ' tcard--big' : '') . '" data-action="item" data-id="' . $h->a($it['id']) . '"' . ($h->can_add() ? '' : ' disabled aria-disabled="true"') . '>'
 			. ($i < 3 ? '<span class="tcard__rank">' . $h->e($h->ux('rank', array('n' => $i + 1))) . '</span>' : '')
-			. '<span class="tcard__img">' . $h->img((!empty($it['taster']) ? $it['taster'] : ($it['img'] ?: $h->cut($it))), (string) $it['name']) . '</span><span class="tcard__body"><span class="tcard__name">' . $h->e($it['name']) . '</span><span class="tcard__meta">' . $h->money((int) $it['price']) . ($it['badge'] !== '' ? ' · ' . $h->e($it['badge']) : '') . '</span></span>'
+			. '<span class="tcard__img">' . $h->img($photo, (string) $it['name']) . '</span><span class="tcard__body"><span class="tcard__name">' . $h->e($it['name']) . '</span>' . ($layout === 'taster' ? '' : '<span class="tcard__description">' . $h->e($it['desc']) . '</span>') . '<span class="tcard__meta">' . $h->money((int) $it['price']) . ($it['badge'] !== '' ? ' · ' . $h->e($it['badge']) : '') . '</span></span>'
 			. ($h->can_add() ? '<span class="tcard__add" aria-hidden="true">' . $h->icon('plus') . '</span>' : '') . ($h->can_add() ? '<span class="sr">' . $h->U('viewOptions') . '</span>' : '') . '</button>';
 	}
-	return '<section class="sec sec--taster"><div class="wrap"><div class="sec__head"><div>' . $h->T('home.tasterTitle', 'h2', 'sh2') . $h->T('home.tasterLede', 'p', 'slede') . '</div><a class="slink" href="' . esc_url($h->url('menu')) . '">' . $h->U('seeFullMenu') . ' ' . $h->arrow() . '</a></div>'
+	if ($cards === '') {
+		return '';
+	}
+	return '<section class="sec sec--taster sec--favourites-' . $h->a($layout) . '"><div class="wrap"><div class="sec__head"><div>' . $h->T('home.tasterTitle', 'h2', 'sh2') . $h->T('home.tasterLede', 'p', 'slede') . '</div><a class="slink" href="' . esc_url($h->url('menu')) . '">' . $h->U('seeFullMenu') . ' ' . $h->arrow() . '</a></div>'
 		. '<div class="taster">' . $cards . '</div></div></section>';
 };
 

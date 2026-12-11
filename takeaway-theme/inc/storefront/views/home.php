@@ -16,9 +16,17 @@ $hero = $h->section('show.home.hero', static function () use ($h, $style) {
 	return $h->view_file($view);
 });
 
-$marquee = $h->section('show.home.marquee', static function () use ($h) {
+$placement = TT_Layouts::choice('home.marqueePosition', $h->str('home.marqueePosition'));
+if ($placement === 'preset') {
+	$placement = $style === 'poster' ? 'reviews' : 'after-hero';
+}
+$marquee = $placement === 'hidden' ? '' : $h->section('show.home.marquee', static function () use ($h) {
 	$m = $h->e($h->str('home.marquee'));
-	return '<div class="marquee" aria-hidden="true"><div class="marquee__track"><span' . $h->de('home.marquee') . '>' . $m . '</span><span>' . $m . '</span><span>' . $m . '</span></div></div>';
+	if ($m === '') {
+		return '';
+	}
+	return '<div class="marquee"><p class="sr">' . $m . '</p><div class="marquee__track" aria-hidden="true"><span' . $h->de('home.marquee') . '>' . $m . '</span><span>' . $m . '</span><span>' . $m . '</span></div>'
+		. '<button type="button" class="marquee__motion" data-action="pause-marquee" aria-label="' . $h->a($h->ux('pauseMotion')) . '" aria-pressed="false"></button></div>';
 });
 
 // Movable sections, keyed as TT_Schema::HOME_SECTIONS. The owner's saved order decides the sequence; the hero stays first.
@@ -31,8 +39,8 @@ $sections = array(
 	'feature'    => $optional['feature'],
 	'people'     => $optional['people'],
 	'offers'     => $h->feature('promo_engine', 'offers'),
-	'reels'      => $h->part('reels', $style === 'poster' ? $marquee : ''),
-	'booking'    => $h->legacy_home_section('booking'),
+	'reels'      => $h->part('reels', $placement === 'reviews' ? $marquee : ''),
+	'booking'    => $optional['booking'] ?: $h->legacy_home_section('booking'),
 	'story'      => $h->section('show.home.story', static function () use ($h) { return $h->part('story'); }),
 	'stamps'     => $h->feature('stamp_cards', 'stamps'),
 	'history'    => $h->section('show.home.history', static function () use ($h) { return $h->part('history'); }),
@@ -50,6 +58,9 @@ $composition = TT_Layouts::choice('home.composition', $h->str('home.composition'
 $section_order = TT_Layouts::home_order($composition, array_keys($sections));
 foreach (TT_Store::order('home', $section_order) as $key) {
 	$body .= $h->mark($key, $sections[$key]);
+	if (($key === 'taster' && $placement === 'after-favourites') || ($key === 'feature' && $placement === 'after-feature')) {
+		$body .= $marquee;
+	}
 }
 
-return $h->wrap($hero . ($style === 'poster' && $sections['reels'] !== '' ? '' : $marquee) . $body);
+return $h->wrap($hero . ($placement === 'after-hero' || ($placement === 'reviews' && $sections['reels'] === '') ? $marquee : '') . $body);

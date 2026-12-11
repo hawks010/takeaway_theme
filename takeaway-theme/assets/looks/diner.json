@@ -189,7 +189,8 @@
 				"cajun",
 				"dog",
 				"shake"
-			]
+			],
+			"marqueePosition": "reviews"
 		},
 		"about": {
 			"title": "We don’t own a freezer.",

@@ -180,7 +180,10 @@
 				"wings",
 				"burger",
 				"rice"
-			]
+			],
+			"bentoStyle": "banner",
+			"posterLabel": "Flame-grilled or fried.",
+			"posterTagline": "Either way, it’s fire."
 		},
 		"about": {
 			"title": "24 hours in the marinade. Worth every minute.",

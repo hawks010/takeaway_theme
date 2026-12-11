@@ -212,7 +212,8 @@
 				"licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
 				"modifications": "resized and rotated",
 				"linkLabel": "See the pizza menu"
-			}
+			},
+			"marqueePosition": "reviews"
 		},
 		"about": {
 			"title": "Kevin the starter is eight years old.",

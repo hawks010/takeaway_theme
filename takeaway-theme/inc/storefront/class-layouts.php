@@ -5,9 +5,12 @@ defined('ABSPATH') || exit;
 
 final class TT_Layouts {
 	const FIELDS = array(
-		'home.heroStyle'    => array('Home hero', array('stage', 'photo', 'bento', 'poster', 'editorial', 'split', 'screening', 'feature-grid', 'panoramic', 'paper')),
+		'home.heroStyle'    => array('Home hero', array('stage', 'photo', 'bento', 'poster', 'editorial', 'split', 'screening', 'feature-grid', 'panoramic', 'paper', 'restaurant', 'street-food', 'plate')),
 		'home.composition'  => array('Homepage composition', array('preset', 'food-led', 'story-led', 'visit-led', 'quick-order', 'mobile-trading')),
 		'about.layout'      => array('About layout', array('story-and-values', 'short-story', 'history-and-visit')),
+		'home.bentoStyle'       => array('Bento headline layout', array('stacked', 'banner')),
+		'home.favouritesStyle'  => array('Featured dishes layout', array('taster', 'photo-grid', 'signature')),
+		'home.marqueePosition'  => array('Marquee position', array('preset', 'after-hero', 'reviews', 'after-favourites', 'after-feature', 'hidden')),
 		'contact.layout'    => array('Contact layout', array('form-and-details', 'details-first', 'details-and-map')),
 	);
 
@@ -22,6 +25,9 @@ final class TT_Layouts {
 		'feature-grid' => 'hero-editorial',
 		'panoramic'    => 'hero-editorial',
 		'paper'        => 'hero-editorial',
+		'restaurant'   => 'hero-plate',
+		'street-food'  => 'hero-plate',
+		'plate'        => 'hero-plate',
 	);
 
 	const HOME_FIRST = array(
