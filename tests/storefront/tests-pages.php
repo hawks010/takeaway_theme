@@ -151,3 +151,16 @@ test('Routes do nothing without a look', function () {
 	$browse = ob_get_clean();
 	check(strpos($browse, 'class="menu__sec"') !== false, 'Browse contains the full catalogue');
 });
+
+test('The master preview links to the branded catalogue and renders its allergen filters', function () {
+	tt_host('takeaway.inkfire.dev', 'takeaway.inkfire.dev');
+	$GLOBALS['caps']['manage_options'] = true;
+	$_GET = ['tt_look' => 'pizza'];
+	check(TT_Store::reviewing_recipe(), 'admin is reviewing the Firebrick recipe');
+	$landing = TT_Renderer::page('menu-landing');
+	check(strpos($landing, 'tt_look=pizza') !== false, 'landing links carry the preview preset');
+	check(strpos($landing, '?p=0') === false, 'preview dishes link to the catalogue');
+	$browse = TT_Renderer::page('browse');
+	check(strpos($browse, 'class="menu__sec"') !== false, 'preview renders the catalogue');
+	check(strpos($browse, 'data-allergens="cereals-gluten') !== false, 'preview dishes have normalised allergen IDs');
+});

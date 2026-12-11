@@ -21,7 +21,9 @@ final class TT_Menu_Source {
 	/** @return array<int, array{0:string,1:string,2:string}> [slug, name, description], categories with items only. */
 	public static function cats(): array {
 		if (TT_Store::reviewing_recipe()) {
-			return TT_Store::look()['menu']['categories'];
+			return array_map(static function (array $category): array {
+				return array((string) $category[0], (string) $category[1], (string) ($category[2] ?? ''));
+			}, TT_Store::look()['menu']['categories']);
 		}
 		if (self::$cats === null) {
 			$used = array();
@@ -53,6 +55,8 @@ final class TT_Menu_Source {
 				$item['cut'] = $renderer->src($cut);
 				$item['taster'] = $renderer->src($item['taster'] ?? '');
 				$item['badge'] = $item['tag'] ?? '';
+				$item['allergens'] = (array) ($item['allergens'] ?? array());
+				$item['allergen_ids'] = self::allergen_ids($item['allergens']);
 				$item['sold'] = false;
 				$item['left'] = 0;
 				$item['pid'] = 0;

@@ -4,6 +4,10 @@
 defined('ABSPATH') || exit;
 
 $browse = $h->url('browse');
+$preview_key = TT_Store::reviewing_recipe() ? (string) $h->look['key'] : '';
+if ($preview_key !== '') {
+	$browse = add_query_arg(array('tt_look' => $preview_key), $browse);
+}
 $items = $h->items((array) $h->get('home.popular'));
 $menu = TT_Menu_Source::items();
 $photo = $h->src($h->get('home.heroBg')) ?: $h->src($h->get('menuPage.hero'));
@@ -38,6 +42,7 @@ ob_start();
 			<?php if ($h->on('show.menu.search')) : ?>
 				<form method="get" action="<?php echo esc_url($browse); ?>" class="menu-landing__search">
 					<?php if (!get_option('permalink_structure')) : ?><input type="hidden" name="tt_view" value="browse"><input type="hidden" name="page_id" value="<?php echo (int) get_option('woocommerce_shop_page_id'); ?>"><?php endif; ?>
+					<?php if ($preview_key !== '') : ?><input type="hidden" name="tt_look" value="<?php echo $h->a($preview_key); ?>"><?php endif; ?>
 					<label class="search"><?php echo $h->icon('search'); ?><span class="sr"><?php echo $h->U('searchMenu'); ?></span><input type="search" name="q" maxlength="120" placeholder="<?php echo $h->a($h->ux('searchMenu')); ?>"></label>
 					<button class="sbtn sbtn--accent" type="submit"><?php echo $h->U('searchMenu'); ?></button>
 				</form>
@@ -58,7 +63,8 @@ ob_start();
 				<h2 class="h2"><?php echo $h->U('popularNow'); ?></h2>
 				<div class="menu-landing__grid">
 					<?php foreach ($items as $dish) : ?>
-						<a class="card" href="<?php echo esc_url(get_permalink($dish['pid'])); ?>">
+						<?php $dish_link = $dish['pid'] > 0 ? get_permalink($dish['pid']) : add_query_arg(array('category' => $dish['cat']), $browse); ?>
+						<a class="card" href="<?php echo esc_url($dish_link); ?>">
 							<?php if ($dish['img'] !== '') : ?><div class="card__img"><?php echo $h->img($dish['img']); ?></div><?php endif; ?>
 							<div class="card__body"><div class="card__name"><?php echo $h->e($dish['name']); ?></div><span class="card__meta"><?php echo $h->money($dish['price']); ?></span></div>
 						</a>
