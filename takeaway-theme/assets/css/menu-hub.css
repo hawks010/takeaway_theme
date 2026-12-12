@@ -154,7 +154,7 @@
 	box-shadow: var(--hub-shadow);
 }
 .menu-hub-card__top, .menu-hub-card__end { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.menu-hub-card__end { margin-top: auto; padding-top: 4px; font-size: 1.125rem; }
+.menu-hub-card__end { flex-wrap: wrap; margin-top: auto; padding-top: 4px; font-size: 1.125rem; }
 .menu-hub-card__badge {
 	padding: 4px 8px;
 	border-radius: 999px;

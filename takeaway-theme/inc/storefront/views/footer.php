@@ -1,7 +1,6 @@
 <?php
 /**
- * Footer, hygiene badge and company line. Port of site.js footer() 194, hygieneBadge() 163, company() 170.
- * The legal links always render, whatever is hidden.
+ * Shared footer layouts. All compositions use the same business, links and credentials.
  *
  * @var TT_Renderer $h
  */
@@ -33,26 +32,55 @@ $legal = '';
 foreach (array('privacy' => 'legalPrivacy', 'terms' => 'legalTerms', 'refunds' => 'legalRefunds', 'allergens' => 'legalAllergens', 'cookies' => 'legalCookies') as $page => $key) {
 	$legal .= '<li><a href="' . esc_url($h->url($page)) . '">' . $h->U($key) . '</a></li>';
 }
+$layout = TT_Layouts::choice('footer.layout', $h->str('footer.layout'));
+$company = array();
 $c = (array) $h->get('biz.company');
-$company = $h->ux('companyLine', array(
-	'legal'  => (string) ($c['legal'] ?? ''),
-	'where'  => $h->ux($h->is_scot() ? 'whereScot' : 'whereEW'),
-	'no'     => (string) ($c['no'] ?? ''),
-	'office' => (string) (($c['office'] ?? '') !== '' ? $c['office'] : $h->address()),
-	'vat'    => (string) ($c['vat'] ?? ''),
-));
-$email = $h->str('biz.email');
+if (!empty($c['legal'])) $company[] = $h->e($c['legal']);
+if (!empty($c['no'])) $company[] = $h->e($h->ux('footerCompanyNumber', array('number' => $c['no'])));
+if (!empty($c['office'])) $company[] = $h->e($h->ux('footerOffice', array('address' => $c['office'])));
+if (!empty($c['vat'])) $company[] = $h->e($h->ux('footerVat', array('number' => $c['vat'])));
 
-return '<footer class="sfoot">' . $h->motif('motif--foot') . '<div class="wrap">'
-	. '<div class="sfoot__top"><a class="sfoot__name" href="' . esc_url($h->url('')) . '">' . $h->e($name) . '</a><a class="sbtn sbtn--pop" href="' . esc_url($h->url('menu')) . '">' . $h->U($h->cta_key()) . ' ' . $h->arrow() . '</a></div>'
-	. '<div class="sfoot__grid">'
-	. '<div><h2 class="sfoot__h">' . $h->U('visit') . '</h2>' . $h->T('biz.street', 'p') . '<p>' . $h->e($h->str('biz.town') . ' ' . $h->str('biz.postcode')) . '</p><p><a href="' . esc_url($h->tel_href()) . '">' . $h->e($h->str('biz.phone')) . '</a></p><p><a href="' . esc_url('mailto:' . $email) . '">' . $h->e($email) . '</a></p></div>'
-	. '<div><h2 class="sfoot__h">' . $h->U('openingHours') . '</h2><dl class="sfoot__hours">' . $hours . '</dl></div>'
-	. '<div><h2 class="sfoot__h">' . $h->U('explore') . '</h2><ul>' . $ex . '</ul></div>'
-	. '<div><h2 class="sfoot__h">' . $h->U('smallPrint') . '</h2><ul>' . $legal . '</ul></div>'
-	. '</div>'
-	. '<div class="sfoot__base"><div class="sfoot__soc">' . $h->socials() . '</div>'
-	. $h->hygiene_badge('fhrs--foot')
-	. '<span class="sfoot__credit">' . $h->e($h->ux('footCredit', array('year' => wp_date('Y'), 'name' => $name))) . '</span></div>'
-	. '<p class="sfoot__legal">' . $h->e($company) . '</p>'
-	. '</div></footer>';
+$email = $h->str('biz.email');
+$phone = $h->str('biz.phone');
+$contact = ($phone !== '' ? '<p><a href="' . esc_url($h->tel_href()) . '">' . $h->e($phone) . '</a></p>' : '')
+	. ($email !== '' ? '<p><a href="' . esc_url('mailto:' . $email) . '">' . $h->e($email) . '</a></p>' : '');
+$address = $h->T('biz.street', 'p') . '<p>' . $h->e(trim($h->str('biz.town') . ' ' . $h->str('biz.postcode'))) . '</p>';
+$heading = static function (string $key) use ($h): string {
+	return '<h2 class="sfoot__h">' . $h->U($key) . '</h2>';
+};
+$hygiene = $layout === 'compact' ? '' : $h->hygiene_badge('fhrs--foot');
+$visit = '<div class="sfoot__visit">' . $heading('visit') . $address . $contact . $hygiene . '</div>';
+$hours_block = '<div>' . $heading('openingHours') . '<dl class="sfoot__hours">' . $hours . '</dl></div>';
+$explore_block = '<div>' . $heading('explore') . '<ul>' . $ex . '</ul></div>';
+$legal_block = '<div>' . $heading('smallPrint') . '<ul>' . $legal . '</ul></div>';
+$socials = $h->socials($layout === 'social');
+$social_block = $layout === 'social' && $socials !== ''
+	? '<div class="sfoot__social-block">' . $heading('footerSocial') . '<div class="sfoot__social-grid">' . $socials . '</div></div>'
+	: '';
+
+$location_block = '';
+if ($layout === 'locations') {
+	$locations = '<li><strong>' . $h->e($name) . '</strong>' . $address . $contact
+		. '<a class="sfoot__location-link" href="' . esc_url($h->directions()) . '">' . $h->U('footerDirections') . '</a></li>';
+	foreach (preg_split('/\R/', $h->str('footer.locations')) as $line) {
+		list($title, $place, $url) = array_pad(array_map('trim', explode('|', $line, 3)), 3, '');
+		if ($title === '' || $place === '') continue;
+		$locations .= '<li><strong>' . $h->e($title) . '</strong><p>' . $h->e($place) . '</p>'
+			. (esc_url($url) !== '' ? '<a class="sfoot__location-link" href="' . esc_url($url) . '">' . $h->U('footerDirections') . '</a>' : '') . '</li>';
+	}
+	$location_block = '<div class="sfoot__location-block">' . $heading('footerLocations')
+		. '<ul class="sfoot__locations">' . $locations . '</ul>' . $hygiene . '</div>';
+}
+
+$logo = $h->src($h->brand['logo']);
+$brand = $layout === 'wordmark' || $logo === '' ? $h->e($name) : $h->img($logo, $name);
+$top = '<div class="sfoot__top"><a class="sfoot__name" href="' . esc_url($h->url('')) . '">' . $brand . '</a>'
+	. '<a class="sbtn sbtn--accent" href="' . esc_url($h->url('menu')) . '">' . $h->U($h->cta_key()) . ' ' . $h->arrow() . '</a></div>';
+$blocks = ($location_block ?: $visit) . ($layout === 'compact' ? '' : $hours_block) . $explore_block . $legal_block;
+return '<footer class="sfoot sfoot--' . $h->a($layout) . '"><div class="wrap">'
+	. $top . '<div class="sfoot__grid">' . $social_block . $blocks . '</div>'
+	. '<div class="sfoot__base">'
+	. ($layout !== 'social' && $socials !== '' ? '<div class="sfoot__soc">' . $socials . '</div>' : '')
+	. '<div class="sfoot__credentials"><span class="sfoot__credit">' . $h->e($h->ux('footCredit', array('year' => wp_date('Y'), 'name' => $name))) . '</span>'
+	. ($company ? '<p class="sfoot__legal">' . implode(' · ', $company) . '</p>' : '') . '</div>'
+	. '</div></div></footer>';

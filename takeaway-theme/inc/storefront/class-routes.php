@@ -19,6 +19,7 @@ final class TT_Routes {
 		add_filter('redirect_canonical', array(__CLASS__, 'browse_canonical'));
 		add_filter('woocommerce_checkout_coupon_message', array(__CLASS__, 'coupon_message'));
 		add_action('woocommerce_login_form_end', array(__CLASS__, 'checkout_login_return_field'));
+		add_filter('woocommerce_registration_redirect', array(__CLASS__, 'account_registration_return'));
 		add_action('template_redirect', array(__CLASS__, 'template_redirect'), 20);
 		add_action('wp_enqueue_scripts', array(__CLASS__, 'enqueue'), 20);
 		add_action('after_switch_theme', 'flush_rewrite_rules');
@@ -93,8 +94,20 @@ final class TT_Routes {
 		if (TT_Store::master_preview_host() && current_user_can('manage_options')) {
 			nocache_headers();
 		}
-		if (self::checkout_login_requested() && is_user_logged_in()) {
-			wp_safe_redirect(wc_get_checkout_url());
+		if (in_array(self::view(), array('browse', 'menu'), true) && function_exists('WC') && WC()->session && WC()->session->has_session()) {
+			nocache_headers();
+			do_action('litespeed_control_set_nocache', 'Takeaway catalogue order preference');
+		}
+		if (function_exists('is_checkout') && is_checkout() && !is_wc_endpoint_url()
+			&& !is_user_logged_in() && TT_Store::look() && WC()->cart && !WC()->cart->is_empty()
+			&& WC()->checkout()->is_registration_required() && !WC()->checkout()->is_registration_enabled()) {
+			nocache_headers();
+			wp_safe_redirect(add_query_arg(array('tt_from' => 'checkout'), wc_get_page_permalink('myaccount')));
+			exit;
+		}
+		$account_return = self::account_return_destination();
+		if ($account_return !== '' && is_user_logged_in()) {
+			wp_safe_redirect($account_return);
 			exit;
 		}
 		$policy = self::policy_destination();
@@ -136,15 +149,22 @@ final class TT_Routes {
 			&& !is_user_logged_in() && (bool) TT_Store::look();
 	}
 
-	private static function checkout_login_requested(): bool {
-		return function_exists('is_account_page') && is_account_page() && !is_wc_endpoint_url()
-			&& ($_GET['tt_from'] ?? '') === 'checkout' && (bool) TT_Store::look();
+	private static function account_return_destination(): string {
+		if (!function_exists('is_account_page') || !is_account_page() || is_wc_endpoint_url() || !TT_Store::look()) return '';
+		$from = $_GET['tt_from'] ?? '';
+		if ($from === 'checkout') return wc_get_checkout_url();
+		return $from === 'order' ? (new TT_Renderer())->url('browse') : '';
 	}
 
 	public static function checkout_login_return_field(): void {
-		if (self::checkout_login_requested()) {
-			echo '<input type="hidden" name="redirect" value="' . esc_url(wc_get_checkout_url()) . '">';
+		$url = self::account_return_destination();
+		if ($url !== '') {
+			echo '<input type="hidden" name="redirect" value="' . esc_url($url) . '">';
 		}
+	}
+
+	public static function account_registration_return(string $redirect): string {
+		return self::account_return_destination() ?: $redirect;
 	}
 
 	public static function checkout_login_link(): void {

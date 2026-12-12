@@ -16,25 +16,38 @@ $name = static function () use ($h): string {
 $parts = array();
 
 /* Postcode / collection picker in the hero dock. storefront.js handles the switch and the check. */
-$parts['pc_block'] = static function (bool $live = true, string $input_id = 'pcIn', bool $details = false) use ($h): string {
+$parts['pc_block'] = static function (bool $live = true, string $input_id = 'pcIn', bool $details = false, string $context = '') use ($h): string {
+	$preference = $context === 'catalogue';
+	$entry = $context === 'order-entry';
 	$has_service = class_exists('TTOS_Operations');
 	$method = $has_service ? TTOS_Operations::current_checkout_method() : 'delivery';
 	$tabs = '';
 	foreach (array('delivery' => array('bike', 'delivery'), 'collection' => array('store', 'collection')) as $mode => $m) {
 		$tabs .= '<button type="button" data-action="pc-mode" data-mode="' . $mode . '" aria-pressed="' . ($mode === $method ? 'true' : 'false') . '">' . $h->icon($m[0]) . $h->U($m[1]) . '</button>';
 	}
-	if (!$h->can_add() && !TT_Store::reviewing_recipe()) {
+	if (!$preference && !$h->can_add() && !TT_Store::reviewing_recipe()) {
 		return '<a class="sbtn sbtn--accent" href="' . esc_url($h->url('menu')) . '">' . $h->U('seeFullMenu') . '</a>';
 	}
 	$review = TT_Store::reviewing_recipe();
 	$destination = $h->url($h->view === 'menu-landing' ? 'browse' : 'menu');
 	$button = $h->str('home.orderButton');
 	$button = $button !== '' ? $h->e($button) : $h->U($review ? 'orderNow' : $h->cta_key());
-	$fields = $has_service && !$review ? '<input type="hidden" name="ttos_action" value="select_fulfilment"><input type="hidden" name="ttos_confirm" value="1"><input type="hidden" name="ttos_fulfilment_method" value="' . $h->a($method) . '">'
+	$postcode = ($preference || $entry) && $has_service && function_exists('WC') && WC()->session
+		? (string) WC()->session->get('ttos_order_postcode', '') : '';
+	if ($preference) $button = $h->U('checkOrderPostcode');
+	if ($entry) {
+		$sign_in = !is_user_logged_in() && get_option('woocommerce_enable_guest_checkout') === 'no';
+		$button = $h->U($sign_in ? 'continueToSignIn' : 'continueToMenu');
+		$destination = $sign_in ? add_query_arg(array('tt_from' => 'order'), $h->url('account')) : $h->url('browse');
+	}
+	$fields = $has_service && !$review ? '<input type="hidden" name="ttos_action" value="select_fulfilment"><input type="hidden" name="ttos_confirm" value="' . ($preference ? '0' : '1') . '"><input type="hidden" name="ttos_fulfilment_method" value="' . $h->a($method) . '">'
 		. '<input type="hidden" name="ttos_fulfilment_nonce" value="' . $h->a(wp_create_nonce('ttos_select_fulfilment')) . '">' : '';
-	return '<form class="pc" ' . ($review ? '' : 'data-form="postcode" ') . 'method="' . ($has_service && !$review ? 'post' : 'get') . '" action="' . esc_url($destination) . '">' . $fields . '<div class="pc__tabs" role="group" aria-label="' . $h->a($h->ux('orderMethod')) . '">' . $tabs . '</div>'
-		. '<div class="pc__row"><label class="sr" for="' . $h->a($input_id) . '">' . $h->U('yourPostcode') . '</label><input id="' . $h->a($input_id) . '" name="ttos_postcode" placeholder="' . $h->a($h->ux('enterPostcode')) . '" autocomplete="postal-code" maxlength="12"><button type="submit" class="sbtn sbtn--accent">' . $button . '</button></div>'
+	if ($entry && $fields !== '') $fields .= '<input type="hidden" name="ttos_menu_entry" value="1">';
+	return '<form class="pc' . ($preference ? ' pc--catalogue' : '') . '" ' . ($review ? '' : 'data-form="postcode" ')
+		. ($preference ? 'data-menu-fulfilment ' : '') . 'method="' . ($has_service && !$review ? 'post' : 'get') . '" action="' . esc_url($destination) . '">' . $fields . '<div class="pc__tabs" role="group" aria-label="' . $h->a($h->ux('orderMethod')) . '">' . $tabs . '</div>'
+		. '<div class="pc__row"' . ($preference && $method === 'collection' ? ' hidden' : '') . '><label class="sr" for="' . $h->a($input_id) . '">' . $h->U('yourPostcode') . '</label><input id="' . $h->a($input_id) . '" name="ttos_postcode" placeholder="' . $h->a($h->ux('enterPostcode')) . '" value="' . $h->a($postcode) . '" autocomplete="postal-code" maxlength="12"' . ($preference ? ($method === 'delivery' ? ' required' : ' disabled') : '') . '><button type="submit" class="sbtn sbtn--accent">' . $button . '</button></div>'
 		. '<p class="pc__error" role="status" hidden></p>'
+		. ($preference ? '<p class="pc__saved" role="status" hidden>' . $h->U('postcodeSaved') . '</p>' : '')
 		. ($live ? '<p class="pc__live"><i></i>' . $h->e($h->ux('times', array('pickup' => $h->range('pickup'), 'delivery' => $h->range('delivery')))) . '</p>' : '')
 		. ($details ? '<div class="pc__details"><span class="hh__status"><i></i>' . $h->e($h->status_text()) . '</span>' . $h->part('proof') . '</div>' : '')
 		. '</form>';

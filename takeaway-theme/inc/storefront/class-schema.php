@@ -97,6 +97,7 @@ final class TT_Schema {
 			$out[$path] = $f;
 		}
 
+		$out['footer.locations'] = self::field('textarea', 'Additional footer locations, one per line (name | address | website)', 'layouts', '');
 		$out['menuPage.hubHero'] = self::field('image', 'Menu hub hero image', 'menuPage', '');
 		$b = $def['brand'];
 		$out['brand.name'] = self::field('text', 'Business name', 'brand', (string) ($b['name'] ?? ''));

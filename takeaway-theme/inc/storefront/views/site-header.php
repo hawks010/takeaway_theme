@@ -11,6 +11,7 @@ $sticky = TT_Layouts::choice('header.sticky', $h->get('header.sticky'));
 $links = array(
 	array('', 'home', 'home'),
 	array('menu', 'navMenu', 'menu'),
+	array('browse', 'navFullMenu', ''),
 	array('about', 'navAbout', ''),
 	array('contact', 'navContact', ''),
 );
@@ -37,10 +38,10 @@ ob_start();
 		<?php endif; ?>
 		<nav class="site-header__links" aria-label="<?php echo $h->a($h->ux('siteNav')); ?>">
 			<?php foreach ($links as list($page, $label, $icon)) :
-				$current = $h->view === ($page === '' ? 'home' : $page) || ($page === 'menu' && in_array($h->view, array('menu-landing', 'browse'), true));
+				$current = $h->view === ($page === '' ? 'home' : $page) || ($page === 'menu' && $h->view === 'menu-landing');
 				$url = $page === 'menu' && $preview ? add_query_arg(array('tt_look' => $h->look['key']), $h->url($page)) : $h->url($page);
 				?>
-				<a href="<?php echo esc_url($url); ?>"<?php if ($current) : ?> aria-current="<?php echo $h->view === 'browse' ? 'true' : 'page'; ?>"<?php endif; ?>><?php echo ($icon !== '' ? $h->icon($icon) : '') . $h->U($label); ?></a>
+				<a href="<?php echo esc_url($url); ?>"<?php if ($current) : ?> aria-current="page"<?php endif; ?>><?php echo ($icon !== '' ? $h->icon($icon) : '') . $h->U($label); ?></a>
 			<?php endforeach; ?>
 		</nav>
 		<div class="site-header__actions">
@@ -48,8 +49,8 @@ ob_start();
 				<a class="icon-btn site-header__search-link" href="<?php echo esc_url($browse . '#menu-filters'); ?>" aria-label="<?php echo $h->a($h->ux('searchMenu')); ?>"><?php echo $h->icon('search'); ?></a>
 			<?php endif; ?>
 			<?php if ($ordering) : ?>
-				<button type="button" class="bag-btn site-header__order" data-action="open-bag" aria-haspopup="dialog" aria-controls="tt-basket">
-					<?php echo $h->icon('bag'); ?><span class="site-header__order-label"><?php echo $h->U('navOrder'); ?></span><span class="site-header__order-count" data-bag-count data-hide-empty hidden>0</span>
+				<button type="button" class="bag-btn site-header__order" data-action="open-bag" aria-haspopup="dialog" aria-controls="tt-basket" aria-label="<?php echo $h->a($h->ux('openBag', array('n' => 0))); ?>">
+					<?php echo $h->icon('bag'); ?><span class="site-header__order-count" data-bag-count data-hide-empty hidden aria-hidden="true">0</span>
 				</button>
 			<?php endif; ?>
 			<a class="icon-btn site-header__account" href="<?php echo esc_url($h->url('account')); ?>" aria-label="<?php echo $h->a($h->ux('yourAccount')); ?>"><?php echo $h->icon('user'); ?></a>

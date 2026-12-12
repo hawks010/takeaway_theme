@@ -798,7 +798,13 @@ final class TTOS_Operations {
         if (($_POST['ttos_async'] ?? '') === '1') {
             wp_send_json_success(array('method' => $method));
         }
-        wp_safe_redirect(wc_get_page_permalink('shop'), 303);
+        $destination = wc_get_page_permalink('shop');
+        if (($_POST['ttos_menu_entry'] ?? '') === '1' && class_exists('TT_Renderer')) {
+            $renderer = new TT_Renderer();
+            $must_sign_in = !is_user_logged_in() && get_option('woocommerce_enable_guest_checkout') === 'no';
+            $destination = $must_sign_in ? add_query_arg('tt_from', 'order', $renderer->url('account')) : $renderer->url('browse');
+        }
+        wp_safe_redirect($destination, 303);
         exit;
     }
 

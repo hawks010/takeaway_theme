@@ -448,19 +448,16 @@ final class TT_Renderer {
 		return $this->is_scot() ? $this->ux('hygWordsScot') : $this->ux('hygWords', array('n' => $this->str('biz.hygiene')));
 	}
 
-	public function socials(): string {
-		if (!$this->on('show.site.socials')) {
-			return '';
-		}
-		$s = (array) $this->get('biz.social');
+	public function socials(bool $named = false): string {
+		if (!$this->on('show.site.socials')) return '';
+		$urls = (array) $this->get('biz.social');
+		$urls['tripadvisor'] = $this->str('biz.tripadvisor');
 		$out = '';
-		foreach (self::SOCIAL as $k => $label) {
-			if (!empty($s[$k])) {
-				$out .= '<a class="soc" href="' . esc_url((string) $s[$k]) . '" target="_blank" rel="noopener" aria-label="' . $this->a($label) . '">' . $this->icon($k) . '</a>';
-			}
-		}
-		if ($this->str('biz.tripadvisor') !== '') {
-			$out .= '<a class="soc" href="' . esc_url($this->str('biz.tripadvisor')) . '" target="_blank" rel="noopener" aria-label="Tripadvisor">' . $this->icon('tripadvisor') . '</a>';
+		foreach (self::SOCIAL + array('tripadvisor' => 'Tripadvisor') as $key => $label) {
+			$url = esc_url((string) ($urls[$key] ?? ''));
+			if ($url === '') continue;
+			$out .= '<a class="soc" href="' . $url . '" target="_blank" rel="noopener" aria-label="' . $this->a($label) . '">'
+				. $this->icon($key) . ($named ? '<span>' . $this->e($label) . '</span>' : '') . '</a>';
 		}
 		return $out;
 	}
@@ -481,18 +478,26 @@ final class TT_Renderer {
 		return !TT_Store::reviewing_recipe() && $this->ordering['mode'] !== 'closed';
 	}
 
-	/** The item title opens details. The separate action can order an unconfigured item directly. */
-	public function item_action(array $item, string $class): string {
+	/** An item can be added as listed when its included defaults satisfy the required choices. */
+	public function item_action(array $item): string {
 		if (empty($item['pid']) || !class_exists('TTOS_WooCommerce') || !TT_Cart::enabled() || TT_Store::reviewing_recipe()) {
 			return '';
 		}
-		$quick = !empty($item['simple']) && !TTOS_WooCommerce::get_option_groups($item['pid']);
-		$label = $this->ux($quick ? 'quickAddNamed' : 'customiseNamed', array('name' => $item['name']));
-		return '<button type="button" class="' . $this->a($class . ($quick ? ' item-action--quick' : '')) . '" data-action="' . ($quick ? 'quick-add' : 'item')
-			. '" data-id="' . $this->a($item['id']) . '" data-pid="' . (int) $item['pid'] . '" data-name="' . $this->a($item['name'])
-			. '" aria-label="' . $this->a($label) . '"' . ($quick ? '' : ' aria-haspopup="dialog"')
-			. ($quick && (!$this->can_add() || !empty($item['sold'])) ? ' disabled' : '') . '>'
-			. ($quick ? $this->U('quickAdd') : $this->icon('plus')) . '</button>';
+		$product_id = (int) $item['pid'];
+		$simple = !empty($item['simple']);
+		$groups = TTOS_WooCommerce::get_option_groups($product_id);
+		$quick = $simple && !TTOS_WooCommerce::validate_base_item($product_id)['errors'];
+		$button = static function (bool $add) use ($item, $product_id): string {
+			return ' data-action="' . ($add ? 'quick-add' : 'item') . '" data-id="' . esc_attr($item['id']) . '" data-pid="' . $product_id . '"';
+		};
+		$customise = $simple && !$groups ? '' : '<button type="button" class="item-action item-action--customise"' . $button(false)
+			. ' aria-label="' . $this->a($this->ux('customiseNamed', array('name' => $item['name']))) . '"'
+			. (empty($item['product_url']) ? ' aria-haspopup="dialog"' : '') . '>' . $this->icon('plus') . '</button>';
+		$add = $quick ? '<button type="button" class="item-action item-action--quick"' . $button(true)
+			. ' data-name="' . $this->a($item['name']) . '" aria-label="' . $this->a($this->ux('quickAddNamed', array('name' => $item['name']))) . '"'
+			. (!$this->can_add() || !empty($item['sold']) ? ' disabled' : '') . '><span class="item-action__label">'
+			. $this->U('quickAdd') . '</span><span class="item-action__bag">' . $this->icon('bag') . '</span></button>' : '';
+		return '<span class="item__actions">' . $customise . $add . '</span>';
 	}
 
 	/** The ui key for the main order call to action. */

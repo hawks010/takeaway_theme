@@ -58,13 +58,13 @@ foreach (TT_Renderer::SOCIAL as $k => $l) {
 $z = $h->zones();
 $panel = '<div class="navp" id="navPanel" role="dialog" aria-modal="true" aria-label="' . $h->a($h->ux('siteMenu')) . '" hidden><div class="navp__in">'
 	. '<button type="button" class="navp__close icon-btn" data-action="close-nav" aria-label="' . $h->a(__('Close menu', 'takeaway-theme')) . '">' . $h->icon('close') . '</button>'
-	. '<div class="navp__quick" style="--i:0"><a class="navp__qa navp__qa--primary" href="' . esc_url($h->url('menu')) . '">' . $h->icon('bag') . '<span>' . $h->U($h->cta_key()) . '</span></a>'
+	. '<div class="navp__quick" style="--i:0"><a class="navp__qa navp__qa--primary" href="' . esc_url($h->url($h->can_add() ? 'menu' : 'browse')) . '"' . (in_array($h->view, array('menu', 'menu-landing'), true) && $h->can_add() && !$review ? ' data-action="order-entry" aria-haspopup="dialog"' : '') . '>' . $h->icon('bag') . '<span>' . $h->U($h->cta_key()) . '</span></a>'
 	. '<a class="navp__qa" href="' . esc_url($h->tel_href()) . '">' . $h->icon('phone') . '<span>' . $h->U('callUs') . '</span></a>'
 	. '<a class="navp__qa" href="' . esc_url($h->directions()) . '" target="_blank" rel="noopener noreferrer">' . $h->icon('pin') . '<span>' . $h->U('findUs') . '</span></a>'
 	. '<button type="button" class="navp__qa" data-action="share-native">' . $h->icon('share') . '<span>' . $h->U('share') . '</span></button></div>'
-	. $label('explore', 1)
-	. '<nav class="navp__links" aria-label="' . $h->a($h->ux('siteNav')) . '"><ul>' . $items . '</ul></nav>'
-	. '<div class="navp__card" style="--i:' . (count($all) + 2) . '">' . $label('visitOrCall', 0)
+	. '<div class="navp__explore" style="--i:1">' . $label('explore', 1)
+	. '<nav class="navp__links" aria-label="' . $h->a($h->ux('siteNav')) . '"><ul>' . $items . '</ul></nav></div>'
+	. '<div class="navp__card" style="--i:2">' . $label('visitOrCall', 0)
 	. '<dl class="navp__contact"><div><dt>' . $h->U('today') . '</dt><dd class="navp__open">' . $h->e($t[1] !== '' ? $h->ux('open') . ' ' . $h->hours_text($t) : $h->ux('closedTodayShort')) . '</dd></div>'
 	. '<div><dt>' . $h->U('call') . '</dt><dd><a href="' . esc_url($h->tel_href()) . '">' . $h->e($h->str('biz.phone')) . '</a></dd></div>'
 	. '<div><dt>' . $h->U('address') . '</dt><dd>' . $h->e($h->address()) . '</dd></div>'

@@ -597,6 +597,38 @@ final class TTOS_WooCommerce {
         }
     }
 
+    /** As-listed orders retain the merchant's included defaults and skip paid extras. */
+    private static function included_default_options(int $product_id): array {
+        $posted = array();
+        foreach (self::get_option_groups($product_id) as $index => $group) {
+            if (!is_array($group)) continue;
+            $single = ($group['type'] ?? 'multiple') === 'single';
+            $max = $single ? 1 : absint($group['max'] ?? 99);
+            foreach (($group['options'] ?? array()) as $option) {
+                if (empty($option['label']) || empty($option['default']) || !empty($option['sold_out'])) continue;
+                // A single-choice paid default still needs the customer to review the item.
+                if ((float) ($option['price'] ?? 0) !== 0.0) {
+                    if ($single) break;
+                    continue;
+                }
+                $posted[$index][] = $option['label'];
+                if ($max && count($posted[$index]) >= $max) break;
+            }
+        }
+        return $posted;
+    }
+
+    public static function validate_base_item(int $product_id): array {
+        $validated = self::validate_selected_options($product_id, self::included_default_options($product_id));
+        foreach ($validated['items'] as $choice) {
+            if ($choice['price'] !== 0.0) {
+                $validated['errors'][] = __('Open the item to review its options and price.', 'takeaway-os');
+                break;
+            }
+        }
+        return $validated;
+    }
+
     public static function validate_selected_options(int $product_id, array $posted): array {
         $groups = self::get_option_groups($product_id);
         $selected = array();
@@ -680,8 +712,12 @@ final class TTOS_WooCommerce {
         if (!is_array($options) || !is_string($note)) {
             throw new \Automattic\WooCommerce\StoreApi\Exceptions\RouteException('ttos_invalid_configuration', __('Please check your meal options and try again.', 'takeaway-os'), 400);
         }
-        $validated = self::validate_selected_options($product_id, $options);
+        $as_listed = $request->get_param('ttos_as_listed') === true;
+        $validated = $as_listed ? self::validate_base_item($product_id) : self::validate_selected_options($product_id, $options);
         if ($validated['errors']) {
+            if ($as_listed) {
+                throw new \Automattic\WooCommerce\StoreApi\Exceptions\RouteException('ttos_base_item_needs_options', __('Open the item to choose its required options.', 'takeaway-os'), 400);
+            }
             throw new \Automattic\WooCommerce\StoreApi\Exceptions\RouteException('ttos_invalid_configuration', implode(' ', $validated['errors']), 400);
         }
         $data['cart_item_data'] = array_merge($data['cart_item_data'], self::configuration_data($validated, $note));

@@ -23,7 +23,7 @@ test('Closed shop allows viewing options and disables quick add', function () {
 		tt_override('force_open');
 		$html = TT_Renderer::page('menu');
 		check(!isset(tt_classes($html)['oclosed']), "$key open: no closed banner");
-		check(isset(tt_classes($html)['item__add']), "$key open: add buttons back");
+		check(isset(tt_classes($html)['item-action--quick']), "$key open: add buttons back");
 	}
 	eq(TT_Cart::config()['state'], ['open' => true, 'preorder' => false]);
 	eq(TT_Cart::config()['nonce'], wp_create_nonce('wc_store_api'));
@@ -48,7 +48,7 @@ test('Pre-order shop labels the CTA as pre-order', function () {
 		check(strpos($html, 'Grab it now') === false, "$view: still says order now");
 		check(!isset(tt_classes($html)['oclosed']), "$view: not closed");
 	}
-	check(isset(tt_classes(TT_Renderer::page('menu'))['item__add']), 'pre-order still adds');
+	check(isset(tt_classes(TT_Renderer::page('menu'))['item-action--quick']), 'pre-order still adds');
 });
 
 test('Cart, checkout and account pages sit inside the storefront chrome', function () {

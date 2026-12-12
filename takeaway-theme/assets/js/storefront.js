@@ -242,6 +242,10 @@
 			input.hidden = mode === 'collection';
 			input.disabled = input.hidden;
 			if (input.labels?.[0]) input.labels[0].hidden = input.hidden;
+			if (input.closest('[data-menu-fulfilment]')) {
+				input.closest('.pc__row').hidden = input.hidden;
+				input.required = !input.hidden;
+			}
 		});
 		$$('[data-form="postcode"] [name="ttos_fulfilment_method"]').forEach(input => { input.value = mode; });
 		const label = methods.find(b => modeValue(b) === mode)?.textContent.trim();
@@ -257,20 +261,24 @@
 		mode = next;
 		updateMode(mode);
 	};
-	const setMode = (picker, next) => {
+	const setMode = (picker, next, selectionOnly = false) => {
 		modePending = true;
 		const error = $('.pc__error', picker);
 		const submit = $('button[type="submit"]', picker);
+		const saved = $('.pc__saved', picker);
+		if (saved) saved.hidden = true;
 		error.hidden = true;
 		submit.disabled = true;
 		const form = new URLSearchParams(new FormData(picker));
 		form.set('ttos_async', '1');
+		if (selectionOnly) form.delete('ttos_postcode');
 		modeSave = ready.then(() => fetch(S.fulfilment.url, { method: 'POST', credentials: 'same-origin', body: form }))
 			.then(async response => {
 				const result = await response.json();
 				if (!response.ok || !result.success) throw new Error(result.data?.message || ui('fulfilmentFailed'));
 				confirmed = result.data.method;
 				chooseMode(confirmed);
+				if (saved && !selectionOnly) saved.hidden = false;
 				return true;
 			})
 			.catch(fault => {
@@ -289,6 +297,7 @@
 		if (modePending) return;
 		setMode(picker, mode).then(ok => {
 			if (!ok) return;
+			if (picker.hasAttribute('data-menu-fulfilment')) { loadBag(); return; }
 			if (methodDialog?.contains(picker) && !methodDialog.dataset.start) {
 				methodDialog.close();
 				loadBag();
@@ -314,6 +323,22 @@
 		methodDialog.showModal();
 		return true;
 	};
+
+	const orderEntry = $('#tt-order-entry');
+	let entryOpener;
+	const openOrderEntry = opener => {
+		if (!orderEntry?.showModal || orderEntry.open) return false;
+		entryOpener = opener;
+		orderEntry.showModal();
+		return true;
+	};
+	if (orderEntry) {
+		const primary = $('[data-action="order-entry"]') || $('.menu-hub-cta');
+		orderEntry.addEventListener('close', () => entryOpener?.focus({ preventScroll: true }));
+		if (orderEntry.dataset.canOrder !== '1' || orderEntry.dataset.needsAccount === '1' || !confirmed) {
+			openOrderEntry(primary);
+		}
+	}
 
 	/* ---------- Configured product options ---------- */
 	const config = $('#tt-configure'), configForm = config && $('[data-configure]', config);
@@ -533,12 +558,27 @@
 			case 'fav-only': F.fav = !F.fav; filterMenu(); break;
 			case 'fav': { const fv = favs(); fv.has(a.dataset.id) ? fv.delete(a.dataset.id) : fv.add(a.dataset.id); localStorage.setItem('tt-favs', JSON.stringify([...fv])); paintFavs(); if (F.fav) filterMenu(); break; }
 			case 'shelf': case 'reels': { const t = $('#' + act); if (t) t.scrollBy({ left: +a.dataset.dir * t.clientWidth * 0.8, behavior: reduce ? 'auto' : 'smooth' }); break; }
-			case 'pc-mode': chooseMode(a.dataset.mode); break;
+			case 'pc-mode': {
+				const picker = a.closest('[data-menu-fulfilment]');
+				if (picker && modePending) break;
+				const prior = mode;
+				chooseMode(a.dataset.mode);
+				if (picker && S.fulfilment && prior !== mode) {
+					setMode(picker, mode, true).then(ok => { if (ok) loadBag(); else chooseMode(prior); });
+				}
+				break;
+			}
+			case 'order-entry':
+				if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && openOrderEntry(a)) e.preventDefault();
+				break;
 			case 'start-order': if (!confirmed && openMethod(true)) e.preventDefault(); break;
 			case 'quick-add': {
 				a.disabled = true;
-				addItem({ id: +a.dataset.pid, quantity: 1 }, a.dataset.name)
-					.catch(err => toast(errorText(err))).finally(() => { a.disabled = false; });
+				addItem({ id: +a.dataset.pid, quantity: 1, ttos_as_listed: true }, a.dataset.name)
+					.catch(err => {
+						if (err.code === 'ttos_base_item_needs_options' && openItem(a.dataset.id, a)) return;
+						toast(errorText(err));
+					}).finally(() => { a.disabled = false; });
 				break;
 			}
 			case 'item': case 'quick': {

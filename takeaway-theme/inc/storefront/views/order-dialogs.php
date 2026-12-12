@@ -11,6 +11,23 @@ $ordering = TT_Cart::enabled() && $h->can_add();
 $deals = TT_Features_Front::available_deals();
 ob_start();
 ?>
+<?php if (in_array($h->view, array('menu', 'menu-landing'), true) && TT_Cart::enabled()) :
+	$sign_in = !is_user_logged_in() && get_option('woocommerce_enable_guest_checkout') === 'no';
+	?>
+<dialog id="tt-order-entry" class="storefront-method order-entry" aria-labelledby="tt-order-entry-title" data-needs-account="<?php echo $sign_in ? '1' : '0'; ?>" data-can-order="<?php echo $ordering ? '1' : '0'; ?>">
+	<h2 id="tt-order-entry-title"><?php echo $h->U($ordering ? 'orderEntryTitle' : 'closedCta'); ?></h2>
+	<form method="dialog" class="order-dialog__close"><button type="submit" class="icon-btn" aria-label="<?php echo $h->a(__('Close', 'takeaway-theme')); ?>"><?php echo $h->icon('close'); ?></button></form>
+	<?php if ($ordering) : ?>
+		<?php if ($sign_in) : ?><p><?php echo $h->U('orderEntrySignIn'); ?></p><?php endif; ?>
+		<?php echo $h->part('pc_block', false, 'entry-postcode', false, 'order-entry'); ?>
+		<a class="order-entry__browse" href="<?php echo esc_url($h->url('browse')); ?>"><?php echo $h->U('browseFullMenu') . $h->arrow(); ?></a>
+	<?php else : ?>
+		<p><?php echo $h->U('orderEntryBrowseOnly'); ?></p>
+		<p><?php echo $h->e($h->status_text()); ?></p>
+		<a class="sbtn sbtn--accent" href="<?php echo esc_url($h->url('browse')); ?>"><?php echo $h->U('browseFullMenu') . $h->arrow(); ?></a>
+	<?php endif; ?>
+</dialog>
+<?php endif; ?>
 <?php if ($ordering) : ?>
 <dialog id="tt-method" class="storefront-method" aria-labelledby="tt-method-title">
 	<h2 id="tt-method-title"><?php echo $h->U('orderMethod'); ?></h2>

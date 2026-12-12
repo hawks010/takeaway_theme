@@ -56,7 +56,6 @@ $promo = $h->get('promo.on') && $h->on('show.site.promo') ? $h->str('promo.text'
 $rewards = TT_Features_Front::on('loyalty') || TT_Features_Front::on('stamp_cards');
 $meal_deals = TT_Features_Front::on('meal_deals');
 $h->args['menu_hub_offers'] = $rewards || $meal_deals || $promo !== '';
-$confirmed = class_exists('TTOS_Operations') ? TTOS_Operations::confirmed_fulfilment() : '';
 
 ob_start();
 ?>
@@ -68,11 +67,11 @@ ob_start();
 				<h1 id="menu-hub-title"><?php echo $h->str('home.title') !== '' ? $h->T('home.title') : $h->e($h->brand['name']); ?></h1>
 				<?php echo $h->T('menuPage.lede', 'p', 'menu-landing-hero__lede'); ?>
 				<div class="menu-landing-hero__actions">
-					<a class="menu-hub-cta" href="<?php echo esc_url($browse); ?>"<?php if ($can_order) : ?> data-action="start-order"<?php endif; ?>>
-						<?php echo $h->U($can_order ? $h->cta_key() : 'browseFullMenu') . $h->arrow(); ?>
+					<a class="menu-hub-cta" href="<?php echo esc_url($browse); ?>">
+						<?php echo $h->U('browseFullMenu') . $h->arrow(); ?>
 					</a>
 					<?php if ($can_order) : ?>
-						<button type="button" class="menu-hub-method" data-action="open-time" aria-haspopup="dialog" aria-controls="tt-method"><?php echo $confirmed !== '' ? $h->U($confirmed) . ' · ' . $h->U('change') : $h->U('orderMethod'); ?></button>
+						<button type="button" class="menu-hub-method" data-action="order-entry" aria-haspopup="dialog" aria-controls="tt-order-entry"><?php echo $h->U('orderEntryTitle'); ?></button>
 					<?php endif; ?>
 				</div>
 				<?php if (count($slides) > 1) : ?>
@@ -140,7 +139,7 @@ ob_start();
 							<?php if ($dish['desc'] !== '') : ?><p><?php echo $h->e($dish['desc']); ?></p><?php endif; ?>
 							<div class="menu-hub-card__end">
 								<strong><?php echo $h->money($dish['price']); ?></strong>
-								<?php echo $h->item_action($dish, 'menu-hub-card__add icon-btn item-action'); ?>
+								<?php echo $h->item_action($dish); ?>
 							</div>
 						</article>
 					<?php endforeach; ?>
