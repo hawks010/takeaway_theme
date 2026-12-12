@@ -140,9 +140,7 @@ ob_start();
 							<?php if ($dish['desc'] !== '') : ?><p><?php echo $h->e($dish['desc']); ?></p><?php endif; ?>
 							<div class="menu-hub-card__end">
 								<strong><?php echo $h->money($dish['price']); ?></strong>
-								<?php if ($can_order) : ?>
-									<button class="menu-hub-card__add icon-btn" type="button" data-action="item" data-id="<?php echo $h->a($dish['id']); ?>" aria-label="<?php echo $h->a($h->ux('addItem', array('name' => $dish['name']))); ?>"><?php echo $h->icon('plus'); ?></button>
-								<?php endif; ?>
+								<?php echo $h->item_action($dish, 'menu-hub-card__add icon-btn item-action'); ?>
 							</div>
 						</article>
 					<?php endforeach; ?>

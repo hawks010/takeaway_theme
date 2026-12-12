@@ -30,10 +30,9 @@ $row = static function (array $it) use ($h, $allergens_on): string {
 	$left = !$sold && !empty($it['left']) && TT_Features_Front::on('inventory_lite') ? '<span class="tag tag--warn item__left">' . $h->e($h->ux('onlyLeft', array('n' => (int) $it['left']))) . '</span>' : '';
 	$tag = $sold ? '<span class="tag">' . $h->U('soldOutToday') . '</span>' : ($it['badge'] !== '' ? '<span class="tag tag--accent">' . $h->e($it['badge']) . '</span>' : '');
 	$alg = $allergens_on && $it['allergens'] ? '<span class="tag tag--warn">' . $h->e($h->ux('containsList', array('list' => strtolower(implode(', ', (array) $it['allergens']))))) . '</span>' : '';
-	$add = $sold || !$can ? '' : '<span class="item__add" aria-hidden="true">' . $h->icon('plus') . '</span>';
 	$photo = $h->img($it['img']) ?: $h->photo_placeholder();
 	return '<button type="button" class="item' . ($sold ? ' is-sold' : '') . '" data-action="item" data-id="' . $h->a($it['id']) . '" data-pid="' . (int) $it['pid'] . '" data-allergens="' . $h->a(implode(' ', (array) $it['allergen_ids'])) . '"' . ($it['pid'] > 0 ? '' : ' disabled') . '>'
-		. '<span class="item__thumb">' . $photo . $add . '</span>'
+		. '<span class="item__thumb">' . $photo . '</span>'
 		. '<span class="item__info"><span class="item__name">' . $h->e($it['name']) . '</span><span class="item__desc">' . $h->e($it['desc']) . '</span>'
 		. '<span class="item__foot"><span class="item__price">' . $h->money((int) $it['price']) . '</span>' . $tag . $left . $alg . '</span></span>'
 		. '<span class="sr">' . $h->e($sold ? $h->ux('soldOutSr') : ($can ? $h->ux('viewOptions') : '')) . '</span></button>';
@@ -53,7 +52,7 @@ foreach ($cats as $c) {
 	$list = array_values(array_filter($items, static function ($it) use ($id) { return $it['cat'] === $id; }));
 	$rows = '';
 	foreach ($list as $it) {
-		$rows .= '<div class="iw">' . $row($it) . $heart($it) . '</div>';
+		$rows .= '<div class="iw">' . $row($it) . $heart($it) . $h->item_action($it, 'item__add item-action') . '</div>';
 	}
 	$sections .= '<section class="menu__sec" id="cat-' . $h->a($id) . '" data-cat="' . $h->a($id) . '"><h2 class="h2">' . $h->e($label) . '</h2>' . ($sub !== '' ? '<p class="menu__sub">' . $h->e($sub) . '</p>' : '') . '<div class="menu__grid">' . $rows . '</div></section>';
 	$rail .= '<button type="button" class="mrail__link" data-action="cat" data-cat="' . $h->a($id) . '" aria-current="false">' . $h->e($label) . '<span>' . count($list) . '</span></button>';

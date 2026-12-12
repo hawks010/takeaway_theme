@@ -42,6 +42,9 @@ class TT_Fixture_Product extends WC_Product_Simple {
 	public $meta = [];
 	function __construct($id, array $data = [], array $meta = []) { parent::__construct($id); $this->data = array_merge($this->data, ['slug' => '', 'price' => '0', 'image_id' => 0, 'category_ids' => [], 'short_description' => '', 'description' => '', 'menu_order' => 0], $data); $this->meta = $meta; }
 	function is_in_stock() { return $this->data['stock_status'] !== 'outofstock'; }
+	function is_purchasable() { return $this->get_status() === 'publish' && $this->get_price() !== ''; }
+	function has_enough_stock($quantity) { return !$this->managing_stock() || $this->backorders_allowed() || $this->get_stock_quantity() >= $quantity; }
+	function is_sold_individually() { return false; }
 	function get_meta($k, $single = true, $ctx = 'view') { return $this->meta[$k] ?? ''; }
 }
 function tt_product(int $id, array $data = [], array $meta = []): TT_Fixture_Product { return $GLOBALS['products'][$id] = new TT_Fixture_Product($id, $data, $meta); }
@@ -71,3 +74,5 @@ if (!function_exists('is_checkout')) { function is_checkout() { return ($GLOBALS
 if (!function_exists('is_account_page')) { function is_account_page() { return ($GLOBALS['wp_is']['woo'] ?? '') === 'account'; } }
 // Post doubles for setup checks (Task 9): $GLOBALS['posts'][] = ['ID' => n, 'post_type' => t, 'post_status' => s, 'meta' => [..], 'post_name' => slug].
 if (!function_exists('get_posts')) { function get_posts($a = []) { $out = []; foreach ($GLOBALS['posts'] ?? [] as $p) { if (isset($a['post_type']) && !in_array($p['post_type'], (array) $a['post_type'], true)) continue; if (isset($a['meta_key']) && !isset($p['meta'][$a['meta_key']])) continue; if (isset($a['name']) && ($p['post_name'] ?? '') !== $a['name']) continue; if (($a['post_status'] ?? 'publish') !== 'any' && ($p['post_status'] ?? 'publish') !== ($a['post_status'] ?? 'publish')) continue; $out[] = $p['ID']; } return array_slice($out, 0, ($a['numberposts'] ?? 5) < 0 ? null : ($a['numberposts'] ?? 5)); } }
+
+function disabled($value, $compare = true, $echo = true) { $out = $value == $compare ? ' disabled="disabled"' : ''; if ($echo) echo $out; return $out; }

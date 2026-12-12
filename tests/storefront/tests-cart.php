@@ -6,7 +6,7 @@ function tt_override(string $mode): void {
 	TT_Store::flush();
 }
 
-test('Closed shop shows the closed CTA and no add buttons', function () {
+test('Closed shop allows viewing options and disables quick add', function () {
 	foreach (['burger', 'curry', 'neon'] as $key) {
 		tt_seed_menu($key);
 		$GLOBALS['caps']['manage_options'] = true;
@@ -16,7 +16,9 @@ test('Closed shop shows the closed CTA and no add buttons', function () {
 		foreach (['home', 'menu'] as $view) {
 			$html = TT_Renderer::page($view);
 			check(isset(tt_classes($html)['oclosed']), "$key $view: closed banner");
-			foreach (['item__add', 'hb__add', 'tcard__add', 'sticker', 'mini'] as $cls) check(!isset(tt_classes($html)[$cls]), "$key $view: .$cls still offered");
+			preg_match_all('/<button[^>]*data-action="quick-add"[^>]*>/', $html, $matches);
+			foreach ($matches[0] as $button) check(strpos($button, ' disabled') !== false, "$key $view allowed a quick add while closed");
+			foreach (['hb__add', 'tcard__add', 'sticker', 'mini'] as $cls) check(!isset(tt_classes($html)[$cls]), "$key $view: .$cls still offered");
 		}
 		tt_override('force_open');
 		$html = TT_Renderer::page('menu');

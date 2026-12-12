@@ -9,6 +9,7 @@ defined('ABSPATH') || exit;
  * still making each feature testable in a normal WordPress/WooCommerce install.
  */
 final class TTOS_Features {
+    public const MEAL_PARTS = array('main', 'side', 'drink');
     public static function hooks(): void {
         add_action('admin_menu', array(__CLASS__, 'menu'), 20);
         add_action('admin_init', array(__CLASS__, 'handle_posts'));
@@ -24,8 +25,9 @@ final class TTOS_Features {
         add_shortcode('takeaway_home_blocks', array(__CLASS__, 'shortcode_home_blocks'));
         add_shortcode('takeaway_rewards', array(__CLASS__, 'shortcode_rewards'));
 
-        add_filter('woocommerce_add_to_cart_validation', array(__CLASS__, 'validate_meal_deal_add_to_cart'), 20, 3);
-        add_filter('woocommerce_add_cart_item_data', array(__CLASS__, 'add_meal_deal_cart_item_data'), 20, 3);
+        add_filter('woocommerce_add_to_cart_validation', array(__CLASS__, 'validate_meal_deal_add_to_cart'), 20, 6);
+        add_filter('woocommerce_add_cart_item_data', array(__CLASS__, 'add_meal_deal_cart_item_data'), 20, 4);
+        add_filter('woocommerce_store_api_add_to_cart_data', array(__CLASS__, 'store_api_meal_deal_data'), 20, 2);
         add_filter('woocommerce_get_item_data', array(__CLASS__, 'display_meal_deal_cart_item_data'), 20, 2);
         add_action('woocommerce_checkout_create_order_line_item', array(__CLASS__, 'save_meal_deal_order_item_meta'), 20, 4);
 
@@ -132,9 +134,11 @@ final class TTOS_Features {
 
     public static function handle_posts(): void {
         if (!is_admin() || empty($_POST['ttos_action'])) return;
-        if (!current_user_can('ttos_modules')) return;
-        $action = sanitize_key($_POST['ttos_action']);
+        $action = is_string($_POST['ttos_action']) ? sanitize_key(wp_unslash($_POST['ttos_action'])) : '';
         if (strpos($action, 'feature_') !== 0) return;
+        $deal_action = in_array($action, array('feature_save_deal', 'feature_delete_deal'), true);
+        if (!current_user_can('ttos_modules') && !($action === 'feature_save_deal' && current_user_can('ttos_manage_menu')
+            && TTOS_Feature_Registry::enabled('meal_deals'))) return;
         check_admin_referer('ttos_' . $action);
 
         if ($action === 'feature_save_settings') {
@@ -146,15 +150,27 @@ final class TTOS_Features {
             self::redirect('feature-settings-saved');
         }
 
-        if ($action === 'feature_save_deal') {
-            self::save_meal_deal(wp_unslash($_POST['deal'] ?? array()));
-            self::redirect('deal-saved', 'meal-deals');
-        }
-
-        if ($action === 'feature_delete_deal') {
-            $deal_id = sanitize_key(wp_unslash($_POST['deal_id'] ?? ''));
-            self::delete_meal_deal($deal_id);
-            self::redirect('deal-deleted', 'meal-deals');
+        if ($deal_action) {
+            $menu = ($_POST['ttos_deal_return'] ?? '') === 'menu' || !current_user_can('ttos_modules');
+            $deal_id = is_string($_POST['deal_id'] ?? null) ? sanitize_text_field(wp_unslash($_POST['deal_id'])) : '';
+            $notice = 'meal-busy';
+            if (TTOS_Lock::acquire('meal-deals')) {
+                try {
+                    if ($action === 'feature_save_deal') {
+                        $raw = wp_unslash($_POST['deal'] ?? array());
+                        $notice = is_array($raw) && self::save_meal_deal($raw, $deal_id) ? 'meal-saved' : 'meal-invalid';
+                    } else {
+                        self::delete_meal_deal($deal_id);
+                        $notice = 'meal-deleted';
+                    }
+                } finally {
+                    TTOS_Lock::release('meal-deals');
+                }
+            }
+            $url = add_query_arg(array('page' => $menu ? 'takeaway-os-menu' : 'takeaway-os-features', 'ttos_notice' => $notice), admin_url('admin.php'));
+            if (in_array($notice, array('meal-invalid', 'meal-busy'), true) && $deal_id !== '') $url = add_query_arg('meal', $deal_id, $url);
+            wp_safe_redirect($url . '#meal-deals');
+            exit;
         }
 
         if ($action === 'feature_save_inventory') {
@@ -290,7 +306,7 @@ final class TTOS_Features {
             'secondary_nav_label' => 'Sections',
             'secondary_nav_aria_label' => 'Feature Builder sections',
         ));
-        if (!empty($_GET['ttos_notice'])) echo '<div class="ttos-notice">Saved. Feature systems updated.</div>';
+        if (!empty($_GET['ttos_notice']) && !in_array($_GET['ttos_notice'], array('meal-saved', 'meal-invalid', 'meal-deleted', 'meal-busy'), true)) echo '<div class="ttos-notice">Saved. Feature systems updated.</div>';
     }
 
     private static function shell_end(): void { TTOS_Admin_Shell::render_end(); }
@@ -323,29 +339,64 @@ final class TTOS_Features {
         echo '</div></section>';
     }
 
-    private static function meal_deals_panel(): void {
+    public static function meal_deals_panel(bool $menu = false): void {
+        if (!TTOS_WooCommerce::active()) return;
         $deals = self::meal_deals();
-        $cats = TTOS_WooCommerce::active() ? TTOS_WooCommerce::get_product_categories() : array();
-        echo '<section id="meal-deals" class="ttos-card"><h2>Meal deal builder ' . self::module_badge('meal_deals') . '</h2><p class="ttos-muted">Creates a fixed-price WooCommerce product for the deal, then stores customer component choices as cart/order meta. No fake bundle plugin needed for v1.</p>';
-        echo '<form method="post" class="ttos-grid ttos-grid-2">';
-        wp_nonce_field('ttos_feature_save_deal');
-        echo '<input type="hidden" name="ttos_action" value="feature_save_deal">';
-        self::field('Deal name', 'deal[name]', 'Burger Meal Deal');
-        self::field('Fixed price (£)', 'deal[price]', '9.99', 'number');
-        self::field('Short description', 'deal[description]', 'Choose a main, side and drink.');
-        self::media_field('Deal image', 'deal[image_id]', 0, 'Choose deal image');
-        echo '<label>Main categories<select name="deal[main_cats][]" multiple size="5">'; foreach ($cats as $cat) echo '<option value="' . esc_attr($cat->term_id) . '">' . esc_html($cat->name) . '</option>'; echo '</select></label>';
-        echo '<label>Side categories<select name="deal[side_cats][]" multiple size="5">'; foreach ($cats as $cat) echo '<option value="' . esc_attr($cat->term_id) . '">' . esc_html($cat->name) . '</option>'; echo '</select></label>';
-        echo '<label>Drink categories<select name="deal[drink_cats][]" multiple size="5">'; foreach ($cats as $cat) echo '<option value="' . esc_attr($cat->term_id) . '">' . esc_html($cat->name) . '</option>'; echo '</select></label>';
-        echo '<label class="ttos-check"><input type="checkbox" name="deal[active]" value="1" checked> Active</label><div><button class="ttos-button">Create meal deal</button></div></form>';
-        echo '<h3>Current deals</h3><table class="ttos-table"><thead><tr><th>Deal</th><th>Price</th><th>Woo product</th><th>Status</th><th></th></tr></thead><tbody>';
-        foreach ($deals as $deal) {
-            echo '<tr><td><strong>' . esc_html($deal['name']) . '</strong><br><small>' . esc_html($deal['description']) . '</small></td><td>' . esc_html(self::money($deal['price'])) . '</td><td>' . (!empty($deal['product_id']) ? '<a href="' . esc_url(get_edit_post_link((int) $deal['product_id'])) . '">#' . esc_html((string) $deal['product_id']) . '</a>' : '—') . '</td><td>' . (!empty($deal['active']) ? '<span class="ttos-good">Active</span>' : '<span class="ttos-warn">Hidden</span>') . '</td><td><form method="post">';
-            wp_nonce_field('ttos_feature_delete_deal');
-            echo '<input type="hidden" name="ttos_action" value="feature_delete_deal"><input type="hidden" name="deal_id" value="' . esc_attr($deal['id']) . '"><button class="ttos-mini">Delete</button></form></td></tr>';
+        $cats = TTOS_WooCommerce::get_product_categories();
+        $editing_id = is_string($_GET['meal'] ?? null) ? sanitize_text_field(wp_unslash($_GET['meal'])) : '';
+        $editing = $deals[$editing_id] ?? array();
+        $page = $menu ? 'takeaway-os-menu' : 'takeaway-os-features';
+        $list_url = add_query_arg('page', $page, admin_url('admin.php'));
+        $notices = array(
+            'meal-saved' => 'Meal deal saved.',
+            'meal-invalid' => 'The deal could not be saved. Enter a name, a valid price and at least one category.',
+            'meal-deleted' => 'Meal deal removed.',
+            'meal-busy' => 'Someone else is updating meal deals. Try saving again.',
+        );
+        $notice = is_string($_GET['ttos_notice'] ?? null) ? ($_GET['ttos_notice']) : '';
+        echo '<section id="meal-deals" class="ttos-card"><h2>Meal deals ' . self::module_badge('meal_deals') . '</h2>';
+        if (isset($notices[$notice])) {
+            echo '<p class="ttos-callout" role="status">' . esc_html($notices[$notice]) . '</p>';
         }
-        if (!$deals) echo '<tr><td colspan="5"><span class="ttos-muted">No meal deals yet.</span></td></tr>';
-        echo '</tbody></table><p><code>[takeaway_meal_deals]</code></p></section>';
+        echo '<p>Set the price for the meal, then choose which categories can fill each part. Customers get the choices set on each menu item. Any priced extras are added to the meal price.</p>';
+        echo '<form method="post" class="ttos-stack ttos-meal-editor"><h3>' . ($editing ? 'Edit ' . esc_html($editing['name']) : 'Create a meal deal') . '</h3>';
+        wp_nonce_field('ttos_feature_save_deal');
+        echo '<input type="hidden" name="ttos_action" value="feature_save_deal"><input type="hidden" name="ttos_deal_return" value="' . ($menu ? 'menu' : 'features') . '"><input type="hidden" name="deal_id" value="' . esc_attr($editing['id'] ?? '') . '">';
+        echo '<div class="ttos-grid ttos-grid-2">';
+        echo '<label>Deal name<input name="deal[name]" value="' . esc_attr($editing['name'] ?? '') . '" placeholder="e.g. Burger meal" required></label>';
+        echo '<label>Meal price (£)<input type="number" name="deal[price]" min="0" step="0.01" value="' . esc_attr($editing['price'] ?? '') . '" placeholder="9.99" required></label>';
+        self::field('Short description', 'deal[description]', $editing['description'] ?? '');
+        self::media_field('Deal image', 'deal[image_id]', (int) ($editing['image_id'] ?? 0), 'Choose deal image');
+        echo '</div><p class="ttos-muted">Tick one or more categories per part. Leave a part unticked to skip it.</p><div class="ttos-grid ttos-grid-3">';
+        foreach (self::MEAL_PARTS as $part) {
+            $field = $part . '_cats';
+            $selected = array_map('intval', (array) ($editing[$field] ?? array()));
+            echo '<fieldset class="ttos-mini-card"><legend>' . esc_html(ucfirst($part)) . '</legend>';
+            foreach ($cats as $cat) {
+                $id = (int) $cat->term_id;
+                echo '<label class="ttos-check"><input type="checkbox" name="deal[' . esc_attr($field) . '][]" value="' . esc_attr((string) $id) . '"' . checked(in_array($id, $selected, true), true, false) . '> ' . esc_html($cat->name) . '</label>';
+            }
+            echo '</fieldset>';
+        }
+        echo '</div><div><label class="ttos-check"><input type="checkbox" name="deal[active]" value="1"' . checked(!$editing || !empty($editing['active']), true, false) . '> Show this meal deal</label>';
+        echo '<label class="ttos-check"><input type="checkbox" name="deal[upgrade]" value="1"' . checked(self::meal_can_upgrade($editing), true, false) . '> Offer “Make it a meal” on eligible mains</label>';
+        echo '<button class="ttos-button">' . ($editing ? 'Save meal deal' : 'Create meal deal') . '</button>';
+        if ($editing) echo ' <a href="' . esc_url($list_url . '#meal-deals') . '">Cancel edit</a>';
+        echo '</div></form>';
+        if ($deals) echo '<h3>Current deals</h3><div class="ttos-grid ttos-grid-3">';
+        foreach ($deals as $deal) {
+            $edit_url = add_query_arg('meal', $deal['id'], $list_url) . '#meal-deals';
+            echo '<article class="ttos-mini-card"><h3>' . esc_html($deal['name']) . '</h3><p>' . esc_html(self::money($deal['price'])) . ' · ' . (!empty($deal['active']) ? 'Visible' : 'Hidden') . '</p>';
+            echo '<div class="ttos-table-actions"><a class="ttos-mini" href="' . esc_url($edit_url) . '" aria-label="' . esc_attr('Edit ' . $deal['name']) . '">Edit</a>';
+            if (current_user_can('ttos_modules')) {
+                echo '<form method="post">';
+                wp_nonce_field('ttos_feature_delete_deal');
+                echo '<input type="hidden" name="ttos_action" value="feature_delete_deal"><input type="hidden" name="ttos_deal_return" value="' . ($menu ? 'menu' : 'features') . '"><input type="hidden" name="deal_id" value="' . esc_attr($deal['id']) . '"><button class="ttos-mini ttos-button-dark" aria-label="' . esc_attr('Delete ' . $deal['name']) . '">Delete</button></form>';
+            }
+            echo '</div></article>';
+        }
+        if ($deals) echo '</div>';
+        echo '</section>';
     }
 
     private static function loyalty_panel(): void {
@@ -550,26 +601,51 @@ final class TTOS_Features {
         return is_array($deals) ? $deals : array();
     }
 
-    private static function save_meal_deal(array $raw): void {
-        $id = 'deal_' . wp_generate_password(8, false, false);
-        $name = sanitize_text_field($raw['name'] ?? 'Meal Deal');
-        $price = self::decimal($raw['price'] ?? '0');
-        $product_id = self::create_or_update_deal_product(0, $name, $price, sanitize_textarea_field($raw['description'] ?? ''), absint($raw['image_id'] ?? 0));
-        $deal = array(
+    /** Imported deals can predate the Woo product marker. The saved recipe still owns that product. */
+    public static function is_meal_deal_product($product): bool {
+        if (!$product) return false;
+        if ($product->get_meta('_ttos_is_meal_deal') === '1') return true;
+        return in_array($product->get_id(), array_map('intval', array_column(self::meal_deals(), 'product_id')), true);
+    }
+
+    public static function meal_can_upgrade(array $deal): bool {
+        return !isset($deal['upgrade']) || (bool) $deal['upgrade'];
+    }
+
+    private static function save_meal_deal(array $raw, string $id): bool {
+        if (!TTOS_WooCommerce::active()) return false;
+        $deals = self::meal_deals();
+        if ($id !== '' && !isset($deals[$id])) return false;
+        if ($id === '') $id = 'deal_' . strtolower(wp_generate_password(8, false, false));
+        $name = sanitize_text_field($raw['name'] ?? '');
+        $price = self::decimal($raw['price'] ?? '');
+        if ($name === '' || !is_numeric($price) || (float) $price < 0) return false;
+
+        $valid_categories = array_map('intval', wp_list_pluck(TTOS_WooCommerce::get_product_categories(), 'term_id'));
+        $categories = array();
+        foreach (self::MEAL_PARTS as $part) {
+            $field = $part . '_cats';
+            $categories[$field] = array_values(array_intersect($valid_categories, array_map('absint', (array) ($raw[$field] ?? array()))));
+        }
+        if (!array_filter($categories)) return false;
+
+        $existing = (int) ($deals[$id]['product_id'] ?? 0);
+        $description = sanitize_textarea_field($raw['description'] ?? '');
+        $image_id = absint($raw['image_id'] ?? 0);
+        $product_id = self::create_or_update_deal_product($existing, $name, $price, $description, $image_id);
+        if (!$product_id) return false;
+        $deals[$id] = array_replace($deals[$id] ?? array(), array(
             'id' => $id,
             'name' => $name,
-            'description' => sanitize_textarea_field($raw['description'] ?? ''),
+            'description' => $description,
             'price' => $price,
-            'image_id' => absint($raw['image_id'] ?? 0),
-            'main_cats' => array_map('absint', (array) ($raw['main_cats'] ?? array())),
-            'side_cats' => array_map('absint', (array) ($raw['side_cats'] ?? array())),
-            'drink_cats' => array_map('absint', (array) ($raw['drink_cats'] ?? array())),
+            'image_id' => $image_id,
             'active' => !empty($raw['active']),
+            'upgrade' => !empty($raw['upgrade']),
             'product_id' => $product_id,
-        );
-        $deals = self::meal_deals();
-        $deals[$id] = $deal;
+        ), $categories);
         update_option('ttos_meal_deals', $deals, false);
+        return true;
     }
 
     private static function delete_meal_deal(string $deal_id): void {
@@ -582,25 +658,32 @@ final class TTOS_Features {
     }
 
     private static function create_or_update_deal_product(int $product_id, string $name, string $price, string $description, int $image_id): int {
-        if (!post_type_exists('product')) return 0;
-        $post = array('post_title' => $name, 'post_content' => $description, 'post_excerpt' => $description, 'post_type' => 'product', 'post_status' => 'publish');
-        $product_id = wp_insert_post($post);
-        if (!$product_id || is_wp_error($product_id)) return 0;
-        update_post_meta($product_id, '_regular_price', $price);
-        update_post_meta($product_id, '_price', $price);
-        update_post_meta($product_id, '_stock_status', 'instock');
-        update_post_meta($product_id, '_ttos_menu_item', '1');
-        update_post_meta($product_id, '_ttos_is_meal_deal', '1');
-        if ($image_id) set_post_thumbnail($product_id, $image_id);
-        wp_set_object_terms($product_id, 'simple', 'product_type');
-        return (int) $product_id;
+        $product = $product_id ? wc_get_product($product_id) : new WC_Product_Simple();
+        if (!$product || !$product->is_type('simple') || ($product_id && !self::is_meal_deal_product($product))) return 0;
+        try {
+            $product->set_name($name);
+            $product->set_description($description);
+            $product->set_short_description($description);
+            $product->set_regular_price($price);
+            $product->set_price($price);
+            $product->set_image_id($image_id);
+            if (!$product_id) {
+                $product->set_status('publish');
+                $product->set_catalog_visibility('hidden');
+                $product->update_meta_data('_ttos_menu_item', '1');
+            }
+            $product->update_meta_data('_ttos_is_meal_deal', '1');
+            return (int) $product->save();
+        } catch (WC_Data_Exception $error) {
+            return 0;
+        }
     }
 
     private static function products_for_cats(array $cat_ids): array {
         if (!$cat_ids || !TTOS_WooCommerce::active()) return array();
         $q = new WP_Query(array('post_type' => 'product', 'post_status' => 'publish', 'posts_per_page' => 100, 'tax_query' => array(array('taxonomy' => 'product_cat', 'field' => 'term_id', 'terms' => array_map('absint', $cat_ids)))));
         $out = array();
-        while ($q->have_posts()) { $q->the_post(); $id = get_the_ID(); if (get_post_meta($id, '_ttos_is_meal_deal', true) === '1') continue; $out[$id] = get_the_title(); }
+        while ($q->have_posts()) { $q->the_post(); $id = get_the_ID(); if (self::is_meal_deal_product(wc_get_product($id))) continue; $out[$id] = get_the_title(); }
         wp_reset_postdata();
         return $out;
     }
@@ -625,60 +708,139 @@ final class TTOS_Features {
         echo '</div></div>'; return ob_get_clean();
     }
 
-    public static function validate_meal_deal_add_to_cart(bool $passed, int $product_id, int $quantity): bool {
-        if (!$passed) return false;
-        $product = wc_get_product($product_id);
-        if (!$product || $product->get_meta('_ttos_is_meal_deal') !== '1') {
-            return empty($_POST['ttos_meal_deal_add']);
-        }
-        $deal_id = is_string($_POST['ttos_meal_deal_id'] ?? null) ? sanitize_key(wp_unslash($_POST['ttos_meal_deal_id'])) : '';
-        $nonce = $_POST['ttos_meal_deal_nonce'] ?? null;
-        $deals = self::meal_deals(); $deal = $deals[$deal_id] ?? null;
-        if (!TTOS_Feature_Registry::enabled('meal_deals') || empty($deal['active'])
-            || (int) ($deal['product_id'] ?? 0) !== $product_id) {
-            wc_add_notice(__('This meal deal is unavailable.', 'takeaway-os'), 'error');
-            return false;
-        }
-        if (empty($_POST['ttos_meal_deal_add']) || !is_string($nonce) || !wp_verify_nonce(wp_unslash($nonce), 'ttos_meal_deal_' . $deal_id)) {
-            wc_add_notice(__('Choose your meal deal components from the Meal deals page.', 'takeaway-os'), 'error');
-            return false;
-        }
-        $parts = isset($_POST['ttos_meal_parts']) && is_array($_POST['ttos_meal_parts']) ? array_map('absint', wp_unslash($_POST['ttos_meal_parts'])) : array();
-        $parts = array_intersect_key($parts, array('main' => 1, 'side' => 1, 'drink' => 1));
-        foreach (array('main','side','drink') as $part) {
-            $categories = array_map('absint', (array) ($deal[$part . '_cats'] ?? array()));
-            $choice = !empty($parts[$part]) ? wc_get_product($parts[$part]) : false;
-            if (!$categories && !$choice && empty($parts[$part])) continue;
-            if (!$choice || !$choice->is_type('simple') || !$choice->is_purchasable() || !$choice->is_in_stock()
-                || $choice->get_meta('_ttos_is_meal_deal') === '1'
-                || !array_intersect($categories, $choice->get_category_ids())) {
-                wc_add_notice(__('Please choose an available dish for each meal deal component.', 'takeaway-os'), 'error');
-                return false;
-            }
-        }
-        return true;
+    /** The same product and category rules apply to every entry point for a meal. */
+    public static function meal_component_available($product, array $categories, int $quantity = 1): bool {
+        return $product && $product->is_type('simple') && $product->get_status() === 'publish'
+            && $product->is_purchasable() && $product->is_in_stock() && $product->has_enough_stock($quantity)
+            && (!$product->is_sold_individually() || $quantity === 1)
+            && !self::is_meal_deal_product($product)
+            && (bool) array_intersect($categories, $product->get_category_ids());
     }
 
-    public static function add_meal_deal_cart_item_data(array $cart_item_data, int $product_id, int $variation_id): array {
+    /** Resolve IDs, availability, modifiers and pricing from the current menu. */
+    public static function prepare_meal_deal(int $product_id, string $deal_id, array $parts, array $configuration, int $quantity): array {
+        $unavailable = __('This meal deal is unavailable.', 'takeaway-os');
+        $deal = self::meal_deals()[$deal_id] ?? array();
+        if (!TTOS_Feature_Registry::enabled('meal_deals') || empty($deal['active'])
+            || (int) ($deal['product_id'] ?? 0) !== $product_id) {
+            return array('error' => $unavailable);
+        }
+
+        $expected = array_filter(self::MEAL_PARTS, static function ($part) use ($deal) {
+            return !empty($deal[$part . '_cats']);
+        });
+        if (array_diff(array_keys($parts), $expected) || array_diff(array_keys($configuration), $expected)) {
+            return array('error' => __('Please review the items in this meal deal.', 'takeaway-os'));
+        }
+
+        $choices = array();
+        $extra = 0.0;
+        $counts = array_count_values(array_filter($parts, static function ($id) {
+            return is_int($id) || (is_string($id) && ctype_digit($id));
+        }));
+        foreach ($expected as $part) {
+            $pid = $parts[$part] ?? 0;
+            $pid = is_int($pid) || (is_string($pid) && ctype_digit($pid)) ? (int) $pid : 0;
+            $choice = $pid > 0 ? wc_get_product($pid) : false;
+            if (!self::meal_component_available($choice, (array) $deal[$part . '_cats'], max(1, $quantity) * ($counts[$pid] ?? 1))) {
+                return array('error' => __('Please choose an available dish for each part of the meal.', 'takeaway-os'));
+            }
+            $fields = $configuration[$part] ?? array();
+            $options = is_array($fields) ? ($fields['options'] ?? array()) : null;
+            $note = is_array($fields) ? ($fields['note'] ?? '') : null;
+            if (!is_array($options) || !is_string($note)) {
+                return array('error' => __('Please review the options for each part of the meal.', 'takeaway-os'));
+            }
+            $validated = TTOS_WooCommerce::validate_selected_options($pid, $options);
+            if ($validated['errors']) {
+                return array('error' => sprintf('%s — %s', $choice->get_name(), implode(' ', $validated['errors'])));
+            }
+            $choices[$part] = array('title' => $choice->get_name()) + TTOS_WooCommerce::configuration_data($validated, $note);
+            $extra += $validated['extra_total'];
+            $parts[$part] = $pid;
+        }
+        return array(
+            'ttos_meal_deal_id' => $deal_id,
+            'ttos_meal_parts' => $parts,
+            'ttos_meal_configuration' => $choices,
+            'ttos_extra_total' => $extra,
+        );
+    }
+
+    private static function posted_meal_deal(int $product_id, int $quantity): array {
+        $deal_id = is_string($_POST['ttos_meal_deal_id'] ?? null) ? sanitize_text_field(wp_unslash($_POST['ttos_meal_deal_id'])) : '';
+        $nonce = $_POST['ttos_meal_deal_nonce'] ?? null;
+        if (empty($_POST['ttos_meal_deal_add']) || !is_string($nonce) || !wp_verify_nonce(wp_unslash($nonce), 'ttos_meal_deal_' . $deal_id)) {
+            return array('error' => __('Choose your meal deal components from the Meal deals page.', 'takeaway-os'));
+        }
+        $parts = wp_unslash($_POST['ttos_meal_parts'] ?? array());
+        $configuration = wp_unslash($_POST['ttos_meal_configuration'] ?? array());
+        if (!is_array($parts) || !is_array($configuration)) {
+            return array('error' => __('Please review the items in this meal deal.', 'takeaway-os'));
+        }
+        return self::prepare_meal_deal($product_id, $deal_id, $parts, $configuration, $quantity);
+    }
+
+    public static function validate_meal_deal_add_to_cart(bool $passed, int $product_id, $quantity, int $variation_id = 0, array $variation = array(), array $cart_item_data = array()): bool {
+        if (!$passed) return false;
+        $product = wc_get_product($product_id);
+        if (!self::is_meal_deal_product($product)) {
+            return empty($_POST['ttos_meal_deal_add']);
+        }
+        // The Store API has already resolved the current recipe and validated every component.
+        if (isset($cart_item_data['ttos_meal_deal_id'], $cart_item_data['ttos_meal_configuration'])) return true;
+        $data = self::posted_meal_deal($product_id, (int) $quantity);
+        if (!isset($data['error'])) return true;
+        wc_add_notice($data['error'], 'error');
+        return false;
+    }
+
+    public static function store_api_meal_deal_data(array $data, WP_REST_Request $request): array {
+        $product_id = (int) ($data['id'] ?? 0);
+        $product = wc_get_product($product_id);
+        if (!self::is_meal_deal_product($product)) return $data;
+        $id = $request->get_param('ttos_meal_deal_id');
+        $parts = $request->get_param('ttos_meal_parts');
+        $configuration = $request->get_param('ttos_meal_configuration') ?? array();
+        $meal = is_string($id) && is_array($parts) && is_array($configuration)
+            ? self::prepare_meal_deal($product_id, sanitize_text_field($id), $parts, $configuration, (int) ($data['quantity'] ?? 1))
+            : array('error' => __('Choose your meal deal components from the Meal deals page.', 'takeaway-os'));
+        if (isset($meal['error'])) {
+            throw new \Automattic\WooCommerce\StoreApi\Exceptions\RouteException('ttos_invalid_meal_deal', $meal['error'], 400);
+        }
+        $data['cart_item_data'] = array_merge($data['cart_item_data'], $meal, array('ttos_unique_key' => wp_generate_uuid4()));
+        return $data;
+    }
+
+    public static function add_meal_deal_cart_item_data(array $cart_item_data, int $product_id, int $variation_id, $quantity = 1): array {
         if (empty($_POST['ttos_meal_deal_add'])) return $cart_item_data;
-        $deal_id = sanitize_key(wp_unslash($_POST['ttos_meal_deal_id'] ?? ''));
-        $parts = isset($_POST['ttos_meal_parts']) && is_array($_POST['ttos_meal_parts']) ? array_map('absint', wp_unslash($_POST['ttos_meal_parts'])) : array();
-        $parts = array_intersect_key($parts, array('main' => 1, 'side' => 1, 'drink' => 1));
-        $cart_item_data['ttos_meal_deal_id'] = $deal_id;
-        $cart_item_data['ttos_meal_parts'] = $parts;
-        $cart_item_data['ttos_unique_key'] = md5($deal_id . wp_json_encode($parts) . microtime(true));
-        return $cart_item_data;
+        $data = self::posted_meal_deal($product_id, (int) $quantity);
+        if (isset($data['error'])) throw new Exception($data['error']);
+        return array_merge($cart_item_data, $data, array('ttos_unique_key' => wp_generate_uuid4()));
+    }
+
+    private static function meal_line_rows(array $cart_item): array {
+        $rows = array();
+        foreach ((array) ($cart_item['ttos_meal_parts'] ?? array()) as $part => $pid) {
+            if (!$pid) continue;
+            $label = ucfirst($part);
+            $configuration = $cart_item['ttos_meal_configuration'][$part] ?? array();
+            $rows[] = array('name' => $label, 'value' => $configuration['title'] ?? get_the_title((int) $pid));
+            foreach (TTOS_WooCommerce::display_configured_cart_item_data(array(), $configuration) as $choice) {
+                $rows[] = array('name' => $label . ' · ' . $choice['name'], 'value' => $choice['value']);
+            }
+        }
+        return $rows;
     }
 
     public static function display_meal_deal_cart_item_data(array $item_data, array $cart_item): array {
-        if (empty($cart_item['ttos_meal_parts']) || !is_array($cart_item['ttos_meal_parts'])) return $item_data;
-        foreach ($cart_item['ttos_meal_parts'] as $part => $pid) if ($pid) $item_data[] = array('name' => ucfirst($part), 'value' => get_the_title((int) $pid));
-        return $item_data;
+        return array_merge($item_data, self::meal_line_rows($cart_item));
     }
 
     public static function save_meal_deal_order_item_meta($item, string $cart_item_key, array $values, $order): void {
-        if (empty($values['ttos_meal_parts']) || !is_array($values['ttos_meal_parts'])) return;
-        foreach ($values['ttos_meal_parts'] as $part => $pid) if ($pid) $item->add_meta_data('Meal deal ' . ucfirst($part), get_the_title((int) $pid), true);
+        foreach (self::meal_line_rows($values) as $row) {
+            $item->add_meta_data('Meal deal ' . $row['name'], $row['value']);
+        }
     }
 
     private static function save_inventory_rows(array $rows): void {

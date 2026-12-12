@@ -74,7 +74,7 @@ final class TT_Menu_Source {
 		$limits = class_exists('TTOS_Feature_Registry') && TTOS_Feature_Registry::enabled('inventory_lite');
 		$products = wc_get_products(array('status' => 'publish', 'limit' => -1, 'orderby' => 'menu_order', 'order' => 'ASC'));
 		foreach ((array) $products as $p) {
-			if ($p->get_meta('_ttos_is_meal_deal') === '1') continue;
+			if (class_exists('TTOS_Features') ? TTOS_Features::is_meal_deal_product($p) : $p->get_meta('_ttos_is_meal_deal') === '1') continue;
 			$id = (string) $p->get_slug();
 			if ($id === '' || isset(self::$items[$id])) {
 				continue;

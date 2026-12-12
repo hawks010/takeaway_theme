@@ -48,7 +48,8 @@ final class TT_Features_Front {
 		if ($output !== false || $tag !== 'takeaway_meal_deals' || !TT_Store::look()) {
 			return $output;
 		}
-		return (new TT_Renderer())->feature('meal_deals', 'deals');
+		$renderer = new TT_Renderer();
+		return $renderer->feature('meal_deals', 'deals') . $renderer->feature('meal_deals', 'meal-builder');
 	}
 
 	/** handle => theme-relative path, for modules that are on. */
@@ -103,6 +104,39 @@ final class TT_Features_Front {
 	public static function deals(): array {
 		$deals = class_exists('TTOS_Features') ? TTOS_Features::meal_deals() : array();
 		return array_values(array_filter($deals, static function ($d) { return is_array($d) && !empty($d['active']) && !empty($d['product_id']); }));
+	}
+
+	/** Attach choices from the native menu and omit deals that cannot be built. */
+	public static function available_deals(): array {
+		if (!self::on('meal_deals') || TT_Store::reviewing_recipe()) return array();
+		$choice_cache = array();
+		$items = array_filter(TT_Menu_Source::items(), static function (array $item): bool {
+			return !empty($item['simple']) && !$item['sold'];
+		});
+		$deals = array();
+		foreach (self::deals() as $deal) {
+			$product = wc_get_product((int) $deal['product_id']);
+			if (!$product || $product->get_status() !== 'publish' || !$product->is_purchasable() || !$product->is_in_stock()) continue;
+			$choices = array();
+			foreach (TTOS_Features::MEAL_PARTS as $part) {
+				$categories = (array) ($deal[$part . '_cats'] ?? array());
+				if (!$categories) continue;
+				$choices[$part] = array();
+				foreach ($items as $item) {
+					if (!array_intersect($categories, $item['category_ids'])) continue;
+					$pid = $item['pid'];
+					$choice_cache[$pid] = $choice_cache[$pid] ?? wc_get_product($pid);
+					if (TTOS_Features::meal_component_available($choice_cache[$pid], $categories)) {
+						$choices[$part][$pid] = $item['name'];
+					}
+				}
+				if (!$choices[$part]) continue 2;
+			}
+			$deal['choices'] = $choices;
+			$deal['price'] = (float) $product->get_price();
+			$deals[$deal['id']] = $deal;
+		}
+		return $deals;
 	}
 
 	/** [{name, prefixes[], fee, min, free}] in pounds. */

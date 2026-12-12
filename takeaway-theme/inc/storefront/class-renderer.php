@@ -481,6 +481,20 @@ final class TT_Renderer {
 		return !TT_Store::reviewing_recipe() && $this->ordering['mode'] !== 'closed';
 	}
 
+	/** The item title opens details. The separate action can order an unconfigured item directly. */
+	public function item_action(array $item, string $class): string {
+		if (empty($item['pid']) || !class_exists('TTOS_WooCommerce') || !TT_Cart::enabled() || TT_Store::reviewing_recipe()) {
+			return '';
+		}
+		$quick = !empty($item['simple']) && !TTOS_WooCommerce::get_option_groups($item['pid']);
+		$label = $this->ux($quick ? 'quickAddNamed' : 'customiseNamed', array('name' => $item['name']));
+		return '<button type="button" class="' . $this->a($class . ($quick ? ' item-action--quick' : '')) . '" data-action="' . ($quick ? 'quick-add' : 'item')
+			. '" data-id="' . $this->a($item['id']) . '" data-pid="' . (int) $item['pid'] . '" data-name="' . $this->a($item['name'])
+			. '" aria-label="' . $this->a($label) . '"' . ($quick ? '' : ' aria-haspopup="dialog"')
+			. ($quick && (!$this->can_add() || !empty($item['sold'])) ? ' disabled' : '') . '>'
+			. ($quick ? $this->U('quickAdd') : $this->icon('plus')) . '</button>';
+	}
+
 	/** The ui key for the main order call to action. */
 	public function cta_key(): string {
 		return $this->can_add() ? ($this->ordering['preorder'] ? 'preorderNow' : 'orderNow') : 'seeFullMenu';

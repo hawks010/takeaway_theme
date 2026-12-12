@@ -112,7 +112,7 @@ final class TTOS_Admin {
             return;
         }
         wp_enqueue_media();
-        wp_enqueue_style('ttos-admin', TTOS_URL . 'assets/admin.css', array(), TTOS_VERSION . '-shift-recovery-1');
+        wp_enqueue_style('ttos-admin', TTOS_URL . 'assets/admin.css', array(), TTOS_VERSION . '-meal-builder-1');
         wp_enqueue_script('jquery-ui-sortable');
         wp_enqueue_script('ttos-admin', TTOS_URL . 'assets/admin.js', array('jquery', 'jquery-ui-sortable'), TTOS_VERSION . '-option-builder-1', true);
         wp_localize_script('ttos-admin', 'TTOSInstaller', array(
@@ -584,6 +584,7 @@ final class TTOS_Admin {
         }
         if (empty($_GET['ttos_notice'])) return;
         $notice = sanitize_key($_GET['ttos_notice']);
+        if (in_array($notice, array('meal-saved', 'meal-invalid', 'meal-deleted', 'meal-busy'), true)) return;
         $customer_errors = array(
             'customer-note-conflict' => __('The note changed while this profile was open. Review the saved note and try again.', 'takeaway-os'),
             'customer-save-failed' => __('The customer profile could not be saved. Try again.', 'takeaway-os'),
@@ -1526,6 +1527,8 @@ final class TTOS_Admin {
             return;
         }
         $product_id = absint($_GET['product_id'] ?? 0);
+        $meal_deals = TTOS_Feature_Registry::enabled('meal_deals');
+        if ($meal_deals) echo '<p><a class="ttos-mini ttos-button-dark" href="#meal-deals">Meal deals</a></p>';
         self::category_builder_panel();
         echo '<section class="ttos-card"><h2>' . esc_html($product_id ? 'Edit menu item' : 'Add menu item') . '</h2><p class="ttos-muted">Production menu builder: image, description, categories, allergens, dietary labels, discounts, limited availability and configurable choices all mapped safely onto WooCommerce.</p>';
         self::menu_form('', '', $product_id ? 'Update menu item' : 'Save menu item', $product_id);
@@ -1534,6 +1537,7 @@ final class TTOS_Admin {
         self::menu_bulk_toolbar();
         self::product_table();
         echo '</section>';
+        if ($meal_deals) TTOS_Features::meal_deals_panel(true);
         self::shell_end();
     }
 

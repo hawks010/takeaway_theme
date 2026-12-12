@@ -146,6 +146,19 @@ final class TTOS_WooCommerce {
     }
 
     private static function cart_allergen_rows(array $cart_item, bool $for_order = false): array {
+        if (!empty($cart_item['ttos_meal_parts'])) {
+            $rows = array();
+            foreach ($cart_item['ttos_meal_parts'] as $part => $product_id) {
+                if (!$product_id) continue;
+                $configuration = $cart_item['ttos_meal_configuration'][$part] ?? array();
+                $has_options = $for_order ? !empty($configuration['ttos_options']) : (bool) self::get_option_groups((int) $product_id);
+                foreach (self::allergen_rows(self::product_allergen_details((int) $product_id), $has_options, $for_order) as $row) {
+                    $row['key'] = ucfirst($part) . ' · ' . $row['key'];
+                    $rows[] = $row;
+                }
+            }
+            return $rows;
+        }
         $product_id = (int) ($cart_item['product_id'] ?? 0);
         if (!$product_id) return array();
         $has_options = $for_order ? !empty($cart_item['ttos_options']) : (bool) self::get_option_groups($product_id);
@@ -656,7 +669,7 @@ final class TTOS_WooCommerce {
         return $data;
     }
 
-    private static function configuration_data(array $validated, string $note): array {
+    public static function configuration_data(array $validated, string $note): array {
         $data = array();
         $note = sanitize_textarea_field($note);
         if ($note !== '') $data['ttos_item_note'] = $note;
@@ -683,7 +696,8 @@ final class TTOS_WooCommerce {
     public static function display_configured_cart_item_data(array $item_data, array $cart_item): array {
         if (!empty($cart_item['ttos_item_note'])) { $item_data[] = array('name' => 'Item note', 'value' => sanitize_textarea_field($cart_item['ttos_item_note'])); }
         foreach ((array) ($cart_item['ttos_options'] ?? array()) as $option) {
-            $price = !empty($option['price']) ? ' +' . wc_price((float) $option['price']) : '';
+            $amount = (float) ($option['price'] ?? 0);
+            $price = $amount ? ' ' . ($amount > 0 ? '+' : '') . wc_price($amount) : '';
             $item_data[] = array('name' => sanitize_text_field($option['group'] ?? 'Option'), 'value' => sanitize_text_field($option['label'] ?? '') . html_entity_decode(wp_strip_all_tags($price), ENT_QUOTES, 'UTF-8'));
         }
         return $item_data;
@@ -713,7 +727,8 @@ final class TTOS_WooCommerce {
         foreach ($values['ttos_options'] as $option) {
             $label = sanitize_text_field($option['label'] ?? '');
             $group = sanitize_text_field($option['group'] ?? 'Option');
-            $price = !empty($option['price']) ? ' +' . wc_price((float) $option['price']) : '';
+            $amount = (float) ($option['price'] ?? 0);
+            $price = $amount ? ' ' . ($amount > 0 ? '+' : '') . wc_price($amount) : '';
             if ($label === '') continue;
             $item->add_meta_data($group, $label . wp_strip_all_tags($price));
             $choices[] = array('group' => $group, 'label' => $label);

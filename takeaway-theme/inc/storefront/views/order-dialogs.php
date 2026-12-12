@@ -8,7 +8,7 @@ if (!class_exists('TTOS_WooCommerce') || TT_Store::reviewing_recipe()) {
 }
 
 $ordering = TT_Cart::enabled() && $h->can_add();
-$deals = TT_Features_Front::on('meal_deals') ? TT_Features_Front::deals() : array();
+$deals = TT_Features_Front::available_deals();
 ob_start();
 ?>
 <?php if ($ordering) : ?>
@@ -37,13 +37,11 @@ ob_start();
 	if ($item['pid'] < 1 || $item['product_url'] !== '') continue;
 	$groups = TTOS_WooCommerce::get_option_groups($item['pid']);
 	$can_add = $ordering && !$item['sold'];
-	$meal = '';
-	if (!$groups && !empty($item['simple']) && !$item['sold']) {
-		foreach ($deals as $deal) {
-			if (array_intersect($item['category_ids'], (array) ($deal['main_cats'] ?? array()))) {
-				$meal = add_query_arg(array('tt_meal_main' => $item['pid']), $h->url('meal-deals'));
-				break;
-			}
+	$meal = false;
+	foreach ($deals as $deal) {
+		if (TTOS_Features::meal_can_upgrade($deal) && isset($deal['choices']['main'][$item['pid']])) {
+			$meal = true;
+			break;
 		}
 	}
 	?>
@@ -58,7 +56,7 @@ ob_start();
 		echo TTOS_WooCommerce::product_allergen_markup(TTOS_WooCommerce::product_allergen_details($item['pid']), (bool) $groups); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		TTOS_WooCommerce::render_option_groups($groups);
 		?>
-		<?php if ($meal !== '') : ?><a class="customiser__meal" href="<?php echo esc_url($meal); ?>"><?php echo $h->U('makeItAMeal') . $h->arrow(); ?></a><?php endif; ?>
+		<?php if ($meal) : ?><button type="button" class="customiser__meal" data-meal-upgrade aria-haspopup="dialog"><?php echo $h->U('makeItAMeal') . $h->arrow(); ?></button><?php endif; ?>
 	</template>
 <?php endforeach;
-return ob_get_clean();
+return ob_get_clean() . $h->feature('meal_deals', 'meal-builder', $deals);

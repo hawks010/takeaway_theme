@@ -320,8 +320,7 @@
 	let itemOpener;
 	let submittingItem = false;
 	const refreshItemPrice = () => {
-		const extras = $$('[data-price]:checked:not(:disabled)', configForm)
-			.reduce((sum, option) => sum + Math.round(Number(option.dataset.price) * 100), 0);
+		const extras = optionExtra(configForm);
 		const quantity = Math.max(1, Number(configForm.elements.quantity.value) || 1);
 		const price = money(Math.max(0, Number(configForm.dataset.price) + extras) * quantity);
 		$('[data-configure-price]', configForm).textContent = price;
@@ -351,37 +350,136 @@
 		$('.order-dialog__error', config).hidden = true;
 		refreshItemPrice();
 	});
+	const optionInputs = root => $$('input[data-price]', root);
+	const optionExtra = root => optionInputs(root)
+		.filter(input => input.checked && !input.disabled)
+		.reduce((sum, input) => sum + Math.round(Number(input.dataset.price) * 100), 0);
+	const readChoices = root => {
+		const options = {};
+		for (const input of optionInputs(root)) {
+			const group = /ttos_options\[(\d+)\]/.exec(input.name);
+			if (group && input.checked && !input.disabled) (options[group[1]] ??= []).push(input.value);
+		}
+		return { options, note: $('textarea[name="note"]', root)?.value || '' };
+	};
+	const validateChoices = (form, error) => {
+		for (const group of $$('fieldset[data-min][data-max]', form)) {
+			const count = $$('input:checked:not(:disabled)', group).length;
+			const min = Number(group.dataset.min), max = Number(group.dataset.max);
+			if (count >= min && (!max || count <= max)) continue;
+			const label = $('legend', group).textContent.trim().replace(/\s*\*$/, '');
+			error.textContent = ui(count < min ? 'customiserMinimum' : 'customiserMaximum', { n: count < min ? min : max, group: label });
+			error.hidden = false;
+			const input = $('input:not(:disabled)', group);
+			if (input) input.focus();
+			else error.scrollIntoView({ block: 'nearest' });
+			return false;
+		}
+		return true;
+	};
 	configForm?.addEventListener('submit', e => {
 		e.preventDefault();
 		if (submittingItem || configForm.dataset.canAdd !== '1') return;
 		const button = $('button[type="submit"]', configForm);
 		const error = $('.order-dialog__error', config);
-		const fields = new FormData(configForm);
-		const options = {};
-		for (const [name, value] of fields) {
-			const group = /^ttos_options\[(\d+)\]/.exec(name);
-			if (group) (options[group[1]] ??= []).push(value);
-		}
-		for (const group of $$('fieldset[data-min][data-max]', configForm)) {
-			const count = $$('input:checked:not(:disabled)', group).length;
-			const min = Number(group.dataset.min), max = Number(group.dataset.max);
-			const label = $('legend', group).textContent.trim().replace(/\s*\*$/, '');
-			if (count >= min && (!max || count <= max)) continue;
-			error.textContent = ui(count < min ? 'customiserMinimum' : 'customiserMaximum', { n: count < min ? min : max, group: label });
-			error.hidden = false;
-			const target = $('input:not(:disabled)', group);
-			if (target) target.focus();
-			else error.scrollIntoView({ block: 'nearest' });
-			return;
-		}
+		if (!validateChoices(configForm, error)) return;
+		const { options, note } = readChoices(configForm);
 		submittingItem = true;
 		button.disabled = true;
 		error.hidden = true;
-		addItem({ id: +configForm.dataset.id, quantity: +fields.get('quantity'), ttos_options: options, ttos_item_note: fields.get('note') }, $('#tt-configure-title', config).textContent)
+		addItem({ id: +configForm.dataset.id, quantity: +configForm.elements.quantity.value, ttos_options: options, ttos_item_note: note }, $('#tt-configure-title', config).textContent)
 			.then(() => config.close())
 			.catch(err => { error.hidden = false; error.textContent = errorText(err); })
 			.finally(() => { submittingItem = false; button.disabled = configForm.dataset.canAdd !== '1'; });
 	});
+
+	/* ---------- Meal deals ---------- */
+	const meal = $('#tt-meal'), mealForm = meal && $('[data-meal-builder]', meal);
+	if (mealForm) {
+		const dealTemplates = $$('template[data-meal-deal]');
+		const parts = $('[data-meal-parts]', mealForm);
+		const picker = mealForm.elements.deal;
+		const error = $('.order-dialog__error', mealForm);
+		const submit = $('button[type="submit"]', mealForm);
+		let deal, eligible, main, carried, opener, inFlight = false;
+		const refreshMealPrice = () => {
+			const quantity = Math.max(1, Number(mealForm.elements.quantity.value) || 1);
+			$('[data-meal-price]', mealForm).textContent = money(Math.max(0, Number(deal.dataset.price) + optionExtra(parts)) * quantity);
+		};
+		const renderPart = (part, initial) => {
+			const id = $('select', part).value;
+			const template = id && $('template[data-meal-product="' + id + '"]');
+			const fields = $('[data-meal-options]', part);
+			fields.replaceChildren(...(template ? [template.content.cloneNode(true)] : []));
+			for (const input of optionInputs(fields)) {
+				const group = /ttos_options\[(\d+)\]/.exec(input.name);
+				if (initial && group) input.checked = !input.disabled && (initial.options[group[1]] || []).includes(input.value);
+				input.name = part.dataset.mealPart + '_' + input.name;
+			}
+			const note = $('textarea', fields);
+			if (note && initial) note.value = initial.note;
+		};
+		const renderDeal = () => {
+			deal = eligible.find(template => template.dataset.mealDeal === picker.value);
+			$('#tt-meal-title', meal).textContent = deal.dataset.title;
+			parts.replaceChildren(deal.content.cloneNode(true));
+			const mainPart = $('[data-meal-part="main"]', parts);
+			if (main && mainPart) {
+				const select = $('select', mainPart);
+				select.value = main;
+				select.disabled = true;
+				renderPart(mainPart, carried);
+			}
+			error.hidden = true;
+			refreshMealPrice();
+		};
+		document.addEventListener('click', event => {
+			const button = event.target.closest('[data-meal-upgrade], [data-open-meal]');
+			if (!button || meal.open || inFlight || submittingItem || !meal.showModal) return;
+			const upgrading = button.hasAttribute('data-meal-upgrade');
+			main = upgrading ? configForm.dataset.id : button.dataset.main;
+			if (main === '0') main = '';
+			eligible = dealTemplates.filter(template => upgrading
+				? template.dataset.upgrade === '1' && !!template.content.querySelector('[data-meal-part="main"] option[value="' + main + '"]')
+				: template.dataset.mealDeal === button.dataset.openMeal);
+			if (!eligible.length || (upgrading && !configForm.elements.quantity.reportValidity())) return;
+			opener = button;
+			carried = upgrading ? readChoices(configForm) : null;
+			mealForm.elements.quantity.value = upgrading ? configForm.elements.quantity.value : 1;
+			picker.replaceChildren(...eligible.map(template => new Option(template.dataset.title, template.dataset.mealDeal)));
+			$('[data-meal-picker]', mealForm).hidden = eligible.length < 2;
+			$('[data-meal-kept]', mealForm).hidden = !upgrading;
+			renderDeal();
+			meal.showModal();
+		});
+		meal.addEventListener('close', () => opener?.focus({ preventScroll: true }));
+		mealForm.addEventListener('change', event => {
+			if (event.target === picker) renderDeal();
+			const part = event.target.closest('[data-meal-part]');
+			if (part && event.target === $('select', part)) renderPart(part);
+			refreshMealPrice();
+		});
+		mealForm.addEventListener('input', () => { error.hidden = true; refreshMealPrice(); });
+		mealForm.addEventListener('submit', event => {
+			event.preventDefault();
+			if (inFlight || meal.dataset.canAdd !== '1' || !validateChoices(mealForm, error)) return;
+			const ids = {}, configuration = {};
+			for (const part of $$('[data-meal-part]', parts)) {
+				ids[part.dataset.mealPart] = +$('select', part).value;
+				configuration[part.dataset.mealPart] = readChoices(part);
+			}
+			inFlight = true;
+			submit.disabled = true;
+			const fromItem = opener.hasAttribute('data-meal-upgrade');
+			addItem({
+				id: +deal.dataset.product, quantity: +mealForm.elements.quantity.value,
+				ttos_meal_deal_id: deal.dataset.mealDeal, ttos_meal_parts: ids, ttos_meal_configuration: configuration
+			}, deal.dataset.title)
+				.then(() => { meal.close(); if (fromItem && config.open) config.close(); })
+				.catch(err => { error.hidden = false; error.textContent = errorText(err); })
+				.finally(() => { inFlight = false; submit.disabled = meal.dataset.canAdd !== '1'; });
+		});
+	}
 
 	/* ---------- Contact form (theme tt_contact handler) ---------- */
 	document.addEventListener('submit', e => {
@@ -437,6 +535,12 @@
 			case 'shelf': case 'reels': { const t = $('#' + act); if (t) t.scrollBy({ left: +a.dataset.dir * t.clientWidth * 0.8, behavior: reduce ? 'auto' : 'smooth' }); break; }
 			case 'pc-mode': chooseMode(a.dataset.mode); break;
 			case 'start-order': if (!confirmed && openMethod(true)) e.preventDefault(); break;
+			case 'quick-add': {
+				a.disabled = true;
+				addItem({ id: +a.dataset.pid, quantity: 1 }, a.dataset.name)
+					.catch(err => toast(errorText(err))).finally(() => { a.disabled = false; });
+				break;
+			}
 			case 'item': case 'quick': {
 				if (a.getAttribute('aria-disabled') === 'true') break;
 				if (a.matches('a') && (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) break;
