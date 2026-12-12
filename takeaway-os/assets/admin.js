@@ -224,6 +224,14 @@ jQuery(function($){
           const $o = $(this);
           group.options.push({label:$o.find('.ttos-option-label').val() || '', price:$o.find('.ttos-option-price').val() || '0', default:$o.find('.ttos-option-default').is(':checked'), sold_out:$o.find('.ttos-option-sold').is(':checked')});
         });
+        const max = group.type === 'single' ? 1 : group.max;
+        const min = group.required ? Math.max(1, group.min) : group.min;
+        const optionNames = group.options.map(option => option.label.trim().toLowerCase()).filter(Boolean);
+        const defaults = group.options.filter(option => option.label.trim() && option.default && !option.sold_out).length;
+        const error = max > 0 && min > max ? 'The minimum exceeds the maximum for this group.'
+          : new Set(optionNames).size < optionNames.length ? 'Give every option in this group a unique name.'
+          : max > 0 && defaults > max ? 'This group has more default selections than its maximum allows.' : '';
+        $g.find('.ttos-group-name').get(0).setCustomValidity(error);
         next.push(group);
       });
       state = next;
@@ -237,7 +245,7 @@ jQuery(function($){
       }
       state.forEach(function(group){
         const options = Array.isArray(group.options) ? group.options : [];
-        const $g = $('<div class="ttos-option-group"><div class="ttos-option-group-head"><span class="ttos-drag">⋮⋮</span><strong>Option group</strong><button type="button" class="ttos-mini ttos-remove-group">Remove</button></div><div class="ttos-grid ttos-grid-4"><label>Group name<input class="ttos-group-name" value="' + esc(group.name || '') + '"></label><label>Type<select class="ttos-group-type"><option value="single">Single choice</option><option value="multiple">Multiple choice</option></select></label><label>Min<input type="number" class="ttos-group-min" value="' + esc(group.min || 0) + '"></label><label>Max<input type="number" class="ttos-group-max" value="' + esc(group.max || 1) + '"></label></div><label class="ttos-check"><input type="checkbox" class="ttos-group-required"> Required</label><div class="ttos-option-rows"></div><button type="button" class="ttos-mini ttos-add-option">Add option</button></div>');
+        const $g = $('<div class="ttos-option-group"><div class="ttos-option-group-head"><span class="ttos-drag">⋮⋮</span><strong>Option group</strong><button type="button" class="ttos-mini ttos-remove-group">Remove</button></div><div class="ttos-grid ttos-grid-4"><label>Group name<input class="ttos-group-name" value="' + esc(group.name || '') + '"></label><label>Type<select class="ttos-group-type"><option value="single">Single choice</option><option value="multiple">Multiple choice</option></select></label><label>Min<input type="number" min="0" class="ttos-group-min" value="' + esc(group.min ?? 0) + '"></label><label>Max (0 = no limit)<input type="number" min="0" class="ttos-group-max" value="' + esc(group.max ?? 1) + '"></label></div><label class="ttos-check"><input type="checkbox" class="ttos-group-required"> Required</label><div class="ttos-option-rows"></div><button type="button" class="ttos-mini ttos-add-option">Add option</button></div>');
         $g.find('.ttos-group-type').val(group.type || 'multiple');
         $g.find('.ttos-group-required').prop('checked', !!group.required);
         options.forEach(function(option){

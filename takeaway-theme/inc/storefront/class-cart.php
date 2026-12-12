@@ -12,7 +12,7 @@ defined('ABSPATH') || exit;
 
 final class TT_Cart {
 	/** Strings storefront.js writes into the page. */
-	const UI = array('itemsCount', 'itemCount', 'addedToBag', 'addFailed', 'checkout', 'subtotal', 'total', 'removeItem', 'oneMore', 'oneFewer', 'contactSent', 'contactFailed', 'fillRequired', 'copied', 'bagEmpty', 'bagEmptyText', 'openBag', 'openBagOne', 'fulfilmentFailed', 'invalidPostcode');
+	const UI = array('itemsCount', 'itemCount', 'addedToBag', 'addFailed', 'checkout', 'subtotal', 'total', 'removeItem', 'oneMore', 'oneFewer', 'contactSent', 'contactFailed', 'fillRequired', 'copied', 'bagEmpty', 'bagEmptyText', 'openBag', 'openBagOne', 'fulfilmentFailed', 'invalidPostcode', 'customiserMinimum', 'customiserMaximum');
 
 	public static function init(): void {
 		add_action('wp_enqueue_scripts', array(__CLASS__, 'enqueue'), 21);

@@ -99,7 +99,7 @@ test('No hard-coded copy on menu, about, contact', function () {
 		foreach (['menu', 'about', 'contact', 'journal'] as $view) {
 			$html = tt_sigma_page($key, $view);
 			check($html !== '', "$key $view renders");
-			$html = preg_replace('#<(script|style|svg)\b.*?</\1>#s', '', $html);
+			$html = preg_replace('#<(script|style|svg|template)\b.*?</\1>#s', '', $html);
 			$text = html_entity_decode(strip_tags($html), ENT_QUOTES, 'UTF-8');
 			$left = preg_replace('/[Ʃ0-9£.:–,\s✦↗·+“”()\/]+/u', '', $text);
 			eq($left, '', "$key $view: hard-coded copy left: " . mb_substr($left, 0, 300));

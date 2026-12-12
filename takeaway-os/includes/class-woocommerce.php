@@ -95,7 +95,7 @@ final class TTOS_WooCommerce {
     }
 
     public static function allergen_contact_link(): string {
-        $page_id = TTOS_Page_Manager::get_page_id('contact');
+        $page_id = is_callable(array('TTOS_Page_Manager', 'get_page_id')) ? TTOS_Page_Manager::get_page_id('contact') : 0;
         $url = $page_id && get_post_status($page_id) === 'publish' ? get_permalink($page_id) : '';
         if (!$url) {
             $business = TTOS_Settings::business_profile();
@@ -540,14 +540,26 @@ final class TTOS_WooCommerce {
                 $max = 1;
             }
             echo '<fieldset class="ttos-config-fieldset" data-min="' . esc_attr((string) $min) . '" data-max="' . esc_attr((string) $max) . '" data-type="' . esc_attr($type) . '"><legend>' . esc_html($group['name'] ?? 'Options') . (!empty($group['required']) ? ' *' : '') . '</legend>';
-            if (!empty($group['min']) || !empty($group['max'])) {
-                echo '<small class="ttos-choice-rule">Choose ' . esc_html((string) ($group['min'] ?? 0)) . '–' . esc_html((string) ($group['max'] ?? ($type === 'radio' ? 1 : 99))) . '</small>';
+            if ($min === $max && $min > 0) {
+                $rule = sprintf(__('Choose %d', 'takeaway-os'), $min);
+            } elseif ($min > 0 && $max > 0) {
+                $rule = sprintf(__('Choose %1$d–%2$d', 'takeaway-os'), $min, $max);
+            } elseif ($min > 0) {
+                $rule = sprintf(__('Choose at least %d', 'takeaway-os'), $min);
+            } elseif ($max > 0) {
+                $rule = sprintf(__('Optional · Choose up to %d', 'takeaway-os'), $max);
+            } else {
+                $rule = __('Optional', 'takeaway-os');
             }
+            echo '<small class="ttos-choice-rule">' . esc_html($rule) . '</small>';
+            $defaults = 0;
             foreach ($group['options'] as $option) {
                 if (!is_array($option) || empty($option['label'])) continue;
                 $disabled = !empty($option['sold_out']);
                 $price = (float) ($option['price'] ?? 0);
-                echo '<label class="ttos-config-option"><input type="' . esc_attr($type) . '" name="' . esc_attr($name) . '" value="' . esc_attr($option['label']) . '" data-price="' . esc_attr((string) $price) . '" ' . checked(!empty($option['default']), true, false) . ' ' . disabled($disabled, true, false) . '> <span>' . esc_html($option['label']) . ($price > 0 ? ' +' . wp_strip_all_tags(wc_price($price)) : '') . ($disabled ? ' - sold out' : '') . '</span></label>';
+                $default = !$disabled && !empty($option['default']) && (!$max || $defaults < $max);
+                if ($default) $defaults++;
+                echo '<label class="ttos-config-option"><input type="' . esc_attr($type) . '" name="' . esc_attr($name) . '" value="' . esc_attr($option['label']) . '" data-price="' . esc_attr((string) $price) . '" ' . checked($default, true, false) . ' ' . disabled($disabled, true, false) . '> <span>' . esc_html($option['label']) . ($price != 0.0 ? ' ' . ($price > 0 ? '+' : '') . wp_strip_all_tags(wc_price($price)) : '') . ($disabled ? ' · ' . esc_html__('Sold out', 'takeaway-os') : '') . '</span></label>';
             }
             echo '</fieldset>';
         }

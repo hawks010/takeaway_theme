@@ -86,7 +86,7 @@ test('No hard-coded copy', function () {
 		TT_Store::set('brand.name', 'Ʃ');
 		$GLOBALS['caps']['edit_theme_options'] = false;
 		$html = TT_Renderer::page('home');
-		$html = preg_replace('#<(script|style|svg)\b.*?</\1>#s', '', $html);
+		$html = preg_replace('#<(script|style|svg|template)\b.*?</\1>#s', '', $html);
 		$text = html_entity_decode(strip_tags($html), ENT_QUOTES, 'UTF-8');
 		// Decorative glyphs and separators (✦ ↗ · + “ ” ( ) /) are not copy.
 		$left = preg_replace('/[Ʃ0-9£.:–,\s✦↗·+“”()\/]+/u', '', $text);

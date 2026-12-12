@@ -15,6 +15,18 @@ if (!$deals) {
 $items = array_filter(TT_Menu_Source::items(), static function (array $item): bool {
 	return !empty($item['simple']) && !$item['sold'];
 });
+$requested_main = is_string($_GET['tt_meal_main'] ?? null) ? absint(wp_unslash($_GET['tt_meal_main'])) : 0;
+$main_categories = array();
+foreach ($items as $item) {
+	if ($requested_main === $item['pid'] && !TTOS_WooCommerce::get_option_groups($requested_main)) {
+		$main_categories = $item['category_ids'];
+		break;
+	}
+}
+$matched = $main_categories ? array_filter($deals, static function (array $deal) use ($main_categories): bool {
+	return (bool) array_intersect($main_categories, (array) ($deal['main_cats'] ?? array()));
+}) : array();
+$deals = $matched ?: $deals;
 $ordering = TT_Cart::enabled() && $h->can_add() && !TT_Store::reviewing_recipe();
 $cards = '';
 foreach ($deals as $d) {
@@ -27,7 +39,8 @@ foreach ($deals as $d) {
 		$opts = '';
 		foreach ($items as $it) {
 			if (array_intersect($it['category_ids'], $categories)) {
-				$opts .= '<option value="' . (int) $it['pid'] . '">' . $h->e($it['name']) . '</option>';
+				$selected = $matched && $part === 'main' && $requested_main === $it['pid'];
+				$opts .= '<option value="' . (int) $it['pid'] . '"' . ($selected ? ' selected' : '') . '>' . $h->e($it['name']) . '</option>';
 			}
 		}
 		if ($opts !== '') {
@@ -46,7 +59,7 @@ foreach ($deals as $d) {
 		$controls = '<form method="post" class="fx-deal__form"><input type="hidden" name="add-to-cart" value="' . (int) $d['product_id'] . '"><input type="hidden" name="ttos_meal_deal_add" value="1"><input type="hidden" name="ttos_meal_deal_id" value="' . $h->a($id) . '"><input type="hidden" name="ttos_meal_deal_nonce" value="' . $h->a($nonce) . '">'
 			. $parts . ($ordering ? '<button type="submit" class="sbtn sbtn--accent">' . $h->U('addDeal') . '</button>' : '') . '</form>';
 		if ($parts !== '') {
-			$controls = '<details class="fx-deal__details"><summary>' . $h->U('customiseDeal') . $h->icon('plus') . '</summary>' . $controls . '</details>';
+			$controls = '<details class="fx-deal__details"' . ($matched && count($matched) === 1 ? ' open' : '') . '><summary>' . $h->U('customiseDeal') . $h->icon('plus') . '</summary>' . $controls . '</details>';
 		}
 	}
 	$cards .= '<article class="fx-deal"><span class="fx-deal__img">' . ($h->img($img) ?: $h->photo_placeholder()) . '</span>'

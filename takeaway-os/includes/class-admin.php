@@ -114,7 +114,7 @@ final class TTOS_Admin {
         wp_enqueue_media();
         wp_enqueue_style('ttos-admin', TTOS_URL . 'assets/admin.css', array(), TTOS_VERSION . '-shift-recovery-1');
         wp_enqueue_script('jquery-ui-sortable');
-        wp_enqueue_script('ttos-admin', TTOS_URL . 'assets/admin.js', array('jquery', 'jquery-ui-sortable'), TTOS_VERSION . '-shift-recovery-1', true);
+        wp_enqueue_script('ttos-admin', TTOS_URL . 'assets/admin.js', array('jquery', 'jquery-ui-sortable'), TTOS_VERSION . '-option-builder-1', true);
         wp_localize_script('ttos-admin', 'TTOSInstaller', array(
             'ajaxUrl' => admin_url('admin-ajax.php'),
             'nonce'   => wp_create_nonce('ttos_plugin_installer'),

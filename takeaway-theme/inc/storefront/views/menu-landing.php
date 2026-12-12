@@ -133,7 +133,7 @@ ob_start();
 								<?php if ($dish['badge'] !== '') : ?><span class="menu-hub-card__badge"><?php echo $h->e($dish['badge']); ?></span><?php endif; ?>
 								<button class="menu-hub-card__fav icon-btn" type="button" data-action="fav" data-id="<?php echo $h->a($dish['id']); ?>" aria-pressed="false" aria-label="<?php echo $h->a($h->ux('saveFav', array('name' => $dish['name']))); ?>"><?php echo $h->icon('heart'); ?></button>
 							</div>
-							<a class="menu-hub-card__dish" href="<?php echo esc_url($dish_link); ?>">
+							<a class="menu-hub-card__dish" href="<?php echo esc_url($dish_link); ?>"<?php if ($dish['pid'] > 0) : ?> data-action="item" data-id="<?php echo $h->a($dish['id']); ?>"<?php endif; ?>>
 								<span class="menu-hub-card__photo"><?php echo $h->img($h->cut($dish)) ?: $h->photo_placeholder(); ?></span>
 								<h3><?php echo $h->e($dish['name']); ?></h3>
 							</a>

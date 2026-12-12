@@ -49,6 +49,8 @@ if (!function_exists('get_post_meta')) { function get_post_meta($id, $key, $sing
 function tt_term(int $id, string $slug, string $name, string $desc = ''): void { $GLOBALS['terms'][$id] = (object) ['term_id' => $id, 'slug' => $slug, 'name' => $name, 'description' => $desc]; }
 if (!function_exists('wc_get_products')) { function wc_get_products($args = []) { $rows = array_values(array_filter($GLOBALS['products'] ?? [], fn($p) => ($p->data['status'] ?? 'publish') === 'publish')); usort($rows, fn($a, $b) => $a->data['menu_order'] <=> $b->data['menu_order'] ?: $a->id <=> $b->id); return $rows; } }
 if (!function_exists('get_terms')) { function get_terms($args = []) { return array_values($GLOBALS['terms']); } }
+if (!function_exists('get_the_terms')) { function get_the_terms($id, $taxonomy) { return false; } }
+if (!function_exists('wp_list_pluck')) { function wp_list_pluck($list, $field) { return array_column($list, $field); } }
 
 // Template doubles for routing (Task 6). $GLOBALS['wp_is'] = ['page' => slug, 'home' => bool, 'front' => bool, 'vars' => [..]].
 if (!function_exists('is_page')) { function is_page($slug = '') { $p = $GLOBALS['wp_is']['page'] ?? null; return $p !== null && ($slug === '' || in_array($p, (array) $slug, true)); } }

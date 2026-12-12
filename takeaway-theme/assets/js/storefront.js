@@ -317,24 +317,43 @@
 
 	/* ---------- Configured product options ---------- */
 	const config = $('#tt-configure'), configForm = config && $('[data-configure]', config);
-	const openItem = (slug, name) => {
+	let itemOpener;
+	let submittingItem = false;
+	const refreshItemPrice = () => {
+		const extras = $$('[data-price]:checked:not(:disabled)', configForm)
+			.reduce((sum, option) => sum + Math.round(Number(option.dataset.price) * 100), 0);
+		const quantity = Math.max(1, Number(configForm.elements.quantity.value) || 1);
+		const price = money(Math.max(0, Number(configForm.dataset.price) + extras) * quantity);
+		$('[data-configure-price]', configForm).textContent = price;
+	};
+	config?.addEventListener('close', () => itemOpener?.focus({ preventScroll: true }));
+	const openItem = (slug, opener) => {
 		const id = S.items[slug] || +slug;
-		if (!id) return;
-		if (S.variableProducts?.[slug]) { location.href = S.variableProducts[slug]; return; }
+		if (!id) return false;
+		if (S.variableProducts?.[slug]) { location.href = S.variableProducts[slug]; return true; }
 		const template = $('template[data-item-options="' + id + '"]');
-		if (!template || !configForm) {
-			addItem({ id, quantity: 1 }, name).catch(err => toast(errorText(err)));
-			return;
-		}
+		if (!template || !configForm || !config.showModal) return false;
+		if (submittingItem || config.open) return true;
+		itemOpener = opener;
 		configForm.reset();
 		configForm.dataset.id = id;
+		configForm.dataset.price = template.dataset.price;
+		configForm.dataset.canAdd = template.dataset.canAdd;
 		$('#tt-configure-title', config).textContent = template.dataset.title;
 		$('[data-configure-options]', config).replaceChildren(template.content.cloneNode(true));
 		$('.order-dialog__error', config).hidden = true;
+		$('button[type="submit"]', configForm).disabled = template.dataset.canAdd !== '1';
+		refreshItemPrice();
 		config.showModal();
+		return true;
 	};
+	configForm?.addEventListener('input', () => {
+		$('.order-dialog__error', config).hidden = true;
+		refreshItemPrice();
+	});
 	configForm?.addEventListener('submit', e => {
 		e.preventDefault();
+		if (submittingItem || configForm.dataset.canAdd !== '1') return;
 		const button = $('button[type="submit"]', configForm);
 		const error = $('.order-dialog__error', config);
 		const fields = new FormData(configForm);
@@ -343,12 +362,25 @@
 			const group = /^ttos_options\[(\d+)\]/.exec(name);
 			if (group) (options[group[1]] ??= []).push(value);
 		}
+		for (const group of $$('fieldset[data-min][data-max]', configForm)) {
+			const count = $$('input:checked:not(:disabled)', group).length;
+			const min = Number(group.dataset.min), max = Number(group.dataset.max);
+			const label = $('legend', group).textContent.trim().replace(/\s*\*$/, '');
+			if (count >= min && (!max || count <= max)) continue;
+			error.textContent = ui(count < min ? 'customiserMinimum' : 'customiserMaximum', { n: count < min ? min : max, group: label });
+			error.hidden = false;
+			const target = $('input:not(:disabled)', group);
+			if (target) target.focus();
+			else error.scrollIntoView({ block: 'nearest' });
+			return;
+		}
+		submittingItem = true;
 		button.disabled = true;
 		error.hidden = true;
 		addItem({ id: +configForm.dataset.id, quantity: +fields.get('quantity'), ttos_options: options, ttos_item_note: fields.get('note') }, $('#tt-configure-title', config).textContent)
 			.then(() => config.close())
 			.catch(err => { error.hidden = false; error.textContent = errorText(err); })
-			.finally(() => { button.disabled = false; });
+			.finally(() => { submittingItem = false; button.disabled = configForm.dataset.canAdd !== '1'; });
 	});
 
 	/* ---------- Contact form (theme tt_contact handler) ---------- */
@@ -407,9 +439,9 @@
 			case 'start-order': if (!confirmed && openMethod(true)) e.preventDefault(); break;
 			case 'item': case 'quick': {
 				if (a.getAttribute('aria-disabled') === 'true') break;
-				if (!S.state.open && !S.state.preorder) break;
-				const name = ($('.item__name, .card__name, .tcard__name, .mini__name, b', a) || a).textContent.trim() || a.getAttribute('aria-label') || '';
-				openItem(a.dataset.id, name); break;
+				if (a.matches('a') && (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) break;
+				if (openItem(a.dataset.id, a)) e.preventDefault();
+				break;
 			}
 			case 'line-qty': {
 				if (updatingQuantity) break;

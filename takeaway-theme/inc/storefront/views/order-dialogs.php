@@ -3,37 +3,62 @@
 
 defined('ABSPATH') || exit;
 
-if (!$h->can_add() || !class_exists('TTOS_WooCommerce')) {
+if (!class_exists('TTOS_WooCommerce') || TT_Store::reviewing_recipe()) {
 	return '';
 }
 
+$ordering = TT_Cart::enabled() && $h->can_add();
+$deals = TT_Features_Front::on('meal_deals') ? TT_Features_Front::deals() : array();
 ob_start();
 ?>
+<?php if ($ordering) : ?>
 <dialog id="tt-method" class="storefront-method" aria-labelledby="tt-method-title">
 	<h2 id="tt-method-title"><?php echo $h->U('orderMethod'); ?></h2>
 	<form method="dialog" class="order-dialog__close"><button type="submit" class="icon-btn" aria-label="<?php echo $h->a(__('Close', 'takeaway-theme')); ?>"><?php echo $h->icon('close'); ?></button></form>
 	<?php echo $h->part('pc_block', false, 'method-postcode'); ?>
 </dialog>
-<dialog id="tt-configure" class="storefront-method" aria-labelledby="tt-configure-title">
+<?php endif; ?>
+<dialog id="tt-configure" class="storefront-method storefront-customiser" aria-labelledby="tt-configure-title">
 	<h2 id="tt-configure-title"></h2>
 	<form method="dialog" class="order-dialog__close"><button type="submit" class="icon-btn" aria-label="<?php echo $h->a(__('Close', 'takeaway-theme')); ?>"><?php echo $h->icon('close'); ?></button></form>
 	<form data-configure>
 		<div data-configure-options></div>
 		<label class="ttos-item-note"><?php echo $h->U('kitchenNote'); ?> <textarea name="note" rows="2" maxlength="500"></textarea></label>
-		<label><?php echo $h->U('itemQuantity'); ?> <input type="number" name="quantity" min="1" step="1" value="1" required></label>
-		<p role="status" class="order-dialog__error" hidden></p>
-		<button type="submit" class="sbtn sbtn--accent"><?php echo $h->U('addConfigured'); ?></button>
+		<div class="customiser__footer">
+			<p role="status" class="order-dialog__error" hidden></p>
+			<div class="customiser__order">
+				<label><?php echo $h->U('itemQuantity'); ?> <input type="number" name="quantity" min="1" step="1" value="1" required></label>
+				<button type="submit" class="sbtn sbtn--accent"><?php echo $h->U('addConfigured'); ?><span data-configure-price aria-live="polite"></span></button>
+			</div>
+		</div>
 	</form>
 </dialog>
 <?php foreach (TT_Menu_Source::items() as $item) :
-	$groups = $item['product_url'] === '' ? TTOS_WooCommerce::get_option_groups($item['pid']) : array();
-	if (!$groups || $item['sold']) continue;
+	if ($item['pid'] < 1 || $item['product_url'] !== '') continue;
+	$groups = TTOS_WooCommerce::get_option_groups($item['pid']);
+	$can_add = $ordering && !$item['sold'];
+	$meal = '';
+	if (!$groups && !empty($item['simple']) && !$item['sold']) {
+		foreach ($deals as $deal) {
+			if (array_intersect($item['category_ids'], (array) ($deal['main_cats'] ?? array()))) {
+				$meal = add_query_arg(array('tt_meal_main' => $item['pid']), $h->url('meal-deals'));
+				break;
+			}
+		}
+	}
 	?>
-	<template data-item-options="<?php echo (int) $item['pid']; ?>" data-title="<?php echo $h->a($item['name']); ?>">
+	<template data-item-options="<?php echo (int) $item['pid']; ?>" data-title="<?php echo $h->a($item['name']); ?>" data-price="<?php echo (int) $item['price']; ?>" data-can-add="<?php echo $can_add ? '1' : '0'; ?>">
+		<div class="customiser__intro">
+			<div class="customiser__photo"><?php echo $h->img($item['img']) ?: $h->photo_placeholder(); ?></div>
+			<div><strong><?php echo $h->money($item['price']); ?></strong>
+			<?php if ($item['desc'] !== '') : ?><p><?php echo $h->e($item['desc']); ?></p><?php endif; ?></div>
+		</div>
+		<?php if (!$can_add) : ?><p class="customiser__status"><?php echo $h->U($item['sold'] ? 'soldOutToday' : 'closedCta'); ?></p><?php endif; ?>
 		<?php
-		echo TTOS_WooCommerce::product_allergen_markup(TTOS_WooCommerce::product_allergen_details($item['pid']), true); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo TTOS_WooCommerce::product_allergen_markup(TTOS_WooCommerce::product_allergen_details($item['pid']), (bool) $groups); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		TTOS_WooCommerce::render_option_groups($groups);
 		?>
+		<?php if ($meal !== '') : ?><a class="customiser__meal" href="<?php echo esc_url($meal); ?>"><?php echo $h->U('makeItAMeal') . $h->arrow(); ?></a><?php endif; ?>
 	</template>
 <?php endforeach;
 return ob_get_clean();

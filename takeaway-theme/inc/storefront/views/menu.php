@@ -32,7 +32,7 @@ $row = static function (array $it) use ($h, $allergens_on): string {
 	$alg = $allergens_on && $it['allergens'] ? '<span class="tag tag--warn">' . $h->e($h->ux('containsList', array('list' => strtolower(implode(', ', (array) $it['allergens']))))) . '</span>' : '';
 	$add = $sold || !$can ? '' : '<span class="item__add" aria-hidden="true">' . $h->icon('plus') . '</span>';
 	$photo = $h->img($it['img']) ?: $h->photo_placeholder();
-	return '<button type="button" class="item' . ($sold ? ' is-sold' : '') . '" data-action="item" data-id="' . $h->a($it['id']) . '" data-pid="' . (int) $it['pid'] . '" data-allergens="' . $h->a(implode(' ', (array) $it['allergen_ids'])) . '"' . ($sold || !$can ? ' disabled aria-disabled="true"' : '') . '>'
+	return '<button type="button" class="item' . ($sold ? ' is-sold' : '') . '" data-action="item" data-id="' . $h->a($it['id']) . '" data-pid="' . (int) $it['pid'] . '" data-allergens="' . $h->a(implode(' ', (array) $it['allergen_ids'])) . '"' . ($it['pid'] > 0 ? '' : ' disabled') . '>'
 		. '<span class="item__thumb">' . $photo . $add . '</span>'
 		. '<span class="item__info"><span class="item__name">' . $h->e($it['name']) . '</span><span class="item__desc">' . $h->e($it['desc']) . '</span>'
 		. '<span class="item__foot"><span class="item__price">' . $h->money((int) $it['price']) . '</span>' . $tag . $left . $alg . '</span></span>'
@@ -40,7 +40,7 @@ $row = static function (array $it) use ($h, $allergens_on): string {
 };
 $card = static function (array $it) use ($h): string {
 	$photo = $h->img($it['img']) ?: $h->photo_placeholder();
-	return '<button type="button" class="card" data-action="item" data-id="' . $h->a($it['id']) . '" data-pid="' . (int) $it['pid'] . '" data-allergens="' . $h->a(implode(' ', $it['allergen_ids'])) . '"' . (!$h->can_add() || $it['sold'] ? ' disabled aria-disabled="true"' : '') . '><div class="card__img">' . $photo . '</div>'
+	return '<button type="button" class="card" data-action="item" data-id="' . $h->a($it['id']) . '" data-pid="' . (int) $it['pid'] . '" data-allergens="' . $h->a(implode(' ', $it['allergen_ids'])) . '"' . ($it['pid'] > 0 ? '' : ' disabled') . '><div class="card__img">' . $photo . '</div>'
 		. '<div class="card__body"><div><div class="card__name">' . $h->e($it['name']) . '</div><div class="card__meta">' . $h->money((int) $it['price']) . ($it['badge'] !== '' ? ' · ' . $h->e($it['badge']) : '') . '</div></div></div></button>';
 };
 
