@@ -142,7 +142,26 @@ final class TTOS_WooCommerce {
     }
 
     public static function display_cart_allergen_information(array $item_data, array $cart_item): array {
-        return array_merge($item_data, self::cart_allergen_rows($cart_item));
+        $rows = self::cart_allergen_rows($cart_item);
+        if (empty($cart_item['ttos_meal_parts']) || !$rows) return array_merge($item_data, $rows);
+
+        $label = __('Allergen information', 'takeaway-os');
+        $details = array();
+        $list = '';
+        $has_contact = false;
+        foreach ($rows as $row) {
+            $details[] = $row['key'] . ': ' . $row['value'];
+            $list .= '<li><strong>' . esc_html($row['key']) . '</strong> ' . nl2br(esc_html($row['value']), false) . '</li>';
+            $has_contact = $has_contact || strpos($row['display'], 'ttos-allergen-contact') !== false;
+        }
+        $contact = $has_contact ? self::allergen_contact_link() : '';
+        $item_data[] = array(
+            'key' => $label,
+            'value' => implode(' · ', $details),
+            'display' => '<details class="ttos-meal-allergen-summary"><summary>' . esc_html($label) . '</summary><ul>'
+                . $list . '</ul>' . ($contact !== '' ? '<p>' . $contact . '</p>' : '') . '</details>',
+        );
+        return $item_data;
     }
 
     private static function cart_allergen_rows(array $cart_item, bool $for_order = false): array {
@@ -697,8 +716,8 @@ final class TTOS_WooCommerce {
         if (!empty($cart_item['ttos_item_note'])) { $item_data[] = array('name' => 'Item note', 'value' => sanitize_textarea_field($cart_item['ttos_item_note'])); }
         foreach ((array) ($cart_item['ttos_options'] ?? array()) as $option) {
             $amount = (float) ($option['price'] ?? 0);
-            $price = $amount ? ' ' . ($amount > 0 ? '+' : '') . wc_price($amount) : '';
-            $item_data[] = array('name' => sanitize_text_field($option['group'] ?? 'Option'), 'value' => sanitize_text_field($option['label'] ?? '') . html_entity_decode(wp_strip_all_tags($price), ENT_QUOTES, 'UTF-8'));
+            $price = $amount ? ($amount > 0 ? '+' : '') . wc_price($amount) : '';
+            $item_data[] = array('name' => sanitize_text_field($option['group'] ?? 'Option'), 'value' => sanitize_text_field($option['label'] ?? '') . ($price !== '' ? ' ' . html_entity_decode(wp_strip_all_tags($price), ENT_QUOTES, 'UTF-8') : ''));
         }
         return $item_data;
     }
@@ -728,9 +747,9 @@ final class TTOS_WooCommerce {
             $label = sanitize_text_field($option['label'] ?? '');
             $group = sanitize_text_field($option['group'] ?? 'Option');
             $amount = (float) ($option['price'] ?? 0);
-            $price = $amount ? ' ' . ($amount > 0 ? '+' : '') . wc_price($amount) : '';
+            $price = $amount ? ($amount > 0 ? '+' : '') . wc_price($amount) : '';
             if ($label === '') continue;
-            $item->add_meta_data($group, $label . wp_strip_all_tags($price));
+            $item->add_meta_data($group, $label . ($price !== '' ? ' ' . wp_strip_all_tags($price) : ''));
             $choices[] = array('group' => $group, 'label' => $label);
         }
         if ($choices) $item->add_meta_data('_ttos_reorder_options', $choices, true);

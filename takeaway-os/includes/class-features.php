@@ -28,7 +28,7 @@ final class TTOS_Features {
         add_filter('woocommerce_add_to_cart_validation', array(__CLASS__, 'validate_meal_deal_add_to_cart'), 20, 6);
         add_filter('woocommerce_add_cart_item_data', array(__CLASS__, 'add_meal_deal_cart_item_data'), 20, 4);
         add_filter('woocommerce_store_api_add_to_cart_data', array(__CLASS__, 'store_api_meal_deal_data'), 20, 2);
-        add_filter('woocommerce_get_item_data', array(__CLASS__, 'display_meal_deal_cart_item_data'), 20, 2);
+        add_filter('woocommerce_get_item_data', array(__CLASS__, 'display_meal_deal_cart_item_data'), 15, 2);
         add_action('woocommerce_checkout_create_order_line_item', array(__CLASS__, 'save_meal_deal_order_item_meta'), 20, 4);
 
         add_action('woocommerce_new_order', array(__CLASS__, 'order_created_integrations'), 20, 2);
@@ -819,27 +819,46 @@ final class TTOS_Features {
         return array_merge($cart_item_data, $data, array('ttos_unique_key' => wp_generate_uuid4()));
     }
 
-    private static function meal_line_rows(array $cart_item): array {
-        $rows = array();
+    private static function meal_line_components(array $cart_item): array {
+        $components = array();
         foreach ((array) ($cart_item['ttos_meal_parts'] ?? array()) as $part => $pid) {
             if (!$pid) continue;
-            $label = ucfirst($part);
             $configuration = $cart_item['ttos_meal_configuration'][$part] ?? array();
-            $rows[] = array('name' => $label, 'value' => $configuration['title'] ?? get_the_title((int) $pid));
-            foreach (TTOS_WooCommerce::display_configured_cart_item_data(array(), $configuration) as $choice) {
-                $rows[] = array('name' => $label . ' · ' . $choice['name'], 'value' => $choice['value']);
-            }
+            $components[] = array(
+                'label' => ucfirst($part),
+                'title' => $configuration['title'] ?? get_the_title((int) $pid),
+                'choices' => TTOS_WooCommerce::display_configured_cart_item_data(array(), $configuration),
+            );
         }
-        return $rows;
+        return $components;
     }
 
     public static function display_meal_deal_cart_item_data(array $item_data, array $cart_item): array {
-        return array_merge($item_data, self::meal_line_rows($cart_item));
+        foreach (self::meal_line_components($cart_item) as $component) {
+            $title = $component['title'];
+            $details = array();
+            $choices = '';
+            foreach ($component['choices'] as $choice) {
+                $details[] = $choice['name'] . ': ' . $choice['value'];
+                $choices .= '<li><span>' . esc_html($choice['name']) . ':</span> ' . esc_html($choice['value']) . '</li>';
+            }
+            $item_data[] = array(
+                'key' => $component['label'],
+                'value' => $title . ($details ? ' · ' . implode(' · ', $details) : ''),
+                'display' => '<div class="ttos-meal-choice"><strong>' . esc_html($title) . '</strong>'
+                    . ($choices !== '' ? '<ul>' . $choices . '</ul>' : '') . '</div>',
+            );
+        }
+        return $item_data;
     }
 
     public static function save_meal_deal_order_item_meta($item, string $cart_item_key, array $values, $order): void {
-        foreach (self::meal_line_rows($values) as $row) {
-            $item->add_meta_data('Meal deal ' . $row['name'], $row['value']);
+        foreach (self::meal_line_components($values) as $component) {
+            $label = 'Meal deal ' . $component['label'];
+            $item->add_meta_data($label, $component['title']);
+            foreach ($component['choices'] as $choice) {
+                $item->add_meta_data($label . ' · ' . $choice['name'], $choice['value']);
+            }
         }
     }
 

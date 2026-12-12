@@ -2045,3 +2045,46 @@ body.tt-storefront .nav__cta { font-size: .95rem; }
 #app .item-action--quick { width: auto; padding-inline: 9px; border-radius: 18px; font-size: .875rem; font-weight: 750; }
 #app .item-action--quick:disabled { color: var(--text-2); background: var(--surface-2); box-shadow: none; cursor: default; }
 button.customiser__meal { width: 100%; text-align: start; font: inherit; font-weight: 750; background: none; border: 0; cursor: pointer; }
+
+/* The same meal breakdown in the native WooCommerce basket and order review. */
+.site--woo .product-name dl.variation:has(.ttos-meal-choice) {
+	display: grid;
+	grid-template-columns: max-content minmax(0, 1fr);
+	gap: .65rem .8rem;
+	align-items: start;
+	margin: .5rem 0 0;
+}
+.site--woo .product-name dl.variation:has(.ttos-meal-choice) > :is(dt, dd) {
+	display: block;
+	float: none;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	color: var(--text);
+	font-size: .875rem;
+	line-height: 1.4;
+	letter-spacing: normal;
+	text-transform: none;
+	font-weight: 400;
+	overflow-wrap: anywhere;
+}
+.site--woo .product-name dl.variation > dt:has(+ dd .ttos-meal-choice) {
+	font-weight: 700;
+}
+.ttos-meal-choice > strong { font-weight: 700; }
+.ttos-meal-choice ul,
+.ttos-meal-allergen-summary ul { margin: .15rem 0 0; padding: 0; list-style: none; }
+.ttos-meal-choice li,
+.ttos-meal-allergen-summary li { margin: 0; padding: 0; color: var(--text-2); }
+.ttos-meal-choice li + li { margin-top: .1rem; }
+.ttos-meal-choice li > span { font-weight: 550; }
+.site--woo .product-name dl.variation > dt:has(+ dd .ttos-meal-allergen-summary) { display: none; }
+.site--woo .product-name dl.variation > dd:has(.ttos-meal-allergen-summary) { grid-column: 1 / -1; }
+.ttos-meal-allergen-summary { padding-top: .35rem; border-top: 1px solid var(--s-line); }
+.ttos-meal-allergen-summary summary { cursor: pointer; font-weight: 650; padding-block: .35rem; }
+.ttos-meal-allergen-summary li + li { margin-top: .4rem; }
+.site--woo .product-name .ttos-meal-allergen-summary a { font: inherit; letter-spacing: normal; }
+@media (max-width: 480px) {
+	.site--woo .product-name dl.variation:has(.ttos-meal-choice) { grid-template-columns: minmax(0, 1fr); gap: .2rem; }
+	.site--woo .product-name dl.variation > dd:has(.ttos-meal-choice) { margin-bottom: .5rem; }
+}
