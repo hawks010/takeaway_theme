@@ -49,6 +49,9 @@ $header = '<header class="nav" id="nav"><div class="nav__inner">'
 	. '</div></div>'
 	. '<section class="socp" id="socPanel" aria-labelledby="socTitle" hidden>' . $h->part('social_panel') . '</section>'
 	. '</header>';
+if ($view === 'menu-landing') {
+	$header = $h->view_file('menu-hub-header');
+}
 
 /* Mobile menu panel: rendered now, opened by storefront.js. */
 $all = array_merge(array(array('', 'home')), $links, array(array('account', 'yourAccount')));
@@ -85,7 +88,7 @@ $panel = '<div class="navp" id="navPanel" role="dialog" aria-modal="true" aria-l
 $sprite = (string) file_get_contents(__DIR__ . '/sprite.svg');
 
 /* Closed: no orders and no pre-orders right now (Takeaway OS decides). */
-$closed = !$ordering_enabled || $h->can_add() ? '' : '<div class="oclosed" role="status"><div class="oclosed__in">' . $h->icon('clock') . '<p><b>' . $h->U('closedCta') . '</b> ' . $h->e($h->status_text()) . '</p><a class="oclosed__go" href="' . esc_url($h->url('contact')) . '">' . $h->U('callUs') . '</a></div></div>';
+$closed = $view === 'menu-landing' || !$ordering_enabled || $h->can_add() ? '' : '<div class="oclosed" role="status"><div class="oclosed__in">' . $h->icon('clock') . '<p><b>' . $h->U('closedCta') . '</b> ' . $h->e($h->status_text()) . '</p><a class="oclosed__go" href="' . esc_url($h->url('contact')) . '">' . $h->U('callUs') . '</a></div></div>';
 
 $basket = '<dialog id="tt-basket" class="basket-drawer" aria-labelledby="tt-basket-title"><div class="sbag__head"><h2 id="tt-basket-title">' . $h->U('yourOrder') . '</h2><span data-bag-label aria-live="polite" aria-atomic="true">' . $h->e($h->ux('itemsCount', array('n' => 0))) . '</span><form method="dialog"><button type="submit" class="icon-btn" aria-label="' . $h->a($h->ux('closeBasket')) . '">' . $h->icon('close') . '</button></form></div>'
 	. '<div data-bag-content><div class="sbag__empty"><p><b>' . $h->U('bagEmpty') . '</b> ' . $h->U('bagEmptyText') . '</p><a href="' . esc_url($h->url('menu')) . '">' . $h->U('navMenu') . '</a></div></div></dialog>';

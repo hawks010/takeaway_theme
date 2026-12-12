@@ -99,6 +99,17 @@ final class TT_Renderer {
 		$site_view = in_array($view, array('home', 'about', 'contact', 'journal', 'legal'), true);
 		$flags = (array) ($look['flags'] ?? array());
 		$cls = array('tt-storefront');
+		if ($view === 'menu') {
+			$cls[] = 'tt-menu-hub';
+			foreach (array('accent', 'hero') as $role) {
+				$background = $vars[$role === 'hero' ? '--hero-bg' : '--accent'];
+				$ink = $vars['--on-' . $role];
+				if (TT_Brand_Roles::contrast($ink, $background) < 4.5) {
+					$ink = TT_Brand_Roles::contrast('#000000', $background) >= 4.5 ? '#000000' : '#ffffff';
+				}
+				$skin['--hub-on-' . $role] = $ink;
+			}
+		}
 		if (TT_Store::reviewing_recipe()) {
 			$cls[] = 'tt-recipe-preview';
 		}
@@ -308,9 +319,10 @@ final class TT_Renderer {
 	public function url(string $page = ''): string {
 		if ($page === 'browse') {
 			$menu = $this->url('menu');
-			return get_option('permalink_structure')
+			$browse = get_option('permalink_structure')
 				? trailingslashit($menu) . user_trailingslashit('browse')
 				: add_query_arg(array('tt_view' => 'browse'), $menu);
+			return TT_Store::reviewing_recipe() ? add_query_arg(array('tt_look' => $this->look['key']), $browse) : $browse;
 		}
 		if ($page === 'menu' && function_exists('wc_get_page_id') && wc_get_page_id('shop') > 0) {
 			return wc_get_page_permalink('shop');

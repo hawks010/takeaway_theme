@@ -97,6 +97,7 @@ final class TT_Schema {
 			$out[$path] = $f;
 		}
 
+		$out['menuPage.hubHero'] = self::field('image', 'Menu hub hero image', 'menuPage', '');
 		$b = $def['brand'];
 		$out['brand.name'] = self::field('text', 'Business name', 'brand', (string) ($b['name'] ?? ''));
 		$out['brand.logo'] = self::field('image', 'Logo', 'brand', $b['logo'] ?? '');

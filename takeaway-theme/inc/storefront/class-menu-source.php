@@ -119,6 +119,20 @@ final class TT_Menu_Source {
 		return self::items()[$id] ?? null;
 	}
 
+	/** Category images uploaded in WooCommerce, keyed by slug. */
+	public static function category_images(): array {
+		$images = array();
+		if (!TT_Store::reviewing_recipe() && function_exists('get_term_meta')) {
+			foreach (self::terms() as $term) {
+				$image = self::image((int) get_term_meta($term->term_id, 'thumbnail_id', true), '');
+				if ($image !== '') {
+					$images[$term->slug] = $image;
+				}
+			}
+		}
+		return $images;
+	}
+
 	/** The stage hero needs a cut-out for every dish it will show. Sold-out dishes are skipped. */
 	public static function hero_ready(array $rotator): bool {
 		$shown = 0;

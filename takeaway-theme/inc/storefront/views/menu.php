@@ -131,7 +131,7 @@ return '<section class="mhero menu-photo">' . ($hero_img !== '' ? '<img src="' .
 	. '<button type="button" class="time-chip" data-action="open-time" aria-haspopup="dialog" aria-controls="tt-method">' . $h->icon('clock') . '<span>' . $h->U('asap') . '</span></button></div>' : '')
 	. $shelf
 	. $h->feature('meal_deals', 'deals')
-	. '<div class="mtools"><div class="cats__filters" role="group" aria-label="' . $h->a($h->ux('filters')) . '"><button type="button" class="chip chip--fav" data-action="fav-only" aria-pressed="false">' . $h->icon('heart') . $h->U('favourites') . '<span class="chip__n" data-fav-count>0</span></button>' . $chips . '</div>' . $search . '</div>'
+	. '<div class="mtools" id="menu-filters"><div class="cats__filters" role="group" aria-label="' . $h->a($h->ux('filters')) . '"><button type="button" class="chip chip--fav" data-action="fav-only" aria-pressed="false">' . $h->icon('heart') . $h->U('favourites') . '<span class="chip__n" data-fav-count>0</span></button>' . $chips . '</div>' . $search . '</div>'
 	. $h->feature('allergen_filters', 'allergens')
 	. $note
 	. '<nav class="cats" aria-label="' . $h->a($h->ux('menuSections')) . '"><div class="cats__inner"><div class="cats__list"><button type="button" class="pill" data-action="cat" data-cat="all" aria-current="true">' . $h->U('everything') . '</button>' . $pills . '</div></div></nav>'

@@ -61,6 +61,17 @@
 		heroGo($$('.hh__slide').findIndex(x => x.classList.contains('is-on')) + (dx < 0 ? 1 : -1), true);
 	});
 	if (!reduce) setInterval(() => { const q = $$('.hrev__q'); if (q.length < 2 || document.hidden) return; const i = q.findIndex(x => x.classList.contains('is-on')); q[i].classList.remove('is-on'); q[i].setAttribute('aria-hidden', 'true'); q[(i + 1) % q.length].classList.add('is-on'); q[(i + 1) % q.length].removeAttribute('aria-hidden'); }, 5200);
+	const hub = $('[data-hub-hero]');
+	const hubDots = hub && $('[data-hub-dots]', hub);
+	if (hubDots) {
+		const slides = $$('[data-hub-art]', hub);
+		const controls = $$('[data-hub-slide]', hubDots);
+		hubDots.hidden = false;
+		controls.forEach((control, index) => control.addEventListener('click', () => {
+			slides.forEach((slide, i) => { slide.hidden = i !== index; });
+			controls.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+		}));
+	}
 	if (reduce || localStorage.getItem('tt-still') === '1') { body.classList.add('is-still'); const b = $('[data-action="still"]'); if (b) b.setAttribute('aria-pressed', 'true'); }
 	const reels = $('#reels');
 	if (reels && !reduce && 'IntersectionObserver' in window) {
@@ -167,8 +178,12 @@
 	const errorText = error => error?.message ? String(error.message).replace(/<[^>]+>/g, '') : ui('addFailed');
 	const paintBag = c => {
 		const n = c ? c.items_count : 0;
-		$$('[data-bag-count]').forEach(x => { x.textContent = n; });
-		const btn = $('[data-action="open-bag"]'); if (btn) btn.setAttribute('aria-label', ui(n === 1 ? 'openBagOne' : 'openBag', { n }));
+		$$('[data-bag-count]').forEach(x => {
+			x.textContent = n;
+			if (x.hasAttribute('data-hide-empty')) x.hidden = n === 0;
+		});
+		const btn = $('[data-action="open-bag"]');
+		if (btn?.hasAttribute('aria-label')) btn.setAttribute('aria-label', ui(n === 1 ? 'openBagOne' : 'openBag', { n }));
 		$$('[data-bag-label]').forEach(x => { x.textContent = ui(n === 1 ? 'itemCount' : 'itemsCount', { n }); });
 		const bar = $('#bagbar'); if (bar) bar.hidden = n < 1;
 		document.body.classList.toggle('has-bag', n > 0 && !!bar);

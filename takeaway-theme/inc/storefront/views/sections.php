@@ -27,11 +27,12 @@ $parts['pc_block'] = static function (bool $live = true, string $input_id = 'pcI
 		return '<a class="sbtn sbtn--accent" href="' . esc_url($h->url('menu')) . '">' . $h->U('seeFullMenu') . '</a>';
 	}
 	$review = TT_Store::reviewing_recipe();
+	$destination = $h->url($h->view === 'menu-landing' ? 'browse' : 'menu');
 	$button = $h->str('home.orderButton');
 	$button = $button !== '' ? $h->e($button) : $h->U($review ? 'orderNow' : $h->cta_key());
 	$fields = $has_service && !$review ? '<input type="hidden" name="ttos_action" value="select_fulfilment"><input type="hidden" name="ttos_confirm" value="1"><input type="hidden" name="ttos_fulfilment_method" value="' . $h->a($method) . '">'
 		. '<input type="hidden" name="ttos_fulfilment_nonce" value="' . $h->a(wp_create_nonce('ttos_select_fulfilment')) . '">' : '';
-	return '<form class="pc" ' . ($review ? '' : 'data-form="postcode" ') . 'method="' . ($has_service && !$review ? 'post' : 'get') . '" action="' . esc_url($h->url('menu')) . '">' . $fields . '<div class="pc__tabs" role="group" aria-label="' . $h->a($h->ux('orderMethod')) . '">' . $tabs . '</div>'
+	return '<form class="pc" ' . ($review ? '' : 'data-form="postcode" ') . 'method="' . ($has_service && !$review ? 'post' : 'get') . '" action="' . esc_url($destination) . '">' . $fields . '<div class="pc__tabs" role="group" aria-label="' . $h->a($h->ux('orderMethod')) . '">' . $tabs . '</div>'
 		. '<div class="pc__row"><label class="sr" for="' . $h->a($input_id) . '">' . $h->U('yourPostcode') . '</label><input id="' . $h->a($input_id) . '" name="ttos_postcode" placeholder="' . $h->a($h->ux('enterPostcode')) . '" autocomplete="postal-code" maxlength="12"><button type="submit" class="sbtn sbtn--accent">' . $button . '</button></div>'
 		. '<p class="pc__error" role="status" hidden></p>'
 		. ($live ? '<p class="pc__live"><i></i>' . $h->e($h->ux('times', array('pickup' => $h->range('pickup'), 'delivery' => $h->range('delivery')))) . '</p>' : '')
