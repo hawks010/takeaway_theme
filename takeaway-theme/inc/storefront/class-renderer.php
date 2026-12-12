@@ -300,6 +300,11 @@ final class TT_Renderer {
 		return $url !== '' ? '<img src="' . esc_url($url) . '" alt="' . $this->a($alt) . '" loading="lazy" decoding="async">' : '';
 	}
 
+	/** Reserve an image slot without adding speech or a network request. */
+	public function photo_placeholder(string $class = ''): string {
+		return '<span class="' . $this->a(trim('photo-placeholder ' . $class)) . '" aria-hidden="true">' . $this->icon('camera') . '</span>';
+	}
+
 	public function icon(string $n): string {
 		return '<svg class="i" aria-hidden="true"><use href="#i-' . $this->a($n) . '"/></svg>';
 	}

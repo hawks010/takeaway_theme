@@ -103,10 +103,39 @@
 		panelBtn('navPanel').setAttribute('aria-expanded', 'true');
 		const f = $('a, button', np); if (f) setTimeout(() => f.focus({ preventScroll: true }), 60);
 	};
-	document.addEventListener('keydown', e => { if (e.key === 'Escape') closePanels(true); });
+	document.addEventListener('keydown', e => {
+		if (e.key === 'Escape') closePanels(true);
+		if (e.key !== 'Tab' || !body.classList.contains('nav-open')) return;
+		const panel = $('#navPanel');
+		const controls = $$('a[href], button:not(:disabled)', panel);
+		const boundary = e.shiftKey ? controls[0] : controls.at(-1);
+		if (!panel.contains(document.activeElement) || document.activeElement === boundary) {
+			e.preventDefault();
+			(e.shiftKey ? controls.at(-1) : controls[0]).focus();
+		}
+	});
 	document.addEventListener('click', e => { const sp = $('#socPanel'); if (sp && !sp.hidden && !e.target.closest('#socPanel, [data-action="toggle-social"]')) closePanels(); });
-	const navState = () => body.classList.toggle('is-scrolled', scrollY > 8);
-	addEventListener('scroll', navState, { passive: true }); navState();
+	const header = $('#nav[data-sticky]');
+	const banners = $('.storefront-banners');
+	let previousScroll = Math.max(0, scrollY);
+	let scrollDirection = '';
+	const navState = () => {
+		const y = Math.max(0, scrollY);
+		body.classList.toggle('is-scrolled', y > 8);
+		if (!header) return;
+		if (Math.abs(y - previousScroll) >= 4) {
+			scrollDirection = y < previousScroll ? 'on-scroll-up' : 'on-scroll-down';
+			previousScroll = y;
+		}
+		const mode = header.dataset.sticky;
+		const floating = mode !== 'never' && y > (banners?.offsetHeight || 0) + 8;
+		if (!floating) scrollDirection = '';
+		header.classList.toggle('is-floating', floating);
+		const directional = mode === 'on-scroll-up' || mode === 'on-scroll-down';
+		header.classList.toggle('is-hidden', floating && directional && scrollDirection !== '' && scrollDirection !== mode);
+	};
+	addEventListener('scroll', navState, { passive: true });
+	navState();
 
 	/* ---------- Menu: categories, filters, search, favourites ---------- */
 	const favs = () => new Set(JSON.parse(localStorage.getItem('tt-favs') || '[]'));
@@ -361,6 +390,7 @@
 			}
 			case 'still': { const on = !body.classList.contains('is-still'); localStorage.setItem('tt-still', on ? '1' : '0'); body.classList.toggle('is-still', on); a.setAttribute('aria-pressed', String(on)); break; }
 			case 'open-nav': openNav(); break;
+			case 'close-nav': closePanels(true); break;
 			case 'toggle-social': openSocial(); break;
 			case 'close-social': closePanels(true); break;
 			case 'promo-close': { const p = $('#promo'); if (p) p.hidden = true; body.classList.remove('has-promo'); sessionStorage.setItem('tt-promo-x', '1'); break; }

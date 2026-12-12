@@ -762,7 +762,10 @@ final class TTOS_Features {
     public static function award_rewards(int $order_id): void {
         if (!TTOS_Feature_Registry::enabled('loyalty') && !TTOS_Feature_Registry::enabled('stamp_cards')) return;
         $order = wc_get_order($order_id); if (!$order || $order->get_meta('_ttos_rewards_awarded')) return;
-        $email = strtolower($order->get_billing_email()); if (!$email) return;
+        $customer_id = (int) $order->get_customer_id();
+        $customer = $customer_id > 0 ? get_user_by('id', $customer_id) : false;
+        if (!$customer || empty($customer->user_email)) return;
+        $email = strtolower($customer->user_email);
         $points = (int) floor((float) $order->get_total() * (float) self::get('loyalty','points_per_pound'));
         if (TTOS_Feature_Registry::enabled('loyalty')) self::ledger_add($email, $points, 'Order #' . $order_id);
         if (TTOS_Feature_Registry::enabled('stamp_cards')) self::add_stamp($email, $order_id);
@@ -839,7 +842,7 @@ final class TTOS_Features {
 
     /** "You'll earn N points" on the basket and checkout totals. */
     public static function earn_line(): void {
-        if (!TTOS_Feature_Registry::enabled('loyalty') || !function_exists('WC') || !WC()->cart) return;
+        if (!TTOS_Feature_Registry::enabled('loyalty') || self::customer_email() === '' || !function_exists('WC') || !WC()->cart) return;
         $points = (int) floor((float) WC()->cart->get_total('edit') * (float) self::get('loyalty', 'points_per_pound'));
         if ($points <= 0) return;
         echo '<tr class="ttos-earn"><th>' . esc_html__('Points', 'takeaway-os') . '</th><td>' . esc_html(sprintf(_n('You’ll earn %s point', 'You’ll earn %s points', $points, 'takeaway-os'), number_format_i18n($points))) . '</td></tr>';
@@ -874,7 +877,9 @@ final class TTOS_Features {
         if (!TTOS_Feature_Registry::surface_visible('shortcode.takeaway_rewards')) return '';
         if (!is_user_logged_in()) return '<div class="ttos-front-card"><h2>Rewards</h2><p>Please log in to view your rewards.</p></div>';
         $user = wp_get_current_user(); $email = strtolower($user->user_email); $balance = self::loyalty_balance($email); $stamps = get_option('ttos_stamp_cards', array()); $count = is_array($stamps) ? (int) ($stamps[$email]['count'] ?? 0) : 0; $target = max(1, (int) self::get('loyalty','stamp_target'));
-        return '<div class="ttos-front-card"><h2>Your rewards</h2><p><strong>' . esc_html((string) $balance) . '</strong> points</p><p>Stamp card: ' . esc_html((string) $count) . ' / ' . esc_html((string) $target) . '</p></div>';
+        $points = TTOS_Feature_Registry::enabled('loyalty') ? '<p><strong>' . esc_html((string) $balance) . '</strong> points</p>' : '';
+        $card = TTOS_Feature_Registry::enabled('stamp_cards') ? '<p>Stamp card: ' . esc_html((string) $count) . ' / ' . esc_html((string) $target) . '</p>' : '';
+        return '<div class="ttos-front-card"><h2>Your rewards</h2>' . $points . $card . '</div>';
     }
 
     public static function account_endpoint(): void { if (!TTOS_Feature_Registry::surface_visible('account.rewards')) return; add_rewrite_endpoint('takeaway-rewards', EP_ROOT | EP_PAGES); }

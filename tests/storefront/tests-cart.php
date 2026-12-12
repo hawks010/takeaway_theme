@@ -55,7 +55,7 @@ test('Cart, checkout and account pages sit inside the storefront chrome', functi
 	TT_Store::apply_look('burger');
 	$html = TT_Renderer::page('woo', ['content' => '<form class="woocommerce-cart-form"><input name="cart"></form>']);
 	$c = tt_classes($html);
-	check(isset($c['nav']) && isset($c['sfoot']), 'header and footer');
+	check(isset($c['site-header']) && isset($c['sfoot']), 'header and footer');
 	check(isset($c['woocommerce-cart-form']), 'WooCommerce output kept as is');
 	check(isset($c['site--woo']), 'woo wrapper');
 	foreach (['cart' => 'is_cart', 'checkout' => 'is_checkout', 'account' => 'is_account_page'] as $k => $fn) {

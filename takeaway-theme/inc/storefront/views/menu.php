@@ -30,15 +30,17 @@ $row = static function (array $it) use ($h, $allergens_on): string {
 	$left = !$sold && !empty($it['left']) && TT_Features_Front::on('inventory_lite') ? '<span class="tag tag--warn item__left">' . $h->e($h->ux('onlyLeft', array('n' => (int) $it['left']))) . '</span>' : '';
 	$tag = $sold ? '<span class="tag">' . $h->U('soldOutToday') . '</span>' : ($it['badge'] !== '' ? '<span class="tag tag--accent">' . $h->e($it['badge']) . '</span>' : '');
 	$alg = $allergens_on && $it['allergens'] ? '<span class="tag tag--warn">' . $h->e($h->ux('containsList', array('list' => strtolower(implode(', ', (array) $it['allergens']))))) . '</span>' : '';
-	$add = $sold || !$can ? '' : '<span class="item__add' . ($it['img'] ? '' : ' item__add--bare') . '" aria-hidden="true">' . $h->icon('plus') . '</span>';
+	$add = $sold || !$can ? '' : '<span class="item__add" aria-hidden="true">' . $h->icon('plus') . '</span>';
+	$photo = $h->img($it['img']) ?: $h->photo_placeholder();
 	return '<button type="button" class="item' . ($sold ? ' is-sold' : '') . '" data-action="item" data-id="' . $h->a($it['id']) . '" data-pid="' . (int) $it['pid'] . '" data-allergens="' . $h->a(implode(' ', (array) $it['allergen_ids'])) . '"' . ($sold || !$can ? ' disabled aria-disabled="true"' : '') . '>'
-		. '<span><span class="item__name">' . $h->e($it['name']) . '</span><span class="item__desc">' . $h->e($it['desc']) . '</span>'
+		. '<span class="item__thumb">' . $photo . $add . '</span>'
+		. '<span class="item__info"><span class="item__name">' . $h->e($it['name']) . '</span><span class="item__desc">' . $h->e($it['desc']) . '</span>'
 		. '<span class="item__foot"><span class="item__price">' . $h->money((int) $it['price']) . '</span>' . $tag . $left . $alg . '</span></span>'
-		. ($it['img'] ? '<span class="item__thumb">' . $h->img($it['img']) . $add . '</span>' : $add)
 		. '<span class="sr">' . $h->e($sold ? $h->ux('soldOutSr') : ($can ? $h->ux('viewOptions') : '')) . '</span></button>';
 };
 $card = static function (array $it) use ($h): string {
-	return '<button type="button" class="card" data-action="item" data-id="' . $h->a($it['id']) . '" data-pid="' . (int) $it['pid'] . '" data-allergens="' . $h->a(implode(' ', $it['allergen_ids'])) . '"' . (!$h->can_add() || $it['sold'] ? ' disabled aria-disabled="true"' : '') . '><div class="card__img">' . $h->img($it['img']) . '</div>'
+	$photo = $h->img($it['img']) ?: $h->photo_placeholder();
+	return '<button type="button" class="card" data-action="item" data-id="' . $h->a($it['id']) . '" data-pid="' . (int) $it['pid'] . '" data-allergens="' . $h->a(implode(' ', $it['allergen_ids'])) . '"' . (!$h->can_add() || $it['sold'] ? ' disabled aria-disabled="true"' : '') . '><div class="card__img">' . $photo . '</div>'
 		. '<div class="card__body"><div><div class="card__name">' . $h->e($it['name']) . '</div><div class="card__meta">' . $h->money((int) $it['price']) . ($it['badge'] !== '' ? ' · ' . $h->e($it['badge']) : '') . '</div></div></div></button>';
 };
 
@@ -51,7 +53,7 @@ foreach ($cats as $c) {
 	$list = array_values(array_filter($items, static function ($it) use ($id) { return $it['cat'] === $id; }));
 	$rows = '';
 	foreach ($list as $it) {
-		$rows .= '<div class="iw' . ($it['img'] ? '' : ' iw--bare') . '">' . $row($it) . $heart($it) . '</div>';
+		$rows .= '<div class="iw">' . $row($it) . $heart($it) . '</div>';
 	}
 	$sections .= '<section class="menu__sec" id="cat-' . $h->a($id) . '" data-cat="' . $h->a($id) . '"><h2 class="h2">' . $h->e($label) . '</h2>' . ($sub !== '' ? '<p class="menu__sub">' . $h->e($sub) . '</p>' : '') . '<div class="menu__grid">' . $rows . '</div></section>';
 	$rail .= '<button type="button" class="mrail__link" data-action="cat" data-cat="' . $h->a($id) . '" aria-current="false">' . $h->e($label) . '<span>' . count($list) . '</span></button>';
@@ -110,6 +112,13 @@ $side = '<div class="sbag__head"><h2>' . $h->U('yourOrder') . '</h2><span data-b
 	. ($pick ? '<button type="button" class="mini" data-action="quick" data-id="' . $h->a($pick['id']) . '" data-pid="' . (int) $pick['pid'] . '"><span class="mini__name">' . $h->e($h->ux('tryDish', array('name' => $pick['name']))) . '</span><span class="mini__row"><span class="num">' . $h->money((int) $pick['price']) . '</span>' . $h->icon('plus') . '</span></button>' : '')
 	. '</div>';
 
+$guest = '';
+if ($ordering_enabled && !is_user_logged_in() && !TT_Store::reviewing_recipe()) {
+	$register = get_option('woocommerce_enable_myaccount_registration') === 'yes';
+	$guest = '<section class="mside__guest" aria-labelledby="checkout-guest-title"><h2 id="checkout-guest-title">'
+		. $h->U('fasterCheckout') . '</h2><p>' . $h->U('saveCheckoutDetails') . '</p>'
+		. '<a href="' . esc_url($h->url('account')) . '">' . $h->U($register ? 'signInOrRegister' : 'signIn') . $h->arrow() . '</a></section>';
+}
 
 $hero_img = $h->src($h->get('home.heroBg')) ?: $h->src($h->get('menuPage.hero'));
 $area = $h->str('menuPage.area');
@@ -136,6 +145,6 @@ return '<section class="mhero menu-photo">' . ($hero_img !== '' ? '<img src="' .
 	. $note
 	. '<nav class="cats" aria-label="' . $h->a($h->ux('menuSections')) . '"><div class="cats__inner"><div class="cats__list"><button type="button" class="pill" data-action="cat" data-cat="all" aria-current="true">' . $h->U('everything') . '</button>' . $pills . '</div></div></nav>'
 	. '<div class="menu">' . $sections . '</div></div>'
-	. ($ordering_enabled ? '<aside class="mside" aria-label="' . $h->a($h->ux('yourOrder')) . '"><div class="mside__in" id="sbag">' . $side . '</div></aside>' : '')
+	. ($ordering_enabled ? '<aside class="mside" aria-label="' . $h->a($h->ux('yourOrder')) . '"><div class="mside__in"><div class="mside__basket" id="sbag">' . $side . '</div>' . $guest . '</div></aside>' : '')
 	. '</div>'
 	. '<div class="site site--menu">' . $h->view_file('footer') . '</div>';

@@ -111,7 +111,7 @@ test('Everything hidden still leaves header, footer and legal links', function (
 	foreach (array_keys(TT_Schema::SECTIONS) as $k) TT_Store::set($k, false);
 	$html = TT_Renderer::page('home');
 	$c = tt_classes($html);
-	check(isset($c['nav']), 'header');
+	check(isset($c['site-header']), 'header');
 	check(isset($c['sfoot']), 'footer');
 	check(strpos($html, 'privacy-policy') !== false, 'privacy link');
 	check(strpos($html, 'terms-and-conditions') !== false, 'terms link');

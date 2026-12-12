@@ -51,6 +51,24 @@ test('Redeemed points come off the balance once per order', function () {
 	eq($GLOBALS['wc']->session->get('ttos_use_points'), '', 'choice cleared after the order');
 });
 
+test('Loyalty earn and stamps belong to orders linked to a customer account', function () {
+	$GLOBALS['options']['ttos_settings']['modules'] = ['loyalty' => true, 'stamp_cards' => true];
+	$GLOBALS['users'][7] = (object) ['ID' => 7, 'user_email' => 'account@example.test'];
+	$guest = new FixtureOrder(42, 'account@example.test', '12.00');
+	$customer = new class(43, 'billing@example.test', '12.00') extends FixtureOrder {
+		function get_customer_id() { return 7; }
+	};
+	$GLOBALS['orders'] = [$guest, $customer];
+	TTOS_Features::award_rewards(42);
+	eq(TTOS_Features::loyalty_balance('account@example.test'), 0);
+	eq(get_option('ttos_stamp_cards', []), []);
+	TTOS_Features::award_rewards(43);
+	TTOS_Features::award_rewards(43);
+	eq(TTOS_Features::loyalty_balance('account@example.test'), 12);
+	eq(TTOS_Features::loyalty_balance('billing@example.test'), 0);
+	eq(get_option('ttos_stamp_cards', [])['account@example.test']['count'], 1);
+});
+
 test('Owners cannot switch modules', function () {
 	$GLOBALS['options']['ttos_settings']['modules'] = ['loyalty' => false];
 	$GLOBALS['options']['ttos_module_lock_hash'] = wp_hash_password('inkfire-key');

@@ -58,9 +58,6 @@ $meal_deals = TT_Features_Front::on('meal_deals');
 $h->args['menu_hub_offers'] = $rewards || $meal_deals || $promo !== '';
 $confirmed = class_exists('TTOS_Operations') ? TTOS_Operations::confirmed_fulfilment() : '';
 
-$placeholder = static function (string $cls) use ($h): string {
-	return '<span class="menu-hub-placeholder ' . $h->a($cls) . '" aria-hidden="true">' . $h->icon('camera') . '</span>';
-};
 ob_start();
 ?>
 <div class="site site--menu-landing">
@@ -95,7 +92,7 @@ ob_start();
 						<?php elseif ($slide['image'] !== '') : ?>
 							<img src="<?php echo esc_url($slide['image']); ?>" alt="" decoding="async"<?php echo $index === 0 ? ' fetchpriority="high"' : ' loading="lazy"'; ?>>
 						<?php else : ?>
-							<?php echo $placeholder('menu-hub-placeholder--hero'); ?>
+							<?php echo $h->photo_placeholder('menu-hub-placeholder--hero'); ?>
 						<?php endif; ?>
 						<?php if ($slide['dish']) : ?>
 							<figcaption><?php echo $h->e($slide['dish']['name']); ?> <strong><?php echo $h->money($slide['dish']['price']); ?></strong></figcaption>
@@ -110,12 +107,12 @@ ob_start();
 		<?php if ($categories) : ?>
 			<nav class="menu-landing__cats" aria-label="<?php echo $h->a($h->ux('menuSections')); ?>">
 				<a href="<?php echo esc_url($browse); ?>">
-					<span class="menu-landing__cat-art"><?php $first = reset($category_art); echo $first ? $h->img($first) : $placeholder(''); ?></span>
+					<span class="menu-landing__cat-art"><?php echo $h->img(reset($category_art) ?: '') ?: $h->photo_placeholder(); ?></span>
 					<span><?php echo $h->e(__('All', 'takeaway-theme')); ?></span>
 				</a>
 				<?php foreach ($categories as $category) : ?>
 					<a href="<?php echo esc_url(add_query_arg(array('category' => $category[0]), $browse)); ?>">
-						<span class="menu-landing__cat-art"><?php echo isset($category_art[$category[0]]) ? $h->img($category_art[$category[0]]) : $placeholder(''); ?></span>
+						<span class="menu-landing__cat-art"><?php echo $h->img($category_art[$category[0]] ?? '') ?: $h->photo_placeholder(); ?></span>
 						<span><?php echo $h->e($category[1]); ?></span>
 					</a>
 				<?php endforeach; ?>
@@ -137,7 +134,7 @@ ob_start();
 								<button class="menu-hub-card__fav icon-btn" type="button" data-action="fav" data-id="<?php echo $h->a($dish['id']); ?>" aria-pressed="false" aria-label="<?php echo $h->a($h->ux('saveFav', array('name' => $dish['name']))); ?>"><?php echo $h->icon('heart'); ?></button>
 							</div>
 							<a class="menu-hub-card__dish" href="<?php echo esc_url($dish_link); ?>">
-								<span class="menu-hub-card__photo"><?php $photo = $h->cut($dish); echo $photo !== '' ? $h->img($photo) : $placeholder(''); ?></span>
+								<span class="menu-hub-card__photo"><?php echo $h->img($h->cut($dish)) ?: $h->photo_placeholder(); ?></span>
 								<h3><?php echo $h->e($dish['name']); ?></h3>
 							</a>
 							<?php if ($dish['desc'] !== '') : ?><p><?php echo $h->e($dish['desc']); ?></p><?php endif; ?>

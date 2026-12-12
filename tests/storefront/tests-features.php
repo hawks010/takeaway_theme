@@ -38,6 +38,10 @@ test('Each customer-facing module renders only when enabled', function () {
 		tt_module($module, false);
 		check(!isset(tt_classes(TT_Renderer::page($view))[$cls]), "$module off: .$cls rendered");
 		tt_module($module, true);
+		if (in_array($module, ['loyalty', 'stamp_cards'], true)) {
+			check(!isset(tt_classes(TT_Renderer::page($view))[$cls]), "$module hidden for a guest");
+			$GLOBALS['logged_in'] = true;
+		}
 		check(isset(tt_classes(TT_Renderer::page($view))[$cls]), "$module on: .$cls missing");
 		$show = TT_Features_Front::MODULES[$module];
 		TT_Store::set($show, false);
@@ -67,6 +71,7 @@ test('Stamp data with stamp_cards off renders nothing and does not error', funct
 		check(!isset($c['fx-stamps']) && !isset($c['mloy']) && !isset($c['hb__t--club']), "$view shows stamps");
 	}
 	tt_module('stamp_cards', true);
+	$GLOBALS['logged_in'] = true;
 	$GLOBALS['options']['ttos_feature_settings']['loyalty']['stamp_target'] = '6';
 	$html = TT_Renderer::page('menu', ['stamps' => 4]);
 	eq(substr_count($html, '<i class="on">'), 4, 'four stamps filled');

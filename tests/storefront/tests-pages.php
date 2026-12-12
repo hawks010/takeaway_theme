@@ -21,6 +21,21 @@ test('Marketing layout choices are validated and leave the ordering layout share
 	eq(TT_Renderer::page('menu'), $menu, 'shared ordering page is unaffected');
 });
 
+test('The header mode is shared and the catalogue invites guests to register', function () {
+	tt_seed_menu('burger');
+	$GLOBALS['caps']['manage_options'] = true;
+	TT_Store::apply_look('burger');
+	eq(TT_Store::set('header.sticky', 'on-scroll-up'), true);
+	foreach (['home', 'menu-landing', 'browse', 'woo'] as $page) {
+		check(strpos(TT_Renderer::page($page), '<header class="site-header" id="nav" data-sticky="on-scroll-up">') !== false, "$page has the shared header mode");
+	}
+	$GLOBALS['options']['woocommerce_enable_myaccount_registration'] = 'yes';
+	$browse = TT_Renderer::page('browse');
+	check(strpos($browse, 'class="mside__guest"') !== false && strpos($browse, 'Sign in or register') !== false);
+	$GLOBALS['logged_in'] = true;
+	check(strpos(TT_Renderer::page('browse'), 'class="mside__guest"') === false, 'account holders do not see the prompt');
+});
+
 /** Render a page for a look with every editable string set to Ʃ and products named Ʃ. */
 function tt_sigma_page(string $key, string $view): string {
 	tt_test_reset();

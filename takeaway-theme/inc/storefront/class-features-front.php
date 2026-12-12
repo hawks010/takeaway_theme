@@ -29,6 +29,7 @@ final class TT_Features_Front {
 
 	public static function init(): void {
 		add_action('wp_enqueue_scripts', array(__CLASS__, 'enqueue'), 22);
+		add_filter('pre_do_shortcode_tag', array(__CLASS__, 'meal_deals_shortcode'), 10, 2);
 	}
 
 	public static function enabled(string $module): bool {
@@ -37,7 +38,17 @@ final class TT_Features_Front {
 
 	public static function on(string $module, ?string $show_key = null): bool {
 		$show_key = $show_key ?? (self::MODULES[$module] ?? '');
+		if (in_array($module, array('loyalty', 'stamp_cards'), true) && !is_user_logged_in()) {
+			return false;
+		}
 		return self::enabled($module) && $show_key !== '' && TT_Store::shown($show_key);
+	}
+
+	public static function meal_deals_shortcode($output, string $tag) {
+		if ($output !== false || $tag !== 'takeaway_meal_deals' || !TT_Store::look()) {
+			return $output;
+		}
+		return (new TT_Renderer())->feature('meal_deals', 'deals');
 	}
 
 	/** handle => theme-relative path, for modules that are on. */

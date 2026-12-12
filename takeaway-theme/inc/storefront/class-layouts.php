@@ -5,6 +5,7 @@ defined('ABSPATH') || exit;
 
 final class TT_Layouts {
 	const FIELDS = array(
+		'header.sticky'     => array('Sticky header', array('always', 'on-scroll-up', 'on-scroll-down', 'never')),
 		'home.heroStyle'    => array('Home hero', array('stage', 'photo', 'bento', 'poster', 'editorial', 'split', 'screening', 'feature-grid', 'panoramic', 'paper', 'restaurant', 'street-food', 'plate')),
 		'home.composition'  => array('Homepage composition', array('preset', 'food-led', 'story-led', 'visit-led', 'quick-order', 'mobile-trading')),
 		'about.layout'      => array('About layout', array('story-and-values', 'short-story', 'history-and-visit')),

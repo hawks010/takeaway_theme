@@ -1,0 +1,114 @@
+:root { --sticky-header-space: calc(var(--nav-h) + 12px); }
+html:has(.site-header[data-sticky="never"], .site-header.is-hidden:not(:focus-within)) { --sticky-header-space: 0px; }
+
+body.tt-storefront #app { padding-top: 0; }
+body.tt-storefront .promo { position: relative; }
+.site-header {
+	position: sticky;
+	top: var(--wp-admin--admin-bar--height, 0px);
+	z-index: 40;
+	height: var(--nav-h);
+	border-bottom: 1px solid var(--s-line);
+	background: var(--surface);
+	color: var(--text);
+}
+.site-header[data-sticky="never"] { position: relative; top: 0; }
+body.is-hero .site-header { margin-bottom: calc(-1 * var(--nav-h)); }
+.site-header .nav__inner {
+	width: var(--wrap);
+	justify-content: space-between;
+	gap: clamp(8px, 1.5vw, 24px);
+}
+.site-header.is-floating { border-color: transparent; background: transparent; }
+.site-header.is-floating .nav__inner {
+	translate: 0 8px;
+	padding-inline: clamp(8px, 1.4vw, 21px);
+	border: 1px solid var(--s-line);
+	border-radius: 999px;
+	background: var(--surface);
+	box-shadow: 0 8px 24px rgb(0 0 0 / .14);
+}
+.site-header.is-hidden:not(:focus-within) { transform: translateY(calc(-100% - 12px)); pointer-events: none; }
+.tt-storefront .navp { z-index: 43; }
+.navp .navp__close { position: absolute; top: 12px; inset-inline-end: 0; color: var(--on-hero); }
+.navp .navp__close:hover { background: var(--pop); color: var(--on-pop); }
+
+.site-header__brand {
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	min-width: 0;
+	flex: 0 1 auto;
+	text-decoration: none;
+}
+.site-header__brand img { width: auto; max-width: min(135px, 29vw); max-height: calc(var(--nav-h) - 12px); object-fit: contain; }
+.site-header__brand strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1rem; }
+.site-header__logo-placeholder { width: 34px; height: 34px; flex: none; border-radius: 10px; }
+.site-header__logo-placeholder .i { width: 19px; height: 19px; }
+
+.site-header__search {
+	display: flex;
+	align-items: center;
+	flex: 0 1 330px;
+	min-width: 155px;
+	padding-inline: 4px 8px;
+	border: 1px solid var(--s-line);
+	border-radius: 999px;
+	background: var(--surface-2);
+}
+.site-header__search button { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; }
+.site-header__search input { flex: 1; width: 0; min-width: 0; height: 44px; padding: 0 6px; border: 0; border-radius: 999px; background: transparent; }
+.site-header__search input::placeholder { color: var(--text-2); opacity: 1; }
+.site-header__search .i { width: 18px; height: 18px; }
+
+.site-header__links {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	padding: 2px;
+	border: 1px solid var(--s-line);
+	border-radius: 999px;
+	background: var(--surface-2);
+}
+.site-header__links a {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 40px;
+	padding-inline: clamp(9px, 1vw, 15px);
+	border-radius: 999px;
+	font-size: .95rem;
+	font-weight: 650;
+	text-decoration: none;
+	white-space: nowrap;
+}
+.site-header__links a[aria-current], .site-header__links a:hover { background: var(--surface); }
+.site-header__links .i { width: 17px; height: 17px; }
+
+.site-header__actions { display: flex; align-items: center; gap: clamp(3px, .6vw, 10px); margin-inline-start: auto; }
+.site-header__actions :is(.icon-btn, .bag-btn) { display: inline-flex; min-width: 44px; height: 44px; color: var(--text); }
+.site-header__actions .site-header__order { background: var(--text); color: var(--surface); font-size: .95rem; font-weight: 700; }
+.site-header__actions .site-header__order:hover { background: var(--accent-text); color: var(--surface); }
+.site-header__actions .site-header__search-link { display: none; }
+.site-header .nav__burger { border: 1px solid var(--s-line); }
+.site-header__order-count { font-size: .8rem; }
+
+.tt-storefront :is(.mrail__in, .mside__in) { top: calc(var(--sticky-header-space) + 15px); }
+.tt-storefront :is(.mtools, .cats) { top: var(--sticky-header-space); }
+html:has(.tt-storefront .site-header) { scroll-padding-top: calc(var(--sticky-header-space) + 24px); }
+
+@media (max-width: 1180px) {
+	.site-header__search { display: none; }
+	.site-header__actions .site-header__search-link { display: inline-flex; }
+}
+@media (max-width: 780px) {
+	.site-header__links { display: none; }
+	.site-header .nav__inner { gap: 6px; }
+}
+@media (max-width: 460px) {
+	.site-header__actions .site-header__account { display: none; }
+	.site-header__order-label { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; white-space: nowrap; }
+}
+@media (prefers-reduced-motion: no-preference) {
+	.site-header { transition: transform .18s ease-out; }
+}

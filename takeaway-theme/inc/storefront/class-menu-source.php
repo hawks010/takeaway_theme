@@ -80,7 +80,8 @@ final class TT_Menu_Source {
 				continue;
 			}
 			$cat = '';
-			foreach ((array) $p->get_category_ids() as $cid) {
+			$category_ids = (array) $p->get_category_ids();
+			foreach ($category_ids as $cid) {
 				if (isset($slugs[(int) $cid])) {
 					$cat = $slugs[(int) $cid];
 					break;
@@ -97,6 +98,8 @@ final class TT_Menu_Source {
 			self::$items[$id] = array(
 				'id'        => $id,
 				'pid'       => (int) $p->get_id(),
+				'category_ids' => $category_ids,
+				'simple'    => $p->is_type('simple'),
 				'product_url' => $p->is_type('variable') ? $p->get_permalink() : '',
 				'name'      => (string) $p->get_name(),
 				'cat'       => $cat,

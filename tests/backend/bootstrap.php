@@ -59,7 +59,7 @@ function get_user_meta($id,$k,$single=true) { return $GLOBALS['meta'][$id][$k]??
 function update_user_meta($id,$k,$v) { $GLOBALS['meta'][$id][$k]=$v; return true; }
 function delete_user_meta($id,$k) { unset($GLOBALS['meta'][$id][$k]); }
 function get_userdata($id) { return $GLOBALS['users'][$id]??false; }
-function get_user_by($by,$v) { foreach($GLOBALS['users'] as $u) if(strtolower($u->user_email)===strtolower($v)) return $u; return false; }
+function get_user_by($by,$v) { if ($by === 'id') return get_userdata((int) $v); foreach($GLOBALS['users'] as $u) if(strtolower($u->user_email)===strtolower($v)) return $u; return false; }
 function get_users($args=[]) { $out=[]; foreach($GLOBALS['users'] as $id=>$u) if(get_user_meta($id,$args['meta_key']??'')===($args['meta_value']??'')) $out[]=($args['fields']??'')==='ID'?$id:$u; return $out; }
 function wp_clear_scheduled_hook($hook,$args=[]) { unset($GLOBALS['events'][$hook]); return 1; }
 function wp_next_scheduled($hook) { return $GLOBALS['events'][$hook]['time']??false; }
