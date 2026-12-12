@@ -53,7 +53,8 @@ if (preg_match('#<meta name="description"#i', $tsr_head)) {
 	$tsr_html = preg_replace('#\s*<meta name="description"[^>]*>#', '', $tsr_html, 1);
 }
 $tsr_html = preg_replace('#\s*<title>.*?</title>#s', '', $tsr_html, 1);
-$tsr_html = str_replace('</head>', $tsr_head . "\n</head>", $tsr_html);
+$tsr_widths = '<link rel="stylesheet" href="' . esc_url(TSR_URL . 'demo/layout-widths.css?v=' . filemtime(TSR_DIR . 'demo/layout-widths.css')) . '">';
+$tsr_html = str_replace('</head>', $tsr_widths . "\n" . $tsr_head . "\n</head>", $tsr_html);
 $tsr_looks_script = '<script src="' . esc_url($tsr_base . 'look-link.js?v=' . filemtime(TSR_DIR . 'sales/look-link.js')) . '" defer></script>';
 $tsr_html = str_replace('</body>', $tsr_looks_script . "\n" . $tsr_foot . "\n</body>", $tsr_html);
 

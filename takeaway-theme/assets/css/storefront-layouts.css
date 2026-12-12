@@ -1,7 +1,14 @@
 /* Reusable preset layouts. The colour, type, media and copy are supplied by the selected recipe. */
-body.tt-storefront.is-site { --wrap: 92%; }
-.tt-storefront.is-site #app .site:not(.site--sub) .wrap { width: var(--wrap); }
-body.is-site:has(.layout-hero--screening) #app .wrap { width: min(var(--wrap), 100% - 40px); }
+body.tt-storefront { --wrap: 92vw; }
+body.tt-storefront :is(#app .wrap:not(.wrap--read), .nav__inner, .oclosed__in, .menu-photo, .mlay, .account-entry) {
+	width: min(100%, var(--wrap));
+	margin-inline: auto;
+}
+.tt-storefront #app :is(.woo-shell__in, .ttos-generated-page, .mlay, .hb__grid, .contact--details) { max-width: none; }
+.tt-storefront #app .hb__grid { padding-inline: 0; }
+.tt-storefront #app .contact--details { grid-template-columns: minmax(0, 800px); }
+body.tt-storefront.is-site.is-scrolled .nav { --pill-w: 95vw; }
+body.tt-storefront.is-site.is-scrolled .nav__inner { width: calc(100% - clamp(12px, 1.5vw, 28px)); }
 body.tt-storefront.tt-recipe-preview #wpadminbar { display: none; }
 html:has(.tt-recipe-preview) { margin-top: 0 !important; }
 

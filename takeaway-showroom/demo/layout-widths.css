@@ -1,0 +1,22 @@
+/* Keep the sales page and every demo on the same outer page grid. */
+body { --wrap: 92vw; }
+
+body .wrap:not(.wrap--read, .wrap .wrap),
+body #app > :is(.al, .aband, .co, .sum-toggle, .mlay, .mhero--photo),
+body[data-preset][data-view="menu"] #app > :is(.mhero--photo, .mlay),
+body #app .hh__in[data-poster-layout="compact"],
+body #app .site--burger #reels,
+body.is-site:has(.parlour-hero--screening):not(.is-scrolled) .nav .nav__inner,
+body .nav__inner {
+	width: min(100%, var(--wrap));
+	max-width: none;
+	margin-inline: auto;
+}
+
+body #app > .mhero--photo .mhero__in { width: 100%; }
+body #app :is(.al, .hb .hb__grid, .site--burger #reels) { padding-inline: 0; }
+body.is-site.is-scrolled .nav { --pill-w: 95vw; }
+body.is-site.is-scrolled .nav__inner { width: calc(100% - clamp(12px, 1.5vw, 28px)); }
+
+/* Keep the checkout columns within the grid and retain their readable form widths. */
+.co > :is(.co__main, .co__aside) { padding-inline: clamp(12px, 3vw, 48px); }

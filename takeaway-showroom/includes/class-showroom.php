@@ -186,7 +186,9 @@ final class TSR_Showroom {
 			}, self::presets()),
 		)) . ';</script>';
 		$html = str_replace('<script src="' . esc_url($base) . 'content.js', $boot . "\n" . '<script src="' . esc_url($base) . 'content.js', $html);
-		$html = str_replace('</head>', '<link rel="stylesheet" href="' . esc_url($base . 'ui/demo-bar.css?v=' . $v) . '">' . "\n</head>", $html);
+		$widths = $base . 'layout-widths.css?v=' . filemtime(TSR_DIR . 'demo/layout-widths.css');
+		$html = str_replace('</head>', '<link rel="stylesheet" href="' . esc_url($base . 'ui/demo-bar.css?v=' . $v) . '">' . "\n"
+			. '<link rel="stylesheet" href="' . esc_url($widths) . '">' . "\n</head>", $html);
 		$html = str_replace('</body>', '<script src="' . esc_url($base . 'ui/demo-bar.js?v=' . $v) . '" defer></script>' . "\n</body>", $html);
 
 		status_header(200);
