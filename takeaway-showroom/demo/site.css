@@ -1538,7 +1538,7 @@ body[data-skin="chicken"] button.tcard:nth-child(2)::before {
 @media (max-width: 720px) { .has-sparks .spk--food { width: 44px; height: 44px; bottom: 30%; } }
 @media (prefers-reduced-motion: reduce) { .hh__slide.is-on .hsparks, .hh__slide.is-on .spk--food { animation: none; } }
 
-/* Stack & Sear: hand-drawn accents beside the original food cut-outs. */
+/* Stack & Sear: keep the hand-drawn accents inside the food stage. */
 body[data-skin="burger"] :is(.hsparks, .hb__sparks) { display: none; }
 body[data-skin="burger"] { --poster-paper: #fff0d5; }
 .hh--poster .hh__in { --fs: clamp(64px, calc(min(89vw, 1600px) / (var(--len, 8) * var(--cw))), 400px); }
@@ -1570,7 +1570,7 @@ body[data-skin="burger"] .sh2[data-edit="home.tasterTitle"]::after, .hh--poster 
 .hh--poster .hh__food:has(> img[src*="/burger-cut.webp"], > img[src$="/burger-a-cut.webp"]) {
 	--mark-left: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 60' fill='none' stroke='black' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 52C0 33 11 22 27 26c14 4 16 23 3 26C12 56 18 12 62 10M49 4l17 5-12 12'/%3E%3C/svg%3E");
 	--mark-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 60' fill='none' stroke='black' stroke-width='4.5' stroke-linecap='round'%3E%3Cpath d='M10 35l9-23m4 30 11-27m2 33 12-27m1 34 11-25M8 27c18-1 38 12 56 15'/%3E%3C/svg%3E");
-	--mark-left-y: 24%;
+	--mark-left-y: 34%;
 	--mark-right-y: 20%;
 }
 .hh--poster .hh__food:has(> img[src$="/burger-b-cut.webp"]) {
@@ -1597,6 +1597,7 @@ body[data-skin="burger"] .sh2[data-edit="home.tasterTitle"]::after, .hh--poster 
 }
 .hh--poster .hh__food::before, .hh--poster .hh__food::after {
 	--mark-width: clamp(48px, 5.6vw, 80px);
+	--mark-inset: clamp(6px, 1.2vw, 16px);
 	content: "";
 	position: absolute;
 	z-index: 1;
@@ -1608,13 +1609,13 @@ body[data-skin="burger"] .sh2[data-edit="home.tasterTitle"]::after, .hh--poster 
 .hh--poster .hh__food::before {
 	--mark-image: var(--mark-left);
 	inset-block-start: var(--mark-left-y, 24%);
-	inset-inline-end: calc(100% - var(--mark-left-inset, 5px));
+	inset-inline-start: var(--mark-inset);
 	background: var(--mark-left-ink, var(--poster-paper));
 }
 .hh--poster .hh__food::after {
 	--mark-image: var(--mark-right);
 	inset-block-start: var(--mark-right-y, 15%);
-	inset-inline-start: calc(100% - 7px);
+	inset-inline-end: var(--mark-inset);
 	background: var(--mark-right-ink, var(--on-hero));
 }
 @media (min-width: 1081px) {
@@ -1625,10 +1626,7 @@ body[data-skin="burger"] .sh2[data-edit="home.tasterTitle"]::after, .hh--poster 
 		--mark-right-y: 28%;
 	}
 	.hh--poster .hh__food:has(> img[src$="/burger-b-cut.webp"]) { --mark-right-y: 10%; }
-	.hh--poster .hh__food:has(> img[src$="/burger-c-cut.webp"]) {
-		--mark-left-inset: 18px;
-		--mark-right-y: 9%;
-	}
+	.hh--poster .hh__food:has(> img[src$="/burger-c-cut.webp"]) { --mark-right-y: 9%; }
 	.hh--poster .hh__food:has(> img[src$="/burger-d-cut.webp"]) { --mark-right-y: 25%; }
 }
 @media (min-width: 1081px) and (max-height: 840px) {

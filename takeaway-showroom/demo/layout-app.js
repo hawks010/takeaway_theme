@@ -174,11 +174,12 @@
 		let b = $('.demo__layout', demo);
 		if (!b) {
 			b = document.createElement('button'); b.type = 'button'; b.className = 'demo__layout'; b.dataset.al = 'layout';
-			b.innerHTML = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M11 18h2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>App layout</span>';
+			b.innerHTML = icon('menu') + '<span>Menu hub</span>';
+			b.setAttribute('aria-label', 'Menu hub (menu landing page)');
+			b.title = 'Menu landing page';
 			const ref = $('.demo__edit', demo); demo.insertBefore(b, ref || null);
 		}
 		b.setAttribute('aria-pressed', String(on()));
-		b.setAttribute('aria-label', 'App layout');
 	};
 	const sync = r => {
 		const isOn = on();
@@ -197,7 +198,7 @@
 				try { sessionStorage.setItem(KEY, next); } catch (er) { /* ignore */ }
 				if (next === 'app' && location.hash && location.hash !== '#/') location.hash = '#/'; else A().render();
 				scrollTo(0, 0);
-				A().toast(next === 'app' ? 'App layout on' : 'Website layout on');
+				A().toast(next === 'app' ? 'Showing menu landing page' : 'Website layout on');
 				break;
 			}
 			case 'chip': {
