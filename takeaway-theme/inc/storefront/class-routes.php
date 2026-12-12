@@ -153,6 +153,25 @@ final class TT_Routes {
 		echo '<p class="woo-shell__login"><a href="' . esc_url($url) . '">' . esc_html__('Sign in to your account', 'takeaway-theme') . '</a></p>';
 	}
 
+	public static function checkout_summary_start(): void {
+		echo '<section class="woo-checkout-summary" aria-labelledby="order_review_heading">';
+	}
+
+	public static function checkout_summary_end(): void {
+		echo '</section>';
+	}
+
+	public static function basket_thumbnail(string $thumbnail, array $item): string {
+		if ($thumbnail !== '' && strpos($thumbnail, 'woocommerce-placeholder') === false) {
+			return $thumbnail;
+		}
+		$renderer = new TT_Renderer();
+		$product = $item['data'];
+		/* translators: %s is the product name. */
+		$label = sprintf(__('View %s', 'takeaway-theme'), $product->get_name());
+		return $renderer->photo_placeholder() . '<span class="sr">' . $renderer->e($label) . '</span>';
+	}
+
 	/** Keep the visible WooCommerce label as the accessible name in the new theme. */
 	public static function coupon_message(string $message): string {
 		if (!TT_Store::look()) {
@@ -180,9 +199,24 @@ final class TT_Routes {
 			}
 		}
 		if ($view === 'woo') {
+			if (function_exists('is_cart') && is_cart()) {
+				add_filter('woocommerce_cart_item_thumbnail', array(__CLASS__, 'basket_thumbnail'), 10, 2);
+				if (class_exists('TTOS_WooCommerce')) {
+					$recommendations = array('TTOS_WooCommerce', 'cart_recommendations');
+					remove_action('woocommerce_cart_collaterals', $recommendations, 5);
+					add_action('woocommerce_after_cart', $recommendations, 20);
+				}
+			}
 			if (function_exists('is_checkout') && is_checkout() && !is_wc_endpoint_url()) {
 				remove_action('woocommerce_before_checkout_form', 'woocommerce_checkout_login_form', 10);
 				add_action('woocommerce_before_checkout_form', array(__CLASS__, 'checkout_login_link'), 10);
+				add_action('woocommerce_checkout_before_order_review_heading', array(__CLASS__, 'checkout_summary_start'));
+				add_action('woocommerce_checkout_after_order_review', array(__CLASS__, 'checkout_summary_end'));
+				if (class_exists('TTOS_WooCommerce')) {
+					$extras = array('TTOS_WooCommerce', 'checkout_experience_panel');
+					remove_action('woocommerce_checkout_after_customer_details', $extras, 20);
+					add_action('woocommerce_checkout_after_order_review', $extras, 20);
+				}
 			}
 			$args['title'] = (string) get_the_title((int) get_queried_object_id());
 			if (function_exists('is_product') && is_product() && function_exists('woocommerce_content')) {
@@ -227,6 +261,9 @@ final class TT_Routes {
 		wp_enqueue_style('tt-storefront', $base . 'storefront.css', array('tt-storefront-base'), $css_version);
 		wp_enqueue_style('tt-storefront-layouts', $base . 'storefront-layouts.css', array('tt-storefront'), (string) filemtime(get_template_directory() . '/assets/css/storefront-layouts.css'));
 		wp_enqueue_style('tt-storefront-header', $base . 'storefront-header.css', array('tt-storefront-layouts'), (string) filemtime(get_template_directory() . '/assets/css/storefront-header.css'));
+		if ((function_exists('is_cart') && is_cart()) || (function_exists('is_checkout') && is_checkout())) {
+			wp_enqueue_style('tt-storefront-ordering', $base . 'storefront-ordering.css', array('tt-storefront-header'), (string) filemtime(get_template_directory() . '/assets/css/storefront-ordering.css'));
+		}
 		if (self::view() === 'menu') {
 			wp_enqueue_style('tt-menu-hub', $base . 'menu-hub.css', array('tt-storefront-header'), (string) filemtime(get_template_directory() . '/assets/css/menu-hub.css'));
 		}
