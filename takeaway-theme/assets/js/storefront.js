@@ -541,6 +541,7 @@
 		fetch(S.contact, { method: 'POST', body: d, credentials: 'same-origin' }).then(r => r.json()).then(j => {
 			if (!j || !j.success) throw j;
 			const done = document.createElement('div'); done.className = 'contact__sent'; done.setAttribute('role', 'status');
+			done.id = f.id;
 			done.innerHTML = '<h2 class="sh2">' + esc(ui('contactSent', { name: d.get('name') })) + '</h2>';
 			f.replaceWith(done); done.tabIndex = -1; done.focus();
 		}).catch(j => { err.textContent = (j && j.data && j.data.message) || ui('contactFailed'); err.hidden = false; btn.disabled = false; });

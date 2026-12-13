@@ -15,7 +15,8 @@ body.tt-storefront .promo { position: relative; }
 	color: var(--text);
 }
 .site-header[data-sticky="never"] { position: relative; top: 0; }
-body.is-hero .site-header { margin-bottom: calc(-1 * var(--nav-h)); }
+body.is-hero .site-header:not(:has(+ .oclosed)),
+body.is-hero .site-header + .oclosed { margin-bottom: calc(-1 * var(--nav-h)); }
 .site-header .nav__inner {
 	position: relative;
 	width: var(--wrap);
@@ -160,6 +161,7 @@ body.is-hero .site-header { margin-bottom: calc(-1 * var(--nav-h)); }
 .tt-storefront :is(.mrail__in, .mside__in) { top: calc(var(--sticky-header-space) + 15px); }
 .tt-storefront :is(.mtools, .cats) { top: var(--sticky-header-space); }
 html:has(.tt-storefront .site-header) { scroll-padding-top: calc(var(--sticky-header-space) + 24px); }
+.tt-storefront #contact-form { scroll-margin-top: var(--wp-admin--admin-bar--height, 0px); }
 
 @media (max-width: 680px) {
 	.site-header__links { display: none; }

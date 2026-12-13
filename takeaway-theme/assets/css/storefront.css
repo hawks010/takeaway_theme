@@ -1546,11 +1546,16 @@ body[data-skin="van"] .hhp__bg img { object-position: 30% 50%; }
    Theme additions (not in the prototype): closed banner, allergen note,
    and WooCommerce cart / checkout / account inside the storefront.
    ========================================================================== */
-.oclosed { background: var(--text); color: var(--surface); }
-.oclosed__in { width: min(var(--wrap, 1240px), 100% - 32px); margin-inline: auto; display: flex; align-items: center; gap: 12px; padding: 10px 0; font-size: 15px; }
+.oclosed { position: relative; z-index: 2; background: var(--text); color: var(--surface); }
+.oclosed__in { width: min(var(--wrap, 1240px), 100% - 32px); margin-inline: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 10px 0; font-size: 15px; }
 .oclosed__in .i { width: 20px; height: 20px; flex: none; }
 .oclosed__in p { margin: 0; flex: 1; }
-.oclosed__go { color: inherit; font-weight: 700; text-underline-offset: 3px; white-space: nowrap; }
+.oclosed__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; }
+.oclosed__go { display: inline-flex; align-items: center; min-height: 24px; color: inherit; font-weight: 700; text-underline-offset: 3px; white-space: nowrap; }
+.oclosed__go:focus-visible { outline: 2px solid var(--surface); }
+@media (max-width: 600px) {
+	.oclosed__actions { flex-basis: 100%; padding-inline-start: 32px; }
+}
 .mnote { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 18px; padding: 12px 14px; border-radius: 14px; background: var(--surface-2); color: var(--text-2); font-size: 14.5px; line-height: 1.45; }
 .mnote .i { width: 18px; height: 18px; flex: none; margin-top: 1px; color: var(--accent-text); }
 .mnote a { color: var(--accent-text); font-weight: 650; text-underline-offset: 3px; }

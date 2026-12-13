@@ -8,20 +8,21 @@
 defined('ABSPATH') || exit;
 
 $layout = TT_Layouts::choice('contact.layout', $h->str('contact.layout'));
-$form = $layout === 'details-and-map' ? '' : $h->section('show.contact.form', static function () use ($h) {
+$form = '';
+if ($h->has_contact_form()) {
 	$nonce = function_exists('wp_create_nonce') ? wp_create_nonce('tt_contact_submit') : '';
 	$topics = '';
 	foreach (array('topicGeneral', 'topicAllergens', 'topicCatering', 'topicFeedback') as $t) {
 		$topics .= '<option>' . $h->e($h->ux($t)) . '</option>';
 	}
-	return '<form class="contact__form" data-form="contact" data-nonce="' . $h->a($nonce) . '" novalidate>'
+	$form = '<form id="contact-form" class="contact__form" tabindex="-1" data-form="contact" data-nonce="' . $h->a($nonce) . '" novalidate>'
 		. '<input type="text" name="website" class="sr" tabindex="-1" autocomplete="off" aria-hidden="true">'
 		. '<div class="fields"><div class="field"><input id="cName" name="name" placeholder=" " autocomplete="name" required><label for="cName">' . $h->U('yourName') . '</label></div>'
 		. '<div class="field"><input id="cEmail" name="email" type="email" placeholder=" " autocomplete="email" required><label for="cEmail">' . $h->U('emailLabel') . '</label></div>'
 		. '<div class="field full"><select id="cTopic" name="topic">' . $topics . '</select><label for="cTopic" class="is-up">' . $h->U('topicLabel') . '</label></div>'
 		. '<div class="field full"><textarea id="cMsg" name="message" placeholder=" " rows="5" required></textarea><label for="cMsg">' . $h->U('messageLabel') . '</label></div></div>'
 		. '<p class="field__err" id="cErr" role="alert" hidden></p><button type="submit" class="sbtn sbtn--accent">' . $h->U('sendMessage') . '</button></form>';
-});
+}
 
 $cards = $h->section('show.contact.cards', static function () use ($h) {
 	return '<a class="ccard" href="' . esc_url($h->tel_href()) . '">' . $h->icon('phone') . '<span><b>' . $h->e($h->str('biz.phone')) . '</b><small>' . $h->U('fastestTonight') . '</small></span></a>'

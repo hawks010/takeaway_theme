@@ -29,7 +29,7 @@
     "contact": {
       "title": "Contact",
       "lede": "Contact details and opening hours come from the shop’s saved settings.",
-      "layout": "details-and-map"
+      "layout": "details-first"
     }
   },
   "skin": "foundation"

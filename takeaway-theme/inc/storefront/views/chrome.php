@@ -76,7 +76,19 @@ $panel = '<div class="navp" id="navPanel" role="dialog" aria-modal="true" aria-l
 $sprite = (string) file_get_contents(__DIR__ . '/sprite.svg');
 
 /* Closed: no orders and no pre-orders right now (Takeaway OS decides). */
-$closed = !$ordering_enabled || $h->can_add() ? '' : '<div class="oclosed" role="status"><div class="oclosed__in">' . $h->icon('clock') . '<p><b>' . $h->U('closedCta') . '</b> ' . $h->e($h->status_text()) . '</p><a class="oclosed__go" href="' . esc_url($h->url('contact')) . '">' . $h->U('callUs') . '</a></div></div>';
+$closed = '';
+if ($ordering_enabled && !$h->can_add()) {
+	$phone = $h->str('biz.phone');
+	$email = $h->str('biz.email');
+	$email_url = $h->has_contact_form() ? $h->url('contact') . '#contact-form' : ($email !== '' ? 'mailto:' . $email : '');
+	$actions = $phone !== '' ? '<a class="oclosed__go" href="' . esc_url($h->tel_href()) . '">' . $h->e($phone) . '</a>' : '';
+	if ($email_url !== '') {
+		$actions .= '<a class="oclosed__go" href="' . esc_url($email_url) . '">' . $h->U('emailUs') . '</a>';
+	}
+	$closed = '<div class="oclosed"><div class="oclosed__in">' . $h->icon('clock')
+		. '<p role="status"><b>' . $h->U('closedCta') . '</b> ' . $h->e($h->status_text()) . '</p>'
+		. ($actions !== '' ? '<div class="oclosed__actions">' . $actions . '</div>' : '') . '</div></div>';
+}
 
 $basket = '<dialog id="tt-basket" class="basket-drawer" aria-labelledby="tt-basket-title"><div class="sbag__head"><h2 id="tt-basket-title">' . $h->U('yourOrder') . '</h2><span data-bag-label aria-live="polite" aria-atomic="true">' . $h->e($h->ux('itemsCount', array('n' => 0))) . '</span><form method="dialog"><button type="submit" class="icon-btn" aria-label="' . $h->a($h->ux('closeBasket')) . '">' . $h->icon('close') . '</button></form></div>'
 	. '<div data-bag-content><div class="sbag__empty"><p><b>' . $h->U('bagEmpty') . '</b> ' . $h->U('bagEmptyText') . '</p><a href="' . esc_url($h->url('menu')) . '">' . $h->U('navMenu') . '</a></div></div></dialog>';
@@ -86,6 +98,6 @@ $bagbar = $ordering_enabled && in_array($view, array('home', 'menu', 'menu-landi
 	? '<div class="bagbar" id="bagbar" hidden><button type="button" class="bagbar__btn" data-action="open-bag" aria-haspopup="dialog" aria-controls="tt-basket"><span class="bagbar__count" data-bag-count>0</span><span>' . $h->U('viewBag') . '</span><span class="bagbar__total num" data-bag-total></span></button></div>'
 	: '';
 
-$banners = $promo !== '' || $closed !== '' ? '<div class="storefront-banners">' . $promo . $closed . '</div>' : '';
-return $sprite . '<a class="tt-skip-link" href="#app">' . $h->U('skipToContent') . '</a>' . $banners . $header . $panel . ($ordering_enabled ? $basket : '') . $bagbar
+$banners = $promo !== '' ? '<div class="storefront-banners">' . $promo . '</div>' : '';
+return $sprite . '<a class="tt-skip-link" href="#app">' . $h->U('skipToContent') . '</a>' . $banners . $header . $closed . $panel . ($ordering_enabled ? $basket : '') . $bagbar
 	. (in_array($view, array('home', 'menu', 'menu-landing', 'browse'), true) ? $h->view_file('order-dialogs') : '');

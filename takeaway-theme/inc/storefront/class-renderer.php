@@ -396,6 +396,10 @@ final class TT_Renderer {
 		return 'tel:' . preg_replace('/[^\d+]/', '', $this->str('biz.phone'));
 	}
 
+	public function has_contact_form(): bool {
+		return $this->on('show.contact.form') && TT_Layouts::choice('contact.layout', $this->str('contact.layout')) !== 'details-and-map';
+	}
+
 	public function directions(): string {
 		return 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode((string) $this->brand['name'] . ' ' . $this->address());
 	}

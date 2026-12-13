@@ -17,6 +17,7 @@ $links = array(
 	array('menu', 'navMenu', 'menu'),
 	array('about', 'navAbout', ''),
 	array('contact', 'navContact', ''),
+	array('allergens', 'navAllergens', ''),
 );
 ob_start();
 ?>
@@ -34,6 +35,10 @@ ob_start();
 			<?php foreach ($links as list($page, $label, $icon)) :
 				$current = $h->view === $page || ($page === 'menu' && $h->view === 'menu-landing') ? 'page' : '';
 				if ($page === 'menu' && $h->view === 'browse') $current = 'location';
+				if ($page === 'allergens') {
+					$id = is_callable(array('TTOS_Page_Manager', 'get_page_id')) ? (int) TTOS_Page_Manager::get_page_id('allergens') : 0;
+					if (is_page($id ?: 'allergen-information')) $current = 'page';
+				}
 				$url = $page === 'menu' && $preview ? add_query_arg(array('tt_look' => $h->look['key']), $h->url($page)) : $h->url($page);
 				?>
 				<a href="<?php echo esc_url($url); ?>"<?php if ($current) : ?> aria-current="<?php echo $h->a($current); ?>"<?php endif; ?>><?php echo ($icon !== '' ? $h->icon($icon) : '') . $h->U($label); ?></a>
