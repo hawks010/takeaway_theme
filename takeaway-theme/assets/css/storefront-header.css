@@ -94,17 +94,32 @@ body.is-hero .site-header { margin-bottom: calc(-1 * var(--nav-h)); }
 	background: var(--surface);
 	box-shadow: 0 8px 24px rgb(0 0 0 / .14);
 }
-.site-header__search-panel { width: min(100%, 25rem); }
-.site-header__search {
-	display: flex;
-	align-items: center;
-	padding-inline-start: 4px;
-	border: 1px solid var(--s-line);
+.site-header__search-panel {
+	width: min(100%, 25rem);
+	padding: 5px;
 	border-radius: 999px;
-	background: var(--surface-2);
 }
-.site-header__search input { flex: 1; min-width: 0; min-height: 44px; margin-inline: 6px; padding-inline: 8px; border: 0; border-radius: 999px; background: transparent; font-size: 1rem; }
+.site-header__search-panel:has(input:focus-visible) { outline: 2px solid var(--text); outline-offset: -2px; }
+.site-header__search-panel:has(input:focus-visible) input:focus-visible { outline: none; box-shadow: none; }
+.site-header__search { display: flex; align-items: center; gap: 4px; }
+.site-header__search input { appearance: none; flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; font-size: 1rem; }
 .site-header__search input::placeholder { color: var(--text-2); opacity: 1; }
+.site-header__search button {
+	appearance: none;
+	display: grid;
+	place-items: center;
+	flex: none;
+	inline-size: 44px;
+	block-size: 44px;
+	min-block-size: 44px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: var(--text);
+	color: var(--surface);
+}
+.site-header__search button:hover { background: var(--accent-text); }
+.site-header__search button:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; box-shadow: none; }
 .site-header__search .i { width: 18px; height: 18px; }
 .site-header__account-panel { width: min(100%, 18rem); max-height: 60dvh; overflow: auto; }
 .site-header__account-panel ul { list-style: none; margin: 0; padding: 0; }
