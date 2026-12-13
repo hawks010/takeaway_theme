@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ChefHat, RefreshCw, WifiOff } from 'lucide-react';
+import { AlertTriangle, ChefHat, Phone, RefreshCw, Search, WifiOff } from 'lucide-react';
+import { OrderSheet } from './wp-order-sheet.jsx';
 import { managerRequest } from './wp-request.js';
 import { orderLane, actionLabel, classifyFailure, nextPrepMinutes, restChild, withParams } from './desk.js';
 
@@ -16,6 +17,7 @@ const payLine = (order, money, method) => ({
   cash: ['Cash · take ' + money(order.total, order.currency) + (method === 'collection' ? ' at collection' : ' on delivery'), 'preparing'],
   check: ['Check payment arrived · ' + (order.payment || 'manual payment'), 'preparing'],
   awaiting: ['Waiting for payment', undefined],
+  replacement: ['Free replacement' + (order.replacement_of ? ' for #' + order.replacement_of : ''), 'accepted'],
 }[order.pay] ?? [order.payment || 'Payment', undefined]);
 
 export function waitText(minutes) {
@@ -32,7 +34,7 @@ const failureText = {
   denied: 'Access expired. Reload the page and sign in again.',
 };
 
-function OrderCard({ kitchen, order, drivers, config, money, onSaved, onConflict }) {
+function OrderCard({ kitchen, order, drivers, config, money, onSaved, onConflict, onOpen }) {
   const [busy, setBusy] = useState('');
   const [failure, setFailure] = useState(null);
   const [prep, setPrep] = useState('15');
@@ -73,11 +75,15 @@ function OrderCard({ kitchen, order, drivers, config, money, onSaved, onConflict
   return (
     <li className="tm-desk-card" aria-labelledby={'tm-desk-' + order.id}>
       <div className="tm-desk-top">
-        <h3 id={'tm-desk-' + order.id}>#{order.id}</h3>
+        <h3 id={'tm-desk-' + order.id}><button type="button" className="tm-card-open" onClick={() => onOpen(order.id)} aria-label={'Order #' + order.id + ', open details'}>#{order.id}</button></h3>
         <span className="tm-tag" data-tone={method==='collection'?'ready':'accepted'}>{method==='collection'?'Collection':'Delivery'}{order.postcode && ' · '+order.postcode}</span>
       </div>
       {kitchen && order.age_minutes != null && <b className="tm-elapsed">{order.age_minutes} min since order</b>}
       {order.earlier && <strong className="tm-ticket-note">Received before today</strong>}
+      {(order.allergens?.length > 0 || order.allergy_note) && <p className="tm-allergy tm-allergy-card">
+        <AlertTriangle size={16} aria-hidden="true"/>
+        <span>{order.allergens?.length > 0 && <><b>Contains:</b> {order.allergens.join(', ')}</>}{order.allergy_note && <>{order.allergens?.length ? '. ' : ''}<b>Allergy in note</b></>}</span>
+      </p>}
       <div className="tm-ticket-meta"><strong>{order.customer}</strong> {order.received}</div>
       <p className="tm-pay" data-pay={order.pay || 'unknown'}><span className="tm-tag" data-tone={payTone}>{payText}</span></p>
       {awaiting && <p className="tm-pay-help">The customer has not finished paying online. Do not start this order yet.</p>}
@@ -91,6 +97,11 @@ function OrderCard({ kitchen, order, drivers, config, money, onSaved, onConflict
       {order.due && <b>Ready by {order.due}</b>}
       {order.eta && !awaiting && <span>Arrives about {order.eta}</span>}
       {order.driver && <span>Driver · {order.driver.name}</span>}
+      {(order.issues > 0 || order.refunded > 0) && <span className="tm-card-flags">{order.issues > 0 && <>{order.issues} issue{order.issues > 1 ? 's' : ''} logged</>}{order.issues > 0 && order.refunded > 0 && ' · '}{order.refunded > 0 && <>{money(order.refunded, order.currency)} refunded</>}</span>}
+      <div className="tm-card-links">
+        {order.phone && <a href={'tel:' + order.phone.replace(/[^\d+]/g, '')} className="tm-button tm-quiet"><Phone size={15} aria-hidden="true"/> Call</a>}
+        <button type="button" className="tm-button tm-quiet" onClick={() => onOpen(order.id)}>Order details</button>
+      </div>
       <div className="tm-ticket-total"><strong>{money(order.total,order.currency)}</strong> {order.pay === 'paid' || order.pay === 'cash' ? order.payment : ''}</div>
       {order.actions.length > 0 && (
         <div className="tm-desk-actions">
@@ -150,6 +161,8 @@ export function OrderDesk({ config, money, service, kitchen=false }) {
   const [data, setData] = useState(null);
   const [state, setState] = useState({ loading: true, error: '', online: typeof navigator === 'undefined' ? true : navigator.onLine });
   const [notice, setNotice] = useState('');
+  const [open, setOpen] = useState(null);
+  const [lookup, setLookup] = useState('');
   const inflight = useRef(null);
 
   const load = useCallback(async () => {
@@ -206,7 +219,7 @@ export function OrderDesk({ config, money, service, kitchen=false }) {
   const awaitingPay = data ? data.orders.filter(order => isNew(order) && order.pay === 'awaiting') : [];
   const oldest = toAccept.reduce((min, order) => order.placed_ts && (!min || order.placed_ts < min) ? order.placed_ts : min, 0);
   const oldestMinutes = oldest && data?.server_ts ? Math.max(0, Math.floor((data.server_ts - oldest) / 60)) : oldest ? Math.max(0, Math.floor((Date.now() / 1000 - oldest) / 60)) : null;
-  const card = order => <OrderCard kitchen={kitchen} key={order.id} order={order} drivers={data.drivers} config={config} money={money} onSaved={saved} onConflict={load} />;
+  const card = order => <OrderCard kitchen={kitchen} key={order.id} order={order} drivers={data.drivers} config={config} money={money} onSaved={saved} onConflict={load} onOpen={setOpen} />;
   const columns = filters.view === 'all' ? [...views.slice(1), ['done','Done']] : views.filter(([key])=>key===filters.view);
   const updateFilter = (name,value) => {
     setData(null);
@@ -232,6 +245,11 @@ export function OrderDesk({ config, money, service, kitchen=false }) {
           {[['all','All services'],['delivery','Delivery'],['collection','Collection']].map(([key,label])=>
             <button key={key} type="button" aria-pressed={filters.service===key} onClick={()=>updateFilter('service',key)}>{label}</button>)}
         </div>
+        <form className="tm-find" role="search" onSubmit={event => { event.preventDefault(); const id = parseInt(lookup.replace(/\D/g, ''), 10); if (id) setOpen(id); }}>
+          <label className="tm-visually-hidden" htmlFor="tm-find-order">Find an order by number</label>
+          <Search size={16} aria-hidden="true"/>
+          <input id="tm-find-order" inputMode="numeric" placeholder="Find order #" value={lookup} onChange={event => setLookup(event.target.value)}/>
+        </form>
         <div className="tm-board-tools">
           <span className="tm-updated" aria-live="off">{data ? 'Updated ' + data.checked_at.slice(0,5) : 'Loading'}</span>
           <button type="button" className="tm-icon-button" onClick={load} disabled={state.loading} aria-label="Refresh orders" title="Refresh orders (also refreshes every 20 seconds)">
@@ -264,7 +282,7 @@ export function OrderDesk({ config, money, service, kitchen=false }) {
               {list?.length ? <ul>
                 {list.map(order=>done ?
                   <li key={order.id} className="tm-desk-card">
-                    <div className="tm-desk-top"><b>#{order.id}</b><span>{order.time}</span></div>
+                    <div className="tm-desk-top"><button type="button" className="tm-card-open" onClick={() => setOpen(order.id)} aria-label={'Order #' + order.id + ', open details'}>#{order.id}</button><span>{order.time}</span></div>
                     <div className="tm-desk-top">{order.method==='collection'?'Collection':'Delivery'}<b>{money(order.total,order.currency)}</b></div>
                   </li> : card(order)
                 )}
@@ -279,6 +297,7 @@ export function OrderDesk({ config, money, service, kitchen=false }) {
           })}
         </div>
       </>}
+      {open && <OrderSheet key={open} config={config} orderId={open} money={money} onClose={() => setOpen(null)} onChanged={message => { setNotice(message); load(); }}/>}
     </section>
   );
 }

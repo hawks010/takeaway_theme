@@ -62,6 +62,13 @@
         btn.textContent = action === 'on_my_way' ? t.onMyWay : t.delivered;
         btn.addEventListener('click', function () { act(o.id, action, btn); });
       }
+      node.querySelectorAll('[data-problem]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var text = b.getAttribute('data-problem') || window.prompt(t.problemAsk) || '';
+          if (!text.trim()) return;
+          problem(o.id, text.trim(), b);
+        });
+      });
       list.appendChild(node);
     });
   }
@@ -84,6 +91,13 @@
     request(cfg.root + '/' + id, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: action }) })
       .then(function () { busy = false; load(); })
       .catch(function (e) { busy = false; btn.disabled = false; status.textContent = e.message || t.failed; load(); });
+  }
+
+  function problem(id, text, btn) {
+    btn.disabled = true;
+    request(cfg.root + '/' + id, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'problem', text: text }) })
+      .then(function () { btn.disabled = false; status.textContent = t.problemSent; })
+      .catch(function (e) { btn.disabled = false; status.textContent = e.message || t.failed; });
   }
 
   function schedule() { clearInterval(timer); timer = setInterval(load, 30000); }

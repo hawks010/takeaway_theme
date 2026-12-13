@@ -123,6 +123,20 @@ final class TTOS_Drivers {
         );
     }
 
+    /** A driver flags a delivery problem; it shows on the order's history in the Manager. */
+    public static function problem(int $order_id, string $text): array {
+        $order = function_exists('wc_get_order') ? wc_get_order($order_id) : null;
+        if (!$order || !current_user_can(self::CAP) || (int) $order->get_meta('_ttos_driver_id') !== get_current_user_id()) {
+            return self::result(false, 403, __('This delivery is not assigned to you.', 'takeaway-os'));
+        }
+        $text = trim(mb_substr($text, 0, 500));
+        if ($text === '') return self::result(false, 400, __('Say what went wrong.', 'takeaway-os'));
+        $order->add_order_note('Issue: Delivery problem — ' . $text . ' (driver ' . wp_get_current_user()->display_name . ')', 0, false);
+        $order->update_meta_data('_ttos_issue_count', (int) $order->get_meta('_ttos_issue_count') + 1);
+        $order->save();
+        return self::result(true, 200, __('Problem sent to the shop.', 'takeaway-os'));
+    }
+
     public static function act(int $order_id, string $action): array {
         if (!TTOS_Feature_Registry::enabled('drivers')) return self::result(false, 404, __('Drivers are switched off.', 'takeaway-os'));
         if (!isset(self::ACTIONS[$action])) return self::result(false, 400, __('Unknown action.', 'takeaway-os'));
@@ -131,21 +145,9 @@ final class TTOS_Drivers {
         if (!$order || !current_user_can(self::CAP) || (int) $order->get_meta('_ttos_driver_id') !== $driver) {
             return self::result(false, 403, __('This delivery is not assigned to you.', 'takeaway-os'));
         }
-        $before = TTOS_WooCommerce::kitchen_status($order);
         $result = TTOS_Admin::transition_order(array('order_id' => $order_id, 'status' => self::ACTIONS[$action]['status']));
         if (empty($result['ok'])) return self::result(false, (int) ($result['code'] ?? 409), (string) $result['message']);
-        $order = wc_get_order($order_id);
-        if ($before === self::ACTIONS[$action]['from']) {
-            if ($action === 'on_my_way') {
-                $order->update_meta_data('_ttos_departed_ts', time());
-                $order->update_meta_data('_ttos_eta_district', TTOS_Delivery_ETA::district((string) ($order->get_shipping_postcode() ?: $order->get_billing_postcode())));
-                $order->save();
-            } elseif ($action === 'delivered') {
-                $departed = (int) $order->get_meta('_ttos_departed_ts');
-                $district = (string) $order->get_meta('_ttos_eta_district');
-                if ($departed > 0 && $district !== '') TTOS_Delivery_ETA::record_trip($district, (int) round((time() - $departed) / MINUTE_IN_SECONDS));
-            }
-        }
+        // Departure and trip time are stamped inside TTOS_Admin::transition_order for every route.
         return self::result(true, 200, (string) $result['message']);
     }
 
@@ -170,7 +172,10 @@ final class TTOS_Drivers {
             'methods' => WP_REST_Server::CREATABLE,
             'permission_callback' => static function () { return current_user_can(self::CAP); },
             'callback' => static function (WP_REST_Request $request) {
-                $r = self::act(absint($request->get_param('id')), sanitize_key((string) $request->get_param('action')));
+                $action = sanitize_key((string) $request->get_param('action'));
+                $r = $action === 'problem'
+                    ? self::problem(absint($request->get_param('id')), sanitize_textarea_field((string) $request->get_param('text')))
+                    : self::act(absint($request->get_param('id')), $action);
                 return new WP_REST_Response(array('ok' => $r['ok'], 'message' => $r['message']), $r['code']);
             },
         ));

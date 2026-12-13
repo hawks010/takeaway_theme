@@ -1,0 +1,230 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { AlertTriangle, Mail, MapPin, Phone, RotateCcw, Send, X } from 'lucide-react';
+import { managerRequest } from './wp-request.js';
+import { restChild } from './desk.js';
+import { refundAmount } from './order-money.js';
+
+const call = phone => 'tel:' + String(phone).replace(/[^\d+]/g, '');
+
+function Stepper({ label, value, max, onChange }) {
+  return <span className="tm-stepper" role="group" aria-label={label}>
+    <button type="button" aria-label={'Fewer ' + label} disabled={value <= 0} onClick={() => onChange(value - 1)}>−</button>
+    <output aria-live="polite">{value}</output>
+    <button type="button" aria-label={'More ' + label} disabled={value >= max} onClick={() => onChange(value + 1)}>+</button>
+  </span>;
+}
+
+/** Everything about one order in a side sheet: who, what, allergens, problems, money back and resends. */
+export function OrderSheet({ config, orderId, money, onClose, onChanged }) {
+  const dialog = useRef(null);
+  const [data, setData] = useState(null);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState('');
+  const [notice, setNotice] = useState(null);
+  const [panel, setPanel] = useState('');
+  const [issue, setIssue] = useState({ type: 'missing', text: '' });
+  const [refund, setRefund] = useState({ mode: 'items', lines: {}, custom: '', reason: '', toCard: true });
+  const [resend, setResend] = useState({ lines: {}, reason: '' });
+  const endpoint = suffix => restChild(config.ordersEndpoint, orderId + suffix);
+
+  async function load() {
+    const controller = new AbortController();
+    try {
+      setData(await managerRequest(endpoint('/detail'), config.nonce, null, controller));
+      setError('');
+    } catch (failure) {
+      setError(failure.message || 'Could not load this order.');
+    }
+  }
+
+  useEffect(() => {
+    dialog.current?.showModal();
+    load();
+  }, [orderId]);
+
+  async function post(suffix, body, label, after) {
+    if (busy) return;
+    setBusy(label);
+    setNotice(null);
+    try {
+      const result = await managerRequest(endpoint(suffix), config.nonce, body, new AbortController(), 20000);
+      setNotice({ ok: true, text: result.message });
+      after?.();
+      setPanel('');
+      await load();
+      onChanged?.(result.message);
+    } catch (failure) {
+      setNotice({ ok: false, text: failure.message || 'That did not save. Try again.' });
+      if (failure.status === 409) load();
+    } finally {
+      setBusy('');
+    }
+  }
+
+  const fmt = value => money(value, data?.currency);
+  const items = data?.detail_items ?? [];
+  const amount = data ? refundAmount(refund, items, data.refundable) : 0;
+
+  function submitRefund(event) {
+    event.preventDefault();
+    if (!(amount > 0)) return setNotice({ ok: false, text: 'Choose what to refund first.' });
+    const where = data.card_refund && refund.toCard ? 'back to their card' : 'as a manual refund (you give the money back)';
+    if (!window.confirm(`Refund ${fmt(amount)} on order #${data.id} ${where}? This cannot be undone.`)) return;
+    const lines = refund.mode === 'items' ? Object.entries(refund.lines).filter(([, qty]) => qty > 0).map(([id, qty]) => ({ id: Number(id), qty })) : [];
+    post('/refund', {
+      amount, lines, reason: refund.reason, to_card: !!(data.card_refund && refund.toCard),
+      expected_refunded: Number((data.total - data.refundable).toFixed(2)),
+    }, 'Refunding', () => setRefund(previous => ({ ...previous, lines: {}, custom: '', reason: '' })));
+  }
+
+  function submitResend(event) {
+    event.preventDefault();
+    const lines = Object.entries(resend.lines).filter(([, qty]) => qty > 0).map(([id, qty]) => ({ id: Number(id), qty }));
+    if (!lines.length) return setNotice({ ok: false, text: 'Choose at least one dish to send again.' });
+    post('/replacement', { lines, reason: resend.reason }, 'Sending to kitchen', () => setResend({ lines: {}, reason: '' }));
+  }
+
+  function submitIssue(event) {
+    event.preventDefault();
+    post('/issue', issue, 'Saving issue', () => setIssue({ type: 'missing', text: '' }));
+  }
+
+  return (
+    <dialog ref={dialog} className="tm-sheet" aria-labelledby="tm-sheet-title" onClose={onClose}
+      onClick={event => { if (event.target === dialog.current) dialog.current.close(); }}>
+      <div className="tm-sheet-inner">
+        <header className="tm-sheet-head">
+          <div>
+            <h2 id="tm-sheet-title">Order #{orderId}</h2>
+            {data && <p>{data.method === 'collection' ? 'Collection' : 'Delivery'} · {data.status_label} · {data.received}</p>}
+          </div>
+          <button type="button" className="tm-icon-button" aria-label="Close order" onClick={() => dialog.current.close()}><X size={18} aria-hidden="true"/></button>
+        </header>
+
+        {error && <div className="tm-message" role="alert">{error} <button type="button" className="tm-button" onClick={load}>Try again</button></div>}
+        {!data && !error && <p className="tm-empty" role="status">Loading order…</p>}
+        <p role="status" className={'tm-sheet-notice' + (notice && !notice.ok ? ' is-error' : '')}>{busy ? busy + '…' : notice?.text}</p>
+
+        {data && <>
+          {(data.allergens?.length > 0 || data.allergy_note) && <section className="tm-allergy" aria-label="Allergens">
+            <AlertTriangle size={18} aria-hidden="true"/>
+            <div>
+              {data.allergens?.length > 0 && <p><b>Contains:</b> {data.allergens.join(', ')}</p>}
+              {data.allergy_note && <p><b>Customer mentions an allergy in their note.</b> Read it before cooking.</p>}
+            </div>
+          </section>}
+          {data.note && <p className="tm-ticket-note tm-sheet-note"><b>Customer note:</b> {data.note}</p>}
+
+          <section className="tm-sheet-block" aria-labelledby="tm-sheet-customer">
+            <h3 id="tm-sheet-customer">Customer</h3>
+            <p className="tm-sheet-name">{data.name || data.customer || 'Guest'}</p>
+            <div className="tm-sheet-contact">
+              {data.phone && <a className="tm-button" href={call(data.phone)}><Phone size={16} aria-hidden="true"/> Call {data.phone}</a>}
+              {data.email && <a className="tm-button" href={'mailto:' + data.email + '?subject=' + encodeURIComponent('Your order #' + data.id)}><Mail size={16} aria-hidden="true"/> Email</a>}
+            </div>
+            {data.address && <p className="tm-sheet-address"><MapPin size={15} aria-hidden="true"/> {data.address} · <a href={'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(data.address)} target="_blank" rel="noopener">Map</a></p>}
+            {data.driver && <p>Driver: {data.driver.name}</p>}
+            {data.eta && <p>Arrives about {data.eta}</p>}
+            {data.replacement_of && <p>This is a free replacement for order #{data.replacement_of}.</p>}
+            {data.replacements?.length > 0 && <p>Replacement orders sent: {data.replacements.map(id => '#' + id).join(', ')}</p>}
+          </section>
+
+          <section className="tm-sheet-block" aria-labelledby="tm-sheet-items">
+            <h3 id="tm-sheet-items">Items</h3>
+            <ul className="tm-sheet-items">
+              {items.map(item => <li key={item.id}>
+                <div><b>{item.quantity} × {item.name}</b>
+                  {item.choices.map(({ label, value }, index) => <small key={index}>{label}: {value}</small>)}
+                  {item.allergens && <small className="tm-item-allergens">Allergens: {item.allergens}</small>}
+                  {item.refunded_qty > 0 && <small>{item.refunded_qty} refunded</small>}
+                </div>
+                <span>{fmt(item.line_total)}</span>
+              </li>)}
+            </ul>
+            <dl className="tm-sheet-money">
+              <div><dt>Total</dt><dd>{fmt(data.total)}</dd></div>
+              <div><dt>Payment</dt><dd>{data.payment || '—'}</dd></div>
+              {data.refunded > 0 && <div><dt>Refunded</dt><dd>{fmt(data.refunded)}</dd></div>}
+            </dl>
+          </section>
+
+          <div className="tm-sheet-actions" role="group" aria-label="Fix a problem">
+            <button type="button" className="tm-button" aria-expanded={panel === 'issue'} onClick={() => setPanel(panel === 'issue' ? '' : 'issue')}><AlertTriangle size={16} aria-hidden="true"/> Log an issue</button>
+            {data.can_refund && data.refundable > 0 && <button type="button" className="tm-button" aria-expanded={panel === 'refund'} onClick={() => setPanel(panel === 'refund' ? '' : 'refund')}><RotateCcw size={16} aria-hidden="true"/> Refund</button>}
+            <button type="button" className="tm-button" aria-expanded={panel === 'resend'} onClick={() => setPanel(panel === 'resend' ? '' : 'resend')}><Send size={16} aria-hidden="true"/> Send items again</button>
+          </div>
+
+          {panel === 'issue' && <form className="tm-sheet-form" onSubmit={submitIssue}>
+            <h3>Log an issue</h3>
+            <label>What went wrong
+              <select value={issue.type} onChange={event => setIssue({ ...issue, type: event.target.value })}>
+                {Object.entries(data.issue_types).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+              </select>
+            </label>
+            <label>Details (optional)
+              <textarea rows={3} maxLength={1000} value={issue.text} onChange={event => setIssue({ ...issue, text: event.target.value })}/>
+            </label>
+            <button className="tm-button tm-primary" disabled={!!busy}>Save issue</button>
+          </form>}
+
+          {panel === 'refund' && <form className="tm-sheet-form" onSubmit={submitRefund}>
+            <h3>Refund</h3>
+            <div className="tm-chips" role="group" aria-label="What to refund">
+              {[['items', 'Some items'], ['all', 'Whole order'], ['custom', 'Another amount']].map(([key, label]) =>
+                <button key={key} type="button" aria-pressed={refund.mode === key} onClick={() => setRefund({ ...refund, mode: key })}>{label}</button>)}
+            </div>
+            {refund.mode === 'items' && <ul className="tm-sheet-pick">
+              {items.map(item => {
+                const left = item.quantity - item.refunded_qty;
+                return left > 0 && <li key={item.id}><span>{item.name} <small>{fmt(item.unit)} each</small></span>
+                  <Stepper label={item.name} value={refund.lines[item.id] || 0} max={left}
+                    onChange={qty => setRefund({ ...refund, lines: { ...refund.lines, [item.id]: qty } })}/></li>;
+              })}
+            </ul>}
+            {refund.mode === 'custom' && <label>Amount
+              <input inputMode="decimal" value={refund.custom} onChange={event => setRefund({ ...refund, custom: event.target.value.replace(/[^\d.]/g, '') })}/>
+              <small>Up to {fmt(data.refundable)}</small>
+            </label>}
+            <label>Reason (the customer may see this)
+              <input maxLength={300} value={refund.reason} onChange={event => setRefund({ ...refund, reason: event.target.value })}/>
+            </label>
+            {data.card_refund
+              ? <fieldset><legend>How the money goes back</legend>
+                  <label className="tm-radio"><input type="radio" checked={refund.toCard} onChange={() => setRefund({ ...refund, toCard: true })}/> Back to their card automatically</label>
+                  <label className="tm-radio"><input type="radio" checked={!refund.toCard} onChange={() => setRefund({ ...refund, toCard: false })}/> I will give it back myself</label>
+                </fieldset>
+              : <p className="tm-sheet-help">Paid by {data.payment || 'cash or bank transfer'}, so the money can't go back automatically. Recording the refund keeps your takings right; give the customer the money yourself.</p>}
+            <button className="tm-button tm-primary" disabled={!!busy || !(amount > 0)}>Refund {amount > 0 ? fmt(amount) : ''}</button>
+          </form>}
+
+          {panel === 'resend' && <form className="tm-sheet-form" onSubmit={submitResend}>
+            <h3>Send items again</h3>
+            <p className="tm-sheet-help">Makes a free order for the same customer and address. It appears on the board as a new order.</p>
+            <ul className="tm-sheet-pick">
+              {items.map(item => <li key={item.id}><span>{item.name}</span>
+                <Stepper label={item.name} value={resend.lines[item.id] || 0} max={item.quantity}
+                  onChange={qty => setResend({ ...resend, lines: { ...resend.lines, [item.id]: qty } })}/></li>)}
+            </ul>
+            <label>Note for the kitchen (optional)
+              <input maxLength={300} value={resend.reason} onChange={event => setResend({ ...resend, reason: event.target.value })}/>
+            </label>
+            <button className="tm-button tm-primary" disabled={!!busy}>Send to kitchen</button>
+          </form>}
+
+          {data.refunds?.length > 0 && <section className="tm-sheet-block" aria-labelledby="tm-sheet-refunds">
+            <h3 id="tm-sheet-refunds">Refunds</h3>
+            <ul className="tm-sheet-log">{data.refunds.map((item, index) => <li key={index}>
+              <b>{fmt(item.amount)}</b> {item.to_card ? 'to card' : 'manual'} · {item.when}{item.reason && <> · {item.reason}</>}</li>)}</ul>
+          </section>}
+
+          <section className="tm-sheet-block" aria-labelledby="tm-sheet-history">
+            <h3 id="tm-sheet-history">History</h3>
+            {data.notes?.length ? <ul className="tm-sheet-log">{data.notes.map((note, index) =>
+              <li key={index} data-issue={note.issue || undefined}><small>{note.when}{note.customer ? ' · sent to customer' : ''}</small>{note.text}</li>)}</ul>
+              : <p className="tm-sheet-help">Nothing logged yet.</p>}
+          </section>
+        </>}
+      </div>
+    </dialog>
+  );
+}

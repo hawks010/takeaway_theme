@@ -126,6 +126,10 @@ final class TTOS_Admin {
         wp_enqueue_style('ttos-admin', TTOS_URL . 'assets/admin.css', array(), (string) filemtime(TTOS_DIR . 'assets/admin.css'));
         wp_enqueue_script('jquery-ui-sortable');
         wp_enqueue_script('ttos-admin', TTOS_URL . 'assets/admin.js', array('jquery', 'jquery-ui-sortable'), (string) filemtime(TTOS_DIR . 'assets/admin.js'), true);
+        if (TTOS_Admin_Shell::framed()) {
+            wp_enqueue_style('ttos-admin-frame', TTOS_URL . 'assets/admin-frame.css', array('ttos-admin'), (string) filemtime(TTOS_DIR . 'assets/admin-frame.css'));
+            wp_enqueue_script('ttos-admin-frame', TTOS_URL . 'assets/admin-frame.js', array(), (string) filemtime(TTOS_DIR . 'assets/admin-frame.js'), true);
+        }
         wp_localize_script('ttos-admin', 'TTOSInstaller', array(
             'ajaxUrl' => admin_url('admin-ajax.php'),
             'nonce'   => wp_create_nonce('ttos_plugin_installer'),
@@ -1902,6 +1906,19 @@ final class TTOS_Admin {
             $order->update_meta_data('_ttos_due_ts', $started + ($prep * MINUTE_IN_SECONDS));
         }
         if ($note !== '') $order->update_meta_data('_ttos_kitchen_note', $note);
+        // Start and finish the delivery timer whoever taps it (kitchen, desk or driver), so arrival predictions learn from every trip.
+        if ($status === 'ttos-out' && !(int) $order->get_meta('_ttos_departed_ts') && class_exists('TTOS_Delivery_ETA')) {
+            $order->update_meta_data('_ttos_departed_ts', time());
+            $order->update_meta_data('_ttos_eta_district', TTOS_Delivery_ETA::district((string) ($order->get_shipping_postcode() ?: $order->get_billing_postcode())));
+        }
+        if ($status === 'completed' && $old_stage === 'ttos-out' && class_exists('TTOS_Delivery_ETA')) {
+            $departed = (int) $order->get_meta('_ttos_departed_ts');
+            $district = (string) $order->get_meta('_ttos_eta_district');
+            if ($departed > 0 && $district !== '' && !$order->get_meta('_ttos_trip_recorded')) {
+                TTOS_Delivery_ETA::record_trip($district, (int) round((time() - $departed) / MINUTE_IN_SECONDS));
+                $order->update_meta_data('_ttos_trip_recorded', 1);
+            }
+        }
         if (in_array($status, $stages, true)) {
             $order->update_meta_data('_ttos_kitchen_status', $status);
             $order->save();

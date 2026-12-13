@@ -71,7 +71,7 @@ final class TTOS_WooCommerce {
         );
     }
 
-    private static function allergen_term_label($term): string {
+    public static function allergen_term_label($term): string {
         return $term->name === $term->slug ? (self::allergen_list()[$term->slug] ?? $term->name) : $term->name;
     }
 

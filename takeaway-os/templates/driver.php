@@ -6,7 +6,7 @@
  * @var array $config root, nonce, shop, logout
  */
 defined('ABSPATH') || exit;
-$ttos_ver = rawurlencode(TTOS_VERSION);
+$ttos_ver = rawurlencode(TTOS_VERSION . '.' . max(filemtime(TTOS_DIR . 'assets/driver.js'), filemtime(TTOS_DIR . 'assets/driver.css')));
 ?><!doctype html>
 <html lang="<?php echo esc_attr(get_bloginfo('language') ?: 'en-GB'); ?>">
 <head>
@@ -41,6 +41,15 @@ $ttos_ver = rawurlencode(TTOS_VERSION);
       <a class="drv-btn drv-call"><?php esc_html_e('Call', 'takeaway-os'); ?></a>
     </div>
     <button type="button" class="drv-btn drv-primary drv-action"></button>
+    <details class="drv-problem">
+      <summary><?php esc_html_e('Report a problem', 'takeaway-os'); ?></summary>
+      <div class="drv-problem-quick">
+        <button type="button" class="drv-btn" data-problem="<?php esc_attr_e('No answer at the door', 'takeaway-os'); ?>"><?php esc_html_e('No answer', 'takeaway-os'); ?></button>
+        <button type="button" class="drv-btn" data-problem="<?php esc_attr_e('Cannot find the address', 'takeaway-os'); ?>"><?php esc_html_e('Can’t find address', 'takeaway-os'); ?></button>
+        <button type="button" class="drv-btn" data-problem="<?php esc_attr_e('Customer refused the order', 'takeaway-os'); ?>"><?php esc_html_e('Refused', 'takeaway-os'); ?></button>
+        <button type="button" class="drv-btn" data-problem=""><?php esc_html_e('Something else', 'takeaway-os'); ?></button>
+      </div>
+    </details>
   </article>
 </template>
 <script>window.TTOSDriver = <?php echo wp_json_encode(array(
@@ -60,6 +69,8 @@ $ttos_ver = rawurlencode(TTOS_VERSION);
         'arriving' => __('Arriving %s', 'takeaway-os'),
         'failed' => __('That did not save. Refresh and check the order.', 'takeaway-os'),
         'order' => __('Order #%s', 'takeaway-os'),
+        'problemAsk' => __('What went wrong?', 'takeaway-os'),
+        'problemSent' => __('Problem sent to the shop. Call them if you need help now.', 'takeaway-os'),
     ),
 )); ?>;</script>
 <script src="<?php echo esc_url(TTOS_URL . 'assets/driver.js?ver=' . $ttos_ver); ?>" defer></script>
