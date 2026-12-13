@@ -24,8 +24,9 @@
 
 	/* ---------- Not editing: the Edit page button ---------- */
 	if (!C.editing) {
-		const label = C.previewing ? 'Back to editing' : 'Edit page';
-		document.body.appendChild(el('<a class="tte-fab" href="' + esc(C.editUrl) + '">' + esc(label) + '</a>'));
+		const label = C.previewing ? 'Back to editing' : 'Edit site';
+		document.body.appendChild(el('<div class="tte-fab"><a href="' + esc(C.editUrl) + '">' + label + '</a>' +
+			(C.setupUrl && !C.previewing ? '<a href="' + esc(C.setupUrl) + '">Inkfire builder</a>' : '') + '</div>'));
 		return;
 	}
 
@@ -39,7 +40,9 @@
 		return run;
 	};
 	const send = async (path, body) => {
-		const res = await fetch(C.rest + path, {
+		const url = new URL(C.rest + path);
+		if (!C.designer) url.searchParams.set('tt_builder', 'client');
+		const res = await fetch(url, {
 			method: body ? 'POST' : 'GET',
 			credentials: 'same-origin',
 			headers: Object.assign({ 'X-WP-Nonce': C.nonce }, body ? { 'Content-Type': 'application/json' } : {}),
@@ -71,8 +74,9 @@
 	const footerOptions = footer && C.footerOptions;
 	const bar = el('<div class="editbar tte-bar" role="region" aria-label="Page editor">' +
 		'<span class="editbar__msg tte-msg" role="status">Loading editor…</span>' +
-		'<button type="button" data-tte="brand" disabled>Brand</button>' +
-		(C.designer ? '<button type="button" data-tte="setup" aria-expanded="false" aria-controls="tteSetup" disabled>Setup</button>' : '') +
+		'<button type="button" data-tte="brand" disabled>Brand sheet</button>' +
+		'<button type="button" data-tte="shop" disabled hidden>Shop details</button>' +
+		(C.designer ? '<button type="button" data-tte="setup" aria-expanded="false" aria-controls="tteSetup" disabled>Layout tools</button>' : '') +
 		'<button type="button" data-tte="preview">Preview</button>' +
 		'<button type="button" class="tte-publish" data-tte="publish" disabled>Publish</button>' +
 		'<button type="button" class="editbar__done" data-tte="exit">Done</button>' +
@@ -96,7 +100,11 @@
 		const d = state.draft;
 		message.textContent = d.setup_pending ? 'Inkfire setup in progress' : d.has_draft ? 'Draft saved' : 'Click text or a photo to edit';
 		$('[data-tte="brand"]', bar).disabled = d.setup_pending;
-		$('[data-tte="publish"]', bar).disabled = d.setup_pending || !d.has_draft;
+		const shop = $('[data-tte="shop"]', bar);
+		shop.hidden = !state.shop;
+		shop.disabled = d.setup_pending;
+		$('[data-tte="publish"]', bar).disabled = d.setup_pending || !d.has_draft || !!state.shop?.stale;
+		if (state.shop?.stale) message.textContent = 'Review hours in Shop details';
 		if (C.designer) {
 			$('[data-tte="setup"]', bar).disabled = false;
 			$('[data-tte="discard"]', bar).disabled = !d.has_draft;
@@ -258,7 +266,7 @@
 	/* ---------- Panels ---------- */
 	let changed = false;
 	const panel = (title, body) => {
-		const d = el('<dialog class="drawer tte-panel" aria-labelledby="ttePanelTitle"><div class="drawer__panel drawer__panel--owner"><div class="drawer__head"><div><p class="owner-kicker">Edit page</p><h2 id="ttePanelTitle">' + esc(title) + '</h2></div><button type="button" class="drawer__close" data-close aria-label="Close">×</button></div><div class="drawer__scroll owner"></div></div></dialog>');
+		const d = el('<dialog class="drawer tte-panel" aria-labelledby="ttePanelTitle"><div class="drawer__panel drawer__panel--owner"><div class="drawer__head"><div><p class="owner-kicker">' + (C.designer ? 'Inkfire builder' : 'Edit site') + '</p><h2 id="ttePanelTitle">' + esc(title) + '</h2></div><button type="button" class="drawer__close" data-close aria-label="Close">×</button></div><div class="drawer__scroll owner"></div></div></dialog>');
 		$('.drawer__scroll', d).appendChild(body);
 		d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
 		d.addEventListener('close', async () => {
@@ -480,6 +488,79 @@
 			'<li><span class="roles__sample" style="background:' + esc(r.bg) + ';color:' + esc(r.fg) + '">Aa</span><span class="roles__job">' + esc(r.label) + '</span>' +
 			'<span class="roles__cr ' + (r.ratio >= 4.5 ? 'ok' : r.ratio >= 3 ? 'mid' : 'bad') + '">' + Number(r.ratio).toFixed(1) + ':1</span>' +
 			(r.adjusted ? '<span class="roles__adj">Shade adjusted so it stays readable</span>' : '') + '</li>').join('');
+	};
+	/* Contact details share the Manager draft. Only changed weekly rows are staged. */
+	const shopPanel = () => {
+		const { contact, days, stale, zones } = state.shop;
+		const fields = { address_1: 'Street address', address_2: 'Address line 2 (optional)', town: 'Town', postcode: 'Postcode', phone: 'Phone', email: 'Email' };
+		const form = el('<form class="tte-shop"></form>');
+		const rows = Object.entries(days).map(([day, row]) => {
+			const name = day[0].toUpperCase() + day.slice(1);
+			if (row.custom) return '<div class="tte-day"><strong>' + name + '</strong><span>Separate service hours</span></div>';
+			const times = ['open', 'close'].map(key =>
+				'<input type="time" aria-label="' + name + ' ' + (key === 'open' ? 'opens' : 'closes') + '" name="' + day + '-' + key + '" value="' + esc(row[key]) + '" required>').join('');
+			return '<div class="tte-day" data-day="' + day + '"><strong>' + name + '</strong>' + times +
+				'<input type="checkbox" role="switch" name="' + day + '" aria-label="' + name + ' open" ' + (row.closed ? '' : 'checked') + '></div>';
+		}).join('');
+		form.innerHTML =
+			'<section class="own"><h3>Address and contact</h3><div class="tte-contact">' +
+			Object.entries(fields).map(([key, label]) => '<label>' + label +
+				'<input name="' + key + '" type="' + (key === 'email' ? 'email' : key === 'phone' ? 'tel' : 'text') +
+				'" maxlength="160" value="' + esc(contact[key]) + '"></label>').join('') + '</div></section>' +
+			'<section class="own"><h3>Opening hours</h3><p>Weekly hours affect orders once published. An earlier closing time means the following day.</p>' +
+			(stale ? '<p role="alert">The live schedule changed. Reset the hours draft to use the latest times.</p>' : rows) +
+			(state.draft.sections.includes('opening_times') ? '<button class="btn btn--soft" type="button" data-reset>Reset hours draft</button>' : '') +
+			'<a href="' + esc(C.hoursUrl) + '" target="_blank" rel="noopener">Service hours and closures ↗</a></section>' +
+			'<section class="own"><h3>Delivery areas</h3>' +
+			zones.map(zone => '<p><strong>' + esc(zone.name) + '</strong> · ' + esc(zone.areas) + '</p>').join('') +
+			'<p>Check delivery fees and availability in Delivery settings. Contact Inkfire for custom postcode rules.</p><a href="' + esc(C.deliveryUrl) + '" target="_blank" rel="noopener">Delivery settings ↗</a></section>' +
+			'<div class="tte-shop-actions"><p role="alert"></p><button type="submit">Save draft</button><button type="button" data-close>Cancel</button></div>';
+		const dialog = panel('Shop details', form);
+		const error = $('[role="alert"]', $('.tte-shop-actions', form));
+		const controls = form.elements;
+		$$('[data-day]', form).forEach(group => {
+			const toggle = controls[group.dataset.day];
+			const sync = () => $$('input[type=time]', group).forEach(input => { input.disabled = !toggle.checked; });
+			sync();
+			toggle.addEventListener('change', sync);
+		});
+		const save = async payload => {
+			const submit = $('button[type=submit]', form);
+			if (submit.disabled) return;
+			submit.disabled = true;
+			error.textContent = '';
+			try {
+				await api('/shop', payload);
+				const url = new URL(location.href);
+				url.hash = '';
+				history.replaceState(null, '', url);
+				location.reload();
+			} catch (err) {
+				error.textContent = err.message;
+				submit.disabled = false;
+			}
+		};
+		$('[data-reset]', form)?.addEventListener('click', () => {
+			if (window.confirm('Reset weekly hours to the live schedule? Unsaved typing in this panel will be lost.')) save({ resetHours: true });
+		});
+		form.addEventListener('submit', e => {
+			e.preventDefault();
+			const info = {}, changes = {};
+			for (const key of Object.keys(fields)) {
+				const value = controls[key].value.trim();
+				if (value !== (contact[key] || '')) info[key] = value;
+			}
+			$$('[data-day]', form).forEach(group => {
+				const day = group.dataset.day;
+				const row = { closed: !controls[day].checked, open: controls[day + '-open'].value, close: controls[day + '-close'].value };
+				if (Object.keys(row).some(k => row[k] !== days[day][k])) changes[day] = row;
+			});
+			const payload = {};
+			if (Object.keys(info).length) payload.contact = info;
+			if (Object.keys(changes).length) payload.days = changes;
+			if (Object.keys(payload).length) save(payload);
+			else dialog.close();
+		});
 	};
 	const brandPanel = () => {
 		const b = state.brand;
@@ -741,6 +822,7 @@
 			case 'layout': contactPanel(); break;
 			case 'footer': footerPanel(); break;
 			case 'brand': brandPanel(); break;
+			case 'shop': if (state.shop && !state.draft.setup_pending) shopPanel(); break;
 			case 'sections': sectionsPanel(); break;
 			case 'history': historyPanel(); break;
 			case 'preview': location.href = C.previewUrl; break;
@@ -750,7 +832,9 @@
 				try { await api('/discard', {}); say('Draft discarded'); location.reload(); } catch (err) { fail(err); }
 				break;
 			case 'publish':
-				if (b.disabled || !window.confirm('Publish all saved storefront changes for visitors?')) return;
+				const labels = { storefront: C.designer ? 'Storefront layout, content and branding' : 'Page content and branding', business_info: 'Shop details', social_links: 'Social links', opening_times: 'Weekly hours (affects orders)' };
+				const list = state.draft.sections.map(key => '• ' + labels[key]).join('\n');
+				if (b.disabled || !window.confirm('Publish these shared drafts for all visitors?\n\n' + list)) return;
 				b.disabled = true;
 				try { await api('/publish', {}); say('Published. Visitors now see your changes.'); } catch (err) { fail(err); paintBar(); }
 				break;
@@ -768,5 +852,7 @@
 		}
 		enableEditing();
 		enablePhotos();
+		if (C.designer) $('[data-tte="setup"]', bar).click();
+		if (location.hash === '#shop-details' && state.shop) shopPanel();
 	}).catch(err => { message.textContent = 'Editor unavailable'; fail(err); });
 })();

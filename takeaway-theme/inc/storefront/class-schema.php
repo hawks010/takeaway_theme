@@ -18,7 +18,8 @@ final class TT_Schema {
 
 	/** Only Inkfire staff on customer installs get this additional capability. */
 	public static function can_design(): bool {
-		return self::can_edit() && (current_user_can('ttos_design_storefront')
+		// A designer may enter the client editor. A URL can only reduce access.
+		return ($_GET['tt_builder'] ?? '') !== 'client' && self::can_edit() && (current_user_can('ttos_design_storefront')
 			|| (current_user_can('manage_options') && TT_Store::master_preview_host()));
 	}
 

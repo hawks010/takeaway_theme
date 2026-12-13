@@ -2,10 +2,12 @@
    it sits on top of all 17 looks, so it never borrows the look's colours or fonts. */
 .tte-fab, .tte-bar, .tte-tools, .tte-live, .tte-panel { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 
-.tte-fab { position: fixed; z-index: 60; right: 16px; bottom: 16px; padding: 12px 18px; border-radius: 999px; background: #1d1d1f; color: #fff; font-size: 15px; font-weight: 650; text-decoration: none; box-shadow: 0 14px 34px -12px rgba(0,0,0,.55); }
-.tte-fab:hover { background: #000; }
+.tte-fab { position: fixed; z-index: 60; right: 16px; bottom: 16px; display: flex; padding: 4px; border-radius: 999px; background: #1d1d1f; color: #fff; font-size: 15px; font-weight: 650; text-decoration: none; box-shadow: 0 14px 34px -12px rgba(0,0,0,.55); }
+.tte-fab a { display: block; color: white; padding: 10px 14px; border-radius: inherit; text-decoration: none; }
+.tte-fab a + a { background: #393941; }
+.tte-fab a:is(:hover, :focus-visible) { background: white; color: #17171b; }
 body.has-bag .tte-fab { bottom: calc(86px + env(safe-area-inset-bottom)); }
-.tte-fab:focus-visible, .tte-bar button:focus-visible, .tte-tools button:focus-visible, .tte-panel button:focus-visible, .tte-panel input:focus-visible { outline: 3px solid #0a84ff; outline-offset: 2px; }
+.tte-fab a:focus-visible, .tte-bar button:focus-visible, .tte-tools button:focus-visible, .tte-panel button:focus-visible, .tte-panel input:focus-visible { outline: 3px solid #0a84ff; outline-offset: 2px; }
 
 /* Draft bar */
 .editbar.tte-bar {
@@ -19,9 +21,9 @@ body.has-bag .tte-fab { bottom: calc(86px + env(safe-area-inset-bottom)); }
 .tte-bar button[disabled] { opacity: .6; cursor: not-allowed; }
 .tte-bar .tte-publish { background: #0861bf; }
 .tte-bar .tte-publish[disabled] { background: #3a3a41; }
-.tte-bar .tte-msg { width: 232px; white-space: nowrap; padding: 0 12px; color: #e4e4ea; line-height: 1.4; }
+.tte-bar .tte-msg { width: auto; white-space: normal; padding: 0 12px; color: #e4e4ea; line-height: 1.4; }
 .tte-bar .tte-msg::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #87e0be; }
-.editbar.tte-bar:has(#tteSetup:not([hidden])) { width: min(650px, calc(100% - 24px)); }
+.editbar.tte-bar:has(#tteSetup:not([hidden])) { width: min(880px, calc(100% - 24px)); }
 #tteSetup:not([hidden]) { display: flex; flex-wrap: wrap; width: 100%; justify-content: center; border-top: 1px solid #49494e; gap: 5px; padding-top: 7px; }
 #tteSetup button { background: transparent; }
 #tteSetup button:hover:not(:disabled) { background: #424248; color: white; }
@@ -39,8 +41,8 @@ body.is-editing .tte-live { bottom: auto; top: 96px; z-index: 85; width: max-con
 body.is-editing .ttos-preview-badge { display: none; }
 
 /* Words and photos */
-body.is-editing [data-edit] { cursor: text; border-radius: 4px; outline: 1.5px dashed transparent; outline-offset: 3px; transition: outline-color .15s; }
-body.is-editing [data-edit]:hover { outline-color: rgba(10,132,255,.6); }
+body.is-editing [data-edit] { cursor: text; border-radius: 4px; outline: 1.5px dashed rgba(44,143,248,.72); outline-offset: 3px; transition: outline-color .15s; }
+body.is-editing [data-edit]:hover { outline-color: #0a84ff; outline-style: solid; }
 body.is-editing [data-edit]:focus { outline: 2px solid #0a84ff; background: rgba(10,132,255,.06); }
 
 /* Section tools */
@@ -214,3 +216,37 @@ body.tte-designing [data-tt-section]:hover, body.tte-designing [data-tt-section]
 .tte-layout-picker > button[type=submit]:disabled { opacity: 1; color: #565962; }
 .tte-layout-picker > button[type=submit]:enabled { background: #005db7; color: white; }
 .tte-layout-picker :is(input, select, textarea, summary, button) { scroll-margin-block: 12px 64px; }
+
+/* The owner tools stay neutral on dark and branded pages. */
+.editbar.tte-bar { max-height: 48dvh; overflow-y: auto; }
+.tte-bar [hidden] { display: none !important; }
+.tte-panel:has(.tte-shop) .drawer__panel { width: min(470px, 100vw); color-scheme: light; }
+.tte-panel:has(.tte-shop) .drawer__scroll { padding-bottom: 0; }
+.tte-panel .tte-shop { font: 400 15px/1.45 system-ui, sans-serif; color: #19191d; }
+.tte-shop p { margin: 6px 0 12px; color: #51525c; }
+.tte-shop a { display: block; width: fit-content; color: #084d9d; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; padding: 10px 0; }
+.tte-contact { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+.tte-contact label { display: grid; gap: 5px; color: #464651; font-size: 14px; font-weight: 600; }
+.tte-contact label:nth-child(-n+2), .tte-contact label:nth-child(n+5) { grid-column: 1/-1; }
+.tte-shop input { appearance: none; box-sizing: border-box; min-width: 0; width: 100%; height: 44px; padding: 7px 10px; border-radius: 10px; border: 1px solid #81818c; background: white; color: #19191d; font: 400 16px system-ui,sans-serif; }
+.tte-day { display: grid; grid-template-columns: minmax(95px,1fr) repeat(2,minmax(0, 105px)) 46px; align-items: center; gap: 7px; padding: 10px 0; border-bottom: 1px solid #e5e5ea; }
+.tte-day span { grid-column: 2/-1; color: #51525c; }
+.tte-day input[type=time] { padding: 4px; font-size: 14px; }
+.tte-day input:disabled { opacity: .55; background: #f5f5f7; }
+.tte-day input[role=switch] { background: #686872; cursor: pointer; border: none; height: 28px; border-radius: 30px; padding: 3px; margin: 0; }
+.tte-day input[role=switch]::before { display: block; content: ""; width: 22px; height: 22px; border-radius: 50%; background: white; }
+.tte-day input[role=switch]:checked { background: #08774d; }
+.tte-day input[role=switch]:checked::before { margin-left: auto; }
+.tte-shop-actions { position: sticky; bottom: 0; background: #fff; z-index: 1; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid #dddde3; }
+.tte-shop-actions button { background: #19191d; padding: 10px 18px; min-height: 44px; border: none; border-radius: 24px; color: #fff; font: 600 15px system-ui,sans-serif; cursor: pointer; }
+.tte-shop-actions button[data-close] { background: #eeeef1; color: #19191d; margin-left: 6px; }
+.tte-shop p[role=alert] { color: #9e2516; }
+.tte-shop p:empty { display: none; }
+.tte-shop input, .tte-shop a { scroll-margin-bottom: 110px; }
+@media (max-width: 440px) {
+	.tte-day { grid-template-columns: repeat(2,minmax(0,1fr)) 46px; }
+	.tte-day strong, .tte-day span { grid-column: 1/-1; }
+	.tte-contact { grid-template-columns: 1fr; }
+	.tte-fab { font-size: 14px; }
+	.tte-fab a { padding-inline: 10px; }
+}

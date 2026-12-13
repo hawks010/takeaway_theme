@@ -7,12 +7,12 @@ export function contentMode(data) {
 }
 
 export function externalStatus(data) {
-  const drafted = !!data.draft
+  const drafted = data.has_draft ?? !!data.draft
   return {
     tone: drafted ? 'preparing' : 'ready',
     label: drafted ? 'Draft not published' : 'Published',
     detail: drafted && data.draft_saved_at ? 'Draft saved ' + data.draft_saved_at : '',
-    canPublish: drafted,
+    canPublish: drafted && !data.editor_only,
     editorUrl: data.editor_url || '',
   }
 }

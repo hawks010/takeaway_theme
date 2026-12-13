@@ -239,6 +239,8 @@ final class TTOS_Content_Drafts {
             'fields' => $schema['fields'],
             'sections' => array_map(fn($s) => $s['label'], $offered),
             'external' => (bool) $external,
+            'editor_only' => $external && !$can_manage,
+            'has_draft' => self::draft($section) !== null,
             'editor_url' => $external ? $external['editor_url'] : '',
             'published' => $published,
             'draft' => $draft['values'] ?? null,

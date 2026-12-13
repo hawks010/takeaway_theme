@@ -141,7 +141,18 @@ export function Content({ config }) {
       </div>
       {!data && !notice && <p className="tm-empty" role="status">Loading content…</p>}
       {notice?.error && !data && <p className="tm-message" role="alert">{notice.text} <button type="button" className="tm-button" onClick={() => call(null, 'Loading')}>Try again</button></p>}
-      {mode === 'external' && (
+      {mode === 'external' && data.editor_only && (
+        <div className="tm-content-form">
+          <p className="tm-content-state"><span className="tm-tag" data-tone={status.tone}>{status.label}</span></p>
+          <p className="tm-help">{section === 'opening_times'
+            ? 'Set regular opening hours in Shop details. Preview the schedule before publishing.'
+            : 'Click the words or photos on your site to change them. Preview and publish from the editor. Inkfire manages the layout.'}</p>
+          <div className="tm-actions tm-content-actions">
+            <a className="tm-button tm-primary" href={status.editorUrl}>{section === 'opening_times' ? 'Edit weekly hours' : 'Edit site'}</a>
+          </div>
+        </div>
+      )}
+      {mode === 'external' && !data.editor_only && (
         <div className="tm-content-form">
           <p className="tm-content-state">
             <span className="tm-tag" data-tone={status.tone}>{status.label}</span>
@@ -203,7 +214,7 @@ export function Content({ config }) {
           {notice?.error && <p role="alert" className="tm-error-text">{notice.text}</p>}
         </form>
       )}
-      {data && (
+      {data && !data.editor_only && (
         <section className="tm-content-history" aria-labelledby="tm-content-history">
           <h3 id="tm-content-history">Earlier versions</h3>
           {data.history.length ? (

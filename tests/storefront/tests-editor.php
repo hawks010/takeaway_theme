@@ -212,7 +212,7 @@ test('Publish, discard and restore go through the shared engine', function () {
 test('Editor routes are registered with the editor permission', function () {
 	tt_editor_site();
 	TT_Editor_API::routes();
-	foreach (['', '/field', '/order', '/publish', '/discard', '/restore'] as $r) {
+	foreach (['', '/field', '/shop', '/order', '/publish', '/discard', '/restore'] as $r) {
 		$route = $GLOBALS['routes']['tt/v1/storefront/editor' . $r] ?? null;
 		check($route !== null, "route $r");
 		$defs = isset($route['methods']) ? [$route] : $route;
@@ -367,9 +367,81 @@ test('The owner gets on-page copy and photos without access to the setup library
 	eq(tt_status(tt_api('field', ['path' => 'show.home.faq', 'value' => false])), 200);
 	$GLOBALS['caps']['ttos_design_storefront'] = false;
 	$manager = TTOS_Content_Drafts::state('storefront');
+	eq($manager['editor_only'], true);
+	eq($manager['has_draft'], true);
 	eq($manager['published'], []);
 	eq($manager['draft'], null);
 	eq($manager['history'], []);
 	check(!empty($manager['editor_url']));
 	eq(tt_status(tt_api('field', ['path' => 'home.title', 'value' => 'Conflicting edit'])), 403);
+});
+
+test('Edit site downgrades Inkfire tools and exposes Publish for a copy-only draft', function () {
+	tt_editor_site('pub');
+	check(TT_Schema::can_design());
+	$_GET['tt_builder'] = 'client';
+	check(!TT_Schema::can_design());
+	eq(tt_status(tt_api('field', ['path' => 'home.title', 'value' => 'Sunday lunch'])), 200);
+	eq(tt_api('state')->data['draft']['has_draft'], true);
+	eq(tt_api('state')->data['history'], []);
+	eq(tt_status(tt_api('field', ['path' => 'home.heroStyle', 'value' => 'inn'])), 403);
+	eq(tt_status(tt_api('publish')), 200);
+	eq(TT_Store::value('home.title'), 'Sunday lunch');
+	$_GET['tt_builder'] = 'setup';
+	$GLOBALS['permission'] = false;
+	$GLOBALS['caps'] = [TT_Schema::CAP => true];
+	check(!TT_Schema::can_design());
+	eq(tt_status(tt_api('order')), 403);
+});
+
+test('Owner shop drawer previews and publishes the shared address and normal hours without changing service rules', function () {
+	tt_editor_site('pub');
+	$GLOBALS['permission'] = false;
+	$GLOBALS['caps'] = [TT_Schema::CAP => true];
+	$hours = TTOS_Site_Content::get('opening_times');
+	$hours['days']['monday']['note'] = 'Kitchen';
+	$hours['days']['friday']['collection_open'] = '17:00';
+	TTOS_Site_Content::update_section('opening_times', $hours);
+	$change = ['closed' => false, 'open' => '18:00', 'close' => '01:00'];
+	$old = tt_api('state')->data['revision'];
+	$r = tt_api('shop', ['contact' => ['address_1' => '12 High Street', 'address_2' => 'Shop 2'], 'days' => ['monday' => $change]]);
+	eq(tt_status($r), 200);
+	eq($r->data['shop']['days']['monday']['open'], '18:00');
+	eq(tt_status(tt_api('shop', ['revision' => $old, 'contact' => ['town' => 'New']])), 409);
+	eq(TTOS_Site_Content::get('opening_times'), $hours);
+	tt_preview(true);
+	eq(TT_Store::value('biz.hours')[0][1], '18:00');
+	eq(TT_Store::value('biz.street'), '12 High Street, Shop 2');
+	tt_preview(false);
+	$hours['override'] = 'force_closed';
+	TTOS_Site_Content::update_section('opening_times', $hours);
+	eq(tt_status(tt_api('publish')), 200);
+	$live = TTOS_Site_Content::get('opening_times');
+	eq($live['days']['monday']['note'], 'Kitchen');
+	eq($live['days']['monday']['close'], '01:00');
+	eq($live['days']['friday']['collection_open'], '17:00');
+	eq($live['override'], 'force_closed');
+	eq(TTOS_Site_Content::get('business_info')['address_2'], 'Shop 2');
+});
+
+test('Shop drafts reject unsafe inputs and stale hours before publishing any section', function () {
+	tt_editor_site();
+	$valid = ['closed' => false, 'open' => '11:00', 'close' => '21:00'];
+	$hours = TTOS_Site_Content::get('opening_times');
+	$hours['days']['sunday']['delivery_close'] = '20:00';
+	TTOS_Site_Content::update_section('opening_times', $hours);
+	foreach (['sunday' => $valid, 'monday' => ['close' => '44:55'] + $valid, 'friday' => ['closed' => true], 'tuesday' => ['override' => 'force_open'] + $valid] as $day => $change) {
+		eq(tt_status(tt_api('shop', ['days' => [$day => $change], 'contact' => ['town' => 'Here']])), 400, $day);
+	}
+	eq(tt_status(tt_api('shop', ['contact' => ['email' => 'invalid']])), 400);
+	eq(tt_status(tt_api('shop', ['contact' => ['hygiene_rating' => '5']])), 403);
+	eq(TTOS_Content_Drafts::draft_values('business_info'), null);
+	eq(tt_status(tt_api('shop', ['days' => ['monday' => $valid], 'contact' => ['town' => 'Here']])), 200);
+	$hours['days']['saturday']['open'] = '13:00';
+	TTOS_Site_Content::update_section('opening_times', $hours);
+	eq(tt_status(tt_api('publish')), 400);
+	check(tt_api('state')->data['shop']['stale']);
+	eq(tt_status(tt_api('shop', ['resetHours' => true])), 200);
+	eq(tt_api('state')->data['draft']['sections'], ['business_info']);
+	eq(TTOS_Site_Content::get('opening_times'), $hours);
 });

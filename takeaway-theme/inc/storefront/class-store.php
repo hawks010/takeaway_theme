@@ -438,8 +438,21 @@ final class TT_Store {
 			'read'       => static function () { return self::parts(self::published()); },
 			'write'      => array(__CLASS__, 'publish_parts'),
 			'sanitize'   => array(__CLASS__, 'sanitize_parts'),
-			'editor_url' => TT_Editor_API::edit_url(home_url('/')),
+			'editor_url' => TT_Editor_API::edit_url(home_url('/'), TT_Schema::can_design()),
 			'replaces'   => self::published()['look'] !== '' ? array('homepage', 'banner', 'footer') : array(),
+		);
+		// Only the typed shop endpoint can stage a schedule. Never restore overrides or pauses via Manager.
+		$sections['opening_times'] = array(
+			'label' => 'Weekly opening hours',
+			'can_manage' => '__return_false',
+			'read' => static function () { return array('days' => TTOS_Site_Content::get('opening_times', 'days', array())); },
+			'sanitize' => array('TT_Editor_API', 'validate_hours'),
+			'write' => static function (array $draft) {
+				$current = TTOS_Site_Content::get('opening_times');
+				$current['days'] = $draft['days'];
+				TTOS_Site_Content::update_section('opening_times', $current);
+			},
+			'editor_url' => TT_Editor_API::edit_url(home_url('/')) . '#shop-details',
 		);
 		return $sections;
 	}

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { LayoutDashboard, CookingPot, Store, PanelLeft, ArrowUpRight, WandSparkles, ChevronRight, Truck, ShoppingBag, ChartColumn, Settings2, MessagesSquare, RefreshCw, X, ArrowRight, BookOpen, CalendarDays, ClipboardCheck, ClipboardList, FilePenLine, Globe, Menu as MenuIcon, Moon, Sprout, Sun, Users } from 'lucide-react';
+import { PanelsTopLeft, LayoutDashboard, CookingPot, Store, PanelLeft, ArrowUpRight, WandSparkles, ChevronRight, Truck, ShoppingBag, ChartColumn, Settings2, MessagesSquare, RefreshCw, X, ArrowRight, BookOpen, CalendarDays, ClipboardCheck, ClipboardList, FilePenLine, Globe, Menu as MenuIcon, Moon, Sprout, Sun, Users } from 'lucide-react';
 import { OrderDesk } from './wp-desk.jsx';
 import { Content } from './wp-content.jsx';
 import { Customers } from './wp-customers.jsx';
@@ -132,7 +132,8 @@ function Manager({ config }) {
     ['Shop', [
       config.setupEndpoint && ['setup','Guided setup',WandSparkles],
       config.websiteEndpoint && ['website','Website',Globe],
-      config.editUrl && ['edit','Edit storefront',FilePenLine,config.editUrl],
+      config.editUrl && ['edit','Edit site',FilePenLine,config.editUrl],
+      config.builderUrl && ['builder','Inkfire builder',PanelsTopLeft,config.builderUrl],
       config.contentEndpoint && ['content','Shop details',Store],
       config.emailsUrl && ['emails','Emails',MessagesSquare,config.emailsUrl],
       config.launchEndpoint && ['launch','Launch checks',ClipboardCheck],

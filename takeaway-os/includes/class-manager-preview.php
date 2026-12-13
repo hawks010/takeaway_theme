@@ -90,6 +90,9 @@ final class TTOS_Manager_Preview {
                 data-website-content-url="<?php echo esc_url(admin_url('admin.php?page=takeaway-os-site-content&tab=homepage')); ?>"
                 <?php if (class_exists('TT_Editor_API') && TT_Editor_API::permission()): ?>
                     data-edit-url="<?php echo esc_url(TT_Editor_API::edit_url(home_url('/'))); ?>"
+                    <?php if (TT_Schema::can_design()): ?>
+                        data-builder-url="<?php echo esc_url(TT_Editor_API::edit_url(home_url('/'), true)); ?>"
+                    <?php endif; ?>
                 <?php endif; ?>
                 data-health-url="<?php echo esc_url(admin_url('admin.php?page=takeaway-os-setup-health')); ?>"
                 data-emails-url="<?php echo esc_url(admin_url('admin.php?page=takeaway-os-emails')); ?>"

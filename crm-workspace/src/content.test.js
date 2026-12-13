@@ -18,3 +18,9 @@ test('the storefront status says whether a draft is waiting and links to the pag
   assert.equal(drafted.detail, 'Draft saved 8 Dec, 14:05')
   assert.equal(drafted.canPublish, true)
 })
+
+test('a protected draft stays visible without granting Manager publish access', () => {
+  const status = externalStatus({ ...storefront, editor_only: true, has_draft: true })
+  assert.equal(status.label, 'Draft not published')
+  assert.equal(status.canPublish, false)
+})

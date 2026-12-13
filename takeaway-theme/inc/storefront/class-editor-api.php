@@ -15,7 +15,7 @@ final class TT_Editor_API {
 	const NS = 'tt/v1';
 	const ROUTE = '/storefront/editor';
 	/** Drafts the editor shows and publishes together. */
-	const SECTIONS = array('storefront', 'business_info', 'social_links');
+	const SECTIONS = array('storefront', 'business_info', 'social_links', 'opening_times');
 	/** Wide display faces owners may not pick (Sonny, 2026-12-06). */
 	const WIDE_FONTS = array('rubikmono');
 	const BUTTONS = array('pill', 'rounded', 'square');
@@ -31,8 +31,8 @@ final class TT_Editor_API {
 	}
 
 	/** A link that opens $url in edit mode: a draft preview with the editor switched on. */
-	public static function edit_url(string $url): string {
-		return add_query_arg(array('ttos_preview' => wp_create_nonce('ttos_preview'), 'tt_edit' => '1'), $url);
+	public static function edit_url(string $url, bool $setup = false): string {
+		return add_query_arg(array('tt_builder' => $setup && TT_Schema::can_design() ? 'setup' : 'client', 'ttos_preview' => wp_create_nonce('ttos_preview'), 'tt_edit' => '1'), $url);
 	}
 
 	/** The editor loads only for people who can edit, only on storefront pages. */
@@ -50,15 +50,19 @@ final class TT_Editor_API {
 		wp_enqueue_style('tt-storefront-editor', $uri . 'assets/css/storefront-editor.css', array('tt-storefront'), (string) filemtime(get_template_directory() . '/assets/css/storefront-editor.css'));
 		wp_enqueue_script('tt-storefront-editor', $uri . 'assets/js/storefront-editor.js', array(), (string) filemtime(get_template_directory() . '/assets/js/storefront-editor.js'), array('in_footer' => true, 'strategy' => 'defer'));
 		$nonce = wp_create_nonce('ttos_preview');
-		$here = remove_query_arg(array('ttos_preview', 'tt_edit'));
+		$here = remove_query_arg(array('ttos_preview', 'tt_edit', 'tt_builder'));
+		$client = ($_GET['tt_builder'] ?? '') === 'client';
 		wp_add_inline_script('tt-storefront-editor', 'window.TT_EDITOR=' . wp_json_encode(array(
 			'rest'       => esc_url_raw(rest_url(self::NS . self::ROUTE)),
 			'nonce'      => wp_create_nonce('wp_rest'),
 			'editing'    => $editing,
 			'designer'   => $setup,
 			'previewing' => TTOS_Content_Drafts::previewing() && !$editing,
-			'editUrl'    => self::edit_url($here),
-			'previewUrl' => add_query_arg(array('ttos_preview' => $nonce), $here),
+			'editUrl'    => self::edit_url($here, !$client && TTOS_Content_Drafts::previewing()),
+			'setupUrl'   => !$editing && TT_Schema::can_design() ? self::edit_url($here, true) : '',
+			'deliveryUrl' => current_user_can(TT_Schema::CAP) ? admin_url('admin.php?page=takeaway-os-delivery') : '',
+			'hoursUrl'   => current_user_can(TT_Schema::CAP) ? admin_url('admin.php?page=takeaway-os-site-content&tab=opening_times') : '',
+			'previewUrl' => add_query_arg(array('ttos_preview' => $nonce, 'tt_builder' => $setup ? 'setup' : 'client'), $here),
 			'exitUrl'    => $here,
 			'canUpload'  => current_user_can('upload_files'),
 			'managerUrl' => $setup ? admin_url('admin.php?page=takeaway-os-manager-preview') : '',
@@ -92,6 +96,11 @@ final class TT_Editor_API {
 			'path' => array('type' => 'string', 'required' => true, 'maxLength' => 160),
 			'value' => array('required' => true),
 		)));
+		register_rest_route(self::NS, self::ROUTE . '/shop', $post('shop', array(
+			'contact' => array('type' => 'object'),
+			'days' => array('type' => 'object'),
+			'resetHours' => array('type' => 'boolean'),
+		)));
 		register_rest_route(self::NS, self::ROUTE . '/order', $post('order', array(
 			'page' => array('type' => 'string', 'enum' => array('home', 'about'), 'required' => true),
 			'keys' => array('type' => 'array', 'required' => true, 'items' => array('type' => 'string')),
@@ -121,8 +130,9 @@ final class TT_Editor_API {
 		$saved = array();
 		foreach (self::SECTIONS as $s) {
 			$d = is_array($history) && $s === 'storefront' ? $history : TTOS_Content_Drafts::state($s);
-			if (!is_wp_error($d) && $d['draft'] !== null) {
-				$saved[] = $d['draft_saved_at'];
+			// Manager hides structural draft data from owners. They still need Publish after a copy-only edit.
+			if (TTOS_Content_Drafts::draft_values($s) !== null) {
+				$saved[$s] = is_wp_error($d) ? '' : $d['draft_saved_at'];
 			}
 		}
 		$show = array();
@@ -156,11 +166,106 @@ final class TT_Editor_API {
 			'aboutOrder' => $designer ? $about_order : array(),
 			'labels'    => $designer ? self::section_labels() : array(),
 			'revision'  => self::revision(),
-			'draft'     => array('setup_pending' => !$designer && TT_Store::setup_pending(), 'has_draft' => (bool) $saved, 'saved_at' => $saved ? max($saved) : ''),
+			'shop'      => current_user_can(TT_Schema::CAP) ? self::shop_state() : null,
+			'draft'     => array('sections' => array_keys($saved), 'setup_pending' => !$designer && TT_Store::setup_pending(), 'has_draft' => (bool) $saved, 'saved_at' => $saved ? max($saved) : ''),
 			'history'   => !$designer || is_wp_error($history) ? array() : $history['history'],
 			'preview_url' => add_query_arg(array('ttos_preview' => wp_create_nonce('ttos_preview')), home_url('/')),
 			'exit_url'  => home_url('/'),
 		));
+	}
+
+	private const CONTACT = array('address_1', 'address_2', 'town', 'postcode', 'phone', 'email');
+
+	private static function shop_state(): array {
+		$info = TTOS_Content_Drafts::draft_values('business_info') ?? TTOS_Site_Content::get('business_info');
+		$hours = TTOS_Content_Drafts::draft_values('opening_times');
+		$days = $hours['days'] ?? TTOS_Site_Content::get('opening_times', 'days', array());
+		$week = array();
+		foreach (TT_Store::DAYS as $day) {
+			$row = $days[$day] ?? array();
+			$week[$day] = array(
+				'open' => (string) ($row['open'] ?? ''),
+				'close' => (string) ($row['close'] ?? ''),
+				'closed' => !empty($row['closed']) || empty($row['open']) || empty($row['close']),
+				'custom' => self::custom_day($row),
+			);
+		}
+		return array(
+			'contact' => array_intersect_key($info, array_flip(self::CONTACT)),
+			'days' => $week,
+			'stale' => $hours !== null && !self::hours_current($hours),
+			'zones' => class_exists('TTOS_Features') && class_exists('TTOS_Feature_Registry') && TTOS_Feature_Registry::enabled('advanced_zones') ? array_map(static function ($zone) {
+				return array('name' => $zone['name'], 'areas' => implode(', ', $zone['prefixes']));
+			}, TTOS_Features::delivery_rules()) : array(),
+		);
+	}
+
+	private static function custom_day(array $row): bool {
+		return !empty($row['delivery_open']) || !empty($row['delivery_close']) || !empty($row['collection_open']) || !empty($row['collection_close']);
+	}
+
+	private static function hours_current(array $draft): bool {
+		return ($draft['_base'] ?? '') === hash('sha256', wp_json_encode(TTOS_Site_Content::get('opening_times', 'days', array())));
+	}
+
+	/** Merge only regular day changes. Separate service windows stay in Trading hours. */
+	public static function validate_hours(array $changes) {
+		$prior = TTOS_Content_Drafts::draft_values('opening_times');
+		if ($prior !== null && !self::hours_current($prior)) {
+			return new WP_Error('tt_hours', 'The weekly schedule has changed. Reset the hours draft first.');
+		}
+		$live = TTOS_Site_Content::get('opening_times', 'days', array());
+		$days = $prior['days'] ?? $live;
+		$time = '/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/D';
+		foreach ($changes as $day => $change) {
+			$row = $days[$day] ?? array();
+			if (!in_array($day, TT_Store::DAYS, true) || self::custom_day($row) || !is_array($change)
+				|| array_diff(array_keys($change), array('closed', 'open', 'close')) || !is_bool($change['closed'] ?? null)) {
+				return new WP_Error('tt_hours', 'Use Trading hours for separate collection and delivery times.');
+			}
+			$row['closed'] = $change['closed'] ? '1' : '0';
+			if (!$change['closed']) {
+				foreach (array('open', 'close') as $key) {
+					if (!is_string($change[$key] ?? null) || !preg_match($time, $change[$key])) {
+						return new WP_Error('tt_hours', 'Enter both times for ' . ucfirst($day) . '.');
+					}
+					$row[$key] = $change[$key];
+				}
+				if ($row['open'] === $row['close']) return new WP_Error('tt_hours', 'Use Trading hours for 24-hour opening.');
+			}
+			$days[$day] = $row;
+		}
+		foreach ($days as $row) {
+			if (empty($row['closed']) && ((!empty($row['open']) && !empty($row['close']))
+				|| (!empty($row['delivery_open']) && !empty($row['delivery_close']))
+				|| (!empty($row['collection_open']) && !empty($row['collection_close'])))) {
+				return array('days' => $days, '_base' => hash('sha256', wp_json_encode($live)));
+			}
+		}
+		return new WP_Error('tt_hours', 'Keep at least one day open. Use Trading hours to pause orders.');
+	}
+
+	public static function shop(WP_REST_Request $request) {
+		if (!current_user_can(TT_Schema::CAP)) return self::error('tt_forbidden', 'Only the shop owner can change shop details.', 403);
+		return self::write($request, static function () use ($request) {
+			if ($request->get_param('resetHours') === true) return TTOS_Content_Drafts::discard('opening_times');
+			$info = (array) $request->get_param('contact');
+			$days = (array) $request->get_param('days');
+			if (array_diff(array_keys($info), self::CONTACT)) return new WP_Error('tt_forbidden', 'Choose a contact field.');
+			foreach ($info as $key => $value) {
+				if (!is_string($value) || strlen($value) > 250 || trim(sanitize_text_field($value)) === ''
+					|| ($key === 'email' && !is_email($value))
+					|| ($key === 'phone' && !preg_match('/^[+0-9(). -]{6,32}$/D', $value))) {
+					if ($key === 'address_2' && $value === '') continue;
+					return new WP_Error('tt_contact', 'Please check the ' . str_replace('_', ' ', $key) . ' field.');
+				}
+			}
+			if ($days) {
+				$r = TTOS_Content_Drafts::save_draft_values('opening_times', $days);
+				if (is_wp_error($r)) return $r;
+			}
+			return $info ? TTOS_Content_Drafts::save_draft_values('business_info', $info) : true;
+		});
 	}
 
 	public static function field(WP_REST_Request $request) {
@@ -187,6 +292,10 @@ final class TT_Editor_API {
 
 	public static function publish(WP_REST_Request $request) {
 		return self::write($request, static function () {
+			$hours = TTOS_Content_Drafts::draft_values('opening_times');
+			if ($hours !== null && (!current_user_can(TT_Schema::CAP) || !self::hours_current($hours))) {
+				return new WP_Error('tt_hours', 'Weekly hours changed. Reset the hours draft in Shop details before publishing.');
+			}
 			$any = false;
 			foreach (self::SECTIONS as $s) {
 				if (TTOS_Content_Drafts::draft_values($s) !== null) {
