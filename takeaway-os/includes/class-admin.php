@@ -745,6 +745,8 @@ final class TTOS_Admin {
                 'currency' => get_woocommerce_currency(),
                 'today' => array_intersect_key($snapshot['today']['summary'], array_flip(array('orders','gross','aov'))),
                 'week' => $week,
+                'payments' => $snapshot['week']['payment_methods'],
+                'tax' => $snapshot['week']['summary']['tax'],
                 'new' => $snapshot['new_customers_30'],
                 'repeat' => $snapshot['repeat_customers_30'],
                 'top' => array_map(static function ($item) {

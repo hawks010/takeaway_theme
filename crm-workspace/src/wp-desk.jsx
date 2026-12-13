@@ -1,12 +1,12 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ChefHat, ClipboardList, RefreshCw, WifiOff } from 'lucide-react';
+import { ChefHat, RefreshCw, WifiOff } from 'lucide-react';
 import { managerRequest } from './wp-request.js';
-import { actionLabel, classifyFailure, nextPrepMinutes, restChild, withParams } from './desk.js';
+import { orderLane, actionLabel, classifyFailure, nextPrepMinutes, restChild, withParams } from './desk.js';
 
 const REFRESH_MS = 20000;
 const views = [['all', 'All'], ['new', 'New'], ['cooking', 'Cooking'], ['ready', 'Ready and out']];
 const stageTag = {
-  pending: ['New', undefined], processing: ['New', undefined], 'on-hold': ['On hold', undefined],
+  pending: ['Payment pending', 'preparing'], processing: ['New', undefined], 'on-hold': ['On hold', undefined],
   'ttos-accepted': ['Accepted', 'accepted'], 'ttos-prepping': ['Cooking', 'preparing'],
   'ttos-ready': ['Ready', 'ready'], 'ttos-out': ['Out for delivery', 'accepted'],
 };
@@ -25,7 +25,7 @@ function OrderCard({ order, drivers, config, money, onSaved, onConflict }) {
   const controller = useRef(null);
   useEffect(() => () => controller.current?.abort(), []);
   useEffect(() => setDriver(order.driver ? String(order.driver.id) : ''), [order.driver?.id]);
-  const method = order.service_preference || 'delivery';
+  const method = order.method || order.service_preference || 'delivery';
   const [tag, tone] = stageTag[order.stage] ?? [order.woo_status, undefined];
 
   async function send(body, label) {
@@ -56,32 +56,22 @@ function OrderCard({ order, drivers, config, money, onSaved, onConflict }) {
   return (
     <li className="tm-desk-card" aria-labelledby={'tm-desk-' + order.id}>
       <div className="tm-desk-top">
-        <h3 id={'tm-desk-' + order.id}>#{order.id}{order.customer && <span> {order.customer}</span>}</h3>
-        <span className="tm-tag" data-tone={tone}>{tag}</span>
+        <h3 id={'tm-desk-' + order.id}>#{order.id}</h3>
+        <span className="tm-tag" data-tone={method==='collection'?'ready':'accepted'}>{method==='collection'?'Collection':'Delivery'}{order.postcode && ' · '+order.postcode}</span>
       </div>
-      <dl className="tm-desk-facts">
-        <div><dt>Service</dt><dd>{method === 'collection' ? 'Collection' : 'Delivery'}{order.postcode && ` · ${order.postcode}`}</dd></div>
-        <div><dt>Received</dt><dd>{order.received || '-'}</dd></div>
-        <div><dt>Total</dt><dd>{money(order.total, order.currency)}</dd></div>
-        {order.due && <div><dt>Ready by</dt><dd>{order.due}</dd></div>}
-        {order.eta && <div><dt>Predicted arrival</dt><dd>{order.eta}</dd></div>}
-        {order.driver && <div><dt>Driver</dt><dd>{order.driver.name}</dd></div>}
-      </dl>
-      {!!order.items?.length && (
-        <details>
-          <summary>Order items</summary>
-          <ul>
-            {order.items.map(item => (
-              <li key={item.id}>
-                <strong>{item.quantity} × {item.name}</strong>
-                {item.choices.length > 0 && (
-                  <ul>{item.choices.map(({ label, value }) => <li key={JSON.stringify([label, value])}>{label}: {value}</li>)}</ul>
-                )}
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
+      {order.earlier && <strong className="tm-ticket-note">Received before today</strong>}
+      <div className="tm-ticket-meta"><strong>{order.customer}</strong> {order.received}</div>
+      {order.stage!=='processing' && <span className="tm-tag" data-tone={tone}>{tag}</span>}
+      {!!order.items?.length && <ul className="tm-items">
+        {order.items.map(item=><li key={item.id}><b>{item.quantity} ×</b> {item.name}
+          {item.choices.map(({label,value},i)=><div key={i}>{label} · {value}</div>)}
+        </li>)}
+      </ul>}
+      {order.note && <p className="tm-ticket-note">{order.note}</p>}
+      {order.due && <b>Ready by {order.due}</b>}
+      {order.eta && <span>Arrival {order.eta}</span>}
+      {order.driver && <span>Driver · {order.driver.name}</span>}
+      <div className="tm-ticket-total"><strong>{money(order.total,order.currency)}</strong> {order.payment}</div>
       {order.actions.length > 0 && (
         <div className="tm-desk-actions">
           {order.actions.includes('ttos-prepping') && (
@@ -130,8 +120,8 @@ function OrderCard({ order, drivers, config, money, onSaved, onConflict }) {
   );
 }
 
-export function OrderDesk({ config, money }) {
-  const [filters, setFilters] = useState({ view: 'all', service: 'all' });
+export function OrderDesk({ config, money, service }) {
+  const [filters, setFilters] = useState({ page: 1, service: 'all', view: 'all' });
   const [data, setData] = useState(null);
   const [state, setState] = useState({ loading: true, error: '', online: typeof navigator === 'undefined' ? true : navigator.onLine });
   const [notice, setNotice] = useState('');
@@ -143,7 +133,7 @@ export function OrderDesk({ config, money }) {
     inflight.current = controller;
     setState(previous => ({ ...previous, loading: true }));
     try {
-      const next = await managerRequest(withParams(config.ordersEndpoint, { page: 1, ...filters }), config.nonce, null, controller);
+      const next = await managerRequest(withParams(config.ordersEndpoint, { board: true, ...filters }), config.nonce, null, controller);
       if (inflight.current !== controller) return;
       setData(next);
       setState(previous => ({ ...previous, loading: false, error: '', online: true }));
@@ -176,45 +166,47 @@ export function OrderDesk({ config, money }) {
 
   function saved(order, message) {
     setNotice(message);
-    if (!order) return load();
-    setData(previous => previous && ({ ...previous, orders: previous.orders.map(item => item.id === order.id ? order : item) }));
+    if (order) {
+      const remove = ['completed','cancelled'].includes(order.stage);
+      setData(previous => previous && ({ ...previous, orders: remove
+        ? previous.orders.filter(item => item.id !== order.id)
+        : previous.orders.map(item => item.id === order.id ? order : item) }));
+    }
+    load();
   }
 
   const counts = data?.counts ?? {};
+  const columns = filters.view === 'all' ? [...views.slice(1), ['done','Done']] : views.filter(([key])=>key===filters.view);
+  const updateFilter = (name,value) => {
+    setData(null);
+    setFilters(previous=>({...previous,[name]:value,page:1}));
+  };
   return (
-    <section className="tm-panel" aria-labelledby="tm-desk-title">
-      <div className="tm-heading-row">
-        <div>
-          <h2 id="tm-desk-title">Order Desk</h2>
-          <p>Accept, cook and send orders. The desk refreshes every 20 seconds.</p>
-        </div>
-        <div className="tm-actions">
-          <a className="tm-button" href={config.kitchenUrl}><ChefHat size={16} aria-hidden="true" /> Kitchen screen</a>
-          <a className="tm-button" href={config.ordersUrl}><ClipboardList size={16} aria-hidden="true" /> Classic desk</a>
-        </div>
-      </div>
-      <div className="tm-toolbar">
-        <div className="tm-filter" role="group" aria-label="Show orders">
-          {views.map(([key, label]) => (
-            <button key={key} type="button" className="tm-button" aria-pressed={filters.view === key}
-              onClick={() => setFilters(previous => ({ ...previous, view: key }))}>
-              {label}{key in counts && <span className="tm-count">{counts[key]}</span>}
-            </button>
-          ))}
-        </div>
-        <div className="tm-actions">
-          <label className="tm-inline-select">
-            Service
-            <select value={filters.service} onChange={event => setFilters(previous => ({ ...previous, service: event.target.value }))}>
-              <option value="all">All</option>
-              <option value="delivery">Delivery</option>
-              <option value="collection">Collection</option>
-            </select>
-          </label>
-          <button type="button" className="tm-button" onClick={load} disabled={state.loading}>
-            <RefreshCw size={16} aria-hidden="true" /> {state.loading ? 'Refreshing…' : 'Refresh'}
-          </button>
-        </div>
+    <section className="tm-board" aria-label="Orders">
+      <dl className="tm-board-summary">
+        <div><dt>Live orders</dt><dd>{counts.all ?? '—'}</dd></div>
+        {config.overviewEndpoint && <div><dt>Paid web sales today</dt><dd>{service?.gross != null ? money(service.gross, service.currency) : '—'}</dd></div>}
+        <div><dt>Prep time</dt><dd>{service?.prep_minutes ? service.prep_minutes + ' min' : '—'}</dd></div>
+        <div><dt>Delivery zones</dt><dd>{service?.zones ?? '—'}</dd></div>
+      </dl>
+      <div className="tm-board-controls">
+        <span>{data && 'Checked ' + data.checked_at + ' · '}Refreshes every 20s</span>
+        <label className="tm-inline-select">Stage
+          <select value={filters.view} onChange={event=>updateFilter('view',event.target.value)}>
+            {views.map(([key,label])=><option key={key} value={key}>{label}{key in counts ? ' (' + counts[key] + ')' : ''}</option>)}
+          </select>
+        </label>
+        <label className="tm-inline-select">Service
+          <select value={filters.service} onChange={event=>updateFilter('service',event.target.value)}>
+            <option value="all">All</option>
+            <option value="delivery">Delivery</option>
+            <option value="collection">Collection</option>
+          </select>
+        </label>
+        <button type="button" className="tm-button" onClick={load} disabled={state.loading}>
+          <RefreshCw size={16} aria-hidden="true"/> Refresh
+        </button>
+        <a className="tm-button" href={config.kitchenUrl}><ChefHat size={16} aria-hidden="true"/> Kitchen</a>
       </div>
       {(!state.online || state.error === 'offline') && (
         <div className="tm-message tm-offline" role="alert">
@@ -222,17 +214,35 @@ export function OrderDesk({ config, money }) {
           {data ? `Offline. These orders were last updated at ${data.checked_at} and may be out of date. The desk reconnects by itself.` : 'Offline. The desk will load when the connection is back.'}
         </div>
       )}
-      {state.error && state.error !== 'offline' && <div className="tm-message" role="alert">{failureText[state.error] ?? 'Could not refresh the desk. Try again.'}</div>}
+      {state.error && state.error !== 'offline' && <div className="tm-message" role="alert">{failureText[state.error] ?? 'Could not refresh the desk. Try again.'} {data && 'Previous orders shown.'}</div>}
       <p className="tm-visually-hidden" role="status">{notice}</p>
       {!data && state.loading && <p className="tm-empty" role="status">Loading orders…</p>}
-      {data && (data.orders.length ? (
-        <ul className="tm-desk-grid" aria-label="Orders">
-          {data.orders.map(order => (
-            <OrderCard key={order.id} order={order} drivers={data.drivers} config={config} money={money} onSaved={saved} onConflict={load} />
-          ))}
-        </ul>
-      ) : <p className="tm-empty">{filters.view === 'all' ? 'No active orders right now.' : 'No orders in this view.'}</p>)}
-      {data?.has_more && <p className="tm-empty">Showing the newest 25. Use the classic desk for older active orders.</p>}
+      {data && <>
+        {(data.has_more || filters.page > 1) && <div className="tm-board-controls">
+          <span>Live orders · Page {filters.page} of {Math.max(filters.page,Math.ceil(counts[filters.view] / 25))}</span>
+          {[-1,1].map(delta=><button className="tm-button" key={delta} disabled={state.loading || (delta<0 ? filters.page===1 : !data.has_more)}
+            onClick={()=>{setData(null);setFilters(f=>({...f,page:f.page+delta}));}}>{delta<0?'Previous':'Next'}</button>)}
+        </div>}
+        <div className="tm-lanes" data-single={columns.length===1}>
+          {columns.map(([id,label])=>{
+            const done = id==='done';
+            const list = done ? data.done : data.orders.filter(order=>orderLane(order.stage)===id);
+            return <section className="tm-lane" key={id} aria-label={label}>
+              <h2>{label}<span>{list?.length ?? '—'}</span></h2>
+              {list?.length ? <ul>
+                {list.map(order=>done ?
+                  <li key={order.id} className="tm-desk-card">
+                    <div className="tm-desk-top"><b>#{order.id}</b><span>{order.time}</span></div>
+                    <div className="tm-desk-top">{order.method==='collection'?'Collection':'Delivery'}<b>{money(order.total,order.currency)}</b></div>
+                  </li> :
+                  <OrderCard key={order.id} order={order} drivers={data.drivers} config={config} money={money} onSaved={saved} onConflict={load} />
+                )}
+              </ul> : <p>{!list ? 'History unavailable' : done ? 'No recent completions' : 'No orders here'}</p>}
+              {done && !!list?.length && <p>Up to six recent completions today</p>}
+            </section>;
+          })}
+        </div>
+      </>}
     </section>
   );
 }

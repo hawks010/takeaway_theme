@@ -64,9 +64,15 @@ final class TTOS_Manager_Preview {
     public static function render(): void {
         if (!self::permission()) wp_die(esc_html__('You do not have access to this screen.', 'takeaway-os'), '', array('response' => 403));
         $orders = admin_url('admin.php?page=takeaway-os-orders');
+        $business = TTOS_Settings::business_profile();
+        $branding = TTOS_Settings::get('branding');
+        $logo = (int) ($branding['logo_id'] ?? 0);
         ?>
         <div id="ttos-manager-root"
-            data-shop="<?php echo esc_attr(TTOS_Settings::business_profile()['restaurant_name'] ?: get_bloginfo('name')); ?>"
+            data-shop="<?php echo esc_attr($business['restaurant_name'] ?: get_bloginfo('name')); ?>"
+            data-town="<?php echo esc_attr($business['town'] ?? ''); ?>"
+            data-brand="<?php echo esc_attr(sanitize_hex_color($branding['primary'] ?? '')); ?>"
+            data-logo="<?php echo esc_url($logo ? wp_get_attachment_image_url($logo, 'medium') : ''); ?>"
             data-classic-url="<?php echo esc_url(admin_url('admin.php?page=takeaway-os&ttos_classic=1')); ?>"
             data-storefront-url="<?php echo esc_url(home_url('/')); ?>"
             <?php if (class_exists('TT_Set_Wizard') && TT_Set_Wizard::allowed()): ?>
@@ -227,6 +233,8 @@ final class TTOS_Manager_Preview {
             'checked_at' => wp_date('H:i:s T', $now),
             'paused' => $paused,
             'services' => $services,
+            'prep_minutes' => (int) ($trading['prep_time'] ?? 0),
+            'zones' => TTOS_Feature_Registry::enabled('advanced_zones') ? count(TTOS_Features::delivery_rules()) : null,
         ) + TTOS_Manager_Today::controls();
         if (current_user_can('ttos_view_reports')) {
             $data['paid_web_orders'] = null;
@@ -234,6 +242,8 @@ final class TTOS_Manager_Preview {
                 $range = TTOS_Analytics::range('today');
                 $report = TTOS_Analytics::report($range['start'], $range['end']);
                 $data['paid_web_orders'] = $report['summary']['orders'];
+                $data['gross'] = $report['summary']['gross'];
+                $data['currency'] = get_woocommerce_currency();
             }
         }
         return self::private_response($data);

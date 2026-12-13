@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { restChild, withParams, actionLabel, classifyFailure, nextPrepMinutes, changedKeys } from './desk.js';
+import { orderLane, restChild, withParams, actionLabel, classifyFailure, nextPrepMinutes, changedKeys } from './desk.js';
 
 test('restChild extends a pretty REST path', () => {
   assert.equal(restChild('https://shop.test/wp-json/ttos/v1/manager/orders', '12'), 'https://shop.test/wp-json/ttos/v1/manager/orders/12');
@@ -42,4 +42,10 @@ test('nextPrepMinutes keeps a sensible default and bounds', () => {
 test('changedKeys compares values including lists', () => {
   assert.deepEqual(changedKeys({ a: '1', b: [1, 2], c: 'x' }, { a: '1', b: [2, 1], c: 'y' }), ['b', 'c']);
   assert.deepEqual(changedKeys({ a: '1' }, { a: '1' }), []);
+});
+
+test('the live board keeps accepted tickets visible until cooking starts', () => {
+  for (const stage of ['pending','processing','on-hold','ttos-accepted']) assert.equal(orderLane(stage),'new');
+  assert.equal(orderLane('ttos-prepping'),'cooking');
+  for (const stage of ['ttos-ready','ttos-out']) assert.equal(orderLane(stage),'ready');
 });

@@ -135,7 +135,7 @@ export function Customers({ config, money }) {
   function find(event) {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);
-    setTarget({ page: 1, search: fields.get('search').trim(), segment: fields.get('segment') });
+    setTarget({ page: 1, search: fields.get('search').trim(), segment: target.segment });
   }
 
   function close() {
@@ -152,12 +152,12 @@ export function Customers({ config, money }) {
         <form className="tm-customer-form" onSubmit={find}>
           <div><label htmlFor="tm-customer-search">Name, email, phone or tag</label>
             <input ref={search} id="tm-customer-search" name="search" type="search" autoComplete="off" maxLength={190} /></div>
-          <div><label htmlFor="tm-customer-segment">Segment</label>
-            <select id="tm-customer-segment" name="segment">
-              {Object.entries(segments).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
-            </select></div>
           <button type="submit" className="tm-button tm-primary">Search</button>
         </form>
+        <div className="tm-segments" role="group" aria-label="Customer groups">
+          {Object.entries(segments).map(([id,label])=><button key={id} className="tm-button" aria-pressed={target.segment===id}
+            onClick={()=>setTarget({page:1,segment:id,search:search.current.value.trim()})}>{label}</button>)}
+        </div>
         <p className="tm-customer-count" role="status">
           {!result ? 'Loading customers…' : data ? `${data.total} matching ${data.total === 1 ? 'customer' : 'customers'}` : ''}
         </p>

@@ -371,3 +371,22 @@ test('Plugin code never passes an array as the WP_REST_Request method (real Word
         check(!preg_match('/new\s+WP_REST_Request\s*\(\s*(array\s*\(|\[)/', file_get_contents($file)), basename($file));
     }
 });
+
+test('Owner board resolves WooCommerce pickup and keeps recent completions read only', function () {
+    $GLOBALS['orders'][] = new class(31, 'test@example.test', '12.00', 'processing') extends FixtureOrder {
+        function get_shipping_method() { return 'Local pickup'; }
+        function get_customer_note() { return 'No onions'; }
+    };
+    $GLOBALS['orders'][] = new class(32, 'test@example.test', '13.00', 'completed') extends FixtureOrder {
+        function get_shipping_method() { return 'Local pickup'; }
+        function get_date_completed() { return new DateTimeImmutable('now'); }
+    };
+    $board = TTOS_Manager_Orders::listing(new WP_REST_Request(['board'=>true,'service'=>'collection']))->data;
+    eq($board['counts']['all'], 1);
+    eq($board['orders'][0]['method'], 'collection');
+    eq($board['orders'][0]['note'], 'No onions');
+    eq($board['orders'][0]['payment'], 'Fixture gateway');
+    eq(array_column($board['done'],'id'), [32]);
+    eq(array_keys($board['done'][0]), ['id','method','total','currency','time']);
+    eq(TTOS_Manager_Orders::listing(new WP_REST_Request(['board'=>true,'service'=>'delivery']))->data['done'], []);
+});

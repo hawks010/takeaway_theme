@@ -99,7 +99,7 @@ function MenuItem({ initial, config, currency, money, categories, position, onMo
   const change = (key, value) => { setDraft(previous => ({ ...previous, [key]: value })); if (!conflict) setNotice(null); };
   const toggleIn = (key, value) => change(key, draft[key].includes(value) ? draft[key].filter(v => v !== value) : [...draft[key], value]);
 
-  async function update(reload = false) {
+  async function update(reload = false, patch = changes) {
     if (request.current) return;
     const controller = new AbortController();
     request.current = controller;
@@ -107,7 +107,7 @@ function MenuItem({ initial, config, currency, money, categories, position, onMo
     setNotice(null);
     try {
       const endpoint = reload ? withParams(config.menuEndpoint, { id: item.id }) : config.menuEndpoint;
-      const data = await managerRequest(endpoint, config.nonce, reload ? null : { id: item.id, revision: item.revision, ...changes }, controller);
+      const data = await managerRequest(endpoint, config.nonce, reload ? null : { id: item.id, revision: item.revision, ...patch }, controller);
       setItem(data.item);
       setDraft(itemDraft(data.item));
       setImage(data.item.details?.image ?? null);
@@ -127,12 +127,18 @@ function MenuItem({ initial, config, currency, money, categories, position, onMo
   const stock = { instock: 'Available', outofstock: 'Sold out', onbackorder: 'On backorder' };
   return (
     <li>
+      {item.published && item.editable && item.availability_editable && ['instock','outofstock'].includes(item.stock) &&
+        <button type="button" className="tm-stock" role="switch" aria-label={(item.name || 'Item') + ' available'} aria-checked={saved.available}
+          disabled={!!pending || conflict || !!Object.keys(changes).length} onClick={()=>update(false,{available:!saved.available})}>
+          {saved.available?'Available':'Sold out'}<span/>
+        </button>}
+      {notice?.error && <p className="tm-message tm-stock-error" role="alert">{notice.message}</p>}
       <details className="tm-menu-item">
         <summary>
           {image?.url ? <img className="tm-menu-thumb" src={image.url} alt="" width="40" height="40" /> : <span className="tm-menu-thumb" aria-hidden="true" />}
           <strong>{item.name || 'Untitled product'}</strong>
           <span>{item.current_price !== '' && money(item.current_price, currency)}</span>
-          <span className="tm-tag">{item.published ? stock[item.stock] || 'Check stock' : 'Hidden'}</span>
+          <span className="tm-tag tm-stock-label">{item.published ? stock[item.stock] || 'Check stock' : 'Hidden'}</span>
         </summary>
         {item.editable ? (
           <form className="tm-menu-form" aria-label={'Edit ' + item.name} onSubmit={event => { event.preventDefault(); update(); }}>

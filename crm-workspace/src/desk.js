@@ -54,3 +54,9 @@ function same(a, b) {
 export function changedKeys(before, after) {
   return Object.keys(after).filter(key => !same(before[key], after[key]));
 }
+
+export function orderLane(stage) {
+  if (stage === 'ttos-prepping') return 'cooking';
+  if (stage === 'ttos-out' || stage === 'ttos-ready') return 'ready';
+  return 'new';
+}

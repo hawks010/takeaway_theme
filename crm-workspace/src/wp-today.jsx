@@ -82,12 +82,13 @@ const states = {
   unavailable: ['Unavailable', undefined],
 };
 
-export function Today({ config }) {
+export function Today({ config, onServiceChange }) {
   const [attempt, setAttempt] = useState(0);
   const result = useManagerRead(config.todayEndpoint, config.nonce, attempt, 'GET');
   const [fresh, setFresh] = useState(null);
   useEffect(() => setFresh(null), [result]);
   const data = fresh ?? result?.data;
+  useEffect(()=>{ onServiceChange(data ?? null); },[data,onServiceChange]);
 
   return (
     <section className="tm-panel" aria-labelledby="tm-today-title">

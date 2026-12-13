@@ -25,6 +25,7 @@ final class TTOS_Manager_Orders {
             'permission_callback' => array('TTOS_Manager_Preview', 'permission'),
             'callback' => array(__CLASS__, 'listing'),
             'args' => array(
+                'board' => array('type' => 'boolean', 'default' => false),
                 'page' => array('type' => 'integer', 'default' => 1, 'minimum' => 1, 'maximum' => 400),
                 'view' => array('type' => 'string', 'enum' => array('all', 'new', 'cooking', 'ready'), 'default' => 'all'),
                 'service' => array('type' => 'string', 'enum' => array('all', 'delivery', 'collection'), 'default' => 'all'),
@@ -72,10 +73,14 @@ final class TTOS_Manager_Orders {
         $postcode = (string) ($method === 'delivery' ? ($order->get_shipping_postcode() ?: $order->get_billing_postcode()) : '');
         return array(
             'id' => $order->get_id(),
+            'earlier' => $date && wp_date('Y-m-d', $date->getTimestamp()) !== wp_date('Y-m-d'),
             'received' => $date ? wp_date('j M, H:i', $date->getTimestamp()) : '',
             'woo_status' => wc_get_order_status_name($order->get_status()),
             'kitchen_stage' => in_array($stage, array('ttos-accepted', 'ttos-prepping', 'ttos-ready', 'ttos-out'), true) ? $stage : '',
             'stage' => $stage,
+            'method' => $method,
+            'payment' => sanitize_text_field((string) $order->get_payment_method_title()),
+            'note' => is_callable(array($order, 'get_customer_note')) ? sanitize_textarea_field((string) $order->get_customer_note()) : '',
             'service_preference' => in_array($preference, array('delivery', 'collection'), true) ? $preference : '',
             'total' => $order->get_total(),
             'currency' => $order->get_currency(),
@@ -95,6 +100,34 @@ final class TTOS_Manager_Orders {
             'actions' => current_user_can('ttos_update_orders') ? TTOS_Admin::next_statuses($order) : array(),
             'can_assign' => current_user_can('ttos_update_orders') && TTOS_Drivers::can_assign($order),
         );
+    }
+
+    /** A bounded, read-only recap. Never let a history failure hide live tickets. */
+    private static function recent_completions(string $service): ?array {
+        try {
+            $start = (new DateTimeImmutable('today', wp_timezone()))->getTimestamp();
+            $batch = wc_get_orders(array(
+                'type' => 'shop_order', 'status' => array('completed'), 'date_completed' => '>=' . $start,
+                'limit' => 25, 'orderby' => 'modified', 'order' => 'DESC', 'return' => 'objects',
+            ));
+            if (!is_array($batch)) return null;
+            $rows = array();
+            foreach ($batch as $order) {
+                $method = TTOS_WooCommerce::order_fulfilment_method($order);
+                if ($service !== 'all' && $service !== $method) continue;
+                $finished = $order->get_date_completed();
+                if (!$finished || $finished->getTimestamp() < $start) continue;
+                $rows[] = array(
+                    'id' => $order->get_id(), 'method' => $method,
+                    'total' => $order->get_total(), 'currency' => $order->get_currency(),
+                    'time' => wp_date('H:i', $finished->getTimestamp()),
+                );
+            }
+            usort($rows, static function ($a, $b) { return strcmp($b['time'], $a['time']); });
+            return array_slice($rows, 0, 6);
+        } catch (Throwable $error) {
+            return null;
+        }
     }
 
     public static function listing(WP_REST_Request $request) {
@@ -137,6 +170,7 @@ final class TTOS_Manager_Orders {
         }
         return self::response(array(
             'orders' => $orders,
+            'done' => $view === 'all' && $request->get_param('board') ? self::recent_completions($service) : array(),
             'page' => $page,
             'has_more' => $page < min(400, (int) ceil(count($matching) / self::PAGE_SIZE)),
             'counts' => $counts,

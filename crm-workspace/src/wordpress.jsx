@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { PanelsTopLeft, LayoutDashboard, CookingPot, Store, PanelLeft, ArrowUpRight, WandSparkles, ChevronRight, Truck, ShoppingBag, ChartColumn, Settings2, MessagesSquare, RefreshCw, X, ArrowRight, BookOpen, CalendarDays, ClipboardCheck, ClipboardList, FilePenLine, Globe, Menu as MenuIcon, Moon, Sprout, Sun, Users } from 'lucide-react';
+import { PanelsTopLeft, CookingPot, Store, PanelLeft, ArrowUpRight, WandSparkles, ChevronRight, Truck, ShoppingBag, ChartColumn, Settings2, MessagesSquare, RefreshCw, X, ArrowRight, BookOpen, CalendarDays, ClipboardCheck, ClipboardList, FilePenLine, Globe, Menu as MenuIcon, Moon, Sprout, Sun, Users } from 'lucide-react';
 import { OrderDesk } from './wp-desk.jsx';
 import { Content } from './wp-content.jsx';
 import { Customers } from './wp-customers.jsx';
@@ -67,7 +67,7 @@ function Overview({config, go}) {
   const high = data && Math.max(1, ...data.week.map(d => d.gross));
   return <div className="tm-overview">
     <div className="tm-intro">
-      <div><h1>Overview</h1><p role="status">{data ? data.service.date + ' · Checked ' + data.service.checked_at : busy ? 'Checking your shop…' : 'Shop overview unavailable'}</p></div>
+      <div><h2>Sales overview</h2><p role="status">{data ? data.service.date + ' · Checked ' + data.service.checked_at : busy ? 'Checking your shop…' : 'Shop overview unavailable'}</p></div>
       <div className="tm-actions">
         <button type="button" className="tm-button" onClick={() => retry(n => n + 1)} disabled={busy}><RefreshCw size={16}/>{busy ? 'Checking…' : 'Refresh'}</button>
         <button type="button" className="tm-button tm-primary" onClick={() => go('orders')}>Open orders <ArrowRight size={16}/></button>
@@ -82,7 +82,7 @@ function Overview({config, go}) {
       </dl>
       <div className="tm-grid-home">
         <section className="tm-widget">
-          <div className="tm-widget-heading"><h2>Web sales</h2><a href={config.todayReportsUrl}>Reports <ArrowUpRight size={15}/></a></div>
+          <div className="tm-widget-heading"><h2>Web sales</h2><a href={config.todayReportsUrl}>Detailed reports <ArrowUpRight size={15}/></a></div>
           <p>Last 7 days · Gross before refunds</p>
           <strong className="tm-total">{format(data.week.reduce((sum, d) => sum + d.gross, 0))}</strong>
           {data.week.some(d => d.gross > 0) ?
@@ -111,37 +111,47 @@ function Overview({config, go}) {
           <div className="tm-stat"><span>New customers</span><b>{data.new}</b></div>
           <div className="tm-stat"><span>Returning customers</span><b>{data.repeat}</b></div>
         </section>
+        <section className="tm-widget">
+          <h2>Payment split</h2><p>Paid web orders · Last 7 days</p>
+          {Object.entries(data.payments || {}).map(([label,method])=><div className="tm-stat" key={label}><span>{label} · {method.orders}</span><b>{format(method.gross)}</b></div>)}
+          <div className="tm-stat"><span>Recorded tax after refunds</span><b>{format(data.tax)}</b></div>
+        </section>
       </div>
     </>}
   </div>;
 }
 
 function Manager({ config }) {
-  const links = [
+  const primary = [
+    ['orders','Orders',ClipboardList],
+    config.menuEndpoint && ['menu','Menu',MenuIcon],
+    config.customerDirectory && ['customers','Customers',Users],
+    config.overviewEndpoint && ['overview','Reports',ChartColumn],
+    ['settings','Settings',Settings2],
+  ].filter(Boolean);
+  const groups = [
     ['Service', [
-      config.overviewEndpoint && ['overview','Overview',LayoutDashboard],
-      ['orders','Orders',ClipboardList], ['today','Trading hours',CalendarDays],
-      config.menuEndpoint && ['menu','Menu',MenuIcon],
-      config.kitchenUrl && ['kitchen','Kitchen tickets',CookingPot,config.kitchenUrl],
-    ]],
-    ['Customers', [
-      config.customerDirectory && ['customers','Customers',Users],
-      config.growthDrafts && ['growth','Campaigns',Sprout],
-      config.todayReportsUrl && ['reports','Reports',ChartColumn,config.todayReportsUrl],
+      ['today','Trading hours',CalendarDays],
+      config.ordersUrl && ['classic','Classic desk',ClipboardList,config.ordersUrl], config.kitchenUrl && ['kitchen','Kitchen tickets',CookingPot,config.kitchenUrl],
+      config.launchFulfilmentUrl && ['delivery','Kitchen and delivery',Truck,config.launchFulfilmentUrl],
+      config.todayReportsUrl && ['reports','Detailed reports',ChartColumn,config.todayReportsUrl],
     ]],
     ['Shop', [
-      config.setupEndpoint && ['setup','Guided setup',WandSparkles],
-      config.websiteEndpoint && ['website','Website',Globe],
       config.editUrl && ['edit','Edit site',FilePenLine,config.editUrl],
-      config.builderUrl && ['builder','Inkfire builder',PanelsTopLeft,config.builderUrl],
       config.contentEndpoint && ['content','Shop details',Store],
+      config.websiteEndpoint && ['website','Website',Globe],
+      config.growthDrafts && ['growth','Campaigns',Sprout],
       config.emailsUrl && ['emails','Emails',MessagesSquare,config.emailsUrl],
-      config.launchEndpoint && ['launch','Launch checks',ClipboardCheck],
-      config.healthUrl && ['health','Setup health',Settings2,config.healthUrl],
       ['training','Help',BookOpen],
     ]],
+    ['Setup', [
+      config.builderUrl && ['builder','Inkfire builder',PanelsTopLeft,config.builderUrl],
+      config.setupEndpoint && ['setup','Guided setup',WandSparkles],
+      config.launchEndpoint && ['launch','Launch checks',ClipboardCheck],
+      config.healthUrl && ['health','Setup health',Settings2,config.healthUrl],
+    ]],
   ];
-  const internal = links.flatMap(([,items])=>items.filter(item=>item && !item[3]));
+  const internal = [...primary,...groups.flatMap(([,items]) => items.filter(item => item && !item[3]))];
   const initial = () => internal.find(([id]) => location.hash === '#' + id)?.[0] || internal[0][0];
   const [view, setView] = useState(initial);
   const [dark, setDark] = useState(() => matchMedia('(prefers-color-scheme: dark)').matches);
@@ -159,16 +169,45 @@ function Manager({ config }) {
     main.current.focus();
     window.scrollTo(0,0);
   }
+  const title = internal.find(([id])=>id===view)?.[1];
+  const selected = primary.some(([id])=>id===view) ? view : 'settings';
   const nav = <nav aria-label="Takeaway Manager">
-    {links.map(([section, items]) => items.some(Boolean) && <div key={section}><p>{section}</p>
-      {items.filter(Boolean).map(([id,label,Icon,url]) => url ?
-        <a key={id} href={url}><Icon size={18}/>{label}<ArrowUpRight className="tm-out" size={14}/></a> :
-        <button key={id} type="button" aria-current={view===id ? 'page' : undefined} onClick={() => go(id)}><Icon size={18}/>{label}</button>)}
-    </div>)}
+    {primary.map(([id,label,Icon]) => <button key={id} type="button" aria-current={selected===id ? 'page' : undefined}
+      onClick={()=>go(id)}><Icon size={18}/>{label}</button>)}
   </nav>;
-  const logo = <div className="tm-brand"><span><CookingPot size={23}/></span>Takeaway OS</div>;
+  const logo = <div className="tm-brand">
+    {config.logo ? <img src={config.logo} alt=""/> : <span><CookingPot size={25}/></span>}
+    <b>{config.shop}</b><small>Takeaway OS</small>
+  </div>;
+  const [service,setService] = useState(null);
+  useEffect(()=>{
+    let controller;
+    const load = () => {
+      if (document.hidden) return;
+      controller?.abort();
+      const request = controller = new AbortController();
+      managerRequest(config.todayEndpoint,config.nonce,null,request)
+        .then(next=>{ if (request===controller) setService(next); })
+        .catch(()=>{ if (request===controller) setService(null); });
+    };
+    if (view === 'today') return;
+    load();
+    const timer = setInterval(load,60000);
+    document.addEventListener('visibilitychange',load);
+    return ()=>{clearInterval(timer);document.removeEventListener('visibilitychange',load);controller?.abort();controller=null;};
+  },[config,view]);
+  const states = Object.values(service?.services || {}).map(s=>s.state);
+  const trading = !service ? 'Status unavailable' : service.paused ? 'Paused' : states.includes('open') ? 'Taking orders' : states.includes('preorder') ? 'Preorders' : 'Closed';
+  const settings = <div className="tm-tools-grid">
+    {groups.map(([name,items])=>items.some(Boolean) && <section className="tm-widget" key={name}>
+      <h2>{name}</h2>
+      {items.filter(Boolean).map(([id,label,Icon,url])=>url ?
+        <a key={id} href={url}><Icon size={18}/>{label}<ArrowUpRight size={16}/></a> :
+        <button key={id} onClick={()=>go(id)}><Icon size={18}/>{label}<ChevronRight size={16}/></button>)}
+    </section>)}
+  </div>;
   return (
-    <div className="tm-app" data-theme={dark ? 'dark' : 'light'}>
+    <div className="tm-app" style={{'--shop': config.brand || '#253f33'}} data-theme={dark ? 'dark' : 'light'}>
       <aside className="tm-side">{logo}{nav}</aside>
       <dialog className="tm-side tm-drawer" ref={dialog} aria-label="Navigation" onClick={e=>{if(e.target===dialog.current)dialog.current.close();}}>
         <div className="tm-brand-row">{logo}<button className="tm-button" aria-label="Close navigation" onClick={()=>dialog.current.close()}><X size={19}/></button></div>{nav}
@@ -176,20 +215,26 @@ function Manager({ config }) {
       <div className="tm-workspace">
         <header className="tm-top">
           <button className="tm-button tm-open" aria-label="Open navigation" aria-haspopup="dialog" onClick={()=>dialog.current.showModal()}><PanelLeft size={18}/></button>
-          <strong>{config.shop}</strong>
-          <a href={config.storefrontUrl} className="tm-visit" title="View shop" aria-label="View shop"><Globe size={17}/><span>View shop</span></a>
+          <div className="tm-page-title"><h1>{title}</h1><span>{[config.shop,config.town].filter(Boolean).join(' · ')}</span></div>
+          <button className="tm-trading" data-open={trading==='Taking orders'} onClick={()=>go('today')}>{trading}</button>
+          <a href={config.storefrontUrl} className="tm-visit" title="Back to website" aria-label="Back to website"><Globe size={17}/><span>Back to website</span></a>
           <button className="tm-button" title="Dark mode" aria-label="Dark mode" aria-pressed={dark} onClick={() => setDark(!dark)}>
             {dark ? <Sun size={17}/> : <Moon size={17}/>}
           </button>
           <a href={config.classicUrl} className="tm-button" aria-label="Exit to WordPress" title="Exit to WordPress"><X size={17}/><span>Exit</span></a>
         </header>
         <div className="tm-main" role="region" ref={main} tabIndex={-1} aria-label={internal.find(([id])=>id===view)?.[1]}>
+          {view === 'settings' && settings}
+          {selected === 'settings' && view !== 'settings' && <button className="tm-button tm-back" onClick={()=>go('settings')}>← Settings</button>}
           {view === 'overview' && <Overview config={config} go={go}/>}
           {view === 'setup' && config.setupEndpoint && <Wizard config={config}/>}
-          {view === 'orders' && <OrderDesk config={config} money={money} />}
+          {view === 'orders' && <OrderDesk service={service} config={config} money={money} />}
           {view === 'content' && <Content config={config} />}
-          {view === 'today' && <Today config={config} />}
-          {view === 'customers' && <Customers config={config} money={money} />}
+          {view === 'today' && <Today config={config} onServiceChange={setService} />}
+          {view === 'customers' && <>
+            {config.growthDrafts && <button className="tm-button tm-back" onClick={()=>go('growth')}><Sprout size={17}/> Create an offer</button>}
+            <Customers config={config} money={money} />
+          </>}
           {view === 'menu' && <Menu config={config} money={money} />}
           {view === 'website' && <Website config={config} />}
           {view === 'launch' && <LaunchSetup config={config} />}
