@@ -167,3 +167,17 @@ body.is-editing [data-tt-section]:hover, body.is-editing [data-tt-section]:focus
 @media (max-width: 430px) {
 	.tte-about-hero-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+.tte-home-group { border-block-start: 1px solid var(--s-line); margin: .8rem 0; }
+.tte-home-group summary { cursor: pointer; padding-block: .9rem; font-weight: 700; }
+.tte-home-media { display: flex; flex-wrap: wrap; gap: .5rem; }
+.tte-home-media strong { width: 100%; }
+.tte-home-group .tte-footer-settings input[type=checkbox] { inline-size: 1.25rem; block-size: 1.25rem; min-height: 0; }
+.tte-home-group .tte-footer-settings select { max-width: 100%; min-height: 44px; width: 100%; }
+.tte-layout-sketch:is([data-layout=inn],[data-layout=featured-dish],[data-layout=cinema],[data-layout=split-photo],[data-layout=colour-split]) i:last-child { grid-area: 1/2/3/3; }
+.tte-layout-sketch:is([data-layout=inn],[data-layout=featured-dish]) i:last-child { border-radius: 50%; }
+.tte-layout-sketch:is([data-layout=inn],[data-layout=colour-split]) { background: #28292b; }
+.tte-layout-sketch[data-layout=cinema] { border-top: 4px dashed currentColor; }
+.tte-layout-sketch[data-layout=grill-grid] { grid-template-columns: 2fr 1fr; }
+.tte-layout-sketch[data-layout=grill-grid] i:first-child { grid-row: span 2; }
+.tte-panel .drawer__head .owner-kicker { color: #53545a; }

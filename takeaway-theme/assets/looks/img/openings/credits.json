@@ -1,0 +1,26 @@
+{
+  "source": "Unsplash",
+  "license": "https://unsplash.com/license",
+  "scope": "Preview photography only. Supply shop-specific food and media before launch.",
+  "photos": {
+    "pub": "https://unsplash.com/photos/a-white-plate-topped-with-different-types-of-food-1WCLIjfXDeg",
+    "parlour": "https://unsplash.com/photos/a-pepperoni-pizza-sitting-on-top-of-a-pan-3d9kKCf4ypk",
+    "chicken": "https://unsplash.com/photos/grilled-chicken-meats-BqK3fmNTv_g",
+    "curry": "https://unsplash.com/photos/creamy-chicken-curry-with-fresh-mint-and-naan-bread-vl2y3qoKq3E",
+    "greek": "https://unsplash.com/photos/beef-shawarma-SNLfVYmL8os",
+    "italian": "https://unsplash.com/photos/a-person-is-holding-a-fork-over-a-plate-of-spaghetti-lwVxOvYNsrE",
+    "pub-pie": "https://unsplash.com/photos/a-pan-with-a-pie-in-it-IIlv0_OI6vM",
+    "pub-roast": "https://unsplash.com/photos/plates-of-roasted-meat-and-vegetables-served-vegetables-yxx44vQloZU",
+    "pub-bangers": "https://unsplash.com/photos/sausages-sauerkraut-and-mashed-potatoes-on-a-plate-nZ0MB73Clxc",
+    "pub-toffee": "https://unsplash.com/photos/a-table-with-two-plates-of-desserts-on-it-iwDDiUmsvhk",
+    "parlour-pepperoni": "https://unsplash.com/photos/una-pizza-con-pepperoni-y-queso-WNYDvEwNvAk",
+    "parlour-supreme": "https://unsplash.com/photos/pepperoni-pizza-with-mushrooms-olives-and-peppers-1NQtLB9Qxwo",
+    "parlour-garlic": "https://unsplash.com/photos/garlic-bread-with-herbs-and-cheese-on-a-plate-hLSwCdJLMWE",
+    "parlour-glory": "https://unsplash.com/photos/a-decadent-ice-cream-sundae-with-chocolate-and-wafers-IsdL4-vMA3I",
+    "italian-lasagne": "https://unsplash.com/photos/lasagna-baking-in-hot-oven-GUysLizspow",
+    "italian-carbonara": "https://unsplash.com/photos/a-plate-of-food-on-a-table-next-to-a-book-Xyrol-KLWHk",
+    "italian-burrata": "https://unsplash.com/photos/burrata-cheese-with-cherry-tomatoes-and-basil-Yw6fO5vewuw",
+    "italian-tiramisu": "https://unsplash.com/photos/tiramisu-dessert-with-orange-slices-and-mint-QaoRPt4VPNE",
+    "chicken-offer": "https://unsplash.com/photos/grilled-chicken-with-vegetables-and-flatbread-on-a-plate-Xfq9nVqVl7Y"
+  }
+}

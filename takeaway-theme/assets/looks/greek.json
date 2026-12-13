@@ -8,9 +8,9 @@
 		"brand": "#1d4e9e",
 		"pop": "#f4c542",
 		"mood": "cream",
-		"font": "davors"
+		"font": "spacegrotesk"
 	},
-	"heroStyle": "photo",
+	"heroStyle": "featured-dish",
 	"skinVars": {
 		"--motif": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22200%22%20viewBox%3D%220%200%20200%20200%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20transform%3D%22translate(22%2022)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M6%2042C16%2032%2028%2020%2042%206%22%2F%3E%3Cpath%20d%3D%22M15%2033c-7-1-10-6-10-11%206%200%2010%205%2010%2011Z%22%2F%3E%3Cpath%20d%3D%22M24%2024c-1-7%202-12%208-13%201%206-3%2011-8%2013Z%22%2F%3E%3Cpath%20d%3D%22M27%2021c6%203%208%208%206%2013-6-2-8-7-6-13Z%22%2F%3E%3Cpath%20d%3D%22M34%2014c1-6%205-9%2010-9%200%206-5%209-10%209Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(118%20112)%20rotate(14%2028%2028)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M4%2040V8h34v26H16V18h14v8h-6%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M96%2026v14M89%2033h14M38%20154v12M32%20160h12%22%2F%3E%3Cg%20fill%3D%22black%22%20stroke%3D%22none%22%3E%3Ccircle%20cx%3D%22176%22%20cy%3D%2240%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%22104%22%20cy%3D%22186%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%22104%22%20r%3D%222.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\")",
 		"--motif-size": "200px",
@@ -144,9 +144,12 @@
 				}
 			],
 			"sticker": "Best seller · £9.95",
-			"heroStyle": "photo",
+			"heroStyle": "featured-dish",
+			"openingPhoto": "openings/greek.webp",
+			"openingAlt": "Pitta filled with grilled meat, chips and red onion",
 			"heroBg": "greek-bg.jpg",
 			"marquee": "Charcoal-grilled to order ✦ Bread baked every morning ✦ Family recipes from Chania ✦ Order direct, no app fees",
+			"favouritesStyle": "price-list",
 			"tasterTitle": "Tonight’s favourites",
 			"tasterLede": "The ones people order again and again.",
 			"reelsTitle": "What people are saying",
@@ -423,5 +426,5 @@
 		"prefix": "KG",
 		"stamp": "gyros"
 	},
-	"recipeVersion": "2026-12-11"
+	"recipeVersion": "2026-12-13"
 }

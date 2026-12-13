@@ -6,6 +6,14 @@ defined('ABSPATH') || exit;
 $preview = TT_Store::reviewing_recipe();
 $ordering = TT_Cart::enabled() && !$preview;
 $logo = $h->src($h->brand['logo']);
+$inverse = '';
+$opening = $h->str('home.heroStyle');
+if ($h->view === 'home' && isset(TT_Layouts::OPENINGS[$opening]) && $h->on('show.home.hero')) {
+	$inverse = $h->src($h->get('home.inverseLogo'));
+	if ($inverse && $logo !== $h->src($h->look['brand']['logo'] ?? '') && strpos($h->str('home.inverseLogo'), 'openings/') === 0) {
+		$inverse = ''; // Never pair a client's replacement logo with a demo wordmark.
+	}
+}
 $browse = $h->url('browse');
 $sticky = TT_Layouts::choice('header.sticky', $h->get('header.sticky'));
 $logged_in = is_user_logged_in();
@@ -26,6 +34,9 @@ ob_start();
 		<a class="site-header__brand" href="<?php echo esc_url($h->url('')); ?>">
 			<?php if ($logo !== '') : ?>
 				<img src="<?php echo esc_url($logo); ?>" alt="<?php echo $h->a($h->brand['name']); ?>">
+				<?php if ($inverse !== '') : ?>
+					<img class="opening-inverse" src="<?php echo esc_url($inverse); ?>" alt="<?php echo $h->a($h->brand['name']); ?>">
+				<?php endif; ?>
 			<?php else : ?>
 				<span class="photo-placeholder site-header__logo-placeholder" aria-hidden="true"><?php echo $h->icon('store'); ?></span>
 				<strong<?php echo $h->de('brand.name'); ?>><?php echo $h->e($h->brand['name']); ?></strong>
@@ -72,6 +83,9 @@ ob_start();
 				</details>
 			<?php else : ?>
 				<a class="icon-btn site-header__account" href="<?php echo esc_url($h->url('account')); ?>" aria-label="<?php echo $h->a($h->ux($account_label)); ?>"><?php echo $h->icon('user'); ?></a>
+			<?php endif; ?>
+			<?php if ($h->view === 'home' && in_array($opening, array('inn', 'grill-grid'), true) && $h->on('show.home.hero') && $h->on('show.home.phone') && $h->str('biz.phone') !== '') : ?>
+				<a class="opening-phone" href="<?php echo esc_url($h->tel_href()); ?>"><?php echo $h->icon('phone') . $h->e($h->str('biz.phone')); ?></a>
 			<?php endif; ?>
 			<div class="site-header__tools">
 				<?php if ($ordering) : ?>

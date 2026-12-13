@@ -42,7 +42,7 @@ test('Home renders skin class and brand variables', function () {
 	eq($body['data-skin'], 'burger');
 	check(!in_array('has-sparks', $body['class'], true), 'no decorative sparks');
 	tt_seed_menu('curry');
-	check(isset(tt_classes(tt_home('curry'))['hhp']), 'photo hero');
+	check(isset(tt_classes(tt_home('curry'))['opening--split-photo']), 'split photo hero');
 	tt_seed_menu('neon');
 	check(isset(tt_classes(tt_home('neon'))['hb']), 'bento hero');
 	eq(TT_Renderer::page('home') !== '', true);
@@ -51,12 +51,12 @@ test('Home renders skin class and brand variables', function () {
 });
 
 test('Every show toggle removes its markup', function () {
-	$markers = ['hero' => 'hh__in', 'rotator' => 'hh__thumbs', 'sticker' => 'sticker', 'hero_reviews' => 'hrev', 'proof' => 'hh__proof', 'marquee' => 'marquee', 'taster' => 'taster', 'arrival' => 'marketing-feature--arrival', 'display' => 'image-display', 'feature' => 'marketing-feature--feature', 'people' => 'marketing-feature--people', 'reels' => 'reel', 'reviews' => 'review', 'story' => 'story', 'history' => 'hist', 'location' => 'loc', 'zones' => 'zones', 'faq' => 'faq', 'blog' => 'posts', 'cta' => 'cta', 'van' => 'van__in'];
+	$markers = ['phone' => 'opening-phone', 'hero' => 'hh__in', 'rotator' => 'hh__thumbs', 'sticker' => 'sticker', 'hero_reviews' => 'hrev', 'proof' => 'hh__proof', 'marquee' => 'marquee', 'taster' => 'taster', 'arrival' => 'marketing-feature--arrival', 'display' => 'image-display', 'feature' => 'marketing-feature--feature', 'people' => 'marketing-feature--people', 'reels' => 'reel', 'reviews' => 'review', 'story' => 'story', 'history' => 'hist', 'location' => 'loc', 'zones' => 'zones', 'faq' => 'faq', 'blog' => 'posts', 'cta' => 'cta', 'van' => 'van__in'];
 	foreach (array_keys(TT_Schema::SECTIONS) as $key) {
 		if (strpos($key, 'show.home.') !== 0) continue;
 		$name = substr($key, 10);
 		check(isset($markers[$name]), "no marker for $key");
-		$examples = ['van' => 'van', 'arrival' => 'pub', 'display' => 'pizza', 'feature' => 'parlour', 'people' => 'korean'];
+		$examples = ['phone' => 'pub', 'van' => 'van', 'arrival' => 'pub', 'display' => 'pizza', 'feature' => 'parlour', 'people' => 'korean'];
 		$look = $examples[$name] ?? 'burger';
 		tt_seed_menu($look);
 		$GLOBALS['caps']['manage_options'] = true;
@@ -131,4 +131,85 @@ test('All copy is escaped', function () {
 	check(strpos($html, '<script>x') === false, 'name escaped');
 	check(strpos($html, '<b>Open</b>') === false, 'ui escaped');
 	check(strpos($html, '&lt;img src=x') !== false || strpos($html, 'Hot') !== false, 'text still shown');
+});
+
+test('Homepage openings follow recipes, never inner pages', function () {
+	foreach (['pub'=>'inn','parlour'=>'cinema','chicken'=>'grill-grid','curry'=>'split-photo','greek'=>'featured-dish','italian'=>'colour-split'] as $key => $layout) {
+		tt_seed_menu($key);
+		$html = tt_home($key);
+		check(isset(tt_classes($html)['opening--'.$layout]), $key);
+		check(in_array('opening-'.$layout, TT_Renderer::body_attrs('home')['class'], true), 'matched header');
+		foreach (['about','contact','menu','woo'] as $view) {
+			check(!in_array('has-opening', TT_Renderer::body_attrs($view)['class'], true), 'shared header');
+		}
+		check(file_exists(TT_LOOKS_DIR.'img/'.TT_Store::value('home.openingPhoto')), 'photo present');
+		check(strpos($html, '0–0 min') === false, 'no invalid lead times');
+	}
+});
+test('Opening choices survive draft, preview and publish without replacing shop content', function () {
+	tt_editor_site('pub');
+	$original = TT_Renderer::page('home');
+	foreach (['home.openingPhoto'=>'','home.title'=>'From the test kitchen','home.feature.title'=>'Catering trays','show.home.feature'=>true,'home.heroStyle'=>'cinema'] as $path=>$value) {
+		eq(tt_status(tt_api('field', compact('path','value'))), 200, $path);
+	}
+	eq(TT_Renderer::page('home'), $original);
+	tt_preview(true);
+	$html = TT_Renderer::page('home');
+	foreach (['opening--cinema','photo-placeholder','From the test kitchen','Catering trays'] as $value) check(strpos($html,$value)!==false,$value);
+	tt_preview(false);
+	eq(tt_status(tt_api('publish')), 200);
+	eq(TT_Store::value('home.heroStyle'), 'cinema');
+	$menu = TT_Renderer::page('menu');
+	check(is_wp_error(TT_Store::set('home.openingFilm','https://example.org/a.mp4')), 'reject external film');
+	eq(TT_Store::set('home.heroStyle','inn'),true);
+	eq(TT_Store::value('home.title'),'From the test kitchen');
+	eq(TT_Renderer::page('menu'), $menu);
+});
+test('Cinema film is optional and bento tiles collapse without features', function () {
+	check(strpos(tt_home('parlour'), '<video') !== false, 'cinema film');
+	eq(TT_Store::set('home.openingFilm',''),true);
+	check(strpos(TT_Renderer::page('home'),'<video')===false, 'still fallback');
+	tt_home('chicken');
+	eq(TT_Store::set('show.site.promo',false),true);
+	eq(TT_Store::set('show.features.stamps',false),true);
+	check(strpos(TT_Renderer::page('home'),'opening__tiles')===false, 'no blank tiles');
+});
+
+test('Featured dish layouts keep Woo details when switching off photography', function () {
+	tt_seed_menu('pub', 'Shop special');
+	tt_home('pub');
+	foreach (['price-list', 'photo-grid'] as $style) {
+		eq(TT_Store::set('home.favouritesStyle', $style), true);
+		$html = TT_Renderer::page('home');
+		check(preg_match('/<section [^>]*class="sec sec--taster sec--favourites-' . $style . '".*?<\/section>/s', $html, $section), $style);
+		check(strpos($section[0], 'Shop special') !== false, 'Woo name');
+		check(strpos($section[0], 'data-action="item"') !== false, 'same product action');
+		eq(strpos($section[0], '<img ') !== false, $style === 'photo-grid');
+	}
+});
+test('Private featured photos have an asset and a source for every card', function () {
+	$credits = json_decode(file_get_contents(TT_LOOKS_DIR.'img/openings/credits.json'), true);
+	foreach (['pub','parlour','italian'] as $key) {
+		$look = TT_Looks::get($key);
+		$items = array_column($look['menu']['items'], null, 'id');
+		foreach ($look['site']['home']['popular'] as $id) {
+			$photo = $items[$id]['taster'] ?? '';
+			check(is_file(TT_LOOKS_DIR.'img/'.$photo), $key.' '.$id);
+			check(isset($credits['photos'][basename($photo, '.webp')]), $photo);
+		}
+	}
+});
+
+test('Blank opening picks follow Woo order and selected dishes retain their saved order', function () {
+	tt_seed_menu('pub');
+	tt_home('pub');
+	eq(TT_Store::set('home.popular', []), true);
+	$html = TT_Renderer::page('home');
+	check(preg_match('/<section [^>]*class="sec sec--taster .*?<\/section>/s', $html, $match), 'fallback available');
+	eq(substr_count($match[0], 'data-action="item"'), 4);
+	eq(TT_Store::set('home.popular', ['toffee','pie']), true);
+	$html = TT_Renderer::page('home');
+	check(preg_match('/<section [^>]*class="sec sec--taster .*?<\/section>/s', $html, $match), 'owner selection');
+	preg_match_all('/data-id="([^"]+)"/', $match[0], $ids);
+	eq($ids[1], ['toffee','pie']);
 });

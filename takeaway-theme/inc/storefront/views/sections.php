@@ -156,11 +156,18 @@ $parts['van'] = static function () use ($h): string {
 $parts['taster'] = static function () use ($h): string {
 	$layout = TT_Layouts::choice('home.favouritesStyle', $h->str('home.favouritesStyle'));
 	$cards = '';
-	foreach ($h->items((array) $h->get('home.popular')) as $i => $it) {
+	$ids = (array) $h->get('home.popular');
+	$items = $h->items($ids);
+	if (!$ids && isset(TT_Layouts::OPENINGS[$h->str('home.heroStyle')])) {
+		$items = array_slice(array_values(array_filter(TT_Menu_Source::items(), static function ($dish) {
+			return !$dish['sold'];
+		})), 0, 4);
+	}
+	foreach ($items as $i => $it) {
 		$photo = !empty($it['taster']) ? $it['taster'] : ($layout === 'taster' ? $h->cut($it) : ($it['img'] ?: $h->cut($it)));
 		$cards .= '<button type="button" class="tcard' . ($i === 0 ? ' tcard--big' : '') . '" data-action="item" data-id="' . $h->a($it['id']) . '"' . ($h->can_add() ? '' : ' disabled aria-disabled="true"') . '>'
 			. ($i < 3 ? '<span class="tcard__rank">' . $h->e($h->ux('rank', array('n' => $i + 1))) . '</span>' : '')
-			. '<span class="tcard__img">' . $h->img($photo, (string) $it['name']) . '</span><span class="tcard__body"><span class="tcard__name">' . $h->e($it['name']) . '</span>' . ($layout === 'taster' ? '' : '<span class="tcard__description">' . $h->e($it['desc']) . '</span>') . '<span class="tcard__meta">' . $h->money((int) $it['price']) . ($it['badge'] !== '' ? ' · ' . $h->e($it['badge']) : '') . '</span></span>'
+			. '<span class="tcard__img">' . ($layout === 'price-list' ? '' : $h->img($photo, (string) $it['name'])) . '</span><span class="tcard__body"><span class="tcard__name">' . $h->e($it['name']) . '</span>' . ($layout === 'taster' ? '' : '<span class="tcard__description">' . $h->e($it['desc']) . '</span>') . '<span class="tcard__meta">' . $h->money((int) $it['price']) . ($it['badge'] !== '' ? ' · ' . $h->e($it['badge']) : '') . '</span></span>'
 			. ($h->can_add() ? '<span class="tcard__add" aria-hidden="true">' . $h->icon('plus') . '</span>' : '') . ($h->can_add() ? '<span class="sr">' . $h->U('viewOptions') . '</span>' : '') . '</button>';
 	}
 	if ($cards === '') {

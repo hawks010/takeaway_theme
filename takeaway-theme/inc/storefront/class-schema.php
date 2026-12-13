@@ -68,6 +68,7 @@ final class TT_Schema {
 		'show.features.zones'     => true,
 		'show.features.offers'    => true,
 		'show.site.promo'         => 'promo.on',
+		'show.home.phone'         => true,
 		'show.site.socials'       => true,
 		'show.site.hygiene'       => 'biz.hygiene',
 		'show.site.apps'          => true,
@@ -106,6 +107,14 @@ final class TT_Schema {
 		$out['footer.newsletterUrl'] = self::field('url', 'Hosted offers signup URL', 'layouts', '');
 		$out['footer.senderAccount'] = self::field('public_id', 'Sender public account ID', 'layouts', '');
 		$out['footer.senderForm'] = self::field('public_id', 'Sender embedded form ID', 'layouts', '');
+		$out['home.arrival.text'] = self::field('textarea', 'Visit description', 'home', self::dig($def['site'], 'home.arrival.text') ?? '');
+		$out['home.inverseLogo'] = self::field('image', 'Logo for dark headers', 'home', self::dig($def['site'], 'home.inverseLogo') ?? '');
+		$out['home.openingPhoto'] = self::field('image', 'Opening photo or film poster', 'home', self::dig($def['site'], 'home.openingPhoto') ?? '');
+		$out['home.openingAlt'] = self::field('text', 'Photo description', 'home', self::dig($def['site'], 'home.openingAlt') ?? '');
+		$out['home.openingFilm'] = self::field('video', 'Cinema film (MP4)', 'home', '');
+		$out['home.offerPhoto'] = self::field('image', 'Bento offer photo', 'home', '');
+		$out['home.offerTitle'] = self::field('text', 'Bento offer heading', 'home', '');
+		$out['home.clubTitle'] = self::field('text', 'Bento rewards heading', 'home', '');
 		$out['menuPage.hubHero'] = self::field('image', 'Menu hub hero image', 'menuPage', '');
 		$out['about.storyStyle'] = self::field('choice', 'Story layout', 'about', 'text', array('text', 'split'));
 		foreach (array('imgAlt', 'storyImgAlt', 'peopleImgAlt', 'galleryAlt1', 'galleryAlt2', 'galleryAlt3') as $field) {

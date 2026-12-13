@@ -8,9 +8,9 @@
 		"brand": "#7b1e2b",
 		"pop": "#e8b04a",
 		"mood": "cream",
-		"font": "pizarie"
+		"font": "dmserif"
 	},
-	"heroStyle": "poster",
+	"heroStyle": "colour-split",
 	"skinVars": {
 		"--motif": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22200%22%20viewBox%3D%220%200%20200%20200%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20transform%3D%22translate(22%2022)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M24%2044C9%2033%208%2017%2024%204c16%2013%2015%2029%200%2040Z%22%2F%3E%3Cpath%20d%3D%22M24%2044V12%22%2F%3E%3Cpath%20d%3D%22M24%2024l-7-5M24%2032l7-5%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(118%20112)%20rotate(14%2028%2028)%20scale(1.15)%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2228%22%20r%3D%2215%22%2F%3E%3Cpath%20d%3D%22M24%2013V6M18%2014l6%203%206-3%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M96%2026v14M89%2033h14M38%20154v12M32%20160h12%22%2F%3E%3Cg%20fill%3D%22black%22%20stroke%3D%22none%22%3E%3Ccircle%20cx%3D%22176%22%20cy%3D%2240%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%22104%22%20cy%3D%22186%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%22104%22%20r%3D%222.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\")",
 		"--motif-size": "200px",
@@ -144,9 +144,13 @@
 				}
 			],
 			"sticker": "House favourite · £14.50",
-			"heroStyle": "poster",
+			"heroStyle": "colour-split",
+			"inverseLogo": "openings/italian-light.webp",
+			"openingPhoto": "openings/italian.webp",
+			"openingAlt": "Spaghetti being twirled around a fork",
 			"heroBg": "italian-bg.jpg",
 			"marquee": "Fresh pasta every morning ✦ Rosa’s recipes since 1979 ✦ No cream in the carbonara ✦ Order direct, no app fees",
+			"favouritesStyle": "photo-grid",
 			"tasterTitle": "Tonight’s favourites",
 			"tasterLede": "The ones people order again and again.",
 			"reelsTitle": "What people are saying",
@@ -297,6 +301,7 @@
 		"items": [
 			{
 				"id": "lasagne",
+				"taster": "openings/italian-lasagne.webp",
 				"name": "Nonna’s Lasagne",
 				"cat": "forno",
 				"price": 1450,
@@ -322,6 +327,7 @@
 			},
 			{
 				"id": "carbonara",
+				"taster": "openings/italian-carbonara.webp",
 				"name": "Spaghetti Carbonara",
 				"cat": "pasta",
 				"price": 1250,
@@ -346,6 +352,7 @@
 			},
 			{
 				"id": "burrata",
+				"taster": "openings/italian-burrata.webp",
 				"name": "Burrata and Tomatoes",
 				"cat": "antipasti",
 				"price": 950,
@@ -369,6 +376,7 @@
 			},
 			{
 				"id": "tiramisu",
+				"taster": "openings/italian-tiramisu.webp",
 				"name": "Tiramisù",
 				"cat": "dolci",
 				"price": 650,
@@ -438,5 +446,5 @@
 		"prefix": "NR",
 		"stamp": "pasta"
 	},
-	"recipeVersion": "2026-12-11"
+	"recipeVersion": "2026-12-13"
 }

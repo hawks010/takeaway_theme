@@ -1,0 +1,99 @@
+<?php
+/** Shared home openings. Menus, fulfilment, offers and rewards remain shop-owned. */
+defined('ABSPATH') || exit;
+
+$layout = TT_Layouts::choice('home.heroStyle', $h->str('home.heroStyle'));
+$tiles = $layout === 'grill-grid';
+$club = $tiles && TT_Features_Front::on('stamp_cards');
+$offer = $tiles && $h->on('show.site.promo') && $h->get('promo.on') && $h->str('promo.text') !== '';
+$film = '';
+if ($layout === 'cinema') {
+	$attachment = $h->get('home.openingFilm');
+	if ($attachment === null && $h->str('home.heroFilm') === 'approved/parlour-lifestyle.mp4') {
+		$film = $h->src($h->str('home.heroFilm'));
+	} elseif ($attachment && is_numeric($attachment) && get_post_mime_type((int) $attachment) === 'video/mp4') {
+		$film = wp_get_attachment_url((int) $attachment);
+	}
+}
+$poster = $h->src($h->get('home.openingPhoto'));
+if ($film && $attachment === null && $h->str('home.openingPhoto') === 'openings/parlour.webp') {
+	$poster = $h->src($h->get('home.heroBg'));
+}
+$delivery = $h->range('delivery');
+$pickup = $h->range('pickup');
+$times = (int) $delivery > 0 && (int) $pickup > 0;
+$menu = $h->url('menu');
+if (TT_Store::reviewing_recipe()) {
+	$menu = add_query_arg(array('tt_look' => $h->look['key']), $menu);
+}
+$available = $h->can_add() || TT_Store::reviewing_recipe();
+ob_start();
+?>
+<section class="opening opening--<?php echo $h->a($layout); ?>">
+	<div class="wrap opening__grid">
+		<div class="opening__lead">
+			<div class="opening__intro">
+				<?php if ($h->str('home.heroKicker') !== '') echo $h->T('home.heroKicker', 'p', 'opening__eyebrow'); ?>
+				<?php echo $h->T('home.title', 'h1', 'opening__title'); ?>
+			</div>
+			<div class="opening__copy">
+				<?php if ($h->str('home.lede') !== '') echo $h->T('home.lede', 'p', 'opening__lede'); ?>
+				<p class="opening__hours"><?php echo $h->icon('clock') . $h->e($h->status_text()); ?></p>
+				<div class="opening__order">
+					<?php if ($available && $h->str('home.orderHeading') !== '') echo $h->T('home.orderHeading', 'h2', 'opening__label'); ?>
+					<?php echo $h->part('pc_block', $times); ?>
+				</div>
+				<?php if ($available || $h->str('home.visitLink') !== '') : ?>
+					<div class="opening__links">
+						<?php if ($available) : ?><a href="<?php echo esc_url($menu); ?>"><?php echo $h->U('seeFullMenu') . $h->arrow(); ?></a><?php endif; ?>
+						<?php if ($h->str('home.visitLink') !== '') : ?><a href="<?php echo esc_url($h->directions()); ?>"><?php echo $h->T('home.visitLink') . $h->arrow(); ?></a><?php endif; ?>
+					</div>
+				<?php endif; ?>
+			</div>
+		</div>
+		<div class="opening__media">
+			<?php if ($film) : ?>
+				<video controls playsinline preload="none"<?php if ($poster !== '') echo ' poster="' . esc_url($poster) . '"'; ?> aria-label="<?php echo $h->a($h->str('home.filmLabel') ?: $h->brand['name']); ?>">
+					<source src="<?php echo esc_url($film); ?>" type="video/mp4">
+				</video>
+				<button type="button" class="opening__play" data-action="play-hero-film"><?php echo $h->icon('play') . ($h->str('home.filmLabel') !== '' ? $h->T('home.filmLabel') : esc_html__('Play film', 'takeaway-theme')); ?></button>
+			<?php else : ?>
+				<?php echo $h->PH('home.openingPhoto', 'opening__photo', true, $h->str('home.openingAlt'), true); ?>
+			<?php endif; ?>
+		</div>
+		<?php if ($club || $offer) : ?>
+			<div class="opening__tiles">
+				<?php if ($club) :
+					$card = TT_Features_Front::stamps();
+					$earned = min($card['count'], $card['target']);
+					?>
+					<section class="opening__club">
+						<h2><?php echo $h->str('home.clubTitle') !== '' ? $h->T('home.clubTitle') : $h->e($h->ux('clubName', array('name' => $h->brand['name']))); ?></h2>
+						<p><?php echo $h->e($h->ux('stampsLabel', array('n' => $earned, 'target' => $card['target']))); ?></p>
+						<?php if ($card['target'] > 0 && $card['target'] <= 12) : ?>
+							<div class="opening__stamps" aria-hidden="true">
+								<?php for ($stamp = 0; $stamp < $card['target']; ++$stamp) : ?>
+									<span><?php if ($stamp < $earned) echo $h->icon('check'); ?></span>
+								<?php endfor; ?>
+							</div>
+						<?php else : ?>
+						<progress aria-label="<?php echo $h->a($h->ux('rewardsTitle')); ?>" max="<?php echo (int) $card['target']; ?>" value="<?php echo (int) $earned; ?>"></progress>
+						<?php endif; ?>
+						<a href="<?php echo esc_url($h->url('account')); ?>"><?php echo $h->U('yourAccount') . $h->arrow(); ?></a>
+					</section>
+				<?php endif; ?>
+				<?php if ($offer) : ?>
+					<section class="opening__offer">
+						<h2><?php echo $h->str('home.offerTitle') !== '' ? $h->T('home.offerTitle') : $h->U('thisWeek'); ?></h2>
+						<?php echo $h->T('promo.text', 'p'); ?>
+						<?php echo $h->PH('home.offerPhoto', 'opening__offer-photo'); ?>
+						<?php if ($h->str('promo.code') !== '') : ?>
+							<button type="button" data-action="promo-copy"><?php echo $h->e($h->str('promo.code')) . $h->icon('link') . $h->U('copy'); ?></button>
+						<?php endif; ?>
+					</section>
+				<?php endif; ?>
+			</div>
+		<?php endif; ?>
+	</div>
+</section>
+<?php return (string) ob_get_clean();

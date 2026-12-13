@@ -153,6 +153,12 @@ final class TT_Store {
 
 	private static function site_from(array $look, array $edits): array {
 		$site = $look['site'];
+		// A private design review must not inherit the master's published banner or opening.
+		if (self::reviewing_recipe() && isset(TT_Layouts::OPENINGS[$site['home']['heroStyle'] ?? ''])) {
+			foreach (array_keys($edits) as $key) {
+				if (preg_match('/^(promo|home)(\.|$)/', $key)) unset($edits[$key]);
+			}
+		}
 		uksort($edits, static function ($a, $b) {
 			return substr_count($a, '.') <=> substr_count($b, '.') ?: strcmp($a, $b);
 		});
@@ -569,6 +575,10 @@ final class TT_Store {
 	private static function clean(string $key, array $field, $value, array $fields) {
 		$bad = new WP_Error('tt_bad_value', sprintf('That is not a valid value for %s.', $field['label']));
 		switch ($field['type']) {
+			case 'video':
+				if ($value === '') return '';
+				if (!is_scalar($value) || !ctype_digit((string) $value) || !function_exists('get_post_mime_type')) return $bad;
+				return get_post_type((int) $value) === 'attachment' && get_post_mime_type((int) $value) === 'video/mp4' ? (int) $value : $bad;
 			case 'text':
 			case 'textarea':
 				if (!is_string($value) && !is_int($value) && !is_float($value)) {

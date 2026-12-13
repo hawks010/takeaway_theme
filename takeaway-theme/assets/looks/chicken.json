@@ -10,7 +10,7 @@
 		"mood": "dark",
 		"font": "karage"
 	},
-	"heroStyle": "bento",
+	"heroStyle": "grill-grid",
 	"skinVars": {
 		"--motif": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22200%22%20viewBox%3D%220%200%20200%20200%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20transform%3D%22translate(22%2022)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M30%205c8%200%2013%206%2013%2013%200%209-9%2013-15%2010L17%2039a5%205%200%201%201-7-7l11-12C19%2012%2022%205%2030%205Z%22%2F%3E%3Cpath%20d%3D%22M31%2013c3%200%205%202%205%205%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(118%20112)%20rotate(14%2028%2028)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M24%2045c-10%200-16-8-14-16%202-7%209-9%209-17%206%204%208%209%208%2013%202-2%204-5%204-8%206%205%209%2012%207%2019-2%206-7%209-14%209Z%22%2F%3E%3Cpath%20d%3D%22M24%2045c-4%200-6-3-5-6%201-3%204-4%204-7%204%203%206%206%205%209-1%203-2%204-4%204Z%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M96%2026v14M89%2033h14M38%20154v12M32%20160h12%22%2F%3E%3Cg%20fill%3D%22black%22%20stroke%3D%22none%22%3E%3Ccircle%20cx%3D%22176%22%20cy%3D%2240%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%22104%22%20cy%3D%22186%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%22104%22%20r%3D%222.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\")",
 		"--motif-size": "200px",
@@ -145,9 +145,15 @@
 				}
 			],
 			"sticker": "Best seller · £9.95",
-			"heroStyle": "bento",
+			"heroStyle": "grill-grid",
+			"inverseLogo": "openings/chicken-light.webp",
+			"offerTitle": "This week",
+			"offerPhoto": "openings/chicken-offer.webp",
+			"openingPhoto": "openings/chicken.webp",
+			"openingAlt": "Chicken grilled over charcoal",
 			"heroBg": "chicken-bg.jpg",
 			"marquee": "Marinated 24 hours ✦ Charcoal-grilled ✦ Halal ✦ Four heat levels ✦ Order direct, no app fees",
+			"favouritesStyle": "price-list",
 			"tasterTitle": "Tonight’s favourites",
 			"tasterLede": "The ones people order again and again.",
 			"reelsTitle": "What people are saying",
@@ -431,5 +437,5 @@
 		"prefix": "CC",
 		"stamp": "chicken box"
 	},
-	"recipeVersion": "2026-12-11"
+	"recipeVersion": "2026-12-13"
 }

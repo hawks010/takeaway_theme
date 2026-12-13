@@ -118,8 +118,16 @@ final class TT_Renderer {
 		}
 		if ($site_view) {
 			$cls[] = 'is-site';
-			// The bento home hero sits on the page background, not the brand colour, so its header keeps page colours.
-			if (!($view === 'home' && (new self())->str('home.heroStyle') === 'bento')) {
+			$opening = $view === 'home' ? (string) TT_Store::value('home.heroStyle') : '';
+			if (isset(TT_Layouts::OPENINGS[$opening])) {
+				if (TT_Store::shown('show.home.hero')) {
+					$cls[] = 'opening-' . $opening;
+					$cls[] = 'has-opening';
+					$header_bg = in_array($opening, array('inn', 'colour-split'), true) ? $vars['--hero-bg'] : $vars['--surface'];
+					if (TT_Brand_Roles::on_color($header_bg) === '#ffffff') $cls[] = 'opening-dark';
+					if (TT_Brand_Roles::on_color($vars['--surface']) === '#ffffff') $cls[] = 'opening-dark-pill';
+				}
+			} elseif ($opening !== 'bento') {
 				$cls[] = 'is-hero';
 			}
 		}

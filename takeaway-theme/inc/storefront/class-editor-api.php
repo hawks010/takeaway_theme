@@ -62,6 +62,7 @@ final class TT_Editor_API {
 			'managerUrl' => admin_url('admin.php?page=takeaway-os-manager-preview'),
 			'contactLayouts' => $editing && $view === 'contact' ? TT_Layouts::FIELDS['contact.layout'][1] : array(),
 			'contactLocations' => $editing && $view === 'contact' ? (string) TT_Store::value('footer.locations') : '',
+			'homeLibrary' => $editing && $view === 'home' ? self::home_library() : null,
 			'aboutSections' => $editing && $view === 'about' ? self::about_sections() : array(),
 			'footerOptions' => $editing ? array(
 				'layouts'       => TT_Layouts::FOOTERS,
@@ -131,7 +132,8 @@ final class TT_Editor_API {
 			);
 		}
 		$saved_order = isset($parts['order']['home']) && is_array($parts['order']['home']) ? $parts['order']['home'] : array();
-		$order = array_values(array_unique(array_merge(array_intersect($saved_order, TT_Schema::HOME_SECTIONS), TT_Schema::HOME_SECTIONS)));
+		$default_order = TT_Layouts::home_order((string) ($parts['site']['home.composition'] ?? TT_Store::value('home.composition')), TT_Schema::HOME_SECTIONS);
+		$order = array_values(array_unique(array_merge(array_intersect($saved_order, $default_order), $default_order)));
 		$about_default = TT_Layouts::about_order((string) ($parts['site']['about.layout'] ?? TT_Store::value('about.layout')));
 		$about_order = array_values(array_unique(array_merge(array_intersect($parts['order']['about'] ?? array(), $about_default), $about_default)));
 		return self::response(array(
@@ -273,6 +275,44 @@ final class TT_Editor_API {
 			'adjusted' => strtolower((string) $v['--accent-text']) !== strtolower((string) $v['--accent']),
 		);
 		return $out;
+	}
+
+	private static function home_library(): array {
+		$look = TT_Store::look();
+		$schema = TT_Schema::fields($look['key']);
+		$groups = array();
+		$labels = array(
+			'home.title' => 'Headline', 'home.heroKicker' => 'Small heading', 'home.lede' => 'Introduction',
+			'home.visitLink' => 'Directions link text', 'home.orderButton' => 'Order button text',
+			'show.home.phone' => 'Show shop phone on wide Inn and Bento headers',
+			'show.site.promo' => 'Show offer banner', 'promo.text' => 'Offer text', 'promo.code' => 'Offer code',
+			'promo.cta' => 'Offer button text', 'home.tasterLede' => 'Featured dishes introduction',
+		);
+		foreach (TT_Layouts::HOME_CONTROLS as $group => $paths) {
+			foreach ($paths as $path) {
+				if (!isset($schema[$path])) continue;
+				$field = $schema[$path];
+				$value = TT_Store::value($path);
+				if ($path === 'show.site.promo') $value = $value && TT_Store::value('promo.on');
+				if ($path === 'home.openingFilm' && $value === null && TT_Store::value('home.heroFilm') === 'approved/parlour-lifestyle.mp4') $value = 'preset';
+				$field['label'] = $labels[$path] ?? $field['label'];
+				if ($path === 'home.popular') {
+					$menu = TT_Menu_Source::items();
+					$field['options'] = array_values(array_map(static function ($item) {
+						return array('id' => (string) $item['id'], 'name' => $item['name']);
+					}, $menu));
+					$value = array_values(array_map('strval', (array) $value));
+				}
+				$groups[$group][] = array('path' => $path, 'label' => $field['label'], 'type' => $field['type'], 'value' => $value ?? '', 'options' => $field['options'] ?? array());
+			}
+		}
+		return array(
+			'layouts' => TT_Layouts::OPENINGS,
+			'current' => TT_Layouts::choice('home.heroStyle', TT_Store::value('home.heroStyle')),
+			'original' => TT_Layouts::choice('home.heroStyle', $look['site']['home']['heroStyle'] ?? ''),
+			'other' => array_values(array_diff(array_keys(TT_Layouts::HERO_VIEWS), array_keys(TT_Layouts::OPENINGS))),
+			'groups' => $groups,
+		);
 	}
 
 	/** Editable text, image and layout fields in each About section. */

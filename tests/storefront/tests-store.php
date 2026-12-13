@@ -42,7 +42,7 @@ test('Schema covers every string and image in every look', function () {
 		}
 		foreach ($fields as $p => $f) {
 			eq($f['cap'], TT_Schema::CAP, "$p cap");
-			check(in_array($f['type'], ['text', 'textarea', 'image', 'list', 'colour', 'choice', 'toggle', 'number', 'url', 'public_id'], true), "$p type {$f['type']}");
+			check(in_array($f['type'], ['text', 'textarea', 'image', 'video', 'list', 'colour', 'choice', 'toggle', 'number', 'url', 'public_id'], true), "$p type {$f['type']}");
 		}
 		eq($fields['home.hero']['type'], 'image', 'hero is an image');
 		eq($fields['home.reels.*.img']['type'], 'image', 'reel img is an image');

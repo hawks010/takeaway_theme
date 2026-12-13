@@ -296,6 +296,9 @@ final class TT_Routes {
 		wp_enqueue_style('tt-storefront', $base . 'storefront.css', array('tt-storefront-base'), $css_version);
 		wp_enqueue_style('tt-storefront-layouts', $base . 'storefront-layouts.css', array('tt-storefront'), (string) filemtime(get_template_directory() . '/assets/css/storefront-layouts.css'));
 		wp_enqueue_style('tt-storefront-header', $base . 'storefront-header.css', array('tt-storefront-layouts'), (string) filemtime(get_template_directory() . '/assets/css/storefront-header.css'));
+		if (self::view() === 'home') {
+			wp_enqueue_style('tt-home-openings', $base . 'home-openings.css', array('tt-storefront-header'), (string) filemtime(get_template_directory() . '/assets/css/home-openings.css'));
+		}
 		if ((function_exists('is_cart') && is_cart()) || (function_exists('is_checkout') && is_checkout())) {
 			wp_enqueue_style('tt-storefront-ordering', $base . 'storefront-ordering.css', array('tt-storefront-header'), (string) filemtime(get_template_directory() . '/assets/css/storefront-ordering.css'));
 		}

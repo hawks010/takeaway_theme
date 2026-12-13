@@ -15,7 +15,7 @@
 			"--hero-bg": "#c8262c"
 		}
 	},
-	"heroStyle": "screening",
+	"heroStyle": "cinema",
 	"skinVars": {
 		"--motif": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22200%22%20viewBox%3D%220%200%20200%20200%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20transform%3D%22translate(22%2022)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M6%209c12-7%2024-7%2036%200L24%2044Z%22%2F%3E%3Cpath%20d%3D%22M8%2015c10-5%2022-5%2032%200%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2222%22%20r%3D%222.5%22%2F%3E%3Ccircle%20cx%3D%2229%22%20cy%3D%2225%22%20r%3D%222.5%22%2F%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2233%22%20r%3D%222.5%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(118%20112)%20rotate(14%2028%2028)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M24%204l5%2013h14l-11%209%204%2014-12-8-12%208%204-14L5%2017h14Z%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M96%2026v14M89%2033h14M38%20154v12M32%20160h12%22%2F%3E%3Cg%20fill%3D%22black%22%20stroke%3D%22none%22%3E%3Ccircle%20cx%3D%22176%22%20cy%3D%2240%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%22104%22%20cy%3D%22186%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%22104%22%20r%3D%222.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\")",
 		"--motif-size": "200px",
@@ -136,7 +136,9 @@
 				}
 			],
 			"sticker": "Best seller · £12.95",
-			"heroStyle": "screening",
+			"heroStyle": "cinema",
+			"openingPhoto": "openings/parlour.webp",
+			"openingAlt": "Pepperoni pizza",
 			"heroBg": "approved/parlour-lifestyle.jpg",
 			"marquee": "Seasoned pans since 1974 ✦ Party trays for 10 or 100 ✦ Kids eat free on Tuesdays ✦ Order direct, no app fees",
 			"tasterTitle": "Tonight’s favourites",
@@ -290,6 +292,7 @@
 		"items": [
 			{
 				"id": "pepperoni",
+				"taster": "openings/parlour-pepperoni.webp",
 				"name": "Deep Pan Pepperoni",
 				"cat": "pizza",
 				"price": 1295,
@@ -314,6 +317,7 @@
 			},
 			{
 				"id": "supreme",
+				"taster": "openings/parlour-supreme.webp",
 				"name": "The Papa Supreme",
 				"cat": "pizza",
 				"price": 1450,
@@ -338,6 +342,7 @@
 			},
 			{
 				"id": "garlic",
+				"taster": "openings/parlour-garlic.webp",
 				"name": "Cheesy Garlic Bread",
 				"cat": "sides",
 				"price": 595,
@@ -352,6 +357,7 @@
 			},
 			{
 				"id": "glory",
+				"taster": "openings/parlour-glory.webp",
 				"name": "Knickerbocker Glory",
 				"cat": "puds",
 				"price": 650,
@@ -446,5 +452,5 @@
 		"prefix": "PV",
 		"stamp": "pizza"
 	},
-	"recipeVersion": "2026-12-11"
+	"recipeVersion": "2026-12-13"
 }

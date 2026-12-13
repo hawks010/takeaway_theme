@@ -657,3 +657,43 @@ body:is([data-mood="dark"], [data-mood="night"]) .contact-page .field select { c
 	.about-band--banner .about-page__photo { aspect-ratio: 16 / 10; }
 	.about-page__story-copy { gap: 4px; }
 }
+
+/* Alternative for shops without a full set of dish photos. */
+.sec--favourites-price-list .taster, .has-opening .sec--favourites-photo-grid .taster {
+	display: grid;
+	grid-template-columns: repeat(2,minmax(0,1fr));
+	grid-template-rows: auto;
+	margin: 0;
+	padding: 0;
+	gap: 0 var(--opening-gap, 3rem);
+	overflow: visible;
+}
+.has-opening .sec--favourites-photo-grid .taster { grid-template-columns: repeat(4,minmax(0,1fr)); gap: clamp(.85rem,1.8vw,2rem); }
+.sec--favourites-price-list .taster .tcard, .has-opening .sec--favourites-photo-grid .taster .tcard {
+	grid-area: auto; width: 100%; min-width: 0; max-width: none; aspect-ratio: auto; overflow-wrap: anywhere;
+}
+.sec--favourites-price-list .taster .tcard {
+	display: flex; background: transparent; color: var(--text); text-align: start; border-radius: 0; padding: 1.5rem 0;
+	border-block-start: 1px solid var(--s-line);
+}
+.sec--favourites-price-list .tcard::after, .has-opening .sec--favourites-photo-grid .tcard::after { content: none; }
+.sec--favourites-price-list .tcard :is(.tcard__add,.tcard__rank,.tcard__img) { display: none; }
+.sec--favourites-price-list .tcard .tcard__body { position: static; display: grid; width: 100%; grid-template-columns: minmax(0,1fr) auto; gap: .6rem 1rem; }
+.sec--favourites-price-list .tcard .tcard__name { font-size: clamp(1.3rem,1.9vw,2rem); color: inherit; }
+.sec--favourites-price-list .tcard__description { grid-column: 1/-1; }
+.sec--favourites-price-list .tcard__meta { grid-area: 1/2; align-self: center; max-width: 14ch; text-align: end; color: inherit; opacity: 1; }
+.sec--favourites-price-list .tcard:enabled:hover .tcard__name { text-decoration: underline; text-underline-offset: .18em; }
+.has-opening .sec--favourites-photo-grid .tcard__img { height: auto; flex: none; aspect-ratio: 4/3; overflow: hidden; }
+/* Reset the fourth tile's offset and the cut-out image rule from the collage. */
+.has-opening .sec--favourites-photo-grid .taster .tcard :is(.tcard__img,.tcard__body) { inset: auto; }
+.has-opening .sec--favourites-photo-grid .tcard__img img { object-fit: cover !important; }
+.has-opening .sec--favourites-photo-grid .tcard__meta { opacity: 1; }
+@media (max-width: 64rem) {
+	.has-opening .sec--favourites-photo-grid .taster { grid-template-columns: repeat(2,minmax(0,1fr)); }
+	.sec--favourites-price-list .taster { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 35rem) {
+	.has-opening .sec--favourites-photo-grid .taster { grid-template-columns: minmax(0,1fr); }
+	.sec--favourites-price-list .tcard .tcard__body { display: flex; flex-direction: column; }
+	.sec--favourites-price-list .tcard__meta { align-self: start; text-align: start; max-width: none; }
+}

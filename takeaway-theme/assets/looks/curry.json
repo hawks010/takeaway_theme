@@ -8,9 +8,9 @@
 		"brand": "#1f6a4f",
 		"pop": "#e9a23b",
 		"mood": "cream",
-		"font": "orlando"
+		"font": "fraunces"
 	},
-	"heroStyle": "photo",
+	"heroStyle": "split-photo",
 	"skinVars": {},
 	"flags": {
 		"sparks": false,
@@ -140,9 +140,12 @@
 				}
 			],
 			"sticker": "House favourite · £11.50",
-			"heroStyle": "photo",
+			"heroStyle": "split-photo",
+			"openingPhoto": "openings/curry.webp",
+			"openingAlt": "Chicken curry with naan",
 			"heroBg": "curry-herobg.jpg",
 			"marquee": "Spices ground every week ✦ Family recipes since 1968 ✦ Halal ✦ Order direct, no app fees",
+			"favouritesStyle": "price-list",
 			"tasterTitle": "Tonight’s favourites",
 			"tasterLede": "Start here. You can thank us later.",
 			"reelsTitle": "Seen it on your feed?",
@@ -542,5 +545,5 @@
 		"prefix": "TH",
 		"stamp": "order"
 	},
-	"recipeVersion": "2026-12-11"
+	"recipeVersion": "2026-12-13"
 }

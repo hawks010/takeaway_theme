@@ -14,7 +14,7 @@
 			"--on-hero": "#fff7e4"
 		}
 	},
-	"heroStyle": "editorial",
+	"heroStyle": "inn",
 	"skinVars": {
 		"--motif": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22200%22%20viewBox%3D%220%200%20200%20200%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20transform%3D%22translate(22%2022)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M12%208h24l-3%2036H15Z%22%2F%3E%3Cpath%20d%3D%22M12%2017h24%22%2F%3E%3Cpath%20d%3D%22M17%208c0-4%2014-4%2014%200%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(118%20112)%20rotate(14%2028%2028)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M24%204c-7%204-7%2010%200%2014%207-4%207-10%200-14Z%22%2F%3E%3Cpath%20d%3D%22M24%2018c-8%204-8%2011%200%2015%208-4%208-11%200-15Z%22%2F%3E%3Cpath%20d%3D%22M24%2033c-6%203-6%208%200%2011%206-3%206-8%200-11Z%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M96%2026v14M89%2033h14M38%20154v12M32%20160h12%22%2F%3E%3Cg%20fill%3D%22black%22%20stroke%3D%22none%22%3E%3Ccircle%20cx%3D%22176%22%20cy%3D%2240%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%22104%22%20cy%3D%22186%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%22104%22%20r%3D%222.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\")",
 		"--motif-size": "200px",
@@ -150,7 +150,10 @@
 				}
 			],
 			"sticker": "House favourite · £16.50",
-			"heroStyle": "editorial",
+			"heroStyle": "inn",
+			"inverseLogo": "openings/pub-light.webp",
+			"openingPhoto": "openings/pub.webp",
+			"openingAlt": "Roast chicken, Yorkshire pudding and vegetables",
 			"heroBg": "pub-bg.jpg",
 			"marquee": "Cotswold beef and lamb ✦ Gravy made from the bones ✦ Real ale on tap ✦ Order direct, no app fees",
 			"tasterTitle": "Tonight’s favourites",
@@ -309,6 +312,7 @@
 		"items": [
 			{
 				"id": "pie",
+				"taster": "openings/pub-pie.webp",
 				"name": "Steak and Ale Pie",
 				"cat": "mains",
 				"price": 1650,
@@ -334,6 +338,7 @@
 			},
 			{
 				"id": "roast",
+				"taster": "openings/pub-roast.webp",
 				"name": "Sunday Roast Beef",
 				"cat": "roast",
 				"price": 1895,
@@ -360,6 +365,7 @@
 			},
 			{
 				"id": "bangers",
+				"taster": "openings/pub-bangers.webp",
 				"name": "Sausage and Mash",
 				"cat": "mains",
 				"price": 1395,
@@ -384,6 +390,7 @@
 			},
 			{
 				"id": "toffee",
+				"taster": "openings/pub-toffee.webp",
 				"name": "Sticky Toffee Pudding",
 				"cat": "puddings",
 				"price": 750,
@@ -467,5 +474,5 @@
 		"prefix": "FL",
 		"stamp": "roast"
 	},
-	"recipeVersion": "2026-12-11"
+	"recipeVersion": "2026-12-13"
 }

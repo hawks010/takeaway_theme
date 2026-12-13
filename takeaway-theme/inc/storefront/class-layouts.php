@@ -7,12 +7,12 @@ final class TT_Layouts {
 	const FIELDS = array(
 		'footer.layout'     => array('Footer layout', array('compact', 'directory', 'social', 'locations', 'wordmark')),
 		'header.sticky'     => array('Sticky header', array('always', 'on-scroll-up', 'on-scroll-down', 'never')),
-		'home.heroStyle'    => array('Home hero', array('stage', 'photo', 'bento', 'poster', 'editorial', 'split', 'screening', 'feature-grid', 'panoramic', 'paper', 'restaurant', 'street-food', 'plate')),
+		'home.heroStyle'    => array('Home opening', array('stage', 'inn', 'cinema', 'grill-grid', 'split-photo', 'featured-dish', 'colour-split', 'photo', 'bento', 'poster', 'editorial', 'split', 'screening', 'feature-grid', 'panoramic', 'paper', 'restaurant', 'street-food', 'plate')),
 		'home.composition'  => array('Homepage composition', array('preset', 'food-led', 'story-led', 'visit-led', 'quick-order', 'mobile-trading')),
 		'about.introStyle'  => array('About hero', array('split', 'banner', 'centred')),
 		'about.layout'      => array('About layout', array('story-and-values', 'short-story', 'history-and-visit')),
 		'home.bentoStyle'       => array('Bento headline layout', array('stacked', 'banner')),
-		'home.favouritesStyle'  => array('Featured dishes layout', array('taster', 'photo-grid', 'signature')),
+		'home.favouritesStyle'  => array('Featured dishes layout', array('taster', 'photo-grid', 'signature', 'price-list')),
 		'home.marqueePosition'  => array('Marquee position', array('preset', 'after-hero', 'reviews', 'after-favourites', 'after-feature', 'hidden')),
 		'contact.layout'    => array('Contact layout', array('contact-essentials', 'form-and-details', 'details-first', 'details-and-map', 'direct-contact')),
 		'menuPage.itemCrop' => array('Menu item photo crop (width × height)', array('4x3', '1x1', '3x2')),
@@ -54,7 +54,36 @@ final class TT_Layouts {
 		return $sections;
 	}
 
+	/** Reusable openings pair a homepage header and banner with the hero. */
+	const OPENINGS = array(
+		'inn'           => array('Inn', 'Integrated header, kitchen orders and a large circular photograph.'),
+		'cinema'        => array('Cinema', 'Centred logo, chequered trim and a film or photograph.'),
+		'grill-grid'    => array('Bento', 'A food tile with space for enabled rewards and offers.'),
+		'split-photo'   => array('Split photo', 'A framed photograph next to a quiet ordering panel.'),
+		'featured-dish' => array('Featured dish', 'One circular dish on a light, open surface.'),
+		'colour-split'  => array('Colour split', 'Brand colour, contrasting type and a tall photograph.'),
+	);
+
+	const HOME_CONTROLS = array(
+		'Headline and ordering' => array('show.home.hero', 'home.heroKicker', 'home.title', 'home.lede', 'home.orderHeading', 'home.orderButton', 'home.visitLink'),
+		'Photo and cinema film' => array('home.openingPhoto', 'home.openingAlt', 'home.openingFilm', 'home.filmLabel'),
+		'Header and offer banner' => array('home.inverseLogo', 'header.sticky', 'show.home.phone', 'show.site.promo', 'promo.text', 'promo.code', 'promo.cta'),
+		'Bento tiles' => array('home.clubTitle', 'home.offerTitle', 'home.offerPhoto'),
+		'Page sections' => array('home.composition', 'home.favouritesStyle', 'home.marqueePosition', 'home.marquee', 'home.tasterTitle', 'home.tasterLede'),
+		'Featured dishes' => array('home.popular'),
+		'Visit section' => array('show.home.arrival', 'home.arrival.title', 'home.arrival.text', 'home.arrival.img'),
+		'Feature or party trays' => array('show.home.feature', 'home.feature.title', 'home.feature.text', 'home.feature.img', 'home.feature.linkLabel'),
+		'People' => array('show.home.people', 'home.people.title', 'home.people.text', 'home.people.img', 'home.people.linkLabel'),
+		'Booking' => array('home.bookHeading', 'home.bookIntro'),
+	);
+
 	const HERO_VIEWS = array(
+		'inn'           => 'hero-opening',
+		'cinema'        => 'hero-opening',
+		'grill-grid'    => 'hero-opening',
+		'split-photo'   => 'hero-opening',
+		'featured-dish' => 'hero-opening',
+		'colour-split'  => 'hero-opening',
 		'stage'        => 'hero-stage',
 		'poster'       => 'hero-stage',
 		'photo'        => 'hero-photo',

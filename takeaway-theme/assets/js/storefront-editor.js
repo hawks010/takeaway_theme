@@ -72,6 +72,7 @@
 	const bar = el(
 		'<div class="editbar tte-bar" role="region" aria-label="Page editor">' +
 		'<span class="editbar__msg tte-msg"></span>' +
+		(C.homeLibrary ? '<button type="button" data-tte="opening" disabled>Homepage</button>' : '') +
 		(contactLayouts.length ? '<button type="button" data-tte="layout" disabled>Layout</button>' : '') +
 		(footerOptions ? '<button type="button" data-tte="footer" disabled>Footer</button>' : '') +
 		'<button type="button" data-tte="brand">Brand</button>' +
@@ -85,6 +86,7 @@
 	document.body.appendChild(bar);
 	const paintBar = () => {
 		if (!state) return;
+		if (C.homeLibrary) $('[data-tte="opening"]', bar).disabled = false;
 		if (contactLayouts.length) $('[data-tte="layout"]', bar).disabled = false;
 		if (footerOptions) $('[data-tte="footer"]', bar).disabled = false;
 		$('[data-tte="sections"]', bar).disabled = false;
@@ -138,9 +140,9 @@
 	});
 
 	/* ---------- Photos ---------- */
-	const pickImage = (title) => new Promise((resolve) => {
+	const pickImage = (title, film = false) => new Promise((resolve) => {
 		if (!C.canUpload || !window.wp || !wp.media) { say('Your account cannot add photos. Ask Inkfire to change your access.', 'error'); resolve(null); return; }
-		const frame = wp.media({ title: title, library: { type: 'image' }, multiple: false, button: { text: 'Use this photo' } });
+		const frame = wp.media({ title: title, library: { type: film ? 'video/mp4' : 'image' }, multiple: false, button: { text: film ? 'Use this film' : 'Use this photo' } });
 		frame.on('select', () => resolve(frame.state().get('selection').first().toJSON()));
 		frame.on('close', () => setTimeout(() => resolve(null), 0));
 		frame.open();
@@ -169,6 +171,7 @@
 
 	/* ---------- Sections on the page ---------- */
 	const SHOW = {
+		arrival: ['show.home.arrival'], feature: ['show.home.feature'], people: ['show.home.people'], display: ['show.home.display'],
 		van: ['show.home.van'], taster: ['show.home.taster'], reels: ['show.home.reels', 'show.home.reviews'], story: ['show.home.story'],
 		history: ['show.home.history'], location: ['show.home.location'], faq: ['show.home.faq'], blog: ['show.home.blog'], cta: ['show.home.cta'],
 		offers: ['show.features.offers'], stamps: ['show.features.stamps'], zones: ['show.features.zones'],
@@ -267,6 +270,102 @@
 				submit.disabled = false;
 				fail(err);
 			}
+		});
+		return { picker, body };
+	};
+	const homePanel = () => {
+		const { current, original, layouts, groups, other } = C.homeLibrary;
+		const names = key => key.replaceAll('-', ' ').replace(/^./, c => c.toUpperCase());
+		const choices = { ...layouts };
+		// Keep every earlier layout available without changing its saved key.
+		const legacy = Object.fromEntries(other.map(key => [key, [names(key), 'Existing layout']]));
+		if (legacy[current]) choices[current] = legacy[current];
+		const fields = Object.values(groups).flat();
+		const control = ({ path, label, type, options, value }) => {
+			const name = ' name="' + esc(path) + '"';
+			if (path === 'home.popular') {
+				const dishes = new Map(options.map(dish => [dish.id, dish.name]));
+				for (const id of value) if (!dishes.has(id)) dishes.set(id, 'Unavailable · ' + id);
+				return '<p>These picks also appear on the menu hub. Leave all four blank to use the first available dishes. Change prices and photos in the menu.</p>' +
+					Array.from({ length: Math.max(4, value.length) }, (_, index) =>
+						'<label>Dish ' + (index + 1) + '<select' + name + '><option value="">No selection</option>' +
+						Array.from(dishes, ([id, text]) => '<option value="' + esc(id) + '"' + (value[index] === id ? ' selected' : '') + '>' + esc(text) + '</option>').join('') +
+						'</select></label>').join('');
+			}
+			if (type === 'toggle') return '<label><input type="checkbox"' + name + (value ? ' checked' : '') + '> ' + esc(label) + '</label>';
+			if (type === 'image' || type === 'video') {
+				const kind = type === 'video' ? 'film' : 'photo';
+				return '<div class="tte-home-media"><strong>' + esc(label) + '</strong><input type="hidden"' + name + ' value="' + esc(value) + '">' +
+					'<button type="button" class="btn btn--soft" data-home-media="' + kind + '">' + (value ? 'Replace ' : 'Choose ') + kind + '</button>' +
+					'<button type="button" class="btn btn--soft" data-home-clear' + (value ? '' : ' disabled') + '>Remove ' + kind + '</button></div>';
+			}
+			let input = '<input' + name + ' value="' + esc(value) + '">';
+			if (type === 'choice') input = '<select' + name + '>' + options.map(k => '<option value="' + esc(k) + '"' + (k === value ? ' selected' : '') + '>' + esc(names(k)) + '</option>').join('') + '</select>';
+			if (type === 'textarea' || path === 'home.lede') input = '<textarea rows="3"' + name + '>' + esc(value) + '</textarea>';
+			return '<label>' + esc(label) + input + '</label>';
+		};
+		const details = Object.entries(groups).map(([title, group]) =>
+			'<details class="tte-home-group"><summary>' + esc(title) + '</summary><fieldset class="tte-footer-settings"><legend class="sr">' + esc(title) + '</legend>' +
+			group.map(control).join('') + '</fieldset></details>').join('');
+		const settings = '<details class="tte-home-group"><summary>Earlier layouts</summary><fieldset class="tte-layout-list"><legend class="sr">Earlier layouts</legend>' +
+			layoutOptions(Object.fromEntries(Object.entries(legacy).filter(([key]) => key !== current)), current, 'layout') + '</fieldset></details>' +
+			'<button type="button" data-restore-opening class="btn btn--soft">Select original layout · ' + esc(choices[original]?.[0] || names(original)) + '</button>' +
+			'<p class="own__hint">The header and banner follow the opening. Use Brand for fonts, colours and logo. Use Sections to hide blocks, or move them on the page. The bento tiles follow the shop’s offers and rewards settings.</p>' + details;
+		const changes = data => {
+			const edits = [];
+			const layout = data.get('layout');
+			if (!Object.hasOwn(choices, layout) && other.includes(layout)) edits.push({ path: 'home.heroStyle', value: layout });
+			for (const field of fields) {
+				const { path, type, value } = field;
+				if (path === 'home.popular') {
+					const next = data.getAll(path).filter(Boolean);
+					if (JSON.stringify(next) !== JSON.stringify(value)) edits.push({ path, value: [...new Set(next)] });
+					continue;
+				}
+				const next = type === 'toggle' ? data.has(path) : data.get(path);
+				const before = type === 'toggle' ? Boolean(value) : String(value || (type === 'choice' ? field.options[0] : ''));
+				if (next !== before) {
+					edits.push({ path, value: next });
+					if (path === 'show.site.promo') edits.push({ path: 'promo.on', value: next });
+				}
+			}
+			return edits;
+		};
+		const { picker, body } = layoutPanel('Homepage library', 'home.heroStyle', current, choices, settings, changes);
+		body.addEventListener('click', async event => {
+			const button = event.target.closest('button');
+			if (!button) return;
+			if (button.hasAttribute('data-restore-opening')) {
+				const selected = $('input[name="layout"][value="' + CSS.escape(original) + '"]', body);
+				const group = selected.closest('details');
+				if (group) group.open = true;
+				selected.click();
+				selected.focus();
+				return;
+			}
+			const row = button.closest('.tte-home-media');
+			if (!row) return;
+			const input = $('input', row);
+			const choose = $('[data-home-media]', row);
+			const kind = choose.dataset.homeMedia;
+			if (button === choose) {
+				picker.dataset.mediaOpen = '1';
+				picker.close();
+				const item = await pickImage('Choose ' + kind, kind === 'film');
+				delete picker.dataset.mediaOpen;
+				picker.showModal();
+				if (item) {
+					input.value = item.id;
+					if (input.name === 'home.openingPhoto') body.elements.namedItem('home.openingAlt').value = item.alt || '';
+				}
+			} else {
+				input.value = '';
+				if (input.name === 'home.openingPhoto') body.elements.namedItem('home.openingAlt').value = '';
+			}
+			choose.textContent = (input.value ? 'Replace ' : 'Choose ') + kind;
+			$('[data-home-clear]', row).disabled = !input.value;
+			input.dispatchEvent(new Event('input', { bubbles: true }));
+			choose.focus();
 		});
 	};
 	const locationField = current => '<label>Additional shop locations <small>One per line. Use Name | Address | Directions URL. Shared with the locations footer.</small><textarea name="locations" rows="3">' + esc(current) + '</textarea></label>';
@@ -544,6 +643,7 @@
 		const b = e.target.closest('button');
 		if (!b || b.disabled) return;
 		switch (b.dataset.tte) {
+			case 'opening': homePanel(); break;
 			case 'layout': contactPanel(); break;
 			case 'footer': footerPanel(); break;
 			case 'brand': brandPanel(); break;
