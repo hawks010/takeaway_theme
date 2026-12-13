@@ -22,6 +22,63 @@
 		});
 	}
 
+	const offersPreview = $('[data-offers-preview]');
+	if (offersPreview) {
+		const note = $('[data-preview-done]', offersPreview);
+		offersPreview.addEventListener('submit', event => {
+			event.preventDefault();
+			offersPreview.reset();
+			note.textContent = note.dataset.previewDone;
+		});
+	}
+
+	const offersForm = $('[data-offers-account]');
+	if (offersForm) {
+		const slot = $('[data-sender-form-id]', offersForm);
+		const status = $('[data-offers-status]', offersForm);
+		const unavailable = () => {
+			clearTimeout(timeout);
+			status.hidden = false;
+			status.textContent = offersForm.dataset.offersUnavailable;
+		};
+		status.hidden = false;
+		status.textContent = offersForm.dataset.offersLoading;
+		const timeout = setTimeout(unavailable, 10000);
+		const render = () => {
+			try {
+				window.senderForms.render(slot.dataset.senderFormId, {
+					onRender() {
+						clearTimeout(timeout);
+						status.hidden = true;
+					}
+				});
+			} catch (error) {
+				unavailable();
+			}
+		};
+
+		if (window.senderFormsLoaded) {
+			render();
+		} else {
+			window.addEventListener('onSenderFormsLoaded', render, { once: true });
+			if (typeof window.sender !== 'function') {
+				// Sender's explicit SDK mode renders only the selected embedded form.
+				window.Sender = 'sender';
+				const sender = window.sender = (...args) => sender.q.push(args);
+				sender.q = [];
+				sender.l = Date.now();
+				sender.listeners = {};
+				sender.on = (event, callback) => (sender.listeners[event] ??= []).push(callback);
+				sender(offersForm.dataset.offersAccount);
+				const script = document.createElement('script');
+				script.async = true;
+				script.src = 'https://cdn.sender.net/accounts_resources/universal.js?explicit=true';
+				script.addEventListener('error', unavailable, { once: true });
+				document.head.appendChild(script);
+			}
+		}
+	}
+
 	/* ---------- Toast ---------- */
 	let toastEl;
 	const toast = msg => {

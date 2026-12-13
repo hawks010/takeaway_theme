@@ -278,20 +278,20 @@ final class TT_Renderer {
 	}
 
 	/** A site image path as a figure. Editors get a Replace photo button. */
-	public function PH(string $path, string $cls = '', bool $eager = false, string $alt = ''): string {
+	public function PH(string $path, string $cls = '', bool $eager = false, string $alt = '', bool $placeholder = false): string {
 		$value = $this->get($path);
 		if (is_numeric($value) && function_exists('get_post_meta')) {
 			$stored_alt = (string) get_post_meta((int) $value, '_wp_attachment_image_alt', true);
-			if ($stored_alt !== '') {
+			if ($stored_alt !== '' && (!$placeholder || $alt === '')) {
 				$alt = $stored_alt;
 			}
 		}
 		$src = $this->src($value);
-		if ($src === '' && !$this->edit) {
+		if ($src === '' && !$this->edit && !$placeholder) {
 			return '';
 		}
 		return '<figure class="ph ' . $this->a($cls) . '"' . ($this->edit ? ' data-edit-img="' . $this->a($path) . '"' : '') . '>' . ($src !== '' ? '<img src="' . esc_url($src) . '" alt="' . $this->a($alt) . '"'
-			. ($eager ? ' fetchpriority="high"' : ' loading="lazy"') . ' decoding="async">' : '')
+			. ($eager ? ' fetchpriority="high"' : ' loading="lazy"') . ' decoding="async">' : ($placeholder ? $this->photo_placeholder() : ''))
 			. ($this->edit && class_exists('TT_Storefront_Admin') ? '<a class="ph__swap" href="' . esc_url(TT_Storefront_Admin::url($path)) . '">' . $this->icon('camera') . $this->U('replacePhoto') . '</a>' : '')
 			. '</figure>';
 	}

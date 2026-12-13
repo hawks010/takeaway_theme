@@ -53,6 +53,8 @@ final class TT_Schema {
 		'show.about.history'      => 'history',
 		'show.about.values'       => 'about.values',
 		'show.about.quote'        => 'about.quote',
+		'show.about.people'       => 'about.peopleText',
+		'show.about.gallery'      => 'about.galleryImg1',
 		'show.about.visit'        => true,
 		'show.contact.form'       => true,
 		'show.contact.cards'      => true,
@@ -72,6 +74,7 @@ final class TT_Schema {
 		'show.site.map'           => true,
 		'show.site.ratings'       => true,
 		'show.footer.newsletter'  => 'footer.newsletterUrl',
+		'show.footer.orderCta'    => 'footer.orderCta',
 	);
 
 	/** Home sections an owner can reorder (the hero always comes first). */
@@ -99,8 +102,22 @@ final class TT_Schema {
 		}
 
 		$out['footer.locations'] = self::field('textarea', 'Additional footer locations, one per line (name | address | website)', 'layouts', '');
-		$out['footer.newsletterUrl'] = self::field('url', 'Newsletter signup URL', 'layouts', '');
+		$out['footer.newsletterUrl'] = self::field('url', 'Hosted offers signup URL', 'layouts', '');
+		$out['footer.senderAccount'] = self::field('public_id', 'Sender public account ID', 'layouts', '');
+		$out['footer.senderForm'] = self::field('public_id', 'Sender embedded form ID', 'layouts', '');
 		$out['menuPage.hubHero'] = self::field('image', 'Menu hub hero image', 'menuPage', '');
+		$out['about.introStyle'] = self::field('choice', 'Introduction layout', 'about', 'split', array('split', 'centred'));
+		$out['about.storyStyle'] = self::field('choice', 'Story layout', 'about', 'text', array('text', 'split'));
+		foreach (array('imgAlt', 'storyImgAlt', 'peopleImgAlt', 'galleryAlt1', 'galleryAlt2', 'galleryAlt3') as $field) {
+			$out['about.' . $field] = self::field('text', 'Photo description', 'about', '');
+		}
+		foreach (array('storyImg', 'peopleImg', 'galleryImg1', 'galleryImg2', 'galleryImg3') as $field) {
+			$out['about.' . $field] = self::field('image', self::label('about.' . $field), 'about', '');
+		}
+		$out['about.peopleText'] = self::field('textarea', 'People section introduction', 'about', '');
+		foreach (TT_Layouts::ABOUT_SECTIONS as $key => $definition) {
+			$out['about.tone.' . $key] = self::field('choice', 'Background', 'about', TT_Layouts::ABOUT_DEFAULT_TONES[$key] ?? 'surface', array_keys(TT_Layouts::ABOUT_TONES));
+		}
 		$b = $def['brand'];
 		$out['brand.name'] = self::field('text', 'Business name', 'brand', (string) ($b['name'] ?? ''));
 		$out['brand.logo'] = self::field('image', 'Logo', 'brand', $b['logo'] ?? '');

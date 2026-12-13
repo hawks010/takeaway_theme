@@ -61,11 +61,15 @@ final class TT_Editor_API {
 			'canUpload'  => current_user_can('upload_files'),
 			'managerUrl' => admin_url('admin.php?page=takeaway-os-manager-preview'),
 			'contactLayouts' => $editing && $view === 'contact' ? TT_Layouts::FIELDS['contact.layout'][1] : array(),
+			'aboutSections' => $editing && $view === 'about' ? self::about_sections() : array(),
 			'footerOptions' => $editing ? array(
 				'layouts'       => TT_Layouts::FOOTERS,
 				'locations'     => (string) TT_Store::value('footer.locations'),
 				'newsletterUrl' => (string) TT_Store::value('footer.newsletterUrl'),
 				'newsletterOn'  => TT_Store::shown('show.footer.newsletter'),
+				'orderCta'      => TT_Store::shown('show.footer.orderCta'),
+				'senderAccount' => (string) TT_Store::value('footer.senderAccount'),
+				'senderForm'    => (string) TT_Store::value('footer.senderForm'),
 				'previewUrl'    => TT_Store::master_preview_host() ? home_url('/footer-layouts/') : '',
 			) : null,
 		)) . ';', 'before');
@@ -85,7 +89,7 @@ final class TT_Editor_API {
 			'value' => array('required' => true),
 		)));
 		register_rest_route(self::NS, self::ROUTE . '/order', $post('order', array(
-			'page' => array('type' => 'string', 'enum' => array('home'), 'required' => true),
+			'page' => array('type' => 'string', 'enum' => array('home', 'about'), 'required' => true),
 			'keys' => array('type' => 'array', 'required' => true, 'items' => array('type' => 'string')),
 		)));
 		register_rest_route(self::NS, self::ROUTE . '/publish', $post('publish'));
@@ -127,6 +131,8 @@ final class TT_Editor_API {
 		}
 		$saved_order = isset($parts['order']['home']) && is_array($parts['order']['home']) ? $parts['order']['home'] : array();
 		$order = array_values(array_unique(array_merge(array_intersect($saved_order, TT_Schema::HOME_SECTIONS), TT_Schema::HOME_SECTIONS)));
+		$about_default = TT_Layouts::about_order((string) ($parts['site']['about.layout'] ?? TT_Store::value('about.layout')));
+		$about_order = array_values(array_unique(array_merge(array_intersect($parts['order']['about'] ?? array(), $about_default), $about_default)));
 		return self::response(array(
 			'look'      => array('key' => (string) ($look['key'] ?? ''), 'label' => (string) ($look['label'] ?? '')),
 			'brand'     => array(
@@ -141,6 +147,7 @@ final class TT_Editor_API {
 			'vars'      => TT_Brand_Roles::vars($brand, (string) ($brand['font'] ?? ''), (array) ($brand['overrides'] ?? array())),
 			'show'      => $show,
 			'order'     => $order,
+			'aboutOrder' => $about_order,
 			'labels'    => self::section_labels(),
 			'revision'  => self::revision(),
 			'draft'     => array('has_draft' => (bool) $saved, 'saved_at' => $saved ? max($saved) : ''),
@@ -162,9 +169,10 @@ final class TT_Editor_API {
 	}
 
 	public static function order(WP_REST_Request $request) {
+		$page = (string) $request->get_param('page');
 		$keys = (array) $request->get_param('keys');
-		return self::write($request, static function () use ($keys) {
-			return TT_Store::set('order.home', $keys, true);
+		return self::write($request, static function () use ($page, $keys) {
+			return TT_Store::set('order.' . $page, $keys, true);
 		});
 	}
 
@@ -264,6 +272,42 @@ final class TT_Editor_API {
 			'adjusted' => strtolower((string) $v['--accent-text']) !== strtolower((string) $v['--accent']),
 		);
 		return $out;
+	}
+
+	/** Editable text, image and layout fields in each About section. */
+	private static function about_sections(): array {
+		$schema = TT_Schema::fields(TT_Store::draft_look_key());
+		$field_labels = array(
+			'about.img' => 'Introduction photo', 'about.imgAlt' => 'Introduction photo description',
+			'about.storyImg' => 'Story photo', 'about.storyImgAlt' => 'Story photo description',
+			'about.peopleImg' => 'People photo', 'about.peopleImgAlt' => 'People photo description',
+			'about.galleryImg1' => 'First gallery photo', 'about.galleryAlt1' => 'First photo description',
+			'about.galleryImg2' => 'Second gallery photo', 'about.galleryAlt2' => 'Second photo description',
+			'about.galleryImg3' => 'Third gallery photo', 'about.galleryAlt3' => 'Third photo description',
+			'history.then.img' => 'Earlier photo', 'history.then.caption' => 'Earlier photo caption',
+			'history.now.img' => 'Recent photo', 'history.now.caption' => 'Recent photo caption',
+			'about.values' => 'Values cards', 'history.steps' => 'Timeline entries',
+			'biz.street' => 'Street address', 'biz.town' => 'Town or city',
+		);
+		$sections = array();
+		foreach (TT_Layouts::ABOUT_SECTIONS as $key => list($label, $paths)) {
+			$fields = array();
+			$paths[] = 'about.tone.' . $key;
+			foreach ($paths as $path) {
+				$field = $schema[$path] ?? null;
+				if (!$field) {
+					continue;
+				}
+				$value = TT_Store::value($path) ?? $field['default'];
+				$options = array();
+				foreach ($field['options'] ?? array() as $choice) {
+					$options[$choice] = TT_Layouts::ABOUT_TONES[$choice] ?? ucfirst($choice);
+				}
+				$fields[] = array('path' => $path, 'label' => $field_labels[$path] ?? $field['label'], 'type' => $field['type'], 'value' => $value, 'options' => $options);
+			}
+			$sections[$key] = array('label' => $label, 'fields' => $fields);
+		}
+		return $sections;
 	}
 
 	/** Plain names for the home page sections, shown on the editor's section tools. */

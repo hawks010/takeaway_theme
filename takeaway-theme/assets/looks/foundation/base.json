@@ -20,11 +20,15 @@
       "lede": "Browse the sample menu and explore the ordering experience."
     },
     "about": {
-      "title": "About this storefront",
-      "lede": "A Takeaway storefront brings a shop’s menu, opening hours and ordering options together.",
-      "story": "This development site shows the shared pages before a shop’s own branding and content are applied.",
-      "img": "mixed-bg.jpg",
-      "layout": "short-story"
+      "title": "About our kitchen",
+      "lede": "Meet the people behind your takeaway and find out how to visit or get in touch.",
+      "story": "This is where we share how our kitchen started and what goes into the food we serve.",
+      "story2": "You can browse the menu, choose delivery or collection, and order straight from the kitchen.",
+      "values": [
+        ["Order direct", "See what’s on the menu and place your order with the kitchen."],
+        ["Delivery or collection", "Choose the way you’d like to get your food."],
+        ["Talk to us", "Get in touch if you have a question about the menu or your order."]
+      ]
     },
     "contact": {
       "title": "Contact",

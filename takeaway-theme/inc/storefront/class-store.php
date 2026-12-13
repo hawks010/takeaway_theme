@@ -211,6 +211,9 @@ final class TT_Store {
 		if (array_key_exists($key, $show)) {
 			return (bool) $show[$key];
 		}
+		if (in_array($key, array('show.about.history', 'show.about.values'), true) && self::value('about.layout') === 'short-story') {
+			return false;
+		}
 		return (bool) ($look['show'][$key] ?? TT_Schema::section_default(self::site(), TT_Schema::SECTIONS[$key]));
 	}
 
@@ -241,8 +244,8 @@ final class TT_Store {
 		if (!$look) {
 			return new WP_Error('tt_no_look', 'Choose a look first.');
 		}
-		if ($path === 'order.home') {
-			return self::set_order('home', $value, $draft);
+		if (in_array($path, array('order.home', 'order.about'), true)) {
+			return self::set_order(substr($path, 6), $value, $draft);
 		}
 		if ($draft && ($path === 'biz.hours' || (isset(self::OVERLAY[$path]) && !in_array(self::OVERLAY[$path][0], self::DRAFT_SECTIONS, true)))) {
 			return new WP_Error('tt_edit_elsewhere', 'Opening times and the map pin are changed in the Takeaway Manager.');
@@ -349,7 +352,7 @@ final class TT_Store {
 		if (!is_array($keys)) {
 			return new WP_Error('tt_bad_value', 'That is not a valid section order.');
 		}
-		$allowed = TT_Schema::HOME_SECTIONS;
+		$allowed = $page === 'about' ? TT_Layouts::about_order('') : TT_Schema::HOME_SECTIONS;
 		$clean = array_values(array_unique(array_intersect(array_map('strval', $keys), $allowed)));
 		if ($draft) {
 			$parts = self::draft_parts();
@@ -443,10 +446,11 @@ final class TT_Store {
 			$out['show'][(string) $p] = (bool) $value;
 		}
 		foreach ($parts['order'] as $page => $keys) {
-			if ($page !== 'home' || !is_array($keys)) {
+			if (!in_array($page, array('home', 'about'), true) || !is_array($keys)) {
 				return new WP_Error('tt_bad_value', 'That is not a valid section order.');
 			}
-			$out['order']['home'] = array_values(array_unique(array_intersect(array_map('strval', $keys), TT_Schema::HOME_SECTIONS)));
+			$allowed = $page === 'about' ? TT_Layouts::about_order('') : TT_Schema::HOME_SECTIONS;
+			$out['order'][$page] = array_values(array_unique(array_intersect(array_map('strval', $keys), $allowed)));
 		}
 		return $out;
 	}
@@ -558,6 +562,12 @@ final class TT_Store {
 				return $field['type'] === 'text' ? sanitize_text_field((string) $value) : sanitize_textarea_field((string) $value);
 			case 'number':
 				return is_numeric($value) ? (float) $value : $bad;
+			case 'public_id':
+				if (!is_string($value)) {
+					return $bad;
+				}
+				$id = trim($value);
+				return $id === '' || preg_match('/\A[A-Za-z0-9_-]{1,64}\z/', $id) ? $id : $bad;
 			case 'url':
 				if (!is_string($value)) {
 					return $bad;

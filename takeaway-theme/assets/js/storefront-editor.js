@@ -75,7 +75,7 @@
 		(contactLayouts.length ? '<button type="button" data-tte="layout" disabled>Layout</button>' : '') +
 		(footerOptions ? '<button type="button" data-tte="footer" disabled>Footer</button>' : '') +
 		'<button type="button" data-tte="brand">Brand</button>' +
-		'<button type="button" data-tte="sections">Sections</button>' +
+		'<button type="button" data-tte="sections" disabled>Sections</button>' +
 		'<button type="button" data-tte="history">History</button>' +
 		'<button type="button" data-tte="preview">Preview</button>' +
 		'<button type="button" data-tte="discard">Discard</button>' +
@@ -87,6 +87,7 @@
 		if (!state) return;
 		if (contactLayouts.length) $('[data-tte="layout"]', bar).disabled = false;
 		if (footerOptions) $('[data-tte="footer"]', bar).disabled = false;
+		$('[data-tte="sections"]', bar).disabled = false;
 		const d = state.draft;
 		$('.tte-msg', bar).innerHTML = d.has_draft ? '<b>Draft</b><span class="tte-msg__more"> saved ' + esc(d.saved_at) + '</span>' : '<span class="tte-msg__more">No unpublished changes</span>';
 		$('[data-tte="publish"]', bar).disabled = !d.has_draft;
@@ -156,6 +157,10 @@
 			try {
 				await api('/field', { path: path, value: img.id });
 				const url = (img.sizes && (img.sizes.large || img.sizes.full) || img).url;
+				if (!fig.querySelector('img')) {
+					location.reload();
+					return;
+				}
 				$$('[data-edit-img="' + CSS.escape(path) + '"] img').forEach(i => { i.src = url; i.removeAttribute('srcset'); if (img.alt) i.alt = img.alt; });
 				say('Photo replaced in your draft');
 			} catch (err) { fail(err); }
@@ -212,7 +217,11 @@
 		const d = el('<dialog class="drawer tte-panel" aria-labelledby="ttePanelTitle"><div class="drawer__panel drawer__panel--owner"><div class="drawer__head"><div><p class="owner-kicker">Edit page</p><h2 id="ttePanelTitle">' + esc(title) + '</h2></div><button type="button" class="drawer__close" data-close aria-label="Close">×</button></div><div class="drawer__scroll owner"></div></div></dialog>');
 		$('.drawer__scroll', d).appendChild(body);
 		d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
-		d.addEventListener('close', () => { d.remove(); if (changed) location.reload(); });
+		d.addEventListener('close', () => {
+			if (d.open || d.dataset.mediaOpen) return;
+			d.remove();
+			if (changed) location.reload();
+		});
 		document.body.appendChild(d);
 		changed = false;
 		d.showModal();
@@ -262,8 +271,11 @@
 		const options = footerOptions;
 		const settings = '<fieldset class="tte-footer-settings"><legend>Footer content</legend>' +
 			'<label>Additional locations <small>One per line. Use Name | Address | Directions URL.</small><textarea name="locations" rows="3">' + esc(options.locations) + '</textarea></label>' +
-			'<label class="tte-footer-check"><input type="checkbox" name="newsletterOn"' + (options.newsletterOn ? ' checked' : '') + '> Show the newsletter section</label>' +
-			'<label>Newsletter signup URL <small>Link to the signup page from your email platform.</small><input type="url" name="newsletterUrl" value="' + esc(options.newsletterUrl) + '" placeholder="https://"></label>' +
+			'<label class="tte-footer-check"><input type="checkbox" name="orderCta"' + (options.orderCta ? ' checked' : '') + '> Show the “Hungry yet?” order banner</label>' +
+			'<label class="tte-footer-check"><input type="checkbox" name="newsletterOn"' + (options.newsletterOn ? ' checked' : '') + '> Show the offers signup</label>' +
+			'<label>Sender public account ID <small>Use the public ID in the Sender website snippet.</small><input name="senderAccount" value="' + esc(options.senderAccount) + '" maxlength="64" pattern="[A-Za-z0-9_\\-]+" autocomplete="off"></label>' +
+			'<label>Sender embedded form ID <small>Use the ID in the published form’s install code. Configure the consent checkbox and double opt-in in Sender.</small><input name="senderForm" value="' + esc(options.senderForm) + '" maxlength="64" pattern="[A-Za-z0-9_\\-]+" autocomplete="off"></label>' +
+			'<label>Hosted signup URL <small>Use a hosted form from any email platform, or add it as a fallback for Sender.</small><input type="url" name="newsletterUrl" value="' + esc(options.newsletterUrl) + '" placeholder="https://"></label>' +
 			(options.previewUrl ? '<a href="' + esc(options.previewUrl) + '" target="_blank" rel="noopener">Compare the five footers</a>' : '') + '</fieldset>';
 		layoutPanel('Footer layout', 'footer.layout', footer.dataset.footerLayout, options.layouts, settings, data => {
 			const locations = String(data.get('locations')).trim();
@@ -272,7 +284,10 @@
 			return [
 				[locations, options.locations, 'footer.locations'],
 				[newsletterUrl, options.newsletterUrl, 'footer.newsletterUrl'],
+				[String(data.get('senderAccount')).trim(), options.senderAccount, 'footer.senderAccount'],
+				[String(data.get('senderForm')).trim(), options.senderForm, 'footer.senderForm'],
 				[newsletterOn, options.newsletterOn, 'show.footer.newsletter'],
+				[data.has('orderCta'), options.orderCta, 'show.footer.orderCta'],
 			].filter(([value, previous]) => value !== previous).map(([value, , path]) => ({ path, value }));
 		});
 	};
@@ -332,6 +347,10 @@
 		panel('Your brand', body);
 	};
 	const sectionsPanel = () => {
+		if (C.aboutSections?.intro) {
+			aboutPanel();
+			return;
+		}
 		const groups = { home: 'Home page', menu: 'Menu page', about: 'About page', contact: 'Contact page', features: 'Paid features on the page', site: 'Every page' };
 		const body = el('<div></div>');
 		body.innerHTML = Object.entries(groups).map(([g, label]) => {
@@ -347,6 +366,143 @@
 			catch (err) { e.target.checked = !e.target.checked; fail(err); }
 		});
 		panel('Sections', body);
+	};
+	const aboutItem = (path, item = []) => '<div class="tte-about-item" data-about-item><label>' +
+		(path === 'history.steps' ? 'Year or milestone' : 'Heading') + '<input value="' + esc(item[0]) + '"></label>' +
+		'<label>Description<textarea rows="2">' + esc(item[1]) + '</textarea></label>' +
+		'<button class="btn btn--soft" type="button" data-remove-about-item>Remove item</button></div>';
+	const aboutField = field => {
+		const { path, type, value, options, label } = field;
+		const attr = ' data-about-path="' + esc(path) + '"';
+		if (type === 'list') {
+			return '<fieldset class="tte-about-list" data-about-list="' + esc(path) + '"><legend>' + esc(label) + '</legend>' +
+				(Array.isArray(value) ? value.map(item => aboutItem(path, item)).join('') : '') +
+				'<button type="button" class="btn btn--soft" data-add-about-item>Add item</button></fieldset>';
+		}
+		if (type === 'image') {
+			const hasImage = Boolean(value);
+			return '<div class="tte-about-image"><strong>' + esc(label) + '</strong><input type="hidden"' + attr + ' value="' + esc(value) + '">' +
+				'<button type="button" class="btn btn--soft" data-about-image>' + (hasImage ? 'Replace photo' : 'Choose photo') + '</button>' +
+				'<button type="button" class="btn btn--soft" data-clear-about-image' + (hasImage ? '' : ' disabled') + '>Remove photo</button></div>';
+		}
+		let control;
+		if (type === 'choice') {
+			control = '<select' + attr + '>' + Object.entries(options).map(([key, name]) =>
+				'<option value="' + esc(key) + '"' + (key === value ? ' selected' : '') + '>' + esc(name) + '</option>').join('') + '</select>';
+		} else if (type === 'textarea') {
+			control = '<textarea rows="3"' + attr + '>' + esc(value) + '</textarea>';
+		} else {
+			control = '<input' + attr + ' value="' + esc(value) + '">';
+		}
+		return '<label>' + esc(label) + control + '</label>';
+	};
+	const aboutPanel = () => {
+		const definitions = C.aboutSections;
+		const order = [...state.aboutOrder];
+		const section = key => {
+			const spec = definitions[key];
+			const shown = state.show.some(row => row.key === 'show.about.' + key && row.on);
+			const name = esc(spec.label);
+			const controls = key === 'intro' ? '' : '<div class="tte-about-controls"><label><input type="checkbox" data-about-show' +
+				(shown ? ' checked' : '') + '> Show ' + name + '</label><div class="tte-about-move">' +
+				'<button type="button" class="btn btn--soft" data-about-move="-1" aria-label="Move ' + name + ' up">↑</button>' +
+				'<button type="button" class="btn btn--soft" data-about-move="1" aria-label="Move ' + name + ' down">↓</button></div></div>';
+			return '<article class="tte-about-row" data-about-key="' + esc(key) + '"><h3>' + name + '</h3>' + controls +
+				'<details class="tte-about-fields"><summary>Edit ' + name.toLowerCase() + ' content and design</summary><div class="tte-about-inputs">' +
+				spec.fields.map(aboutField).join('') + (key === 'visit' ? '<p class="own__hint">Opening hours use the shop hours saved in Takeaway Manager.</p>' : '') + '</div></details></article>';
+		};
+		const form = el('<form class="tte-about-form"><p class="own__hint">Choose the sections to show. The introduction stays first.</p><fieldset class="tte-about-all"><legend class="sr">About sections</legend>' +
+			section('intro') + '<div data-about-order>' + order.map(section).join('') + '</div></fieldset>' +
+			'<button type="submit" class="btn btn--soft">Apply to draft</button></form>');
+		const dialog = panel('About sections', form);
+		const rows = $('[data-about-order]', form);
+		const readOrder = () => Array.from(rows.children, row => row.dataset.aboutKey);
+		const moveLimits = () => Array.from(rows.children).forEach((row, index) => {
+			$('[data-about-move="-1"]', row).disabled = index === 0;
+			$('[data-about-move="1"]', row).disabled = index === rows.children.length - 1;
+		});
+		moveLimits();
+		form.addEventListener('click', async event => {
+			const button = event.target.closest('button');
+			if (!button || button.type === 'submit') return;
+			const row = button.closest('[data-about-key]');
+			if (button.hasAttribute('data-about-move')) {
+				const up = button.dataset.aboutMove === '-1';
+				const other = up ? row.previousElementSibling : row.nextElementSibling;
+				if (!other) return;
+				rows.insertBefore(up ? row : other, up ? other : row);
+				moveLimits();
+				const available = $$('[data-about-move]', row).find(control => !control.disabled);
+				(button.disabled ? available : button)?.focus();
+				say(definitions[row.dataset.aboutKey].label + ' is now section ' + (readOrder().indexOf(row.dataset.aboutKey) + 1));
+			} else if (button.hasAttribute('data-add-about-item')) {
+				const item = el(aboutItem(button.closest('[data-about-list]').dataset.aboutList));
+				button.before(item);
+				$('input', item).focus();
+			} else if (button.hasAttribute('data-remove-about-item')) {
+				const item = button.closest('[data-about-item]');
+				const list = item.parentElement;
+				item.remove();
+				$('[data-add-about-item]', list).focus();
+			} else if (button.hasAttribute('data-about-image') || button.hasAttribute('data-clear-about-image')) {
+				const image = button.closest('.tte-about-image');
+				const input = $('[data-about-path]', image);
+				if (button.hasAttribute('data-about-image')) {
+					dialog.dataset.mediaOpen = '1';
+					dialog.close();
+					const photo = await pickImage('Choose About photo');
+					delete dialog.dataset.mediaOpen;
+					dialog.showModal();
+					if (photo) input.value = photo.id;
+				} else {
+					input.value = '';
+				}
+				const choose = $('[data-about-image]', image);
+				choose.textContent = input.value ? 'Replace photo' : 'Choose photo';
+				$('[data-clear-about-image]', image).disabled = !input.value;
+				choose.focus();
+			}
+		});
+		form.addEventListener('submit', async event => {
+			event.preventDefault();
+			const fields = [];
+			const orderChange = readOrder();
+			$$('[data-about-key]', form).forEach(row => {
+				const key = row.dataset.aboutKey;
+				const show = $('[data-about-show]', row);
+				if (show) {
+					const path = 'show.about.' + key;
+					if (show.checked !== state.show.some(section => section.key === path && section.on)) fields.push({ path, value: show.checked });
+				}
+				definitions[key].fields.forEach(field => {
+					const { path, type, value } = field;
+					if (type === 'list') {
+						const list = $('[data-about-list="' + CSS.escape(path) + '"]', row);
+						const data = $$('[data-about-item]', list).map(item => [$('input', item).value.trim(), $('textarea', item).value.trim()]).filter(item => item.some(Boolean));
+						if (JSON.stringify(data) !== JSON.stringify(value || [])) fields.push({ path, value: data });
+					} else {
+						const data = $('[data-about-path="' + CSS.escape(path) + '"]', row).value.trim();
+						if (data !== String(value ?? '')) fields.push({ path, value: data });
+					}
+				});
+			});
+			const reordered = orderChange.join(',') !== order.join(',');
+			if (!fields.length && !reordered) {
+				dialog.close();
+				return;
+			}
+			const settings = $('.tte-about-all', form);
+			const submit = $('button[type="submit"]', form);
+			settings.disabled = submit.disabled = true;
+			try {
+				for (const field of fields) await api('/field', field);
+				if (reordered) await api('/order', { page: 'about', keys: orderChange });
+				location.reload();
+			} catch (err) {
+				settings.disabled = submit.disabled = false;
+				fail(err);
+			}
+		});
 	};
 	const historyPanel = () => {
 		const body = el('<div></div>');

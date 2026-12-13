@@ -91,26 +91,19 @@ if ($layout === 'locations') {
 		. '<ul class="sfoot__locations">' . $locations . $extra . '</ul>' . $hygiene . '</div>';
 }
 
-$signup_url = esc_url($h->str('footer.newsletterUrl'), array('https'));
-$newsletter = '';
-if ($preview ? !empty($view_args['newsletter']) : $signup_url !== '' && $h->on('show.footer.newsletter')) {
-	$signup = $preview
-		? '<span class="sfoot__signup-example">' . esc_html__('Signup preview', 'takeaway-theme') . '</span>'
-		: '<a class="sfoot__signup-link" href="' . $signup_url . '">' . $h->U('footerNewsletterAction') . ' ' . $h->arrow() . '</a>';
-	$newsletter = '<section class="sfoot__newsletter" aria-labelledby="footer-newsletter-title"><div class="wrap sfoot__newsletter-in">'
-		. '<div><h2 id="footer-newsletter-title">' . $h->U('footerNewsletterTitle') . '</h2><p>' . $h->U('footerNewsletterText') . '</p></div>'
-		. $signup . '</div></section>';
-}
+$newsletter = $h->view_file('footer-offers', $view_args);
+$show_order = $preview ? !empty($view_args['order_cta']) : $h->view !== 'woo' && $h->on('show.footer.orderCta');
+$order_cta = $show_order ? $h->view_file('order-callout') : '';
 
 $logo = $h->src($h->brand['logo']);
 $brand = $layout === 'wordmark' || $logo === '' ? $h->e($name) : $h->img($logo, $name);
 $top = '<div class="sfoot__top"><a class="sfoot__name" href="' . esc_url($h->url('')) . '">' . $brand . '</a>'
-	. '<a class="sbtn sbtn--accent" href="' . esc_url($h->url('menu')) . '">' . $h->U($h->cta_key()) . ' ' . $h->arrow() . '</a></div>';
+	. ($show_order ? '' : '<a class="sbtn sbtn--accent" href="' . esc_url($h->url('menu')) . '">' . $h->U($h->cta_key()) . ' ' . $h->arrow() . '</a>') . '</div>';
 $blocks = ($location_block ?: $visit) . ($layout === 'compact' ? '' : $hours_block) . $explore_block . $legal_block;
 $credit = '<span class="sfoot__inkfire"><a href="https://inkfire.co.uk/" aria-describedby="inkfire-credit-about">'
 	. esc_html__('Built & Maintained by Inkfire.', 'takeaway-theme') . '</a><span id="inkfire-credit-about" class="sfoot__inkfire-about" role="tooltip">'
 	. esc_html__('Inkfire is a disabled-led digital agency that builds and supports accessible websites.', 'takeaway-theme') . '</span></span>';
-return '<footer class="sfoot sfoot--' . $h->a($layout) . '" data-footer-layout="' . $h->a($layout) . '">'
+return $order_cta . '<footer class="sfoot sfoot--' . $h->a($layout) . '" data-footer-layout="' . $h->a($layout) . '">'
 	. $newsletter . '<div class="wrap sfoot__inner">'
 	. $top . '<div class="sfoot__grid">' . $social_block . $blocks . '</div>'
 	. '<div class="sfoot__base">'

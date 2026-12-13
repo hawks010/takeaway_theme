@@ -1,48 +1,113 @@
 <?php
-/**
- * About page. Port of site.js about() 380.
- *
- * @var TT_Renderer $h
- */
+/** Composable About sections. Copy, photos and operating details come from the storefront. */
 
 defined('ABSPATH') || exit;
 
-$name = (string) $h->brand['name'];
-$cuts = $h->dish_cuts();
-$frame = '<div class="pg-frame">' . $h->PH('about.img', 'pg-frame__img', true, $h->ux('aboutFood', array('name' => $name)))
-	. (isset($cuts[0]) ? '<span class="pg-frame__dish" aria-hidden="true">' . $h->img($cuts[0]['src']) . '</span>' : '')
-	. ($h->str('biz.since') !== '' ? '<span class="pg-frame__since"><small>' . $h->U('since') . '</small>' . $h->e($h->str('biz.since')) . '</span>' : '') . '</div>';
-
-$values = $h->section('show.about.values', static function () use ($h) {
-	$out = '';
-	foreach (array_values(array_filter((array) $h->get('about.values'), 'is_array')) as $i => $v) {
-		$out .= '<div class="value"><span class="value__n">' . sprintf('%02d', $i + 1) . '</span>' . $h->T('about.values.' . $i . '.0', 'h3') . $h->T('about.values.' . $i . '.1', 'p') . '</div>';
+$band = static function (string $key, string $html, string $variant = '') use ($h): string {
+	$tone = $h->str('about.tone.' . $key);
+	if (!isset(TT_Layouts::ABOUT_TONES[$tone])) {
+		$tone = TT_Layouts::ABOUT_DEFAULT_TONES[$key] ?? 'surface';
 	}
-	return $out ? '<section class="sec sec--tint"><div class="wrap"><h2 class="sh2">' . $h->U('valuesTitle') . '</h2><div class="values">' . $out . '</div></div></section>' : '';
-});
+	return '<section class="about-band about-band--' . $h->a($key) . ($variant !== '' ? ' ' . $h->a($variant) : '')
+		. '" data-about-section="' . $h->a($key) . '" data-tone="' . $h->a($tone) . '"><div class="wrap about-band__in">' . $html . '</div></section>';
+};
 
-$quote = $h->section('show.about.quote', static function () use ($h, $cuts) {
-	$art = !empty($h->look['sketch']) ? '<span class="quote__sketch" aria-hidden="true">' . $h->sketch(2) . '</span>'
-		: (isset($cuts[1]) ? '<span class="quote__dish" aria-hidden="true">' . $h->img($cuts[1]['src']) . '</span>' : '');
-	return '<section class="quote"><div class="wrap quote__in"><div><blockquote>“' . $h->T('about.quote') . '”</blockquote><p>' . $h->T('about.quoteBy') . '</p></div>' . $art . '</div></section>';
-});
+$intro = '<div><h1>' . $h->T('about.title') . '</h1>' . $h->T('about.lede', 'p', 'about-page__intro-copy') . '</div>';
+$split_intro = $h->str('about.introStyle') !== 'centred';
+if ($split_intro) {
+	$intro .= $h->PH('about.img', 'about-page__photo', true, $h->str('about.imgAlt'), true);
+}
+$body = $band('intro', $intro, $split_intro ? 'about-band--split' : 'about-band--centred');
 
-$story = $h->section('show.about.story', static function () use ($h) {
-	return '<section class="sec sec--story"><div class="wrap prose-2">' . $h->T('about.story', 'p', 'drop') . $h->T('about.story2', 'p') . '</div></section>';
-});
-$history = $h->section('show.about.history', static function () use ($h) { return $h->part('history'); });
-$visit = $h->section('show.about.visit', static function () use ($h) {
-	return '<section class="sec sec--warm"><div class="wrap loc"><div class="loc__copy"><p class="eyebrow">' . $h->U('sayHello') . '</p><h2 class="sh2"' . $h->de('biz.street') . '>' . $h->e($h->str('biz.street')) . '</h2>' . $h->part('loc_details') . '</div>' . $h->part('loc_media') . '</div></section>';
-});
-$layouts = array(
-	'story-and-values'   => $story . $history . $values . $quote . $visit,
-	'short-story'       => $story . $quote . $visit,
-	'history-and-visit' => $history . $visit . $story . $values . $quote,
-);
-$layout = TT_Layouts::choice('about.layout', $h->str('about.layout'));
+$layout = $h->str('about.layout');
+foreach (TT_Store::order('about', TT_Layouts::about_order($layout)) as $key) {
+	if (!$h->on('show.about.' . $key)) {
+		continue;
+	}
+	switch ($key) {
+		case 'story':
+			$split_story = $h->str('about.storyStyle') === 'split';
+			$heading = '<h2>' . $h->U('aboutStoryTitle') . '</h2>';
+			$copy = $h->T('about.story', 'p') . $h->T('about.story2', 'p');
+			$content = $split_story
+				? '<div>' . $heading . '<div class="about-page__prose">' . $copy . '</div></div>'
+					. $h->PH('about.storyImg', 'about-page__photo', false, $h->str('about.storyImgAlt'), true)
+				: $heading . '<div class="about-page__story-copy">' . $copy . '</div>';
+			$body .= $band($key, $content, $split_story ? 'about-band--split' : '');
+			break;
 
-return $h->wrap(
-	$h->pg_head('<p class="eyebrow">' . $h->U('ourStory') . '</p>' . $h->T('about.title', 'h1', 'sh1') . $h->T('about.lede', 'p', 'slede slede--lg'), $frame)
-	. $layouts[$layout],
-	'site--sub'
-);
+		case 'history':
+			$title = $h->str('history.title') !== '' ? $h->T('history.title') : $h->U('aboutTimelineTitle');
+			$content = '<h2>' . $title . '</h2>' . $h->T('history.lede', 'p', 'about-page__intro-copy');
+			$items = '';
+			foreach ((array) $h->get('history.steps') as $i => $step) {
+				if (is_array($step) && !empty($step[0])) {
+					$items .= '<li>' . $h->T('history.steps.' . $i . '.0', 'h3') . $h->T('history.steps.' . $i . '.1', 'p') . '</li>';
+				}
+			}
+			if ($items !== '') {
+				$content .= '<ol class="about-page__timeline" role="list">' . $items . '</ol>';
+			}
+			$archive = '';
+			foreach (array('then', 'now') as $period) {
+				$path = 'history.' . $period;
+				if (!$h->get($path . '.img') && !$h->get($path . '.caption')) {
+					continue;
+				}
+				$archive .= '<div>' . $h->PH($path . '.img', 'about-page__photo', false, '', true)
+					. $h->T($path . '.caption', 'p', 'about-page__caption') . '</div>';
+			}
+			$body .= $band($key, $content . ($archive !== '' ? '<div class="about-page__archive">' . $archive . '</div>' : ''));
+			break;
+
+		case 'values':
+			$items = '';
+			foreach ((array) $h->get('about.values') as $i => $value) {
+				if (is_array($value) && !empty($value[0])) {
+					$items .= '<li>' . $h->T('about.values.' . $i . '.0', 'h3') . $h->T('about.values.' . $i . '.1', 'p') . '</li>';
+				}
+			}
+			if ($items !== '' || $h->edit) {
+				$body .= $band($key, '<h2>' . $h->U('valuesTitle') . '</h2>' . ($items !== '' ? '<ul class="about-page__values" role="list">' . $items . '</ul>' : ''));
+			}
+			break;
+
+		case 'quote':
+			if ($h->str('about.quote') !== '' || $h->edit) {
+				$body .= $band($key, '<figure class="about-page__quote"><blockquote>' . $h->T('about.quote', 'p')
+					. '</blockquote>' . $h->T('about.quoteBy', 'figcaption') . '</figure>');
+			}
+			break;
+
+		case 'people':
+			$body .= $band($key, '<div><h2>' . $h->U('aboutPeopleTitle') . '</h2>' . $h->T('about.peopleText', 'p', 'about-page__intro-copy') . '</div>'
+				. $h->PH('about.peopleImg', 'about-page__photo', false, $h->str('about.peopleImgAlt'), true), 'about-band--split');
+			break;
+
+		case 'gallery':
+			$images = '';
+			foreach (array(1, 2, 3) as $i) {
+				$images .= $h->PH('about.galleryImg' . $i, 'about-page__photo', false, $h->str('about.galleryAlt' . $i), true);
+			}
+			$body .= $band($key, '<h2>' . $h->U('aboutGalleryTitle') . '</h2><div class="about-page__gallery">' . $images . '</div>');
+			break;
+
+		case 'visit':
+			$address = $h->str('biz.street') !== '' ? '<p>' . $h->T('biz.street') . '<br>' . $h->T('biz.town') . ' ' . $h->T('biz.postcode') . '</p>' : '';
+			$details = ($h->str('biz.phone') !== '' ? '<a href="' . esc_url($h->tel_href()) . '">' . $h->T('biz.phone') . '</a>' : '')
+				. ($h->str('biz.email') !== '' ? '<a href="' . esc_url('mailto:' . $h->str('biz.email')) . '">' . $h->T('biz.email') . '</a>' : '');
+			$directions = $address !== '' ? '<a href="' . esc_url($h->directions()) . '">' . $h->U('footerDirections') . '</a>' : '';
+			$hours = '';
+			foreach ($h->hours() as $row) {
+				if (!empty($row[0])) {
+					$hours .= '<div><dt>' . $h->e($row[0]) . '</dt><dd>' . $h->e($h->hours_text($row)) . '</dd></div>';
+				}
+			}
+			$body .= $band($key, '<div><h2>' . $h->U('aboutVisitTitle') . '</h2>' . $address . '<div class="about-page__contact">' . $details . $directions
+				. '<a href="' . esc_url($h->url('contact')) . '">' . $h->U('navContact') . '</a></div></div>'
+				. ($hours !== '' ? '<div><h3>' . $h->U('openingHours') . '</h3><dl class="about-page__hours">' . $hours . '</dl></div>' : ''), $hours !== '' ? 'about-band--split' : '');
+			break;
+	}
+}
+
+return $h->wrap($body, 'about-page');

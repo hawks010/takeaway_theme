@@ -18,10 +18,10 @@ if ($h->has_contact_form()) {
 	$form = '<form id="contact-form" class="contact__form" tabindex="-1" data-form="contact" data-nonce="' . $h->a($nonce) . '" aria-labelledby="contact-form-title" novalidate>'
 		. '<h2 class="contact-page__heading" id="contact-form-title">' . $h->U('contactMessageTitle') . '</h2>'
 		. '<input type="text" name="website" class="sr" tabindex="-1" autocomplete="off" aria-hidden="true">'
-		. '<div class="fields"><div class="field"><input id="cName" name="name" placeholder=" " autocomplete="name" required><label for="cName">' . $h->U('yourName') . '</label></div>'
-		. '<div class="field"><input id="cEmail" name="email" type="email" placeholder=" " autocomplete="email" required><label for="cEmail">' . $h->U('emailLabel') . '</label></div>'
-		. '<div class="field full"><select id="cTopic" name="topic">' . $topics . '</select><label for="cTopic" class="is-up">' . $h->U('topicLabel') . '</label></div>'
-		. '<div class="field full"><textarea id="cMsg" name="message" placeholder=" " rows="5" required></textarea><label for="cMsg">' . $h->U('messageLabel') . '</label></div></div>'
+		. '<div class="fields"><div class="field"><label for="cName">' . $h->U('yourName') . '</label><input id="cName" name="name" autocomplete="name" required></div>'
+		. '<div class="field"><label for="cEmail">' . $h->U('emailLabel') . '</label><input id="cEmail" name="email" type="email" autocomplete="email" required></div>'
+		. '<div class="field full"><label for="cTopic">' . $h->U('topicLabel') . '</label><select id="cTopic" name="topic">' . $topics . '</select></div>'
+		. '<div class="field full"><label for="cMsg">' . $h->U('messageLabel') . '</label><textarea id="cMsg" name="message" rows="5" required></textarea></div></div>'
 		. '<p class="field__err" id="cErr" role="alert" hidden></p><button type="submit" class="sbtn sbtn--accent">' . $h->U('sendMessage') . '</button></form>';
 }
 
@@ -51,8 +51,9 @@ if ($hours !== '') {
 	$hours = '<section class="contact-page__hours"><h2 class="contact-page__heading">' . $h->U('openingHours') . '</h2><dl>' . $hours . '</dl></section>';
 }
 
-$map = $h->on('show.site.map') ? '<section class="contact-page__location"><h2 class="contact-page__heading">' . $h->U('findUs') . '</h2>'
-	. '<div class="loc__map">' . $h->map_frame() . '</div></section>' : '';
+$map = $h->on('show.site.map') ? '<section class="contact-page__location"><div class="contact-page__location-head"><h2 class="contact-page__heading">' . $h->U('findUs') . '</h2>'
+	. ($h->str('biz.street') !== '' ? '<a href="' . esc_url($h->directions()) . '">' . $h->U('footerDirections') . '</a>' : '')
+	. '</div><div class="loc__map">' . $h->map_frame() . '</div></section>' : '';
 
 switch ($layout) {
 	case 'form-and-details':

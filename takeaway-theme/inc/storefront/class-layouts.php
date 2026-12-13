@@ -25,6 +25,28 @@ final class TT_Layouts {
 		'wordmark'  => array('Wordmark', 'A full-width shop name above the directory.'),
 	);
 
+	const ABOUT_SECTIONS = array(
+		'intro'   => array('Introduction', array('about.title', 'about.lede', 'about.introStyle', 'about.img', 'about.imgAlt')),
+		'story'   => array('Our story', array('ui.aboutStoryTitle', 'about.story', 'about.story2', 'about.storyStyle', 'about.storyImg', 'about.storyImgAlt')),
+		'history' => array('Timeline', array('history.title', 'history.lede', 'history.steps', 'history.then.img', 'history.then.caption', 'history.now.img', 'history.now.caption')),
+		'values'  => array('Values', array('ui.valuesTitle', 'about.values')),
+		'quote'   => array('Quote', array('about.quote', 'about.quoteBy')),
+		'people'  => array('People', array('ui.aboutPeopleTitle', 'about.peopleText', 'about.peopleImg', 'about.peopleImgAlt')),
+		'gallery' => array('Photo gallery', array('ui.aboutGalleryTitle', 'about.galleryImg1', 'about.galleryAlt1', 'about.galleryImg2', 'about.galleryAlt2', 'about.galleryImg3', 'about.galleryAlt3')),
+		'visit'   => array('Visit us', array('ui.aboutVisitTitle', 'biz.street', 'biz.town', 'biz.postcode', 'biz.phone', 'biz.email')),
+	);
+
+	const ABOUT_TONES = array('surface' => 'Site surface', 'cream' => 'Cream', 'ink' => 'Black');
+	const ABOUT_DEFAULT_TONES = array('story' => 'cream', 'quote' => 'ink', 'visit' => 'cream');
+
+	public static function about_order(string $legacy): array {
+		$sections = array_slice(array_keys(self::ABOUT_SECTIONS), 1);
+		if ($legacy === 'history-and-visit') {
+			return array_values(array_unique(array_merge(array('history', 'visit'), $sections)));
+		}
+		return $sections;
+	}
+
 	const HERO_VIEWS = array(
 		'stage'        => 'hero-stage',
 		'poster'       => 'hero-stage',

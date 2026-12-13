@@ -5,6 +5,7 @@ html:has(.site-header[data-sticky="never"], .site-header.is-hidden:not(:focus-wi
 body.tt-storefront #app { padding-top: 0; }
 body.tt-storefront .promo { position: relative; }
 .site-header {
+	container: storefront-nav / inline-size;
 	position: sticky;
 	top: var(--wp-admin--admin-bar--height, 0px);
 	z-index: 40;
@@ -17,7 +18,7 @@ body.tt-storefront .promo { position: relative; }
 .site-header[data-sticky="never"] { position: relative; top: 0; }
 body.is-hero .site-header:not(:has(+ .oclosed)),
 body.is-hero .site-header + .oclosed { margin-bottom: calc(-1 * var(--nav-h)); }
-body.is-hero:has(#app .contact-page) :is(.site-header, .site-header + .oclosed) { margin-bottom: 0; }
+body.is-hero:has(#app :is(.contact-page, .about-page)) :is(.site-header, .site-header + .oclosed) { margin-bottom: 0; }
 .site-header .nav__inner {
 	position: relative;
 	width: var(--wrap);
@@ -164,7 +165,10 @@ body.is-hero:has(#app .contact-page) :is(.site-header, .site-header + .oclosed) 
 html:has(.tt-storefront .site-header) { scroll-padding-top: calc(var(--sticky-header-space) + 24px); }
 .tt-storefront #contact-form { scroll-margin-top: var(--wp-admin--admin-bar--height, 0px); }
 
-@media (max-width: 680px) {
+.tt-storefront .tt-skip-link { left: auto; inset-inline-start: 0; max-width: 100%; background: var(--text); color: var(--surface); }
+.tt-storefront .tt-skip-link:not(:focus) { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@container storefront-nav (max-width: 42.5rem) {
 	.site-header__links { display: none; }
 	.site-header .nav__inner { gap: 6px; }
 	.site-header__brand strong {

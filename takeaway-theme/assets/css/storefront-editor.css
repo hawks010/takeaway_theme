@@ -127,6 +127,26 @@ body.is-editing [data-tt-section]:hover, body.is-editing [data-tt-section]:focus
 .tte-footer-settings legend { margin-bottom: 12px; font-weight: 700; }
 .tte-footer-settings label { display: grid; gap: 4px; font-weight: 600; }
 .tte-footer-settings small { color: #434a54; font-weight: 400; }
-.tte-footer-settings :is(textarea, input[type="url"]) { width: 100%; padding: 10px; border: 1px solid #cfd3da; border-radius: 8px; font: inherit; font-weight: 400; }
+.tte-footer-settings :is(textarea, input:not([type="checkbox"])) { width: 100%; padding: 10px; border: 1px solid #cfd3da; border-radius: 8px; font: inherit; font-weight: 400; }
 .tte-footer-settings .tte-footer-check { display: flex; align-items: center; gap: 8px; }
 .tte-footer-settings a { color: #005db7; text-underline-offset: 3px; }
+.tte-about-all { min-width: 0; margin: 0; padding: 0; border: 0; }
+.tte-about-row { margin-bottom: 10px; padding: 12px; border: 1px solid #cfd3da; border-radius: 12px; }
+.tte-about-row h3 { margin: 0 0 6px; }
+.tte-about-controls, .tte-about-move { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.tte-about-controls { justify-content: space-between; }
+.tte-about-controls label { display: flex; align-items: center; min-height: 36px; gap: 7px; }
+.tte-about-move button { width: 38px; min-height: 36px; padding: 4px; }
+.tte-about-form button:disabled { opacity: .48; cursor: default; }
+.tte-about-fields summary { min-height: 36px; padding-block: 7px; color: #005db7; cursor: pointer; }
+.tte-about-fields summary:focus-visible { outline: 2px solid #005db7; outline-offset: 2px; }
+.tte-about-inputs, .tte-about-item, .tte-about-list { display: grid; gap: 10px; }
+.tte-about-inputs label { display: grid; gap: 4px; font-weight: 600; }
+.tte-about-inputs :is(input:not([type="hidden"]), textarea, select) { width: 100%; min-height: 40px; padding: 8px; border: 1px solid #a6abb3; border-radius: 8px; background: #fff; color: #1d1d1f; font: inherit; font-weight: 400; }
+.tte-about-list { min-width: 0; padding: 0; margin: 0; border: 0; }
+.tte-about-list legend { font-weight: 700; }
+.tte-about-item { padding: 10px; border: 1px solid #cfd3da; border-radius: 10px; }
+.tte-about-inputs button { justify-self: start; }
+.tte-about-image { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.tte-about-image strong { flex-basis: 100%; }
+.tte-about-form > button { min-height: 44px; margin-top: 6px; }

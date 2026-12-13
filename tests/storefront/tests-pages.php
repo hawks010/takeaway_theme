@@ -33,6 +33,60 @@ test('Footer layouts share live credits and the newsletter needs an enabled HTTP
 	eq(TT_Routes::view(), 'footer-layouts');
 });
 
+test('Footer offers embed only the configured public Sender form and previews never load its SDK', function () {
+	tt_editor_site();
+	eq(TT_Store::set('show.footer.newsletter', true), true);
+	check(is_wp_error(TT_Store::set('footer.senderAccount', 'sender("other")')), 'requires a public ID');
+	eq(TT_Store::set('footer.senderAccount', 'demoAccount7'), true);
+	check(strpos(TT_Renderer::page('contact'), 'sfoot__newsletter') === false, 'a missing form ID keeps the signup off');
+	eq(TT_Store::set('footer.senderForm', 'DealsForm3'), true);
+	$contact = TT_Renderer::page('contact');
+	check(strpos($contact, 'data-sender-form-id="DealsForm3"') !== false, 'configured Sender slot');
+	check(strpos($contact, 'data-offers-account="demoAccount7"') !== false, 'configured account');
+	check(strpos(TT_Renderer::page('woo'), 'data-offers-account=') === false, 'Woo pages do not embed the provider');
+	tt_preview(true);
+	$draft = TT_Renderer::page('contact');
+	check(strpos($draft, 'data-offers-preview') !== false, 'editor can preview the form');
+	check(strpos($draft, 'data-offers-account=') === false, 'preview uses local fields');
+	tt_preview(false);
+	$gallery = TT_Renderer::page('footer-layouts');
+	check(strpos($gallery, 'data-offers-preview') !== false, 'gallery has a local form');
+	check(strpos($gallery, 'data-sender-form-id=') === false, 'gallery never sends details to a provider');
+});
+
+test('The optional footer callout reuses the homepage banner once', function () {
+	tt_editor_site();
+	$home = TT_Renderer::page('home');
+	eq(substr_count($home, 'class="cta"'), 1);
+	check(strpos(TT_Renderer::page('contact'), 'class="cta"') === false, 'the footer banner is off by default');
+	eq(TT_Store::set('show.footer.orderCta', true), true);
+	eq(substr_count(TT_Renderer::page('home'), 'class="cta"'), 1);
+	$contact = TT_Renderer::page('contact');
+	check(strpos($contact, '</section><footer') > strpos($contact, 'class="cta"'), 'the banner sits just above the footer');
+	check(strpos(TT_Renderer::page('woo'), 'class="cta"') === false, 'checkout and account use the normal footer');
+});
+
+test('About sections can be toggled, styled and reordered through shared drafts', function () {
+	tt_editor_site();
+	$published = TT_Renderer::page('about');
+	eq(tt_status(tt_api('order', ['page' => 'about', 'keys' => ['visit', 'story', 'unknown']])), 200);
+	eq(tt_api('state')->data['aboutOrder'][0], 'visit');
+	eq(tt_status(tt_api('field', ['path' => 'show.about.people', 'value' => true])), 200);
+	eq(tt_status(tt_api('field', ['path' => 'about.peopleText', 'value' => 'Meet the weekday kitchen team.'])), 200);
+	eq(tt_status(tt_api('field', ['path' => 'about.tone.people', 'value' => 'ink'])), 200);
+	eq(tt_status(tt_api('field', ['path' => 'about.values', 'value' => [['Cooked to order', 'Prepared when you order.']]])), 200);
+	eq(TT_Renderer::page('about'), $published);
+	tt_preview(true);
+	$draft = TT_Renderer::page('about');
+	check(strpos($draft, 'data-about-section="intro"') < strpos($draft, 'data-about-section="visit"'), 'the introduction stays first');
+	check(strpos($draft, 'data-about-section="visit"') < strpos($draft, 'data-about-section="story"'), 'saved relative order');
+	check(strpos($draft, 'data-about-section="people" data-tone="ink"') !== false, 'the section has its selected appearance');
+	check(strpos($draft, 'Meet the weekday kitchen team.') !== false && strpos($draft, 'Prepared when you order.') !== false, 'edited content appears in preview');
+	tt_preview(false);
+	eq(tt_status(tt_api('publish')), 200);
+	check(strpos(TT_Renderer::page('about'), 'Meet the weekday kitchen team.') !== false, 'published content is live');
+});
+
 test('Marketing layout choices are validated and leave the ordering layout shared', function () {
 	tt_seed_menu('burger');
 	$GLOBALS['caps']['manage_options'] = true;
@@ -46,7 +100,7 @@ test('Marketing layout choices are validated and leave the ordering layout share
 	$home = TT_Renderer::page('home');
 	check(isset(tt_classes($home)['hhp']), 'selected photo hero');
 	check(strpos($home, 'data-tt-section="story"') < strpos($home, 'data-tt-section="taster"'), 'story comes first');
-	check(!isset(tt_classes(TT_Renderer::page('about'))['values']), 'short story skips the values block');
+	check(!isset(tt_classes(TT_Renderer::page('about'))['about-band--values']), 'short story skips the values block');
 	check(!isset(tt_classes(TT_Renderer::page('contact'))['contact__form']), 'details layout skips the form');
 	eq(TT_Renderer::page('menu'), $menu, 'shared ordering page is unaffected');
 });
@@ -140,8 +194,9 @@ test('No hard-coded copy on menu, about, contact', function () {
 test('Show toggles work on every page', function () {
 	$markers = [
 		'show.menu.popular' => ['menu', 'shelf'], 'show.menu.search' => ['menu', 'search'], 'show.menu.allergens' => ['menu', 'mnote'],
-		'show.about.story' => ['about', 'sec--story'], 'show.about.history' => ['about', 'hist'], 'show.about.values' => ['about', 'values'],
-		'show.about.quote' => ['about', 'quote'], 'show.about.visit' => ['about', 'loc'],
+		'show.about.story' => ['about', 'about-band--story'], 'show.about.history' => ['about', 'about-band--history'], 'show.about.values' => ['about', 'about-band--values'],
+		'show.about.quote' => ['about', 'about-band--quote'], 'show.about.visit' => ['about', 'about-band--visit'],
+		'show.about.people' => ['about', 'about-band--people'], 'show.about.gallery' => ['about', 'about-band--gallery'],
 		'show.contact.form' => ['contact', 'contact__form'], 'show.contact.cards' => ['contact', 'ccard'], 'show.contact.faq' => ['contact', 'faq'],
 	];
 	foreach (array_keys(TT_Schema::SECTIONS) as $key) {
