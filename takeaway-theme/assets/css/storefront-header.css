@@ -17,6 +17,7 @@ body.tt-storefront .promo { position: relative; }
 .site-header[data-sticky="never"] { position: relative; top: 0; }
 body.is-hero .site-header:not(:has(+ .oclosed)),
 body.is-hero .site-header + .oclosed { margin-bottom: calc(-1 * var(--nav-h)); }
+body.is-hero:has(#app .contact-page) :is(.site-header, .site-header + .oclosed) { margin-bottom: 0; }
 .site-header .nav__inner {
 	position: relative;
 	width: var(--wrap);

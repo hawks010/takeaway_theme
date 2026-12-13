@@ -6,7 +6,7 @@
  * plus the Business details and Social links drafts the Manager also edits. Publish, discard
  * and restore act on those together, so the storefront and the Manager never disagree.
  * Cookie-authenticated requests need the wp_rest nonce (WordPress checks it); every route also
- * needs TT_Schema::can_edit() and an applied look.
+ * needs TT_Schema::can_edit() and the site's editable look.
  */
 
 defined('ABSPATH') || exit;
@@ -40,14 +40,13 @@ final class TT_Editor_API {
 		if (!class_exists('TT_Routes') || TT_Routes::view() === '' || !self::permission()) {
 			return;
 		}
-		$ver = defined('TTHEME_VERSION') ? TTHEME_VERSION : null;
 		$uri = trailingslashit(get_template_directory_uri());
 		$editing = self::editing();
 		if ($editing && current_user_can('upload_files')) {
 			wp_enqueue_media();
 		}
-		wp_enqueue_style('tt-storefront-editor', $uri . 'assets/css/storefront-editor.css', array('tt-storefront'), $ver);
-		wp_enqueue_script('tt-storefront-editor', $uri . 'assets/js/storefront-editor.js', array(), $ver, array('in_footer' => true, 'strategy' => 'defer'));
+		wp_enqueue_style('tt-storefront-editor', $uri . 'assets/css/storefront-editor.css', array('tt-storefront'), (string) filemtime(get_template_directory() . '/assets/css/storefront-editor.css'));
+		wp_enqueue_script('tt-storefront-editor', $uri . 'assets/js/storefront-editor.js', array(), (string) filemtime(get_template_directory() . '/assets/js/storefront-editor.js'), array('in_footer' => true, 'strategy' => 'defer'));
 		$nonce = wp_create_nonce('ttos_preview');
 		$here = remove_query_arg(array('ttos_preview', 'tt_edit'));
 		wp_add_inline_script('tt-storefront-editor', 'window.TT_EDITOR=' . wp_json_encode(array(
@@ -60,6 +59,7 @@ final class TT_Editor_API {
 			'exitUrl'    => $here,
 			'canUpload'  => current_user_can('upload_files'),
 			'managerUrl' => admin_url('admin.php?page=takeaway-os-manager-preview'),
+			'contactLayouts' => $editing && TT_Routes::view() === 'contact' ? TT_Layouts::FIELDS['contact.layout'][1] : array(),
 		)) . ';', 'before');
 	}
 
@@ -88,7 +88,11 @@ final class TT_Editor_API {
 	}
 
 	public static function permission(): bool {
-		return TT_Schema::can_edit() && TT_Store::look() !== null && class_exists('TTOS_Content_Drafts');
+		if (!TT_Schema::can_edit() || !class_exists('TTOS_Content_Drafts')) {
+			return false;
+		}
+		$look = TT_Store::look();
+		return $look !== null && $look['key'] === TT_Store::draft_look_key();
 	}
 
 	/** Everything the editor panels need, from the draft view. */

@@ -458,19 +458,27 @@ final class TTOS_Shortcodes {
         $content = '';
         if (class_exists('TTOS_Site_Content')) {
             $policy = TTOS_Site_Content::get('policies', 'allergens', array());
-            if (is_array($policy) && !empty($policy['content'])) {
-                $content = wp_kses_post(wpautop($policy['content']));
+            if (is_array($policy) && trim((string) ($policy['content'] ?? '')) !== '') {
+                $content = self::policy(array('key' => 'allergens'));
             }
         }
         if ($content === '') {
             $content = '<p>' . esc_html__('Please check each menu item for allergen details and contact the restaurant before ordering if you have a serious allergy.', 'takeaway-os') . '</p>';
         }
         $phone = (string) self::sc('business_info', 'phone', TTOS_Settings::get('business', 'phone'));
-        $out = '<div class="ttos-policy ttos-allergens-page">' . $content;
+        $links = '';
+        $section = 0;
+        $content = preg_replace_callback('/<h2>(.*?)<\/h2>/s', static function ($match) use (&$links, &$section) {
+            $id = 'allergen-section-' . ++$section;
+            $links .= '<li><a href="#' . esc_attr($id) . '">' . esc_html(wp_strip_all_tags($match[1])) . '</a></li>';
+            return '<h2 id="' . esc_attr($id) . '" tabindex="-1">' . $match[1] . '</h2>';
+        }, $content);
+        $nav = $links !== '' ? '<nav class="ttos-policies__nav" aria-label="' . esc_attr__('Allergen information sections', 'takeaway-os') . '"><ul>' . $links . '</ul></nav>' : '';
+        $out = '<div class="ttos-policies ttos-allergens-page">' . $nav . '<div class="ttos-policies__content">' . $content;
         if ($phone !== '') {
             $out .= '<p class="ttos-allergens-call"><a class="ttos-order-btn" href="tel:' . esc_attr(preg_replace('/[^0-9+]/', '', $phone)) . '">' . esc_html(sprintf(__('Allergy question? Call %s', 'takeaway-os'), $phone)) . '</a></p>';
         }
-        return $out . '</div>';
+        return $out . '</div></div>';
     }
 
     public static function contact(): string {
@@ -587,8 +595,16 @@ final class TTOS_Shortcodes {
         }
 
         // Convert lightweight markdown — escape captures before inserting into tags (XSS prevention).
-        $content = preg_replace_callback('/^## (.+)$/m',  function ($m) { return '<h3>' . esc_html($m[1]) . '</h3>'; }, $content);
-        $content = preg_replace_callback('/^### (.+)$/m', function ($m) { return '<h4>' . esc_html($m[1]) . '</h4>'; }, $content);
+        $heading = $key === 'allergens' ? 'h2' : 'h3';
+        $subheading = $key === 'allergens' ? 'h3' : 'h4';
+        $content = preg_replace_callback('/^## (.+)$/m', static function ($m) use ($heading) { return '<' . $heading . '>' . esc_html($m[1]) . '</' . $heading . '>'; }, $content);
+        $content = preg_replace_callback('/^### (.+)$/m', static function ($m) use ($subheading) { return '<' . $subheading . '>' . esc_html($m[1]) . '</' . $subheading . '>'; }, $content);
+        if ($key === 'allergens') {
+            $content = preg_replace_callback('/^1\. [^\r\n]+(?:\R[0-9]+\. [^\r\n]+)+/m', static function ($m) {
+                $items = preg_split('/\R[0-9]+\. /', substr($m[0], 3));
+                return '<ol><li>' . implode('</li><li>', array_map('esc_html', $items)) . '</li></ol>';
+            }, $content);
+        }
         $content = preg_replace_callback('/\*\*(.+?)\*\*/', function ($m) { return '<strong>' . esc_html($m[1]) . '</strong>'; }, $content);
 
         $out = '<div class="ttos-policy">';

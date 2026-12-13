@@ -130,6 +130,24 @@ test('Editor API saves to the draft and reports the new revision', function () {
 	eq($r->get_headers()['Cache-Control'] ?? '', 'private, no-store, max-age=0');
 });
 
+test('The master Contact layout can be drafted and published without applying a client preset', function () {
+	tt_editor_site('');
+	tt_host('takeaway.inkfire.dev', 'takeaway.inkfire.dev');
+	update_option('tt_master_preview_look', 'foundation');
+	check(TT_Editor_API::permission(), 'the master foundation is editable');
+	eq(tt_status(tt_api('field', ['path' => 'contact.layout', 'value' => 'details-first'])), 200);
+	eq(TT_Store::value('contact.layout'), 'contact-essentials');
+	tt_preview(true);
+	eq(TT_Store::value('contact.layout'), 'details-first');
+	tt_preview(false);
+	eq(tt_status(tt_api('publish')), 200);
+	eq(TT_Store::value('contact.layout'), 'details-first');
+	eq(TT_Store::published()['look'], '');
+	check(is_wp_error(TT_Site_Guard::check()), 'the master remains protected from provisioning');
+	$_GET['tt_look'] = 'burger';
+	check(!TT_Editor_API::permission(), 'a preview of another preset is read-only');
+});
+
 test('Stale revision is refused', function () {
 	tt_editor_site();
 	$r = TT_Editor_API::field(new WP_REST_Request(['path' => 'home.title', 'value' => 'x', 'revision' => str_repeat('a', 64)]));

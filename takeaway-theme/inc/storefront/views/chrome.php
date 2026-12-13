@@ -81,7 +81,7 @@ if ($ordering_enabled && !$h->can_add()) {
 	$phone = $h->str('biz.phone');
 	$email = $h->str('biz.email');
 	$email_url = $h->has_contact_form() ? $h->url('contact') . '#contact-form' : ($email !== '' ? 'mailto:' . $email : '');
-	$actions = $phone !== '' ? '<a class="oclosed__go" href="' . esc_url($h->tel_href()) . '">' . $h->e($phone) . '</a>' : '';
+	$actions = $phone !== '' ? '<a class="oclosed__go oclosed__phone" href="' . esc_url($h->tel_href()) . '">' . $h->e($phone) . '</a>' : '';
 	if ($email_url !== '') {
 		$actions .= '<a class="oclosed__go" href="' . esc_url($email_url) . '">' . $h->U('emailUs') . '</a>';
 	}

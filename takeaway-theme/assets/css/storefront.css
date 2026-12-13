@@ -1549,10 +1549,12 @@ body[data-skin="van"] .hhp__bg img { object-position: 30% 50%; }
 .oclosed { position: relative; z-index: 2; background: var(--text); color: var(--surface); }
 .oclosed__in { width: min(var(--wrap, 1240px), 100% - 32px); margin-inline: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 10px 0; font-size: 15px; }
 .oclosed__in .i { width: 20px; height: 20px; flex: none; }
-.oclosed__in p { margin: 0; flex: 1; }
+.oclosed__in p { margin: 0; flex: 1; text-wrap: pretty; }
 .oclosed__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; }
 .oclosed__go { display: inline-flex; align-items: center; min-height: 24px; color: inherit; font-weight: 700; text-underline-offset: 3px; white-space: nowrap; }
-.oclosed__go:focus-visible { outline: 2px solid var(--surface); }
+.oclosed__go:focus-visible { outline: 2px solid var(--surface); outline-offset: 2px; }
+.oclosed__phone { min-height: 36px; padding-inline: 12px; border-radius: 999px; background: var(--surface); color: var(--text); text-decoration: none; }
+.oclosed__phone:hover { text-decoration: underline; }
 @media (max-width: 600px) {
 	.oclosed__actions { flex-basis: 100%; padding-inline-start: 32px; }
 }

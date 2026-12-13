@@ -28,8 +28,8 @@
     },
     "contact": {
       "title": "Contact",
-      "lede": "Contact details and opening hours come from the shop’s saved settings.",
-      "layout": "details-first"
+      "lede": "Questions about an order, allergens or visiting us? Get in touch.",
+      "layout": "contact-essentials"
     }
   },
   "skin": "foundation"

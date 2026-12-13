@@ -372,10 +372,19 @@ final class TT_Store {
 
 	/* ---------- Shared drafts engine (Takeaway OS) ---------- */
 
-	/** Filter callback for ttos_content_external_sections: the look edits, when a look is applied. */
+	/** The saved client look or the public foundation on the Inkfire master. */
+	public static function draft_look_key(): string {
+		$key = self::published()['look'];
+		if ($key === '' && self::master_preview_host() && get_option('tt_master_preview_look', '') === 'foundation') {
+			return 'foundation';
+		}
+		return $key;
+	}
+
+	/** Filter callback for ttos_content_external_sections. */
 	public static function external_section($sections) {
 		$sections = is_array($sections) ? $sections : array();
-		$key = self::published()['look'];
+		$key = self::draft_look_key();
 		if ($key === '' || !TT_Looks::get($key)) {
 			return $sections;
 		}
@@ -385,7 +394,7 @@ final class TT_Store {
 			'write'      => array(__CLASS__, 'publish_parts'),
 			'sanitize'   => array(__CLASS__, 'sanitize_parts'),
 			'editor_url' => TT_Editor_API::edit_url(home_url('/')),
-			'replaces'   => array('homepage', 'banner', 'footer'),
+			'replaces'   => self::published()['look'] !== '' ? array('homepage', 'banner', 'footer') : array(),
 		);
 		return $sections;
 	}
@@ -395,7 +404,9 @@ final class TT_Store {
 		$d = array('look' => self::published()['look']) + self::parts($parts);
 		update_option(self::OPTION, $d, true);
 		self::flush();
-		self::sync_branding();
+		if ($d['look'] !== '') {
+			self::sync_branding();
+		}
 	}
 
 	/**
@@ -404,7 +415,7 @@ final class TT_Store {
 	 * @return array|WP_Error
 	 */
 	public static function sanitize_parts(array $parts) {
-		$key = self::published()['look'];
+		$key = self::draft_look_key();
 		if ($key === '' || !TT_Looks::get($key)) {
 			return new WP_Error('tt_no_look', 'Choose a look first.');
 		}

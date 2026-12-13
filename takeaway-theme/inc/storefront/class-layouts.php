@@ -13,7 +13,7 @@ final class TT_Layouts {
 		'home.bentoStyle'       => array('Bento headline layout', array('stacked', 'banner')),
 		'home.favouritesStyle'  => array('Featured dishes layout', array('taster', 'photo-grid', 'signature')),
 		'home.marqueePosition'  => array('Marquee position', array('preset', 'after-hero', 'reviews', 'after-favourites', 'after-feature', 'hidden')),
-		'contact.layout'    => array('Contact layout', array('form-and-details', 'details-first', 'details-and-map')),
+		'contact.layout'    => array('Contact layout', array('contact-essentials', 'form-and-details', 'details-first', 'details-and-map')),
 		'menuPage.itemCrop' => array('Menu item photo crop (width × height)', array('4x3', '1x1', '3x2')),
 	);
 

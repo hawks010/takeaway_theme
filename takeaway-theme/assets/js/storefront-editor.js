@@ -65,9 +65,12 @@
 	};
 
 	/* ---------- Draft bar ---------- */
+	const contact = $('[data-contact-layout]');
+	const contactLayouts = contact && C.contactLayouts?.length ? C.contactLayouts : [];
 	const bar = el(
 		'<div class="editbar tte-bar" role="region" aria-label="Page editor">' +
 		'<span class="editbar__msg tte-msg"></span>' +
+		(contactLayouts.length ? '<button type="button" data-tte="layout" disabled>Layout</button>' : '') +
 		'<button type="button" data-tte="brand">Brand</button>' +
 		'<button type="button" data-tte="sections">Sections</button>' +
 		'<button type="button" data-tte="history">History</button>' +
@@ -79,6 +82,7 @@
 	document.body.appendChild(bar);
 	const paintBar = () => {
 		if (!state) return;
+		if (contactLayouts.length) $('[data-tte="layout"]', bar).disabled = false;
 		const d = state.draft;
 		$('.tte-msg', bar).innerHTML = d.has_draft ? '<b>Draft</b><span class="tte-msg__more"> saved ' + esc(d.saved_at) + '</span>' : '<span class="tte-msg__more">No unpublished changes</span>';
 		$('[data-tte="publish"]', bar).disabled = !d.has_draft;
@@ -210,6 +214,43 @@
 		d.showModal();
 		return d;
 	};
+	const layoutPanel = () => {
+		const labels = {
+			'contact-essentials': ['Contact essentials', 'Contact details beside the message form, with hours and the map below.'],
+			'form-and-details': ['Form and details', 'A larger message form with contact details and hours beside it.'],
+			'details-first': ['Details first', 'Phone, email and address across the top, with the form below.'],
+			'details-and-map': ['Details and map', 'A wider map alongside contact details and hours. This layout hides the form.'],
+		};
+		const current = contact.dataset.contactLayout;
+		const body = el('<form class="tte-layout-picker"><fieldset class="tte-layout-list"><legend class="sr">Contact layout</legend>' +
+			contactLayouts.map(key => {
+				const [label, note] = labels[key];
+				return '<label class="tte-layout-option"><input type="radio" name="contact-layout" value="' + esc(key) + '"' +
+					(key === current ? ' checked' : '') + '><span class="tte-layout-sketch" data-layout="' + esc(key) +
+					'" aria-hidden="true"><i></i><i></i><i></i></span><strong>' + esc(label) + '</strong><span>' + esc(note) + '</span></label>';
+			}).join('') + '</fieldset><button type="submit" class="btn btn--soft" disabled>Apply to draft</button></form>');
+		const picker = panel('Contact layout', body);
+		const options = $('fieldset', body);
+		const submit = $('button[type="submit"]', body);
+		const choice = () => new FormData(body).get('contact-layout');
+		body.addEventListener('change', () => { submit.disabled = choice() === current; });
+		body.addEventListener('submit', async event => {
+			event.preventDefault();
+			const value = choice();
+			if (!contactLayouts.includes(value) || value === current) return;
+			options.disabled = true;
+			submit.disabled = true;
+			try {
+				await api('/field', { path: 'contact.layout', value });
+				if (picker.open) picker.close();
+				location.reload();
+			} catch (err) {
+				options.disabled = false;
+				submit.disabled = false;
+				fail(err);
+			}
+		});
+	};
 	const applyVars = () => { Object.entries(state.vars || {}).forEach(([k, v]) => { if (/^--[a-z0-9-]+$/.test(k)) document.body.style.setProperty(k, v); }); };
 	const saveBrand = async (key, value) => {
 		try { await api('/field', { path: 'brand.' + key, value: value }); changed = true; applyVars(); paintContrast(); say('Saved as a draft'); }
@@ -302,6 +343,7 @@
 		const b = e.target.closest('button');
 		if (!b || b.disabled) return;
 		switch (b.dataset.tte) {
+			case 'layout': layoutPanel(); break;
 			case 'brand': brandPanel(); break;
 			case 'sections': sectionsPanel(); break;
 			case 'history': historyPanel(); break;
