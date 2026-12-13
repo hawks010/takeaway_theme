@@ -40,6 +40,8 @@ $ttos_files = array(
     'includes/class-activator.php',
     'includes/class-plugin-checker.php',
     'includes/class-setup-health.php',
+    'includes/class-mail-log.php',
+    'includes/class-emails.php',
     'includes/class-onboarding.php',
     'includes/class-woocommerce.php',
     'includes/class-reorder.php',
@@ -103,6 +105,7 @@ add_action('plugins_loaded', function () {
     TTOS_Public_UI::hooks();
     TTOS_Plugin_Checker::hooks();
     TTOS_Setup_Health::hooks();
+    TTOS_Emails::hooks();
     TTOS_WooCommerce::hooks();
     TTOS_Reorder::hooks();
     TTOS_Analytics::hooks();

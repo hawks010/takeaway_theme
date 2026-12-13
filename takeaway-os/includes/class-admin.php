@@ -70,6 +70,7 @@ final class TTOS_Admin {
             'takeaway-os',
             'takeaway-os-launchpad',
             'takeaway-os-setup-health',
+            'takeaway-os-emails',
             'takeaway-os-menu',
             'takeaway-os-orders',
             'takeaway-os-kitchen',

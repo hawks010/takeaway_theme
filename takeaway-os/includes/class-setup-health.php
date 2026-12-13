@@ -95,7 +95,7 @@ final class TTOS_Setup_Health {
             }
             $subject = 'Takeaway OS test email';
             $message = "This is a Takeaway OS setup health email test.\n\nSite: " . home_url('/') . "\nTime: " . current_time('mysql');
-            $sent = wp_mail($admin_email, $subject, $message);
+            $sent = TTOS_Emails::send('test', 'setup_health', $admin_email, $subject, $message);
             self::redirect($sent ? 'email-sent' : 'email-failed', 'actions');
         }
 
@@ -1033,6 +1033,7 @@ final class TTOS_Setup_Health {
 
     private static function smtp_plugin_status(): array {
         $plugins = array(
+            'smtp2go/smtp2go-wordpress-plugin.php' => 'SMTP2GO',
             'fluent-smtp/fluent-smtp.php' => 'FluentSMTP',
             'wp-mail-smtp/wp_mail_smtp.php' => 'WP Mail SMTP',
             'post-smtp/postman-smtp.php' => 'Post SMTP',
@@ -1040,7 +1041,7 @@ final class TTOS_Setup_Health {
         $active = array();
         $installed = array();
         foreach ($plugins as $file => $label) {
-            if (is_plugin_active($file)) {
+            if (TTOS_Plugin_Checker::is_active($file)) {
                 $active[] = $label;
                 continue;
             }
@@ -1049,6 +1050,9 @@ final class TTOS_Setup_Health {
             }
         }
 
+        if (count($active) > 1) {
+            return array('status' => 'warn', 'message' => 'Multiple email transports are active: ' . implode(', ', $active) . '.', 'hint' => 'Keep one active transport for WordPress email.');
+        }
         if ($active) {
             return array(
                 'status' => 'pass',
@@ -1079,6 +1083,10 @@ final class TTOS_Setup_Health {
                 'message' => 'No active SMTP plugin was detected, so delivery cannot be trusted for beta handover.',
                 'hint' => 'Configure FluentSMTP, WP Mail SMTP, or another transactional email plugin.',
             );
+        }
+
+        if (count($active) > 1) {
+            return array('status' => 'warn', 'message' => 'Multiple mail transports are active.', 'hint' => 'Select one transport before testing delivery.');
         }
 
         if (self::smtp_configured()) {
@@ -1117,30 +1125,39 @@ final class TTOS_Setup_Health {
 
     private static function active_smtp_plugins(): array {
         $plugins = array(
+            'smtp2go/smtp2go-wordpress-plugin.php' => 'SMTP2GO',
             'fluent-smtp/fluent-smtp.php' => 'FluentSMTP',
             'wp-mail-smtp/wp_mail_smtp.php' => 'WP Mail SMTP',
             'post-smtp/postman-smtp.php' => 'Post SMTP',
         );
         $active = array();
         foreach ($plugins as $file => $label) {
-            if (is_plugin_active($file)) {
+            if (TTOS_Plugin_Checker::is_active($file)) {
                 $active[] = $label;
             }
         }
         return $active;
     }
 
+    public static function mail_transport_ready(): bool {
+        return count(self::active_smtp_plugins()) === 1 && self::smtp_configured();
+    }
+
     private static function smtp_configured(): bool {
-        foreach (array('fluentsmtp_connections','fluentmail-settings','wp_mail_smtp','postman_options') as $name) {
-            $value = get_option($name, null);
-            if (is_array($value) && !empty($value)) {
-                return true;
-            }
-            if (is_string($value) && trim($value) !== '') {
-                return true;
-            }
+        if (TTOS_Plugin_Checker::is_active('smtp2go/smtp2go-wordpress-plugin.php')) {
+            $key = defined('SMTP2GO_API_KEY') ? SMTP2GO_API_KEY : get_option('smtp2go_api_key', '');
+            return is_string($key) && trim($key) !== '';
         }
-        return false;
+        if (TTOS_Plugin_Checker::is_active('fluent-smtp/fluent-smtp.php')) {
+            $data = (array) get_option('fluentmail-settings', array());
+            return !empty($data['connections']) || !empty(get_option('fluentsmtp_connections', array()));
+        }
+        if (TTOS_Plugin_Checker::is_active('wp-mail-smtp/wp_mail_smtp.php')) {
+            $settings = (array) get_option('wp_mail_smtp', array());
+            $mailer = $settings['mail']['mailer'] ?? '';
+            return $mailer !== '' && $mailer !== 'mail';
+        }
+        return TTOS_Plugin_Checker::is_active('post-smtp/postman-smtp.php') && !empty(get_option('postman_options', array()));
     }
 
     private static function is_non_production_context(): bool {

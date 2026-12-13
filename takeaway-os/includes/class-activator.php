@@ -91,7 +91,7 @@ final class TTOS_Activator {
     }
 
     public static function deactivate(): void {
-        foreach (array('ttos_retry_integrations', 'ttos_inventory_daily_reset', 'ttos_send_retention_email') as $hook) {
+        foreach (array('ttos_retry_integrations', 'ttos_inventory_daily_reset', 'ttos_send_retention_email', TTOS_Mail_Log::CLEANUP) as $hook) {
             wp_unschedule_hook($hook);
         }
         flush_rewrite_rules();

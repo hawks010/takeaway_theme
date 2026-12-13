@@ -154,7 +154,16 @@ function tt_handle_contact(): void {
     $subject = sprintf('[%s] Contact message', sanitize_text_field(get_bloginfo('name')));
     $topic_line = $topic !== '' ? sprintf("Topic: %s\n", $topics[$topic][1]) : '';
     $body = sprintf("Name: %s\nEmail: %s\n%s\nMessage:\n%s", $name, $email, $topic_line, $message);
-    if (wp_mail($to, $subject, $body, ['Reply-To: ' . $email])) {
+    $headers = array('Reply-To: ' . $email);
+    if (class_exists('TTOS_Emails')) {
+        $heading = __('New contact message', 'takeaway-theme');
+        $headers[] = 'Content-Type: text/html; charset=UTF-8';
+        $message_html = TTOS_Emails::render($heading, '<p>' . nl2br(esc_html($body)) . '</p>');
+        $accepted = TTOS_Emails::send('shop', 'contact', $to, $subject, $message_html, $headers);
+    } else {
+        $accepted = wp_mail($to, $subject, $body, $headers);
+    }
+    if ($accepted) {
         wp_send_json_success($success);
     }
     wp_send_json_error(['message' => __('We couldn’t send your message. Please try again in a minute or call the shop.', 'takeaway-theme')], 503);

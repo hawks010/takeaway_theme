@@ -731,7 +731,7 @@ final class TTOS_Production {
         $invalid = 0;
         $from = sanitize_text_field(self::get('campaign_from_name')) ?: get_bloginfo('name');
         $reply = sanitize_email(self::get('campaign_reply_to')) ?: get_option('admin_email');
-        $headers = array('Content-Type: text/plain; charset=UTF-8', 'Reply-To: ' . $from . ' <' . $reply . '>');
+        $headers = array('Content-Type: text/html; charset=UTF-8', 'Reply-To: ' . $from . ' <' . $reply . '>');
         foreach ($emails as $email) {
             if (!$email || !is_email($email)) {
                 $invalid++;
@@ -743,9 +743,10 @@ final class TTOS_Production {
                 continue;
             }
             $unsubscribe = self::campaign_unsubscribe_url($email);
-            $subject = ($campaign['name'] ?? 'Direct order offer') . ' - ' . get_bloginfo('name');
-            $body = "Hi,\n\nHere is your direct-order offer from " . get_bloginfo('name') . ".\n\nCoupon code: " . ($campaign['code'] ?? '') . "\n\nOrder here: " . home_url('/menu/') . "\n\nIf you no longer want direct-order offers, unsubscribe here: " . $unsubscribe . "\n\nThank you for ordering direct.";
-            if (wp_mail($email, $subject, $body, $headers)) {
+            $title = sanitize_text_field((string) ($campaign['name'] ?? '')) ?: __('Direct-order offer', 'takeaway-os');
+            $subject = $title . ' – ' . TTOS_Emails::brand()['name'];
+            $body = TTOS_Emails::offer($title, __('Here’s an offer for your next direct order.', 'takeaway-os'), (string) ($campaign['code'] ?? ''), $unsubscribe);
+            if (TTOS_Emails::send('marketing', 'campaign', $email, $subject, $body, $headers)) {
                 $sent++;
             } else {
                 $invalid++;
@@ -833,10 +834,10 @@ final class TTOS_Production {
         $from = sanitize_text_field((string) self::get('campaign_from_name')) ?: get_bloginfo('name');
         $reply = sanitize_email((string) self::get('campaign_reply_to')) ?: get_option('admin_email');
         $unsubscribe = self::campaign_unsubscribe_url($email);
-        $subject = sprintf(__('%s would love to see you again', 'takeaway-os'), get_bloginfo('name'));
-        $body = "Hi,\n\nThanks again for ordering direct from " . get_bloginfo('name') . ". Here is a little thank-you for your next order.\n\nYour coupon: " . $coupon . "\nOrder here: " . home_url('/menu/') . "\n\nIf you no longer want direct-order offers, unsubscribe here: " . $unsubscribe . "\n\nSee you again soon.";
-        $headers = array('Content-Type: text/plain; charset=UTF-8', 'Reply-To: ' . $from . ' <' . $reply . '>');
-        $sent = wp_mail($email, $subject, $body, $headers);
+        $subject = sprintf(__('%s would love to see you again', 'takeaway-os'), TTOS_Emails::brand()['name']);
+        $body = TTOS_Emails::offer(__('A thank-you for your next order', 'takeaway-os'), __('Thanks for ordering direct. Here’s an offer for your next visit.', 'takeaway-os'), $coupon, $unsubscribe);
+        $headers = array('Content-Type: text/html; charset=UTF-8', 'Reply-To: ' . $from . ' <' . $reply . '>');
+        $sent = TTOS_Emails::send('marketing', 'retention', $email, $subject, $body, $headers);
 
         self::clear_retention_job($email);
         self::log('retention', $sent ? 'Retention email sent.' : 'Retention email failed to send.', array('email' => $email, 'coupon' => $coupon));

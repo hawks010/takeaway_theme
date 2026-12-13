@@ -25,12 +25,20 @@ final class TTOS_Plugin_Checker {
                 'description' => 'Recommended card, Apple Pay and Google Pay gateway. Install after WooCommerce is active.',
                 'depends'     => array('woocommerce'),
             ),
+            'smtp2go' => array(
+                'name'        => 'SMTP2GO',
+                'file'        => 'smtp2go/smtp2go-wordpress-plugin.php',
+                'slug'        => 'smtp2go',
+                'required'    => false,
+                'description' => 'Transactional email via a verified SMTP2GO sender. Activate when the sender is ready and any other mail transport is disabled.',
+                'depends'     => array(),
+            ),
             'fluent-smtp' => array(
                 'name'        => 'FluentSMTP',
                 'file'        => 'fluent-smtp/fluent-smtp.php',
                 'slug'        => 'fluent-smtp',
                 'required'    => false,
-                'description' => 'Recommended reliable transactional email delivery.',
+                'description' => 'Alternative mail transport for shops already using FluentSMTP.',
                 'depends'     => array(),
             ),
         );

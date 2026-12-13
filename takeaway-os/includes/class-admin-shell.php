@@ -8,6 +8,7 @@ final class TTOS_Admin_Shell {
             array('slug' => 'takeaway-os', 'label' => 'Dashboard', 'cap' => 'ttos_access'),
             array('slug' => 'takeaway-os-launchpad', 'label' => 'Launchpad', 'cap' => 'ttos_manage_settings'),
             array('slug' => 'takeaway-os-setup-health', 'label' => 'Setup Health', 'cap' => 'ttos_manage_settings'),
+            array('slug' => 'takeaway-os-emails', 'label' => 'Emails', 'cap' => 'ttos_manage_settings'),
             array('slug' => 'takeaway-os-menu', 'label' => 'Menu', 'cap' => 'ttos_manage_menu'),
             array('slug' => 'takeaway-os-orders', 'label' => 'Orders', 'cap' => 'ttos_view_orders'),
             array('slug' => 'takeaway-os-kitchen', 'label' => 'Takeaway Tickets', 'cap' => 'ttos_view_orders'),
