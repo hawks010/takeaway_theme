@@ -223,7 +223,7 @@ function Manager({ config }) {
     {config.logo ? <img src={config.logo} alt=""/> : <span><CookingPot size={25}/></span>}
     <b>{config.shop}</b><small>Takeaway OS</small>
   </div>;
-  const [service,setService] = useState(null);
+  const [service,setService] = useState(undefined);
   useEffect(()=>{
     let controller;
     const load = () => {
@@ -241,7 +241,7 @@ function Manager({ config }) {
     return ()=>{clearInterval(timer);document.removeEventListener('visibilitychange',load);controller?.abort();controller=null;};
   },[config,view]);
   const states = Object.values(service?.services || {}).map(s=>s.state);
-  const trading = !service ? 'Status unavailable' : service.paused ? 'Paused' : states.includes('open') ? 'Taking orders' : states.includes('preorder') ? 'Preorders' : 'Closed';
+  const trading = service === undefined ? 'Checking…' : !service ? 'Status unavailable' : service.paused ? 'Paused' : states.includes('open') ? 'Taking orders' : states.includes('preorder') ? 'Preorders' : 'Closed';
   const settings = <div className="tm-tools-grid">
     {groups.map(([name,items])=>items.some(Boolean) && <section className="tm-widget" key={name}>
       <h2>{name}</h2>

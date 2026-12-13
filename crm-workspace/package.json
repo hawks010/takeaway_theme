@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build --base ./",
-    "build:wordpress": "vite build --config vite.wordpress.config.js",
+    "build:wordpress": "VENDOR=1 vite build --config vite.wordpress.config.js && vite build --config vite.wordpress.config.js",
     "test": "node --test"
   },
   "dependencies": {

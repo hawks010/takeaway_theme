@@ -58,6 +58,21 @@ final class TTOS_Manager_Orders {
         return strlen($compact) >= 5 ? substr($compact, 0, -3) . ' ' . substr($compact, -3) : $compact;
     }
 
+    /**
+     * Payment state for the board, so staff never cook an unpaid online order by mistake.
+     * awaiting = online payment not finished; check = needs a manual check (bank transfer, on hold);
+     * cash = collect money on handover; paid = taken online.
+     */
+    public static function pay_state($order): string {
+        $status = $order->get_status();
+        if (in_array($status, array('pending', 'failed'), true)) return 'awaiting';
+        if ($status === 'on-hold') return 'check';
+        $method = (string) $order->get_payment_method();
+        if (in_array($method, array('cod', 'cash'), true) || stripos((string) $order->get_payment_method_title(), 'cash') !== false) return 'cash';
+        if (in_array($method, array('bacs', 'cheque'), true) && !$order->get_date_paid()) return 'check';
+        return 'paid';
+    }
+
     public static function row($order): array {
         $date = $order->get_date_created();
         $stage = TTOS_WooCommerce::kitchen_status($order);
@@ -68,7 +83,7 @@ final class TTOS_Manager_Orders {
         if ($method === 'delivery' && TTOS_Feature_Registry::surface_visible('desk.eta')
             && in_array($stage, array('pending', 'processing', 'on-hold', 'ttos-accepted', 'ttos-prepping', 'ttos-ready', 'ttos-out'), true)) {
             $estimate = TTOS_Delivery_ETA::for_order($order);
-            if ($estimate) $eta = $estimate['label'] . ($estimate['source'] === 'fixed' ? ' ' . __('(fixed time)', 'takeaway-os') : '');
+            if ($estimate) $eta = $estimate['label'];
         }
         $postcode = (string) ($method === 'delivery' ? ($order->get_shipping_postcode() ?: $order->get_billing_postcode()) : '');
         return array(
@@ -81,6 +96,8 @@ final class TTOS_Manager_Orders {
             'stage' => $stage,
             'method' => $method,
             'payment' => sanitize_text_field((string) $order->get_payment_method_title()),
+            'pay' => self::pay_state($order),
+            'placed_ts' => $date ? $date->getTimestamp() : null,
             'note' => is_callable(array($order, 'get_customer_note')) ? sanitize_textarea_field((string) $order->get_customer_note()) : '',
             'service_preference' => in_array($preference, array('delivery', 'collection'), true) ? $preference : '',
             'total' => $order->get_total(),
@@ -177,6 +194,7 @@ final class TTOS_Manager_Orders {
             'counts' => $counts,
             'drivers' => $drivers,
             'checked_at' => wp_date('H:i:s'),
+            'server_ts' => time(),
         ));
     }
 

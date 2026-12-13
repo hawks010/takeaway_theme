@@ -16,7 +16,8 @@ final class TTOS_Manager_Preview {
     public static function available(): bool {
         return (!defined('TTOS_ENABLE_MANAGER_PREVIEW') || TTOS_ENABLE_MANAGER_PREVIEW === true)
             && defined('TTOS_DIR') && is_readable(TTOS_DIR . self::ASSETS . 'manager.js')
-            && is_readable(TTOS_DIR . self::ASSETS . 'manager.css');
+            && is_readable(TTOS_DIR . self::ASSETS . 'manager.css')
+            && is_readable(TTOS_DIR . self::ASSETS . 'manager-vendor.js');
     }
 
     public static function primary(): bool {
@@ -62,7 +63,9 @@ final class TTOS_Manager_Preview {
         $css = self::ASSETS . 'manager.css';
         if (function_exists('wp_enqueue_media')) wp_enqueue_media();
         wp_enqueue_style('ttos-manager-preview', TTOS_URL . $css, array(), (string) filemtime(TTOS_DIR . $css));
-        wp_enqueue_script('ttos-manager-preview', TTOS_URL . $js, array(), (string) filemtime(TTOS_DIR . $js), true);
+        $vendor = self::ASSETS . 'manager-vendor.js';
+        wp_enqueue_script('ttos-manager-vendor', TTOS_URL . $vendor, array(), (string) filemtime(TTOS_DIR . $vendor), true);
+        wp_enqueue_script('ttos-manager-preview', TTOS_URL . $js, array('ttos-manager-vendor'), (string) filemtime(TTOS_DIR . $js), true);
     }
 
     public static function render(): void {

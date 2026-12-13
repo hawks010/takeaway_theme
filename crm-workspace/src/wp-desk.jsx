@@ -10,6 +10,21 @@ const stageTag = {
   'ttos-accepted': ['Accepted', 'accepted'], 'ttos-prepping': ['Cooking', 'preparing'],
   'ttos-ready': ['Ready', 'ready'], 'ttos-out': ['Out for delivery', 'accepted'],
 };
+// What staff must know about the money before they cook. Kept short enough to read across a kitchen.
+const payLine = (order, money, method) => ({
+  paid: ['Paid online', 'ready'],
+  cash: ['Cash · take ' + money(order.total, order.currency) + (method === 'collection' ? ' at collection' : ' on delivery'), 'preparing'],
+  check: ['Check payment arrived · ' + (order.payment || 'manual payment'), 'preparing'],
+  awaiting: ['Waiting for payment', undefined],
+}[order.pay] ?? [order.payment || 'Payment', undefined]);
+
+export function waitText(minutes) {
+  if (minutes == null) return '—';
+  if (minutes >= 1440) return 'Over a day';
+  if (minutes >= 60) return Math.floor(minutes / 60) + ' h ' + (minutes % 60) + ' min';
+  return minutes + ' min';
+}
+
 const failureText = {
   offline: 'Not sent. The connection dropped. Retry when you are back online. A retry is safe.',
   conflict: 'This order changed on another screen. The desk has been refreshed.',
@@ -27,6 +42,8 @@ function OrderCard({ kitchen, order, drivers, config, money, onSaved, onConflict
   useEffect(() => setDriver(order.driver ? String(order.driver.id) : ''), [order.driver?.id]);
   const method = order.method || order.service_preference || 'delivery';
   const [tag, tone] = stageTag[order.stage] ?? [order.woo_status, undefined];
+  const [payText, payTone] = payLine(order, money, method);
+  const awaiting = order.pay === 'awaiting';
 
   async function send(body, label) {
     if (controller.current) return;
@@ -62,7 +79,9 @@ function OrderCard({ kitchen, order, drivers, config, money, onSaved, onConflict
       {kitchen && order.age_minutes != null && <b className="tm-elapsed">{order.age_minutes} min since order</b>}
       {order.earlier && <strong className="tm-ticket-note">Received before today</strong>}
       <div className="tm-ticket-meta"><strong>{order.customer}</strong> {order.received}</div>
-      {order.stage!=='processing' && <span className="tm-tag" data-tone={tone}>{tag}</span>}
+      <p className="tm-pay" data-pay={order.pay || 'unknown'}><span className="tm-tag" data-tone={payTone}>{payText}</span></p>
+      {awaiting && <p className="tm-pay-help">The customer has not finished paying online. Do not start this order yet.</p>}
+      {!['processing','pending'].includes(order.stage) && <span className="tm-tag" data-tone={tone}>{tag}</span>}
       {!!order.items?.length && <ul className="tm-items">
         {order.items.map(item=><li key={item.id}><b>{item.quantity} ×</b> {item.name}
           {item.choices.map(({label,value},i)=><div key={i}>{label} · {value}</div>)}
@@ -70,9 +89,9 @@ function OrderCard({ kitchen, order, drivers, config, money, onSaved, onConflict
       </ul>}
       {order.note && <p className="tm-ticket-note">{order.note}</p>}
       {order.due && <b>Ready by {order.due}</b>}
-      {order.eta && <span>Arrival {order.eta}</span>}
+      {order.eta && !awaiting && <span>Arrives about {order.eta}</span>}
       {order.driver && <span>Driver · {order.driver.name}</span>}
-      <div className="tm-ticket-total"><strong>{money(order.total,order.currency)}</strong> {order.payment}</div>
+      <div className="tm-ticket-total"><strong>{money(order.total,order.currency)}</strong> {order.pay === 'paid' || order.pay === 'cash' ? order.payment : ''}</div>
       {order.actions.length > 0 && (
         <div className="tm-desk-actions">
           {order.actions.includes('ttos-prepping') && (
@@ -81,16 +100,21 @@ function OrderCard({ kitchen, order, drivers, config, money, onSaved, onConflict
               <input inputMode="numeric" value={prep} maxLength={3} onChange={event => setPrep(event.target.value.replace(/\D/g, ''))} />
             </label>
           )}
-          {order.actions.map(status => (
-            <button key={status} type="button" disabled={!!busy}
-              className={'tm-button' + (status === 'cancelled' ? ' tm-danger' : ' tm-primary')}
+          {order.actions.map(status => {
+            const accept = status === 'ttos-accepted';
+            // An unpaid online order gets no primary button: accepting it is an exception, not the next step.
+            const label = awaiting && accept ? 'Paid another way? Accept' : actionLabel(status, method);
+            return <button key={status} type="button" disabled={!!busy}
+              className={'tm-button' + (status === 'cancelled' ? ' tm-danger' : awaiting ? ' tm-quiet' : ' tm-primary')}
               onClick={() => {
                 if (status === 'cancelled' && !window.confirm(`Cancel order #${order.id}? This does not refund the customer.`)) return;
+                if (accept && awaiting && !window.confirm(`Order #${order.id} has not been paid online. Only accept it if the customer has paid you another way, for example by phone or in the shop.`)) return;
+                if (accept && order.pay === 'check' && !window.confirm(`Have you checked that ${money(order.total, order.currency)} for order #${order.id} has arrived?`)) return;
                 act(status);
               }}>
-              {actionLabel(status, method)}
-            </button>
-          ))}
+              {label}
+            </button>;
+          })}
         </div>
       )}
       {order.can_assign && drivers.length > 0 && (
@@ -177,6 +201,12 @@ export function OrderDesk({ config, money, service, kitchen=false }) {
   }
 
   const counts = data?.counts ?? {};
+  const isNew = order => orderLane(order.stage) === 'new';
+  const toAccept = data ? data.orders.filter(order => isNew(order) && order.pay !== 'awaiting') : [];
+  const awaitingPay = data ? data.orders.filter(order => isNew(order) && order.pay === 'awaiting') : [];
+  const oldest = toAccept.reduce((min, order) => order.placed_ts && (!min || order.placed_ts < min) ? order.placed_ts : min, 0);
+  const oldestMinutes = oldest && data?.server_ts ? Math.max(0, Math.floor((data.server_ts - oldest) / 60)) : oldest ? Math.max(0, Math.floor((Date.now() / 1000 - oldest) / 60)) : null;
+  const card = order => <OrderCard kitchen={kitchen} key={order.id} order={order} drivers={data.drivers} config={config} money={money} onSaved={saved} onConflict={load} />;
   const columns = filters.view === 'all' ? [...views.slice(1), ['done','Done']] : views.filter(([key])=>key===filters.view);
   const updateFilter = (name,value) => {
     setData(null);
@@ -185,29 +215,30 @@ export function OrderDesk({ config, money, service, kitchen=false }) {
   return (
     <section className="tm-board" aria-label="Orders">
       <dl className="tm-board-summary">
-        <div><dt>Live orders</dt><dd>{counts.all ?? '—'}</dd></div>
-        {config.overviewEndpoint && <div><dt>Paid web sales today</dt><dd>{service?.gross != null ? money(service.gross, service.currency) : '—'}</dd></div>}
+        <div data-urgent={toAccept.length > 0 || undefined}><dt>To accept</dt><dd>{data ? toAccept.length : '—'}</dd></div>
+        <div><dt>Oldest waiting</dt><dd>{data ? (toAccept.length ? waitText(oldestMinutes) : 'None') : '—'}</dd></div>
         <div><dt>Prep time</dt><dd>{service?.prep_minutes ? service.prep_minutes + ' min' : '—'}</dd></div>
-        <div><dt>Delivery zones</dt><dd>{service?.zones ?? '—'}</dd></div>
+        {config.overviewEndpoint
+          ? <div><dt>Paid web sales today</dt><dd>{service?.gross != null ? money(service.gross, service.currency) : '—'}</dd></div>
+          : <div><dt>Waiting for payment</dt><dd>{data ? awaitingPay.length : '—'}</dd></div>}
       </dl>
-      <div className="tm-board-controls">
-        <span>{data && 'Checked ' + data.checked_at + ' · '}Refreshes every 20s</span>
-        <label className="tm-inline-select">Stage
-          <select value={filters.view} onChange={event=>updateFilter('view',event.target.value)}>
-            {views.map(([key,label])=><option key={key} value={key}>{label}{key in counts ? ' (' + counts[key] + ')' : ''}</option>)}
-          </select>
-        </label>
-        <label className="tm-inline-select">Service
-          <select value={filters.service} onChange={event=>updateFilter('service',event.target.value)}>
-            <option value="all">All</option>
-            <option value="delivery">Delivery</option>
-            <option value="collection">Collection</option>
-          </select>
-        </label>
-        <button type="button" className="tm-button" onClick={load} disabled={state.loading}>
-          <RefreshCw size={16} aria-hidden="true"/> Refresh
-        </button>
-        <a className="tm-button" href={kitchen?'#orders':config.kds?'#kitchen':config.kitchenUrl}><ChefHat size={16} aria-hidden="true"/> {kitchen?'Orders':'Kitchen'}</a>
+      <div className="tm-board-filters">
+        <div className="tm-chips" role="group" aria-label="Stage">
+          {views.map(([key,label])=><button key={key} type="button" aria-pressed={filters.view===key} onClick={()=>updateFilter('view',key)}>
+            {label}{key in counts && <span>{key==='new' && data ? toAccept.length : counts[key]}</span>}
+          </button>)}
+        </div>
+        <div className="tm-chips" role="group" aria-label="Service">
+          {[['all','All services'],['delivery','Delivery'],['collection','Collection']].map(([key,label])=>
+            <button key={key} type="button" aria-pressed={filters.service===key} onClick={()=>updateFilter('service',key)}>{label}</button>)}
+        </div>
+        <div className="tm-board-tools">
+          <span className="tm-updated" aria-live="off">{data ? 'Updated ' + data.checked_at.slice(0,5) : 'Loading'}</span>
+          <button type="button" className="tm-icon-button" onClick={load} disabled={state.loading} aria-label="Refresh orders" title="Refresh orders (also refreshes every 20 seconds)">
+            <RefreshCw size={17} aria-hidden="true" className={state.loading ? 'tm-spin' : undefined}/>
+          </button>
+          <a className="tm-button tm-kitchen-link" href={kitchen?'#orders':config.kds?'#kitchen':config.kitchenUrl}><ChefHat size={17} aria-hidden="true"/> {kitchen?'Orders':'Kitchen screen'}</a>
+        </div>
       </div>
       {(!state.online || state.error === 'offline') && (
         <div className="tm-message tm-offline" role="alert">
@@ -227,18 +258,22 @@ export function OrderDesk({ config, money, service, kitchen=false }) {
         <div className="tm-lanes" data-kitchen={kitchen} data-single={columns.length===1}>
           {columns.map(([id,label])=>{
             const done = id==='done';
-            const list = done ? data.done : data.orders.filter(order=>orderLane(order.stage)===id);
-            return <section className="tm-lane" key={id} aria-label={label}>
+            const list = done ? data.done : id === 'new' ? toAccept : data.orders.filter(order=>orderLane(order.stage)===id);
+            return <section className="tm-lane" key={id} aria-label={label} data-empty={!list?.length && !(id === 'new' && awaitingPay.length) || undefined}>
               <h2>{label}<span>{list?.length ?? '—'}</span></h2>
               {list?.length ? <ul>
                 {list.map(order=>done ?
                   <li key={order.id} className="tm-desk-card">
                     <div className="tm-desk-top"><b>#{order.id}</b><span>{order.time}</span></div>
                     <div className="tm-desk-top">{order.method==='collection'?'Collection':'Delivery'}<b>{money(order.total,order.currency)}</b></div>
-                  </li> :
-                  <OrderCard kitchen={kitchen} key={order.id} order={order} drivers={data.drivers} config={config} money={money} onSaved={saved} onConflict={load} />
+                  </li> : card(order)
                 )}
-              </ul> : <p>{!list ? 'History unavailable' : done ? 'No recent completions' : 'No orders here'}</p>}
+              </ul> : <p>{!list ? 'History unavailable' : done ? 'No recent completions' : id === 'new' ? 'Nothing to accept' : 'No orders here'}</p>}
+              {id === 'new' && awaitingPay.length > 0 && <details className="tm-awaiting">
+                <summary>Waiting for payment <span>{awaitingPay.length}</span></summary>
+                <p>Online payment not finished. These move to the top when the payment goes through.</p>
+                <ul>{awaitingPay.map(card)}</ul>
+              </details>}
               {done && !!list?.length && <p>Up to six recent completions today</p>}
             </section>;
           })}
