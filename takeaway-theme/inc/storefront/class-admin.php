@@ -26,7 +26,7 @@ final class TT_Storefront_Admin {
 			$hook = add_submenu_page('takeaway-os', $label, $label, 'manage_options', self::PREVIEW_PAGE, array(__CLASS__, 'render_preview'));
 			add_action('load-' . $hook, array(__CLASS__, 'save_preview'));
 		}
-		if (!TT_Store::look() || !TT_Schema::can_edit()) {
+		if (!TT_Store::look() || !TT_Schema::can_design()) {
 			return;
 		}
 		$cap = current_user_can(TT_Schema::CAP) ? TT_Schema::CAP : 'edit_theme_options';
@@ -90,7 +90,7 @@ final class TT_Storefront_Admin {
 		if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
 			return;
 		}
-		if (!TT_Schema::can_edit()) {
+		if (!TT_Schema::can_design()) {
 			wp_die(esc_html__('You do not have permission to edit the storefront.', 'takeaway-theme'), '', array('response' => 403));
 		}
 		check_admin_referer(self::PAGE);
@@ -138,7 +138,7 @@ final class TT_Storefront_Admin {
 
 	public static function render(): void {
 		$look = TT_Store::look();
-		if (!$look || !TT_Schema::can_edit()) {
+		if (!$look || !TT_Schema::can_design()) {
 			return;
 		}
 

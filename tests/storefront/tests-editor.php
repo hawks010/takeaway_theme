@@ -319,3 +319,57 @@ test('A bento home keeps the header readable whatever the brand colour', functio
 	tt_home('burger');
 	check(in_array('is-hero', TT_Renderer::body_attrs('home')['class'], true), 'photo heroes keep hero colours');
 });
+
+test('Client editing is limited to copy, photos and branding, including through Manager', function () {
+	tt_editor_site();
+	$GLOBALS['permission'] = false;
+	$GLOBALS['caps'] = [TT_Schema::CAP => true];
+	check(TT_Editor_API::permission());
+	check(!TT_Schema::can_design());
+	foreach (['show', 'order', 'aboutOrder', 'labels', 'history'] as $key) eq(tt_api('state')->data[$key], []);
+	foreach (['home.heroStyle', 'about.layout', 'contact.layout', 'footer.senderAccount', 'show.home.faq', 'order.home', 'home.popular', 'brand.overrides.ink'] as $path) {
+		eq(tt_status(tt_api('field', ['path' => $path, 'value' => 'test'])), 403, $path);
+	}
+	foreach (['order', 'restore', 'discard'] as $action) eq(tt_status(tt_api($action)), 403);
+	foreach (['home.title' => 'New menu', 'home.lede' => 'Try a new dish', 'brand.pop' => '#183c42', 'home.hero' => ''] as $path => $value) {
+		eq(tt_status(tt_api('field', compact('path', 'value'))), 200, $path);
+	}
+	eq(tt_status(tt_api('publish')), 200);
+	eq(TT_Store::value('home.title'), 'New menu');
+	$GLOBALS['caps']['ttos_design_storefront'] = true;
+	eq(tt_status(tt_api('field', ['path' => 'home.heroStyle', 'value' => 'inn'])), 200);
+	$GLOBALS['caps']['ttos_design_storefront'] = false;
+	check(tt_api('state')->data['draft']['setup_pending']);
+	eq(tt_status(tt_api('publish')), 403);
+	foreach (['publish', 'restore', 'discard'] as $action) {
+		eq(tt_status(TTOS_Content_Drafts::write(new WP_REST_Request(['section' => 'storefront', 'action' => $action]))), 403);
+	}
+	check(TT_Store::value('home.heroStyle') !== 'inn');
+	$GLOBALS['caps']['ttos_design_storefront'] = true;
+	eq(tt_status(tt_api('publish')), 200);
+	eq(TT_Store::value('home.heroStyle'), 'inn');
+});
+
+test('The owner gets on-page copy and photos without access to the setup library', function () {
+	tt_seed_menu('burger');
+	tt_editor_site();
+	$GLOBALS['permission'] = false;
+	$GLOBALS['caps'] = [TT_Schema::CAP => true, 'upload_files' => true];
+	$owner = new TT_Renderer();
+	check(strpos($owner->T('home.title'), 'data-edit="home.title"') !== false);
+	check(strpos($owner->T('home.lede'), 'data-edit="home.lede"') !== false);
+	check(strpos($owner->PH('home.hero'), 'data-edit-img="home.hero"') !== false);
+	eq($owner->de('home.heroStyle'), '');
+	eq($owner->de('home.composition'), '');
+	eq($owner->de('about.tone.intro'), '');
+	check(strpos($owner->U('replacePhoto'), 'data-edit=') === false);
+	$GLOBALS['caps']['ttos_design_storefront'] = true;
+	eq(tt_status(tt_api('field', ['path' => 'show.home.faq', 'value' => false])), 200);
+	$GLOBALS['caps']['ttos_design_storefront'] = false;
+	$manager = TTOS_Content_Drafts::state('storefront');
+	eq($manager['published'], []);
+	eq($manager['draft'], null);
+	eq($manager['history'], []);
+	check(!empty($manager['editor_url']));
+	eq(tt_status(tt_api('field', ['path' => 'home.title', 'value' => 'Conflicting edit'])), 403);
+});

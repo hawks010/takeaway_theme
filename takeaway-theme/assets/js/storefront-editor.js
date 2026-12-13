@@ -1,4 +1,4 @@
-/* Storefront editor: owners change words, photos, sections and branding on the page itself.
+/* Storefront editor: owners change words, photos and branding on the page itself.
    Loaded only for people who can edit (TT_Editor_API::enqueue). Every change is a draft in the
    shared Takeaway OS drafts engine; Publish makes it live, and the Manager shows the same draft. */
 (function () {
@@ -69,31 +69,38 @@
 	const contactLayouts = contact && C.contactLayouts?.length ? C.contactLayouts : [];
 	const footer = $('[data-footer-layout]');
 	const footerOptions = footer && C.footerOptions;
-	const bar = el(
-		'<div class="editbar tte-bar" role="region" aria-label="Page editor">' +
-		'<span class="editbar__msg tte-msg"></span>' +
-		(C.homeLibrary ? '<button type="button" data-tte="opening" disabled>Homepage</button>' : '') +
-		(contactLayouts.length ? '<button type="button" data-tte="layout" disabled>Layout</button>' : '') +
-		(footerOptions ? '<button type="button" data-tte="footer" disabled>Footer</button>' : '') +
-		'<button type="button" data-tte="brand">Brand</button>' +
-		'<button type="button" data-tte="sections" disabled>' + (C.aboutSections?.intro ? 'Hero &amp; sections' : 'Sections') + '</button>' +
-		'<button type="button" data-tte="history">History</button>' +
+	const bar = el('<div class="editbar tte-bar" role="region" aria-label="Page editor">' +
+		'<span class="editbar__msg tte-msg" role="status">Loading editor…</span>' +
+		'<button type="button" data-tte="brand" disabled>Brand</button>' +
+		(C.designer ? '<button type="button" data-tte="setup" aria-expanded="false" aria-controls="tteSetup" disabled>Setup</button>' : '') +
 		'<button type="button" data-tte="preview">Preview</button>' +
-		'<button type="button" data-tte="discard">Discard</button>' +
-		'<button type="button" class="tte-publish" data-tte="publish">Publish</button>' +
+		'<button type="button" class="tte-publish" data-tte="publish" disabled>Publish</button>' +
 		'<button type="button" class="editbar__done" data-tte="exit">Done</button>' +
 		'</div>');
+	if (C.designer) bar.appendChild(el(
+		'<div id="tteSetup" role="group" aria-label="Inkfire setup" hidden>' +
+		(C.homeLibrary ? '<button type="button" data-tte="opening">Homepage</button>' : '') +
+		(contactLayouts.length ? '<button type="button" data-tte="layout">Layout</button>' : '') +
+		'<button type="button" data-tte="sections">' + (C.aboutSections?.intro ? 'Hero &amp; sections' : 'Sections') + '</button>' +
+		(footerOptions ? '<button type="button" data-tte="footer">Footer</button>' : '') +
+		'<button type="button" data-tte="history">History</button>' +
+		'<button type="button" data-tte="discard">Discard draft</button></div>'));
 	document.body.appendChild(bar);
+	// The accessibility launcher shares the bottom corner with our toolbar.
+	const reserveBar = () => document.body.style.setProperty('--tte-clearance', (bar.offsetHeight + 24) + 'px');
+	reserveBar();
+	new ResizeObserver(reserveBar).observe(bar);
+	const message = $('.tte-msg', bar);
 	const paintBar = () => {
 		if (!state) return;
-		if (C.homeLibrary) $('[data-tte="opening"]', bar).disabled = false;
-		if (contactLayouts.length) $('[data-tte="layout"]', bar).disabled = false;
-		if (footerOptions) $('[data-tte="footer"]', bar).disabled = false;
-		$('[data-tte="sections"]', bar).disabled = false;
 		const d = state.draft;
-		$('.tte-msg', bar).innerHTML = d.has_draft ? '<b>Draft</b><span class="tte-msg__more"> saved ' + esc(d.saved_at) + '</span>' : '<span class="tte-msg__more">No unpublished changes</span>';
-		$('[data-tte="publish"]', bar).disabled = !d.has_draft;
-		$('[data-tte="discard"]', bar).disabled = !d.has_draft;
+		message.textContent = d.setup_pending ? 'Inkfire setup in progress' : d.has_draft ? 'Draft saved' : 'Click text or a photo to edit';
+		$('[data-tte="brand"]', bar).disabled = d.setup_pending;
+		$('[data-tte="publish"]', bar).disabled = d.setup_pending || !d.has_draft;
+		if (C.designer) {
+			$('[data-tte="setup"]', bar).disabled = false;
+			$('[data-tte="discard"]', bar).disabled = !d.has_draft;
+		}
 	};
 
 	/* ---------- Words ---------- */
@@ -101,13 +108,16 @@
 	const multiLine = node => !!node.closest('p, blockquote, li, dd');
 	// Screen-reader-only and hidden words (the skip link, labels) stay as they are: owners cannot see them to edit.
 	$$('.tt-skip-link [data-edit], .sr-only [data-edit], .screen-reader-text [data-edit], .ph__swap [data-edit]').forEach(node => node.removeAttribute('data-edit'));
-	$$('[data-edit]').forEach(node => {
+	const enableEditing = () => $$('[data-edit]').forEach(node => {
 		node.setAttribute('contenteditable', 'plaintext-only');
 		node.setAttribute('spellcheck', 'true');
 	});
 	document.addEventListener('focusin', e => {
 		const node = e.target.closest && e.target.closest('[data-edit]');
-		if (node && !original.has(node)) original.set(node, node.textContent);
+		if (node && !original.has(node)) {
+			original.set(node, node.textContent);
+			message.textContent = 'Editing text · Esc to cancel';
+		}
 	});
 	// A click on editable words edits them instead of following a link or opening a dish.
 	document.addEventListener('click', e => {
@@ -117,9 +127,12 @@
 		const node = e.target.closest && e.target.closest('[data-edit]');
 		if (!node) return;
 		if (e.key === 'Escape') {
-			node.textContent = original.get(node) || node.textContent;
+			e.preventDefault();
+			e.stopPropagation();
+			node.textContent = original.get(node) ?? node.textContent;
 			original.delete(node);
 			node.blur();
+			paintBar();
 		} else if (e.key === 'Enter' && !multiLine(node)) {
 			e.preventDefault();
 			node.blur();
@@ -130,13 +143,18 @@
 		if (!node || !original.has(node)) return;
 		const before = original.get(node);
 		original.delete(node);
+		paintBar();
 		const value = node.textContent.replace(/\s+/g, ' ').trim();
+		if (!value) { node.textContent = before; return; }
 		if (value === before.replace(/\s+/g, ' ').trim()) return;
 		const path = node.dataset.edit;
-		$$('[data-edit="' + CSS.escape(path) + '"]').forEach(n => { if (n !== node) n.textContent = value; });
-		api('/field', { path: path, value: value })
-			.then(() => say('Saved as a draft'))
-			.catch(err => { node.textContent = before; fail(err); });
+		const sync = text => $$('[data-edit="' + CSS.escape(path) + '"]').forEach(n => { n.textContent = text; });
+		sync(value);
+		message.textContent = 'Saving…';
+		api('/field', { path, value }).then(() => {
+			// Keep Setup from submitting stale copy over a quick edit.
+			updateLibrary(path, value);
+		}).catch(err => { sync(before); paintBar(); fail(err); });
 	});
 
 	/* ---------- Photos ---------- */
@@ -147,32 +165,55 @@
 		frame.on('close', () => setTimeout(() => resolve(null), 0));
 		frame.open();
 	});
-	$$('[data-edit-img] .ph__swap').forEach(a => {
-		a.setAttribute('role', 'button');
-		a.addEventListener('click', async e => {
+	const updateLibrary = (path, value) => {
+		const groups = Object.values(C.homeLibrary?.groups || {});
+		for (const section of Object.values(C.aboutSections || {})) groups.push(section.fields);
+		for (const field of groups.flat()) if (field.path === path) field.value = value;
+	};
+	const enablePhotos = () => $$('[data-edit-img]').forEach(fig => {
+		const path = fig.dataset.editImg;
+		const swap = $('.ph__swap', fig);
+		if (!C.canUpload) { swap?.remove(); fig.removeAttribute('data-edit-img'); return; }
+		const photo = fig.matches('img') ? fig : $('img', fig);
+		const replace = async e => {
+			if (e.target.closest('[data-edit]')) return;
 			e.preventDefault();
 			e.stopPropagation();
-			const fig = a.closest('[data-edit-img]');
-			const path = fig.dataset.editImg;
 			const img = await pickImage('Replace photo');
 			if (!img) return;
 			try {
-				await api('/field', { path: path, value: img.id });
-				const url = (img.sizes && (img.sizes.large || img.sizes.full) || img).url;
-				if (!fig.querySelector('img')) {
-					location.reload();
-					return;
-				}
-				$$('[data-edit-img="' + CSS.escape(path) + '"] img').forEach(i => { i.src = url; i.removeAttribute('srcset'); if (img.alt) i.alt = img.alt; });
+				await api('/field', { path, value: img.id });
+				updateLibrary(path, img.id);
+				if (!photo) { location.reload(); return; }
+				const url = (img.sizes?.large || img.sizes?.full || img).url;
+				$$('[data-edit-img="' + CSS.escape(path) + '"]').forEach(item => {
+					const i = item.matches('img') ? item : $('img', item);
+					if (!i) return;
+					i.src = url;
+					i.removeAttribute('srcset');
+					if (img.alt && i.alt) i.alt = img.alt;
+					item.classList.remove('story__pol--crop');
+				});
 				say('Photo replaced in your draft');
 			} catch (err) { fail(err); }
-		});
+		};
+		if (swap && fig.classList.contains('hhp__bg')) {
+			// The full-bleed photo sits behind the contrast overlay.
+			fig.parentNode.appendChild(swap);
+			swap.addEventListener('click', replace);
+		} else if (!swap && photo) {
+			photo.tabIndex = 0;
+			photo.setAttribute('role', 'button');
+			photo.setAttribute('aria-label', photo.dataset.plate ? 'Replace dish ' + photo.dataset.plate : 'Replace story photo');
+			photo.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') replace(e); });
+		}
+		fig.addEventListener('click', replace, true);
 	});
 
 	/* ---------- Sections on the page ---------- */
 	const SHOW = {
 		arrival: ['show.home.arrival'], feature: ['show.home.feature'], people: ['show.home.people'], display: ['show.home.display'],
-		van: ['show.home.van'], taster: ['show.home.taster'], reels: ['show.home.reels', 'show.home.reviews'], story: ['show.home.story'],
+		van: ['show.home.van'], postcard: ['show.home.postcard'], taster: ['show.home.taster'], reels: ['show.home.reels', 'show.home.reviews'], story: ['show.home.story'],
 		history: ['show.home.history'], location: ['show.home.location'], faq: ['show.home.faq'], blog: ['show.home.blog'], cta: ['show.home.cta'],
 		offers: ['show.features.offers'], stamps: ['show.features.stamps'], zones: ['show.features.zones'],
 	};
@@ -220,8 +261,10 @@
 		const d = el('<dialog class="drawer tte-panel" aria-labelledby="ttePanelTitle"><div class="drawer__panel drawer__panel--owner"><div class="drawer__head"><div><p class="owner-kicker">Edit page</p><h2 id="ttePanelTitle">' + esc(title) + '</h2></div><button type="button" class="drawer__close" data-close aria-label="Close">×</button></div><div class="drawer__scroll owner"></div></div></dialog>');
 		$('.drawer__scroll', d).appendChild(body);
 		d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
-		d.addEventListener('close', () => {
+		d.addEventListener('close', async () => {
 			if (d.open || d.dataset.mediaOpen) return;
+			d.dispatchEvent(new Event('flush'));
+			await queue;
 			d.remove();
 			if (changed) location.reload();
 		});
@@ -304,13 +347,26 @@
 			if (type === 'textarea' || path === 'home.lede') input = '<textarea rows="3"' + name + '>' + esc(value) + '</textarea>';
 			return '<label>' + esc(label) + input + '</label>';
 		};
-		const details = Object.entries(groups).map(([title, group]) =>
+		const group = ([title, controls]) =>
 			'<details class="tte-home-group"><summary>' + esc(title) + '</summary><fieldset class="tte-footer-settings"><legend class="sr">' + esc(title) + '</legend>' +
-			group.map(control).join('') + '</fieldset></details>').join('');
-		const settings = '<details class="tte-home-group"><summary>Earlier layouts</summary><fieldset class="tte-layout-list"><legend class="sr">Earlier layouts</legend>' +
+			controls.map(control).join('') + '</fieldset></details>';
+		const categories = [
+			['Hero content', ['Headline and ordering', 'Poster and bento', 'Inn and colour split · tabletop', 'Photo and cinema film', 'Bento tiles']],
+			['Header and offer banner', ['Header and offer banner']],
+			['Menu and featured dishes', ['Page sections', 'Featured dishes']],
+		];
+		const remaining = new Map(Object.entries(groups));
+		const settings = '<details class="tte-home-group" data-legacy><summary>Earlier layouts</summary><fieldset class="tte-layout-list"><legend class="sr">Earlier layouts</legend>' +
 			layoutOptions(Object.fromEntries(Object.entries(legacy).filter(([key]) => key !== current)), current, 'layout') + '</fieldset></details>' +
-			'<button type="button" data-restore-opening class="btn btn--soft">Select original layout · ' + esc(choices[original]?.[0] || names(original)) + '</button>' +
-			'<p class="own__hint">The header and banner follow the opening. Use Brand for fonts, colours and logo. Use Sections to hide blocks, or move them on the page. The bento tiles follow the shop’s offers and rewards settings.</p>' + details;
+			'<button type="button" data-restore-opening class="btn btn--soft">Reset to ' + esc(choices[original]?.[0] || names(original)) + '</button>' +
+			categories.map(([title, keys]) => {
+				const entries = keys.filter(key => remaining.has(key)).map(key => [key, remaining.get(key)]);
+				for (const [key] of entries) remaining.delete(key);
+				if (!entries.length) return '';
+				if (entries.length === 1) return group(entries[0]);
+				return '<details class="tte-home-group"><summary>' + title + '</summary>' + entries.map(group).join('') + '</details>';
+			}).join('') +
+			'<details class="tte-home-group"><summary>Other page content</summary>' + Array.from(remaining, group).join('') + '</details>';
 		const changes = data => {
 			const edits = [];
 			const layout = data.get('layout');
@@ -331,14 +387,25 @@
 			}
 			return edits;
 		};
-		const { picker, body } = layoutPanel('Homepage library', 'home.heroStyle', current, choices, settings, changes);
+		const { picker, body } = layoutPanel('Homepage setup', 'home.heroStyle', current, choices, settings, changes);
+		const hero = el('<details class="tte-home-group tte-hero-choice"><summary>Hero layout <span></span></summary></details>');
+		body.prepend(hero);
+		hero.append($('.tte-layout-list', body), $('[data-legacy]', body), $('[data-restore-opening]', body));
+		const syncLayout = () => {
+			const key = $('input[name="layout"]:checked', body).value;
+			$('summary span', hero).textContent = choices[key]?.[0] || names(key);
+			$('[data-restore-opening]', hero).hidden = original === key;
+			$('[name="home.tableStyle"]', body)?.closest('details')?.toggleAttribute('hidden', !['inn', 'colour-split'].includes(key));
+			$('[name="home.clubTitle"]', body)?.closest('details')?.toggleAttribute('hidden', key !== 'grill-grid');
+		};
+		body.addEventListener('change', syncLayout);
+		syncLayout();
 		body.addEventListener('click', async event => {
 			const button = event.target.closest('button');
 			if (!button) return;
 			if (button.hasAttribute('data-restore-opening')) {
 				const selected = $('input[name="layout"][value="' + CSS.escape(original) + '"]', body);
-				const group = selected.closest('details');
-				if (group) group.open = true;
+				for (let group = selected.closest('details'); group; group = group.parentElement.closest('details')) group.open = true;
 				selected.click();
 				selected.focus();
 				return;
@@ -429,7 +496,16 @@
 			'<section class="own"><h3>Button shape</h3><div class="mood">' + state.buttons.map(k => '<button type="button" data-button="' + esc(k) + '" aria-pressed="' + (b.button === k) + '">' + esc({ pill: 'Round', rounded: 'Soft corners', square: 'Square' }[k] || k) + '</button>').join('') + '</div></section>';
 		contrastEl = $('.tte-contrast', body);
 		paintContrast();
-		let t = 0;
+		const picker = panel('Your brand', body);
+		const pending = new Map();
+		const flush = key => {
+			const save = pending.get(key);
+			if (!save) return;
+			clearTimeout(save.timer);
+			pending.delete(key);
+			saveBrand(key, save.value);
+		};
+		picker.addEventListener('flush', () => pending.forEach((_, key) => flush(key)));
 		body.addEventListener('input', e => {
 			const c = e.target.dataset.colour;
 			if (c) {
@@ -437,8 +513,8 @@
 				if (!/^#?[0-9a-f]{6}$/i.test(v)) return;
 				if (v[0] !== '#') v = '#' + v;
 				$$('[data-colour="' + c + '"]', body).forEach(i => { if (i !== e.target) i.value = v; });
-				clearTimeout(t);
-				t = setTimeout(() => saveBrand(c, v), 350);
+				clearTimeout(pending.get(c)?.timer);
+				pending.set(c, { value: v, timer: setTimeout(() => flush(c), 350) });
 			}
 		});
 		$('#tteName', body).addEventListener('change', e => saveBrand('name', e.target.value.trim()));
@@ -451,10 +527,17 @@
 					saveBrand(k, btn.dataset[k]);
 				}
 			}
-			if (btn.hasAttribute('data-logo')) { const img = await pickImage('Choose your logo'); if (img) saveBrand('logo', img.id); }
+			if (btn.hasAttribute('data-logo')) {
+				picker.dataset.mediaOpen = '1';
+				picker.close();
+				const img = await pickImage('Choose your logo');
+				delete picker.dataset.mediaOpen;
+				picker.showModal();
+				if (img) await saveBrand('logo', img.id);
+			}
 			if (btn.hasAttribute('data-logo-clear')) saveBrand('logo', '');
 		});
-		panel('Your brand', body);
+
 	};
 	const sectionsPanel = () => {
 		if (C.aboutSections?.intro) {
@@ -642,7 +725,18 @@
 	bar.addEventListener('click', async e => {
 		const b = e.target.closest('button');
 		if (!b || b.disabled) return;
+		await queue;
 		switch (b.dataset.tte) {
+			case 'setup': {
+				if (!C.designer) return;
+				const tools = $('#tteSetup', bar);
+				tools.hidden = !tools.hidden;
+				b.setAttribute('aria-expanded', String(!tools.hidden));
+				document.body.classList.toggle('tte-designing', !tools.hidden);
+				if (tools.hidden) $$('.tte-tools').forEach(n => n.remove());
+				else sectionTools();
+				break;
+			}
 			case 'opening': homePanel(); break;
 			case 'layout': contactPanel(); break;
 			case 'footer': footerPanel(); break;
@@ -656,11 +750,23 @@
 				try { await api('/discard', {}); say('Draft discarded'); location.reload(); } catch (err) { fail(err); }
 				break;
 			case 'publish':
+				if (b.disabled || !window.confirm('Publish all saved storefront changes for visitors?')) return;
 				b.disabled = true;
 				try { await api('/publish', {}); say('Published. Visitors now see your changes.'); } catch (err) { fail(err); paintBar(); }
 				break;
 		}
 	});
 
-	api('').then(() => { applyVars(); sectionTools(); say('Click any words or photo to change them'); }).catch(fail);
+	api('').then(() => {
+		applyVars();
+		if (state.draft.setup_pending) {
+			$$('[data-edit]').forEach(node => node.removeAttribute('data-edit'));
+			$$('[data-edit-img]').forEach(node => node.removeAttribute('data-edit-img'));
+			$$('.ph__swap').forEach(button => button.remove());
+			say('Editing is paused while Inkfire updates the layout.');
+			return;
+		}
+		enableEditing();
+		enablePhotos();
+	}).catch(err => { message.textContent = 'Editor unavailable'; fail(err); });
 })();

@@ -34,6 +34,7 @@ $optional = include __DIR__ . '/marketing-sections.php';
 $sections = array(
 	'van'        => $h->section('show.home.van', static function () use ($h) { return $h->part('van'); }),
 	'arrival'    => $optional['arrival'],
+	'postcard'   => $h->section('show.home.postcard', static function () use ($h) { return $h->view_file('postcard'); }),
 	'taster'     => $h->section('show.home.taster', static function () use ($h) { return $h->part('taster'); }),
 	'display'    => $optional['display'],
 	'feature'    => $optional['feature'],

@@ -43,6 +43,7 @@ final class TT_Editor_API {
 		}
 		$uri = trailingslashit(get_template_directory_uri());
 		$editing = self::editing();
+		$setup = $editing && TT_Schema::can_design();
 		if ($editing && current_user_can('upload_files')) {
 			wp_enqueue_media();
 		}
@@ -54,17 +55,18 @@ final class TT_Editor_API {
 			'rest'       => esc_url_raw(rest_url(self::NS . self::ROUTE)),
 			'nonce'      => wp_create_nonce('wp_rest'),
 			'editing'    => $editing,
+			'designer'   => $setup,
 			'previewing' => TTOS_Content_Drafts::previewing() && !$editing,
 			'editUrl'    => self::edit_url($here),
 			'previewUrl' => add_query_arg(array('ttos_preview' => $nonce), $here),
 			'exitUrl'    => $here,
 			'canUpload'  => current_user_can('upload_files'),
-			'managerUrl' => admin_url('admin.php?page=takeaway-os-manager-preview'),
-			'contactLayouts' => $editing && $view === 'contact' ? TT_Layouts::FIELDS['contact.layout'][1] : array(),
-			'contactLocations' => $editing && $view === 'contact' ? (string) TT_Store::value('footer.locations') : '',
-			'homeLibrary' => $editing && $view === 'home' ? self::home_library() : null,
-			'aboutSections' => $editing && $view === 'about' ? self::about_sections() : array(),
-			'footerOptions' => $editing ? array(
+			'managerUrl' => $setup ? admin_url('admin.php?page=takeaway-os-manager-preview') : '',
+			'contactLayouts' => $setup && $view === 'contact' ? TT_Layouts::FIELDS['contact.layout'][1] : array(),
+			'contactLocations' => $setup && $view === 'contact' ? (string) TT_Store::value('footer.locations') : '',
+			'homeLibrary' => $setup && $view === 'home' ? self::home_library() : null,
+			'aboutSections' => $setup && $view === 'about' ? self::about_sections() : array(),
+			'footerOptions' => $setup ? array(
 				'layouts'       => TT_Layouts::FOOTERS,
 				'locations'     => (string) TT_Store::value('footer.locations'),
 				'newsletterUrl' => (string) TT_Store::value('footer.newsletterUrl'),
@@ -114,7 +116,8 @@ final class TT_Editor_API {
 		$look = (array) TT_Store::look();
 		$parts = TT_Store::draft_parts();
 		$brand = TT_Store::brand_from($parts['brand']);
-		$history = TTOS_Content_Drafts::state('storefront');
+		$designer = TT_Schema::can_design();
+		$history = $designer ? TTOS_Content_Drafts::state('storefront') : null;
 		$saved = array();
 		foreach (self::SECTIONS as $s) {
 			$d = is_array($history) && $s === 'storefront' ? $history : TTOS_Content_Drafts::state($s);
@@ -148,13 +151,13 @@ final class TT_Editor_API {
 			'buttons'   => self::BUTTONS,
 			'contrast'  => self::contrast($brand),
 			'vars'      => TT_Brand_Roles::vars($brand, (string) ($brand['font'] ?? ''), (array) ($brand['overrides'] ?? array())),
-			'show'      => $show,
-			'order'     => $order,
-			'aboutOrder' => $about_order,
-			'labels'    => self::section_labels(),
+			'show'      => $designer ? $show : array(),
+			'order'     => $designer ? $order : array(),
+			'aboutOrder' => $designer ? $about_order : array(),
+			'labels'    => $designer ? self::section_labels() : array(),
 			'revision'  => self::revision(),
-			'draft'     => array('has_draft' => (bool) $saved, 'saved_at' => $saved ? max($saved) : ''),
-			'history'   => is_wp_error($history) ? array() : $history['history'],
+			'draft'     => array('setup_pending' => !$designer && TT_Store::setup_pending(), 'has_draft' => (bool) $saved, 'saved_at' => $saved ? max($saved) : ''),
+			'history'   => !$designer || is_wp_error($history) ? array() : $history['history'],
 			'preview_url' => add_query_arg(array('ttos_preview' => wp_create_nonce('ttos_preview')), home_url('/')),
 			'exit_url'  => home_url('/'),
 		));
@@ -172,6 +175,9 @@ final class TT_Editor_API {
 	}
 
 	public static function order(WP_REST_Request $request) {
+		if (!TT_Schema::can_design()) {
+			return self::error('tt_forbidden', 'Only Inkfire can change storefront setup.', 403);
+		}
 		$page = (string) $request->get_param('page');
 		$keys = (array) $request->get_param('keys');
 		return self::write($request, static function () use ($page, $keys) {
@@ -196,6 +202,9 @@ final class TT_Editor_API {
 	}
 
 	public static function discard(WP_REST_Request $request) {
+		if (!TT_Schema::can_design()) {
+			return self::error('tt_forbidden', 'Only Inkfire can change storefront setup.', 403);
+		}
 		return self::write($request, static function () {
 			foreach (self::SECTIONS as $s) {
 				TTOS_Content_Drafts::discard($s);
@@ -205,6 +214,9 @@ final class TT_Editor_API {
 	}
 
 	public static function restore(WP_REST_Request $request) {
+		if (!TT_Schema::can_design()) {
+			return self::error('tt_forbidden', 'Only Inkfire can change storefront setup.', 403);
+		}
 		$id = (string) $request->get_param('history_id');
 		return self::write($request, static function () use ($id) {
 			return TTOS_Content_Drafts::restore('storefront', $id);
@@ -221,6 +233,9 @@ final class TT_Editor_API {
 		try {
 			if (!hash_equals(self::revision(), (string) $request->get_param('revision'))) {
 				return self::error('tt_stale', 'This page changed in another window. Reload to see the latest version.', 409);
+			}
+			if (!TT_Schema::can_design() && TT_Store::setup_pending()) {
+				return self::error('tt_forbidden', 'Inkfire is updating the layout. Please wait until setup is complete.', 403);
 			}
 			$r = $change();
 			if (is_wp_error($r)) {
@@ -286,6 +301,8 @@ final class TT_Editor_API {
 			'home.visitLink' => 'Directions link text', 'home.orderButton' => 'Order button text',
 			'show.home.phone' => 'Show shop phone on wide Inn and Bento headers',
 			'show.site.promo' => 'Show offer banner', 'promo.text' => 'Offer text', 'promo.code' => 'Offer code',
+			'show.home.rotator' => 'Show dish switcher on supported layouts', 'home.aboutImg2' => 'Story close-up photo', 'home.aboutImg' => 'Story main photo', 'story.cap' => 'Close-up caption',
+			'home.postcard.img' => 'Postcard photo', 'home.postcard.alt' => 'Photo description', 'home.postcard.cta' => 'Menu button text',
 			'promo.cta' => 'Offer button text', 'home.tasterLede' => 'Featured dishes introduction',
 		);
 		foreach (TT_Layouts::HOME_CONTROLS as $group => $paths) {
@@ -364,7 +381,7 @@ final class TT_Editor_API {
 	private static function show_label(string $key): string {
 		$names = array(
 			'hero' => 'Hero', 'rotator' => 'Dish rotator', 'sticker' => 'Price sticker', 'hero_reviews' => 'Hero reviews', 'proof' => 'Ratings strip',
-			'marquee' => 'Scrolling banner', 'van' => 'Find the van', 'taster' => 'Menu taster', 'reels' => 'Reels', 'reviews' => 'Reviews',
+			'marquee' => 'Scrolling banner', 'van' => 'Find the van', 'postcard' => 'Photo postcard', 'taster' => 'Menu taster', 'reels' => 'Reels', 'reviews' => 'Reviews',
 			'story' => 'Our story', 'history' => 'Then and now', 'location' => 'Find us', 'zones' => 'Delivery areas', 'faq' => 'Good to know',
 			'blog' => 'Journal', 'cta' => 'Closing call to order', 'popular' => 'Popular dishes', 'search' => 'Menu search', 'allergens' => 'Allergen notes',
 			'values' => 'What we stand for', 'quote' => 'Quote', 'visit' => 'Visit us', 'form' => 'Contact form', 'cards' => 'Contact cards',

@@ -66,7 +66,7 @@ $club = class_exists('TT_Features_Front') && TT_Features_Front::on('stamp_cards'
 return '<section class="hb hb--intro' . ($banner ? ' hb--banner' : '') . '"><div class="wrap hb__grid">'
 	. '<div class="hb__t hb__t--main"><p class="hb__status"><i></i>' . $h->e($h->status_text()) . '</p>' . $title
 	. $hero_dish
-	. ($h->on('show.home.sticker') ? '<span class="hb__sticker" aria-hidden="true"' . $h->de('home.bentoSticker') . '>' . $h->e($h->str('home.bentoSticker')) . '</span>' : '')
+	. ($h->on('show.home.sticker') && $h->str('home.bentoSticker') !== '' ? '<span class="hb__sticker" aria-hidden="true"' . $h->de('home.bentoSticker') . '>' . $h->e($h->str('home.bentoSticker')) . '</span>' : '')
 	. '<div class="hb__foot"><div>' . $h->T('home.lede', 'p', 'hb__lede') . '<a class="hb__cta" href="' . esc_url($h->url('menu')) . '">' . $h->U($h->cta_key()) . ' ' . $h->arrow() . '</a></div>'
 	. ($h->on('show.home.hero_reviews') ? '<button type="button" class="hb__rate" data-action="jump" data-to="reviews"><span aria-hidden="true">(</span><b>' . $h->e($h->str('biz.google.rating')) . '</b><small>' . $h->e($h->ux('reviewsCount', array('count' => $h->str('biz.google.count')))) . '</small><span aria-hidden="true">)</span></button>' : '')
 	. '<div class="hb__thumbs">' . $thumbs . '</div></div></div>'

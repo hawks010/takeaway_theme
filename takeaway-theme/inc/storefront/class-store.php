@@ -79,6 +79,23 @@ final class TT_Store {
 		return self::parts(is_array($draft) ? $draft : self::published());
 	}
 
+	/** A shared draft can include another editor's unfinished layout work. */
+	public static function setup_pending(): bool {
+		$live = self::parts(self::published());
+		foreach (self::draft_parts() as $part => $values) {
+			foreach (array_unique(array_merge(array_keys($live[$part]), array_keys($values))) as $key) {
+				if (array_key_exists($key, $values) && array_key_exists($key, $live[$part]) && $values[$key] === $live[$part][$key]) {
+					continue;
+				}
+				$path = $part === 'site' ? $key : $part . '.' . $key;
+				if (!TT_Schema::content_path($path)) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
 	private static function parts(array $d): array {
 		$out = array();
 		foreach (self::PARTS as $part) {
@@ -154,7 +171,7 @@ final class TT_Store {
 	private static function site_from(array $look, array $edits): array {
 		$site = $look['site'];
 		// A private design review must not inherit the master's published banner or opening.
-		if (self::reviewing_recipe() && isset(TT_Layouts::OPENINGS[$site['home']['heroStyle'] ?? ''])) {
+		if (self::reviewing_recipe()) {
 			foreach (array_keys($edits) as $key) {
 				if (preg_match('/^(promo|home)(\.|$)/', $key)) unset($edits[$key]);
 			}
@@ -264,6 +281,9 @@ final class TT_Store {
 		$look = self::look();
 		if (!$look) {
 			return new WP_Error('tt_no_look', 'Choose a look first.');
+		}
+		if (!TT_Schema::can_design() && !TT_Schema::content_path($path)) {
+			return new WP_Error('tt_forbidden', 'Only Inkfire can change storefront setup.');
 		}
 		if (in_array($path, array('order.home', 'order.about'), true)) {
 			return self::set_order(substr($path, 6), $value, $draft);
@@ -414,6 +434,7 @@ final class TT_Store {
 		}
 		$sections[self::DRAFT_KEY] = array(
 			'label'      => 'Storefront',
+			'can_manage' => array('TT_Schema', 'can_design'),
 			'read'       => static function () { return self::parts(self::published()); },
 			'write'      => array(__CLASS__, 'publish_parts'),
 			'sanitize'   => array(__CLASS__, 'sanitize_parts'),

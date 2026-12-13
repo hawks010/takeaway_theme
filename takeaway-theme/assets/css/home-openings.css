@@ -173,3 +173,102 @@ body.has-opening { --opening-gap: clamp(1rem, 2.8vw, 4rem); --opening-radius: cl
 .opening--inn .pc__row .sbtn { color: var(--on-pop); background: var(--pop); }
 .opening--inn .opening__lead { justify-self: start; max-width: 100%; }
 .opening--inn .opening__links a { text-decoration: underline; text-underline-offset: .3em; }
+/* A tabletop with a fixed coordinate system. Recompose across the bottom on narrow screens. */
+#app .table-spread { position:relative; aspect-ratio:100/118; width:100%; flex:none; pointer-events:none; container-type:inline-size; }
+#app .table-spread > img {
+ position:absolute; left:var(--x); top:calc(var(--y)*100% / 118); width:var(--d); height:auto; aspect-ratio:1; max-width:none;
+ transform:translate(-50%,-50%); border-radius:50%; object-fit:cover; box-shadow:0 .5cqw 1cqw #0004,0 1.7cqw 3cqw #0003;
+}
+.table-spread [data-plate="1"] { --d:52%; --x:78%; --y:32; }
+.table-spread [data-plate="2"] { --d:38%; --x:49%; --y:70; }
+.table-spread [data-plate="3"] { --d:42%; --x:31%; --y:109; }
+.table-spread [data-plate="4"] { --d:49%; --x:80%; --y:119; }
+.table-spread [data-plate="5"] { --d:30%; --x:89%; --y:75; }
+.table-spread [data-plate="6"] { --d:17%; --x:39%; --y:40; }
+.table-spread [data-plate="7"] { --d:23%; --x:46%; --y:11; }
+.table-spread [data-plate="8"] { --d:10%; --x:22%; --y:26; }
+.table-spread [data-plate="9"] { --d:25%; --x:14%; --y:60; }
+.table-spread::after,.table-spread::before {
+ content:""; position:absolute; width:1cqw; height:.69cqw; border-radius:56% 20% 65% 30%; color:#dca154; background:currentColor;
+ left:27%; top:30%; transform:rotate(18deg); filter:drop-shadow(.13cqw .2cqw .18cqw #0006);
+ box-shadow:1.1cqw 1.5cqw 0 -.2cqw #e9be77,-1cqw 2cqw 0 -.13cqw currentColor, 1.7cqw -5cqw 0 -.1cqw #c28835,
+ 3.6cqw 16cqw 0 -.21cqw currentColor,5cqw 17cqw 0 -.09cqw #eac179,4.8cqw 15cqw 0 -.24cqw currentColor,
+ 16cqw 41cqw 0 .1cqw #cf9a51,18cqw 40cqw 0 -.15cqw #f0cd96,16.8cqw 42.5cqw 0 -.19cqw currentColor;
+}
+.table-spread::after { left:67%; top:51%; transform:rotate(-26deg); }
+#app :is(.opening--colour-split,.opening--inn):has(.table-spread) { overflow:clip; }
+#app :is(.opening--colour-split .opening__grid,.opening--inn .opening__grid):has(.table-spread) {
+ display:grid; grid-template-columns:minmax(0,49fr) minmax(0,51fr); gap:2vw; align-items:center; padding-block:0; position:relative;
+}
+#app :is(.opening--colour-split .opening__grid,.opening--inn .opening__grid):has(.table-spread) > .opening__lead { padding-block:clamp(1.7rem,4vw,5rem); position:relative; z-index:1; }
+#app :is(.opening--colour-split .opening__grid,.opening--inn .opening__grid) > .table-stage { position:relative; width:calc(100% + 4vw); align-self:stretch; min-height:min(48vw,58rem); }
+#app .table-stage .table-spread { position:absolute; top:50%; transform:translateY(-50%); }
+@media (max-width:52rem) {
+ #app :is(.opening--colour-split .opening__grid,.opening--inn .opening__grid):has(.table-spread) { grid-template-columns:minmax(0,1fr); gap:0; }
+ #app :is(.opening--colour-split .opening__grid,.opening--inn .opening__grid) > .table-stage { min-height:0; width:100vw; margin-inline:-4vw; aspect-ratio:100/46; overflow:clip; }
+ #app .table-stage .table-spread { top:0; transform:none; }
+ .table-spread [data-plate="1"] { --d:43%; --x:73%; --y:25; }
+ .table-spread [data-plate="2"] { --d:33%; --x:19%; --y:21; }
+ .table-spread [data-plate="3"] { --d:30%; --x:42%; --y:47; }
+ .table-spread [data-plate="4"] { --d:25%; --x:98%; --y:50; }
+ .table-spread [data-plate="5"] { --d:20%; --x:7%; --y:49; }
+ .table-spread [data-plate="6"] { --d:12%; --x:98%; --y:10; }
+ .table-spread [data-plate="7"] { --d:16%; --x:46%; --y:10; }
+ .table-spread [data-plate="8"] { --d:9%; --x:43%; --y:25; }
+ .table-spread [data-plate="9"] { --d:9%; --x:22%; --y:43; }
+ .table-spread::before { top:35%; left:27%; }
+ .table-spread::after { top:19%; left:50%; }
+}
+body.tt-storefront #app .opening--grill-grid .wrap.opening__grid { width:100%; max-width:none; box-sizing:border-box; padding:10px; gap:10px; }
+#app .opening--grill-grid .opening__tiles { gap:10px; }
+#app .opening--grill-grid .opening__media { margin-block:-10px; }
+.opening--grill-grid .opening__club { position:relative; isolation:isolate; overflow:hidden; }
+.opening--grill-grid .opening__club::after {
+ content:""; position:absolute; inset:auto -6% -10% auto; width:48%; aspect-ratio:1; background:currentColor; opacity:.12; z-index:-1;
+ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 0Q56 25 31 35L24 19C24 39 8 42 9 65Q9 96 47 100Q25 79 49 60Q47 76 65 81Q70 95 57 100Q99 94 91 50L81 60Q82 34 50 0'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+.opening--grill-grid .opening__offer { background-image:repeating-radial-gradient(circle at 105% -5%,transparent 0 19px,color-mix(in srgb,currentColor 8%,transparent) 20px 27px); }
+.grill-picks { display:grid; position:relative; gap:.8rem; isolation:isolate; width:100%; padding-inline:3%; }
+.grill-picks::before { content:""; position:absolute; inset:12% -3% 45%; z-index:-1; background:var(--pop); transform:rotate(-6deg); border-radius:50% 15% 38% 12%; box-shadow:0 5px var(--accent),0 9px var(--pop); }
+.grill-picks__dish:not([hidden]) { display:grid; justify-items:center; gap:.6rem; width:100%; color:inherit; }
+.grill-picks__dish[hidden] { display:none; }
+.grill-picks__dish img { width:100%; height:clamp(12rem,24vw,28rem); object-fit:contain; filter:drop-shadow(0 1rem .8rem #0003); }
+.grill-picks__dish img[src*="chicken-a-cut"] { transform:scale(1.46); }
+.grill-picks__dish img:not([src*="-cut"]) { width:auto; max-width:95%; border-radius:1.2rem; }
+.grill-picks__dish span { display:flex; align-items:center; padding:.65em 1em; background:var(--accent); position:relative; border:1.5px solid; border-radius:2em; font-weight:700; }
+.grill-picks__switch { display:flex; justify-content:center; flex-wrap:wrap; gap:.5rem; padding:.35rem; }
+.grill-picks__switch button { width:clamp(3rem,5vw,4.5rem); aspect-ratio:1; border:2px solid transparent; border-radius:1rem; background:#fff6; overflow:hidden; }
+.grill-picks__switch button[aria-pressed=true] { border-color:currentColor; }
+.grill-picks__switch img { object-fit:contain; width:100%; height:100%; }
+.grill-picks__switch img:not([src*="-cut"]) { object-fit:cover; }
+.grill-picks button:focus-visible { outline:3px solid currentColor; outline-offset:2px; }
+#app .site--greek .opening--featured-dish {
+ position:relative; isolation:isolate; overflow:clip; padding-bottom:clamp(1.75rem,3vw,3.75rem);
+ background:linear-gradient(115deg,color-mix(in srgb,var(--surface),var(--pop) 16%) 0 60%,var(--accent) 60%);
+}
+.site--greek .opening--featured-dish::before { content:""; position:absolute; inset:0 0 0 60%; mask:var(--motif) center/190px; background:var(--on-accent); opacity:.18; z-index:-1; }
+.site--greek .opening--featured-dish::after { content:""; position:absolute; inset:auto 0 0; height:22px; mask:var(--strip) center/34px 22px repeat-x; background:var(--pop); }
+#app .site--greek .opening__media { outline:clamp(6px,1vw,16px) solid var(--pop); outline-offset:5px; width:92%; justify-self:center; margin-block:1.5rem; }
+@media(max-width:60rem) {
+ #app .site--greek .opening--featured-dish { background:linear-gradient(175deg,color-mix(in srgb,var(--surface),var(--pop) 16%) 0 68%,var(--accent) 68%); }
+ .site--greek .opening--featured-dish::before { inset:73% 0 0; }
+}
+
+#app .grill-picks .grill-picks__dish { border:0; background:none; color:inherit; font:inherit; font-weight:750; padding:0; }
+#app .grill-picks .grill-picks__dish:not(:disabled), #app .grill-picks__switch button { cursor:pointer; }
+#app .grill-picks__switch button { padding:0; color:inherit; }
+#app .grill-picks__switch button:focus-visible { outline-offset:1px; }
+#app .opening--grill-grid .opening__intro { padding-block:clamp(1.25rem,2.5vw,3rem) 1rem; }
+#app .opening--grill-grid .opening__title { text-wrap:balance; max-width:29ch; }
+#app .opening--grill-grid .opening__media:has(.grill-picks) { display:grid; align-items:center; padding:.4rem 0; }
+#app .opening--grill-grid .opening__copy { justify-items:center; text-align:center; }
+#app .opening--grill-grid .opening__copy .pc { text-align:start; }
+@media(min-width:47rem) and (max-width:60rem) {
+ #app .site--greek .opening--featured-dish { background:linear-gradient(115deg,color-mix(in srgb,var(--surface),var(--pop) 16%) 0 60%,var(--accent) 60%); }
+ #app .site--greek .opening__grid { grid-template-columns:minmax(0,1fr) minmax(0,.88fr); gap:1rem; align-items:center; }
+ #app .site--greek .opening--featured-dish::before { inset:0 0 0 65%; }
+ #app .site--greek .opening__media { min-height:0; }
+}
+@media(min-width:52.01rem) and (max-width:60rem) {
+ #app .opening:has(.table-stage) .opening__title { font-size:clamp(2.35rem,4.6vw,3rem); }
+}

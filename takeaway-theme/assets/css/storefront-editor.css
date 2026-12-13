@@ -8,14 +8,33 @@ body.has-bag .tte-fab { bottom: calc(86px + env(safe-area-inset-bottom)); }
 .tte-fab:focus-visible, .tte-bar button:focus-visible, .tte-tools button:focus-visible, .tte-panel button:focus-visible, .tte-panel input:focus-visible { outline: 3px solid #0a84ff; outline-offset: 2px; }
 
 /* Draft bar */
-.tte-bar { z-index: 60; flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
-.tte-bar > * { flex: none; }
-.tte-bar::-webkit-scrollbar { display: none; }
-.tte-bar button[disabled] { opacity: .4; cursor: not-allowed; }
-.tte-bar .tte-publish { background: #0a84ff; }
-.tte-bar .tte-publish[disabled] { background: rgba(255,255,255,.12); }
-.tte-msg { white-space: nowrap; }
-body.is-editing { padding-bottom: 84px; }
+.editbar.tte-bar {
+	z-index: 80; left: 50%; right: auto; bottom: calc(12px + env(safe-area-inset-bottom));
+	transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px);
+	flex-wrap: wrap; justify-content: center; padding: 7px; border-radius: 26px;
+	background: #1d1d21; color: #fff; gap: 5px;
+}
+.tte-bar button { min-height: 40px; font: 600 14px system-ui, sans-serif; }
+.tte-bar button:hover:not(:disabled), .tte-bar button[aria-expanded=true] { background: #fff; color: #17171b; }
+.tte-bar button[disabled] { opacity: .6; cursor: not-allowed; }
+.tte-bar .tte-publish { background: #0861bf; }
+.tte-bar .tte-publish[disabled] { background: #3a3a41; }
+.tte-bar .tte-msg { width: 232px; white-space: nowrap; padding: 0 12px; color: #e4e4ea; line-height: 1.4; }
+.tte-bar .tte-msg::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #87e0be; }
+.editbar.tte-bar:has(#tteSetup:not([hidden])) { width: min(650px, calc(100% - 24px)); }
+#tteSetup:not([hidden]) { display: flex; flex-wrap: wrap; width: 100%; justify-content: center; border-top: 1px solid #49494e; gap: 5px; padding-top: 7px; }
+#tteSetup button { background: transparent; }
+#tteSetup button:hover:not(:disabled) { background: #424248; color: white; }
+#tteSetup [data-tte=discard] { color: #ffbcb8; }
+body.is-editing { padding-bottom: calc(var(--tte-clearance, 100px) + env(safe-area-inset-bottom)); }
+body:has(.tte-fab) #amh-a11y-wrapper #amh-a11y-pill,
+body.is-editing #amh-a11y-wrapper #amh-a11y-pill { bottom: calc(var(--tte-clearance, 80px) + env(safe-area-inset-bottom)) !important; }
+body.has-bag:has(.tte-fab) #amh-a11y-wrapper #amh-a11y-pill { bottom: calc(150px + env(safe-area-inset-bottom)) !important; }
+body.is-editing :is([data-edit], [data-edit-img]) { scroll-margin-block: 130px var(--tte-clearance, 120px); }
+body.is-editing [data-edit-img], body.is-editing #app .table-spread [data-edit-img] { cursor: pointer; pointer-events: auto; }
+body.is-editing [data-edit-img]:is(:hover, :focus-visible, :focus-within) { outline: 3px solid #1262c3; outline-offset: -3px; }
+body.is-editing .hhp > .ph__swap { top: calc(var(--nav-h, 80px) + 22px); right: 70px; left: auto; transform: none; }
+body.is-editing .tte-live { bottom: auto; top: 96px; z-index: 85; width: max-content; text-align: center; }
 /* The Takeaway OS draft badge repeats what the bar already says, and sits where the bar does. */
 body.is-editing .ttos-preview-badge { display: none; }
 
@@ -25,8 +44,8 @@ body.is-editing [data-edit]:hover { outline-color: rgba(10,132,255,.6); }
 body.is-editing [data-edit]:focus { outline: 2px solid #0a84ff; background: rgba(10,132,255,.06); }
 
 /* Section tools */
-body.is-editing [data-tt-section] { position: relative; }
-body.is-editing [data-tt-section]:hover, body.is-editing [data-tt-section]:focus-within { box-shadow: inset 0 0 0 2px rgba(10,132,255,.55); }
+body.tte-designing [data-tt-section] { position: relative; }
+body.tte-designing [data-tt-section]:hover, body.tte-designing [data-tt-section]:focus-within { box-shadow: inset 0 0 0 2px rgba(10,132,255,.55); }
 .tte-tools { position: absolute; z-index: 40; top: 10px; right: 10px; display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: 12px; background: rgba(29,29,31,.92); color: #fff; font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .15s; }
 [data-tt-section]:hover > .tte-tools, [data-tt-section]:focus-within > .tte-tools { opacity: 1; pointer-events: auto; }
 .tte-tools__name { padding: 0 8px; font-weight: 650; color: rgba(255,255,255,.8); white-space: nowrap; }
@@ -60,12 +79,14 @@ body.is-editing [data-tt-section]:hover, body.is-editing [data-tt-section]:focus
 .tte-live.is-on { opacity: 1; transform: translate(-50%, 0); }
 .tte-live[data-kind="error"] { background: #8a1c13; }
 
-@media (max-width: 640px) {
-	.tte-bar { left: 8px; right: 8px; transform: none; max-width: none; border-radius: 18px; padding-left: 12px; }
-	.tte-msg { font-size: 13px; margin-right: 0; }
-	.tte-msg__more { display: none; }
-	.tte-msg:empty, .tte-msg:not(:has(b)) { display: none; }
+@media (max-width: 760px) {
+	.editbar.tte-bar { width: min(430px, calc(100% - 24px)); border-radius: 18px; padding: 8px; gap: 4px; }
+	.tte-bar .tte-msg { width: 100%; justify-content: center; font-size: 13px; margin: 0; }
+	.tte-bar button { font-size: 13px; padding-inline: 9px; }
 	.tte-fab { right: 12px; bottom: 12px; }
+}
+@media (max-width: 390px) {
+	.tte-bar button { padding-inline: 6px; font-size: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
 	.tte-live, .tte-tools, body.is-editing [data-edit] { transition: none; }
@@ -181,3 +202,15 @@ body.is-editing [data-tt-section]:hover, body.is-editing [data-tt-section]:focus
 .tte-layout-sketch[data-layout=grill-grid] { grid-template-columns: 2fr 1fr; }
 .tte-layout-sketch[data-layout=grill-grid] i:first-child { grid-row: span 2; }
 .tte-panel .drawer__head .owner-kicker { color: #53545a; }
+
+.tte-layout-picker > .tte-home-group { margin: 0; border-color: #dddfe4; }
+.tte-layout-picker > .tte-home-group > summary { padding-block: 18px; }
+.tte-home-group[open] { padding-bottom: 16px; }
+.tte-home-group .tte-home-group { margin: 0 0 0 12px; font-size: .94rem; }
+.tte-home-group .tte-footer-settings { margin-top: 4px; }
+.tte-hero-choice > summary span { float: right; color: #0054a6; font-weight: 600; }
+.tte-hero-choice .tte-layout-list { margin: 4px 3px 16px; }
+.tte-layout-picker > button[type=submit] { position: sticky; bottom: 0; z-index: 2; width: 100%; }
+.tte-layout-picker > button[type=submit]:disabled { opacity: 1; color: #565962; }
+.tte-layout-picker > button[type=submit]:enabled { background: #005db7; color: white; }
+.tte-layout-picker :is(input, select, textarea, summary, button) { scroll-margin-block: 12px 64px; }

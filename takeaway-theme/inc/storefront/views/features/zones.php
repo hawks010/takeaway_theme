@@ -8,7 +8,15 @@
 
 defined('ABSPATH') || exit;
 
-$zones = TT_Features_Front::zones();
+// A recipe preview uses its own sample coverage. Live orders always use the checkout zones.
+if (TT_Store::reviewing_recipe()) {
+	$zones = $h->zones() ? array(array(
+		'name' => $h->str('biz.town'), 'prefixes' => $h->zones(),
+		'fee' => (int) $h->order('fee') / 100, 'min' => (int) $h->order('min') / 100, 'free' => 0,
+	)) : array();
+} else {
+	$zones = TT_Features_Front::zones();
+}
 if (!$zones) {
 	return '';
 }

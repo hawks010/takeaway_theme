@@ -158,14 +158,26 @@ $parts['taster'] = static function () use ($h): string {
 	$cards = '';
 	$ids = (array) $h->get('home.popular');
 	$items = $h->items($ids);
-	if (!$ids && isset(TT_Layouts::OPENINGS[$h->str('home.heroStyle')])) {
+	if (!$ids && ($layout === 'compact' || $layout === 'categories' || isset(TT_Layouts::OPENINGS[$h->str('home.heroStyle')]))) {
 		$items = array_slice(array_values(array_filter(TT_Menu_Source::items(), static function ($dish) {
 			return !$dish['sold'];
-		})), 0, 4);
+		})), 0, $layout === 'categories' ? null : 4);
+	}
+	$filters = '';
+	if ($layout === 'categories') {
+		$used = array_unique(array_column($items, 'cat'));
+		foreach (TT_Menu_Source::cats() as $cat) {
+			if (in_array($cat[0], $used, true) && count($used) > 1) {
+				$filters .= '<button type="button" data-home-filter="' . $h->a($cat[0]) . '" aria-pressed="false">' . $h->e($cat[1]) . '</button>';
+			}
+		}
+		if ($filters) {
+			$filters = '<div class="home-filters"><button type="button" data-home-filter="" aria-pressed="true">' . $h->U('everything') . '</button>' . $filters . '</div>';
+		}
 	}
 	foreach ($items as $i => $it) {
 		$photo = !empty($it['taster']) ? $it['taster'] : ($layout === 'taster' ? $h->cut($it) : ($it['img'] ?: $h->cut($it)));
-		$cards .= '<button type="button" class="tcard' . ($i === 0 ? ' tcard--big' : '') . '" data-action="item" data-id="' . $h->a($it['id']) . '"' . ($h->can_add() ? '' : ' disabled aria-disabled="true"') . '>'
+		$cards .= '<button type="button" data-category="' . $h->a($it['cat']) . '" class="tcard' . ($i === 0 ? ' tcard--big' : '') . '" data-action="item" data-id="' . $h->a($it['id']) . '"' . ($h->can_add() ? '' : ' disabled aria-disabled="true"') . '>'
 			. ($i < 3 ? '<span class="tcard__rank">' . $h->e($h->ux('rank', array('n' => $i + 1))) . '</span>' : '')
 			. '<span class="tcard__img">' . ($layout === 'price-list' ? '' : $h->img($photo, (string) $it['name'])) . '</span><span class="tcard__body"><span class="tcard__name">' . $h->e($it['name']) . '</span>' . ($layout === 'taster' ? '' : '<span class="tcard__description">' . $h->e($it['desc']) . '</span>') . '<span class="tcard__meta">' . $h->money((int) $it['price']) . ($it['badge'] !== '' ? ' · ' . $h->e($it['badge']) : '') . '</span></span>'
 			. ($h->can_add() ? '<span class="tcard__add" aria-hidden="true">' . $h->icon('plus') . '</span>' : '') . ($h->can_add() ? '<span class="sr">' . $h->U('viewOptions') . '</span>' : '') . '</button>';
@@ -174,7 +186,7 @@ $parts['taster'] = static function () use ($h): string {
 		return '';
 	}
 	return '<section class="sec sec--taster sec--favourites-' . $h->a($layout) . '"><div class="wrap"><div class="sec__head"><div>' . $h->T('home.tasterTitle', 'h2', 'sh2') . $h->T('home.tasterLede', 'p', 'slede') . '</div><a class="slink" href="' . esc_url($h->url('menu')) . '">' . $h->U('seeFullMenu') . ' ' . $h->arrow() . '</a></div>'
-		. '<div class="taster">' . $cards . '</div></div></section>';
+		. $filters . '<div class="taster">' . $cards . '</div></div></section>';
 };
 
 /* Reels shelf and the reviews grid share one section. */
@@ -202,7 +214,7 @@ $parts['reels'] = static function (string $marquee = '') use ($h): string {
 		. '</section>';
 };
 
-/* Story at a glance: a since stamp, a signature-dish polaroid, milestones and the founder's words. */
+/* Story at a glance: a since stamp, a close-up photo, milestones and the founder's words. */
 $parts['story'] = static function () use ($h, $name): string {
 	$st = (array) $h->get('story');
 	$steps = '';
@@ -212,12 +224,14 @@ $parts['story'] = static function () use ($h, $name): string {
 		}
 		$steps = '<ol class="story__steps">' . $steps . '</ol>';
 	}
-	$d = !empty($st['dish']) ? TT_Menu_Source::item((string) $st['dish']) : null;
-	$pol = !$h->get('home.aboutImg2') && $d && $d['img'] !== '' ? '<figure class="story__pol" aria-hidden="true"><img src="' . esc_url($d['img']) . '" alt="" loading="lazy" decoding="async"><figcaption>' . $h->e(($st['cap'] ?? '') !== '' ? $st['cap'] : $d['name']) . '</figcaption></figure>' : '';
+	$detail = $h->src($h->get('home.aboutImg2'));
+	$photo = $detail ?: $h->src($h->get('home.aboutImg'));
+	$pol = $photo ? '<figure class="story__pol' . ($detail ? '' : ' story__pol--crop') . '"' . ($h->edit ? ' data-edit-img="home.aboutImg2"' : '') . '>'
+		. $h->img($photo, '') . $h->T('story.cap', 'figcaption') . '</figure>' : '';
 	$stamp = $h->str('biz.since') !== '' ? '<span class="story__stamp" aria-hidden="true"><small>' . $h->U('since') . '</small><b>' . $h->e($h->str('biz.since')) . '</b></span>' : '';
 	$quote = !empty($st['quote']) ? '<blockquote class="story__quote"><p>“' . $h->T('story.quote') . '”</p><footer' . $h->de('story.by') . '>' . $h->e($st['by'] ?? '') . '</footer></blockquote>' : '';
 	return '<section class="sec"><div class="wrap story"><div class="story__media">' . $h->PH('home.aboutImg', 'story__img', false, $h->ux('tableOfDishes', array('name' => $name())))
-		. ($h->get('home.aboutImg2') ? $h->PH('home.aboutImg2', 'story__close', false, $h->ux('closeUpDish')) : '') . $pol . $stamp . '</div>'
+		. $pol . $stamp . '</div>'
 		. '<div class="story__copy"><p class="eyebrow">' . $h->U('ourStory') . '</p>' . $h->T('home.aboutTitle', 'h2', 'sh2') . $h->T('home.aboutText', 'p', 'slede') . $steps . $quote . '<a class="sbtn sbtn--ghost" href="' . esc_url($h->url('about')) . '">' . $h->U('readOurStory') . ' ' . $h->arrow() . '</a></div></div></section>';
 };
 

@@ -51,12 +51,12 @@ test('Home renders skin class and brand variables', function () {
 });
 
 test('Every show toggle removes its markup', function () {
-	$markers = ['phone' => 'opening-phone', 'hero' => 'hh__in', 'rotator' => 'hh__thumbs', 'sticker' => 'sticker', 'hero_reviews' => 'hrev', 'proof' => 'hh__proof', 'marquee' => 'marquee', 'taster' => 'taster', 'arrival' => 'marketing-feature--arrival', 'display' => 'image-display', 'feature' => 'marketing-feature--feature', 'people' => 'marketing-feature--people', 'reels' => 'reel', 'reviews' => 'review', 'story' => 'story', 'history' => 'hist', 'location' => 'loc', 'zones' => 'zones', 'faq' => 'faq', 'blog' => 'posts', 'cta' => 'cta', 'van' => 'van__in'];
+	$markers = ['postcard' => 'postcard', 'phone' => 'opening-phone', 'hero' => 'hh__in', 'rotator' => 'hh__thumbs', 'sticker' => 'sticker', 'hero_reviews' => 'hrev', 'proof' => 'hh__proof', 'marquee' => 'marquee', 'taster' => 'taster', 'arrival' => 'marketing-feature--arrival', 'display' => 'image-display', 'feature' => 'marketing-feature--feature', 'people' => 'marketing-feature--people', 'reels' => 'reel', 'reviews' => 'review', 'story' => 'story', 'history' => 'hist', 'location' => 'loc', 'zones' => 'zones', 'faq' => 'faq', 'blog' => 'posts', 'cta' => 'cta', 'van' => 'van__in'];
 	foreach (array_keys(TT_Schema::SECTIONS) as $key) {
 		if (strpos($key, 'show.home.') !== 0) continue;
 		$name = substr($key, 10);
 		check(isset($markers[$name]), "no marker for $key");
-		$examples = ['phone' => 'pub', 'van' => 'van', 'arrival' => 'pub', 'display' => 'pizza', 'feature' => 'parlour', 'people' => 'korean'];
+		$examples = ['postcard' => 'chippy', 'phone' => 'pub', 'van' => 'van', 'arrival' => 'pub', 'display' => 'pizza', 'feature' => 'parlour', 'people' => 'korean'];
 		$look = $examples[$name] ?? 'burger';
 		tt_seed_menu($look);
 		$GLOBALS['caps']['manage_options'] = true;
@@ -212,4 +212,40 @@ test('Blank opening picks follow Woo order and selected dishes retain their save
 	check(preg_match('/<section [^>]*class="sec sec--taster .*?<\/section>/s', $html, $match), 'owner selection');
 	preg_match_all('/data-id="([^"]+)"/', $match[0], $ids);
 	eq($ids[1], ['toffee','pie']);
+});
+
+test('Tabletop layouts use individual replaceable dishes with a single-photo fallback', function () {
+	foreach (['pub'=>'table-', 'italian'=>'trattoria-'] as $key => $file) {
+		delete_option(TT_Store::OPTION);
+		$html = tt_home($key);
+		eq(substr_count($html, 'data-plate="'), 9);
+		for ($slot = 1; $slot <= 9; $slot++) {
+			$asset = 'openings/'.$file.$slot.'.webp';
+			check(is_file(TT_LOOKS_DIR.'img/'.$asset), $asset);
+			check(strpos($html, $asset) !== false, 'photo path');
+		}
+		eq(TT_Store::set('home.plate3',''),true);
+		eq(substr_count(TT_Renderer::page('home'), 'data-plate="'), 8);
+		eq(TT_Store::set('home.tableStyle','single-photo'),true);
+		$fallback = TT_Renderer::page('home');
+		check(strpos($fallback, 'table-spread') === false && strpos($fallback,'opening__photo') !== false, 'photo fallback');
+	}
+});
+
+test('Postcard and filtered menu travel between recipes', function () {
+	tt_seed_menu('chippy');
+	$html = tt_home('chippy');
+	check(strpos($html, 'postcard__print') !== false && substr_count($html,'data-home-filter=') > 1, 'postcard and categories');
+	tt_home('burger');
+	eq(TT_Store::set('home.postcard.title','Salt & vinegar'),true);
+	eq(TT_Store::set('show.home.postcard',true),true);
+	check(strpos(TT_Renderer::page('home'),'Salt &amp; vinegar') !== false, 'editable and escaped');
+});
+
+test('Grill picks respect the switcher toggle', function () {
+	tt_seed_menu('chicken');
+	$html = tt_home('chicken');
+	eq(substr_count($html, 'data-pick="'), 4);
+	eq(TT_Store::set('show.home.rotator',false),true);
+	check(strpos(TT_Renderer::page('home'),'grill-picks') === false, 'switcher hidden');
 });

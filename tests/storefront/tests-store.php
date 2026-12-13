@@ -146,9 +146,7 @@ test('Takeaway settings capability edits content without look or module rights',
 	$GLOBALS['caps'][TT_Schema::CAP] = true;
 	eq(TT_Store::set('home.title', 'Owner update'), true);
 	eq(TT_Store::set('brand.pop', '#183c42'), true);
-	eq(TT_Store::set('show.home.faq', 'false'), true);
-	eq(TT_Store::value('show.home.faq'), false);
-	eq(TT_Store::set('show.home.faq', 'true'), true);
+	eq(TT_Store::set('show.home.faq', 'false')->get_error_code(), 'tt_forbidden');
 	eq(TT_Store::value('show.home.faq'), true);
 	eq(TT_Store::apply_look('chippy'), false);
 	check(is_wp_error(TT_Setup::feature('loyalty', true)));

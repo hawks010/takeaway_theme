@@ -27,6 +27,7 @@ final class TT_Renderer {
 	public $brand;
 	/** @var bool */
 	public $edit;
+	private $designer = false;
 	/** @var int 0 = Monday */
 	public $today;
 	/** @var string */
@@ -43,6 +44,7 @@ final class TT_Renderer {
 		$this->site = TT_Store::site();
 		$this->brand = TT_Store::brand();
 		$this->edit = TT_Schema::can_edit() && !TT_Store::reviewing_recipe();
+		$this->designer = $this->edit && TT_Schema::can_design();
 		$this->today = ((int) wp_date('N')) - 1;
 		$this->ordering = class_exists('TT_Cart') ? TT_Cart::state() : array('mode' => 'open', 'open' => true, 'preorder' => false);
 	}
@@ -230,7 +232,7 @@ final class TT_Renderer {
 
 	/** data-edit attribute for a site path, editors only. */
 	public function de(string $path): string {
-		return $this->edit ? ' data-edit="' . $this->a($path) . '"' : '';
+		return $this->edit && ($this->designer || TT_Schema::content_path($path)) ? ' data-edit="' . $this->a($path) . '"' : '';
 	}
 
 	/** Plain interface string, placeholders filled. Not escaped. */
@@ -247,7 +249,7 @@ final class TT_Renderer {
 	/** Escaped interface string. Editors get a data-edit wrapper when it has no placeholders. */
 	public function U(string $key, array $vars = array()): string {
 		$s = $this->e($this->ux($key, $vars));
-		return $this->edit && !$vars ? '<span data-edit="ui.' . $this->a($key) . '">' . $s . '</span>' : $s;
+		return $this->edit && !$vars && ($this->designer || TT_Schema::content_path('ui.' . $key)) ? '<span data-edit="ui.' . $this->a($key) . '">' . $s . '</span>' : $s;
 	}
 
 	public function e($s): string {
@@ -298,9 +300,10 @@ final class TT_Renderer {
 		if ($src === '' && !$this->edit && !$placeholder) {
 			return '';
 		}
-		return '<figure class="ph ' . $this->a($cls) . '"' . ($this->edit ? ' data-edit-img="' . $this->a($path) . '"' : '') . '>' . ($src !== '' ? '<img src="' . esc_url($src) . '" alt="' . $this->a($alt) . '"'
+		$editable = $this->edit && ($this->designer || TT_Schema::content_path($path));
+		return '<figure class="ph ' . $this->a($cls) . '"' . ($editable ? ' data-edit-img="' . $this->a($path) . '"' : '') . '>' . ($src !== '' ? '<img src="' . esc_url($src) . '" alt="' . $this->a($alt) . '"'
 			. ($eager ? ' fetchpriority="high"' : ' loading="lazy"') . ' decoding="async">' : ($placeholder ? $this->photo_placeholder() : ''))
-			. ($this->edit && class_exists('TT_Storefront_Admin') ? '<a class="ph__swap" href="' . esc_url(TT_Storefront_Admin::url($path)) . '">' . $this->icon('camera') . $this->U('replacePhoto') . '</a>' : '')
+			. ($editable ? '<button class="ph__swap" type="button">' . $this->icon('camera') . $this->e($this->ux('replacePhoto')) . '</button>' : '')
 			. '</figure>';
 	}
 

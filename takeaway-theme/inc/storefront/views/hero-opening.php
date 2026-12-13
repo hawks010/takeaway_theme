@@ -3,7 +3,17 @@
 defined('ABSPATH') || exit;
 
 $layout = TT_Layouts::choice('home.heroStyle', $h->str('home.heroStyle'));
+$plates = array();
+if (in_array($layout, array('inn', 'colour-split'), true) && $h->str('home.tableStyle') === 'table-spread') {
+	for ($slot = 1; $slot <= 9; $slot++) {
+		$src = $h->src($h->get('home.plate' . $slot));
+		if ($src) $plates[$slot] = $src;
+	}
+}
 $tiles = $layout === 'grill-grid';
+$picks = $tiles && $h->on('show.home.rotator') ? array_slice(array_filter($h->items((array) $h->get('home.popular')), static function ($item) use ($h) {
+	return $h->cut($item) !== '';
+}), 0, 4) : array();
 $club = $tiles && TT_Features_Front::on('stamp_cards');
 $offer = $tiles && $h->on('show.site.promo') && $h->get('promo.on') && $h->str('promo.text') !== '';
 $film = '';
@@ -51,8 +61,35 @@ ob_start();
 				<?php endif; ?>
 			</div>
 		</div>
+		<?php if ($plates) : ?>
+			<div class="table-stage"<?php echo $h->edit ? '' : ' aria-hidden="true"'; ?>>
+				<div class="table-spread">
+					<?php foreach ($plates as $slot => $src) : ?>
+						<img <?php if ($h->edit) : ?>data-edit-img="home.plate<?php echo (int) $slot; ?>"<?php endif; ?> data-plate="<?php echo (int) $slot; ?>" src="<?php echo esc_url($src); ?>" alt="" decoding="async">
+					<?php endforeach; ?>
+				</div>
+			</div>
+		<?php else : ?>
 		<div class="opening__media">
-			<?php if ($film) : ?>
+			<?php if ($picks) : ?>
+				<div class="grill-picks">
+					<div class="grill-picks__stage" aria-live="polite">
+						<?php foreach ($picks as $i => $item) : ?>
+							<button type="button" class="grill-picks__dish" data-action="item" data-id="<?php echo $h->a($item['id']); ?>"<?php echo $i ? ' hidden' : ''; echo $available ? '' : ' disabled'; ?>>
+								<img src="<?php echo esc_url($h->cut($item)); ?>" alt="" decoding="async">
+								<span><?php echo $h->e($item['name']) . ' · ' . $h->money((int) $item['price']) . ($available ? $h->arrow() : ''); ?></span>
+							</button>
+						<?php endforeach; ?>
+					</div>
+					<?php if (count($picks) > 1) : ?>
+						<div class="grill-picks__switch">
+							<?php foreach ($picks as $i => $item) : ?>
+								<button type="button" data-pick="<?php echo (int) $i; ?>" aria-pressed="<?php echo $i ? 'false' : 'true'; ?>"><?php echo $h->img($h->cut($item), $item['name']); ?></button>
+							<?php endforeach; ?>
+						</div>
+					<?php endif; ?>
+				</div>
+			<?php elseif ($film) : ?>
 				<video controls playsinline preload="none"<?php if ($poster !== '') echo ' poster="' . esc_url($poster) . '"'; ?> aria-label="<?php echo $h->a($h->str('home.filmLabel') ?: $h->brand['name']); ?>">
 					<source src="<?php echo esc_url($film); ?>" type="video/mp4">
 				</video>
@@ -61,6 +98,7 @@ ob_start();
 				<?php echo $h->PH('home.openingPhoto', 'opening__photo', true, $h->str('home.openingAlt'), true); ?>
 			<?php endif; ?>
 		</div>
+		<?php endif; ?>
 		<?php if ($club || $offer) : ?>
 			<div class="opening__tiles">
 				<?php if ($club) :

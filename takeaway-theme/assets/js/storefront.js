@@ -718,3 +718,22 @@
 		if (s) { chooseMode(s.dataset.value); openMethod(); }
 	});
 })();
+
+document.addEventListener('click', event => {
+	const filter = event.target.closest('[data-home-filter]');
+	if (!filter) return;
+	const section = filter.closest('.sec--favourites-categories');
+	if (!section) return;
+	section.querySelectorAll('[data-home-filter]').forEach(button => button.setAttribute('aria-pressed', String(button === filter)));
+	section.querySelectorAll('.tcard').forEach(card => {
+		card.hidden = !!filter.dataset.homeFilter && filter.dataset.homeFilter !== card.dataset.category;
+	});
+});
+
+document.addEventListener('click', event => {
+	const button = event.target.closest('.grill-picks [data-pick]');
+	if (!button) return;
+	const root = button.closest('.grill-picks');
+	root.querySelectorAll('[data-pick]').forEach(el => el.setAttribute('aria-pressed', String(el === button)));
+	root.querySelectorAll('.grill-picks__dish').forEach((el, i) => { el.hidden = i !== Number(button.dataset.pick); });
+});

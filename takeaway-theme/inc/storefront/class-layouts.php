@@ -12,7 +12,8 @@ final class TT_Layouts {
 		'about.introStyle'  => array('About hero', array('split', 'banner', 'centred')),
 		'about.layout'      => array('About layout', array('story-and-values', 'short-story', 'history-and-visit')),
 		'home.bentoStyle'       => array('Bento headline layout', array('stacked', 'banner')),
-		'home.favouritesStyle'  => array('Featured dishes layout', array('taster', 'photo-grid', 'signature', 'price-list')),
+		'home.tableStyle'       => array('Hero artwork', array('single-photo', 'table-spread')),
+		'home.favouritesStyle'  => array('Featured dishes layout', array('taster', 'photo-grid', 'signature', 'price-list', 'compact', 'categories')),
 		'home.marqueePosition'  => array('Marquee position', array('preset', 'after-hero', 'reviews', 'after-favourites', 'after-feature', 'hidden')),
 		'contact.layout'    => array('Contact layout', array('contact-essentials', 'form-and-details', 'details-first', 'details-and-map', 'direct-contact')),
 		'menuPage.itemCrop' => array('Menu item photo crop (width × height)', array('4x3', '1x1', '3x2')),
@@ -56,7 +57,7 @@ final class TT_Layouts {
 
 	/** Reusable openings pair a homepage header and banner with the hero. */
 	const OPENINGS = array(
-		'inn'           => array('Inn', 'Integrated header, kitchen orders and a large circular photograph.'),
+		'inn'           => array('Inn', 'Integrated header and order form with a single photo or a tabletop spread.'),
 		'cinema'        => array('Cinema', 'Centred logo, chequered trim and a film or photograph.'),
 		'grill-grid'    => array('Bento', 'A food tile with space for enabled rewards and offers.'),
 		'split-photo'   => array('Split photo', 'A framed photograph next to a quiet ordering panel.'),
@@ -66,11 +67,17 @@ final class TT_Layouts {
 
 	const HOME_CONTROLS = array(
 		'Headline and ordering' => array('show.home.hero', 'home.heroKicker', 'home.title', 'home.lede', 'home.orderHeading', 'home.orderButton', 'home.visitLink'),
+		'Poster and bento' => array('home.posterLabel', 'home.posterTagline', 'home.heroSeal', 'home.hero', 'home.bentoSticker'),
+		'Inn and colour split · tabletop' => array('home.tableStyle', 'home.plate1', 'home.plate2', 'home.plate3', 'home.plate4', 'home.plate5', 'home.plate6', 'home.plate7', 'home.plate8', 'home.plate9'),
 		'Photo and cinema film' => array('home.openingPhoto', 'home.openingAlt', 'home.openingFilm', 'home.filmLabel'),
 		'Header and offer banner' => array('home.inverseLogo', 'header.sticky', 'show.home.phone', 'show.site.promo', 'promo.text', 'promo.code', 'promo.cta'),
 		'Bento tiles' => array('home.clubTitle', 'home.offerTitle', 'home.offerPhoto'),
 		'Page sections' => array('home.composition', 'home.favouritesStyle', 'home.marqueePosition', 'home.marquee', 'home.tasterTitle', 'home.tasterLede'),
-		'Featured dishes' => array('home.popular'),
+		'Featured dishes' => array('show.home.rotator', 'home.popular'),
+		'Postcard' => array('show.home.postcard', 'home.postcard.kicker', 'home.postcard.title', 'home.postcard.subtitle', 'home.postcard.body', 'home.postcard.cta', 'home.postcard.img', 'home.postcard.alt', 'home.postcard.caption', 'home.postcard.noteTitle', 'home.postcard.note', 'home.postcard.badge'),
+		'Our story' => array('show.home.story', 'home.aboutTitle', 'home.aboutText', 'home.aboutImg', 'home.aboutImg2', 'story.cap', 'story.quote', 'story.by'),
+		'Reviews' => array('show.home.reviews', 'home.reelsTitle', 'home.reelsLede'),
+		'Visit and FAQ' => array('show.home.location', 'home.locTitle', 'show.home.faq', 'ui.faqTitle'),
 		'Visit section' => array('show.home.arrival', 'home.arrival.title', 'home.arrival.text', 'home.arrival.img'),
 		'Feature or party trays' => array('show.home.feature', 'home.feature.title', 'home.feature.text', 'home.feature.img', 'home.feature.linkLabel'),
 		'People' => array('show.home.people', 'home.people.title', 'home.people.text', 'home.people.img', 'home.people.linkLabel'),

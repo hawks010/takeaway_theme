@@ -16,6 +16,39 @@ final class TT_Schema {
 		return current_user_can(self::CAP) || current_user_can('edit_theme_options');
 	}
 
+	/** Only Inkfire staff on customer installs get this additional capability. */
+	public static function can_design(): bool {
+		return self::can_edit() && (current_user_can('ttos_design_storefront')
+			|| (current_user_can('manage_options') && TT_Store::master_preview_host()));
+	}
+
+	/** Explicit opt-in. New settings stay in Setup until marked as customer content. */
+	public static function content_path(string $path): bool {
+		static $paths = array(
+			'brand' => 'name logo brand pop mood font button',
+			'home' => 'title heroKicker lede hero heroBg heroSeal bentoSticker orderHeading orderButton visitLink posterLabel posterTagline openingPhoto openingAlt filmLabel clubTitle offerTitle offerPhoto marquee tasterTitle tasterLede aboutTitle aboutText aboutImg aboutImg2 reelsTitle reelsLede locTitle bookHeading bookIntro paperAction paperCaption paperKicker paperTitle sticker display.title',
+			'about' => 'title lede introCta img imgAlt storyLede story story2 storyImg storyImgAlt valuesLede quote quoteBy peopleText peopleBody peopleCta peopleImg peopleImgAlt galleryLede visitLede',
+			'ui' => 'aboutStoryTitle valuesTitle aboutPeopleTitle aboutGalleryTitle aboutVisitTitle aboutTimelineTitle faqTitle ourStory contactMessageTitle findUs openingHours fromKitchen fromKitchenLede visitOrOrder readOurStory seeFullMenu',
+			'biz' => 'street town postcode phone email shopImg van.look van.spot',
+			'contact' => 'title lede',
+			'menuPage' => 'hubHero lede',
+			'promo' => 'text cta',
+			'story' => 'by cap quote',
+			'history' => 'title lede then.img then.caption now.img now.caption',
+		);
+		list($group, $key) = array_pad(explode('.', $path, 2), 2, '');
+		if (isset($paths[$group]) && in_array($key, explode(' ', $paths[$group]), true)) {
+			return true;
+		}
+		return (bool) preg_match('/^home\.plate[1-9]$/D', $path)
+			|| (bool) preg_match('/^home\.(feature|arrival|people)\.(title|text|img|linkLabel)$/D', $path)
+			|| (bool) preg_match('/^home\.postcard\.(title|subtitle|kicker|body|cta|img|alt|noteTitle|note|badge|caption)$/D', $path)
+			|| (bool) preg_match('/^home\.reels\.\d+\.(img|caption|handle)$/D', $path)
+			|| (bool) preg_match('/^about\.gallery(Img|Alt)[123]$/D', $path)
+			|| (bool) preg_match('/^(about\.values|history\.steps|story\.steps)\.\d+\.[01]$/D', $path)
+			|| (bool) preg_match('/^home\.heroHighlights\.\d+$/D', $path);
+	}
+
 	const IMAGE_KEYS = '/^(img|hero|heroBg|aboutImg\d*|logo|shopImg)$/';
 	const IMAGE_EXT = '/\.(webp|jpe?g|png|gif|svg|avif)(\?.*)?$/i';
 
@@ -33,6 +66,7 @@ final class TT_Schema {
 		'show.home.marquee'       => 'home.marquee',
 		'show.home.van'           => 'biz.van',
 		'show.home.taster'        => true,
+		'show.home.postcard'      => 'home.postcard.title',
 		'show.home.arrival'       => 'home.arrival.title',
 		'show.home.display'       => 'home.display.title',
 		'show.home.feature'       => 'home.feature.title',
@@ -80,7 +114,7 @@ final class TT_Schema {
 	);
 
 	/** Home sections an owner can reorder (the hero always comes first). */
-	const HOME_SECTIONS = array('van', 'arrival', 'taster', 'display', 'feature', 'people', 'offers', 'reels', 'booking', 'story', 'stamps', 'history', 'location', 'zones', 'faq', 'blog', 'newsletter', 'cta');
+	const HOME_SECTIONS = array('van', 'arrival', 'postcard', 'taster', 'display', 'feature', 'people', 'offers', 'reels', 'booking', 'story', 'stamps', 'history', 'location', 'zones', 'faq', 'blog', 'newsletter', 'cta');
 
 	/** @var array<string, array>|null union of field shapes across all looks */
 	private static $shape = null;
@@ -109,6 +143,10 @@ final class TT_Schema {
 		$out['footer.senderForm'] = self::field('public_id', 'Sender embedded form ID', 'layouts', '');
 		$out['home.arrival.text'] = self::field('textarea', 'Visit description', 'home', self::dig($def['site'], 'home.arrival.text') ?? '');
 		$out['home.inverseLogo'] = self::field('image', 'Logo for dark headers', 'home', self::dig($def['site'], 'home.inverseLogo') ?? '');
+		foreach (array('Main dish', 'Centre dish', 'Lower left dish', 'Lower right dish', 'Side dish', 'Small bowl', 'Drink', 'Condiment', 'Sauce') as $i => $label) {
+			$slot = 'home.plate' . ($i + 1);
+			$out[$slot] = self::field('image', $label, 'home', self::dig($def['site'], $slot) ?? '');
+		}
 		$out['home.openingPhoto'] = self::field('image', 'Opening photo or film poster', 'home', self::dig($def['site'], 'home.openingPhoto') ?? '');
 		$out['home.openingAlt'] = self::field('text', 'Photo description', 'home', self::dig($def['site'], 'home.openingAlt') ?? '');
 		$out['home.openingFilm'] = self::field('video', 'Cinema film (MP4)', 'home', '');

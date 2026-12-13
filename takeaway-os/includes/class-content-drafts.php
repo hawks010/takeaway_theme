@@ -114,6 +114,7 @@ final class TTOS_Content_Drafts {
             $out[$key] = array(
                 'label' => (string) ($def['label'] ?? $key),
                 'read' => $def['read'], 'write' => $def['write'], 'sanitize' => $def['sanitize'],
+                'can_manage' => $def['can_manage'] ?? null,
                 'editor_url' => (string) ($def['editor_url'] ?? ''),
                 'replaces' => array_values(array_filter((array) ($def['replaces'] ?? array()), 'is_string')),
             );
@@ -201,16 +202,22 @@ final class TTOS_Content_Drafts {
         return is_wp_error($state) ? $state : self::response($state);
     }
 
+    private static function can_manage(string $section): bool {
+        $permission = self::external()[$section]['can_manage'] ?? null;
+        return $permission === null || (is_callable($permission) && call_user_func($permission));
+    }
+
     /** A section's published values, draft, revision and history, as the Manager sees them. */
     public static function state(string $section) {
         $offered = self::sections();
         if (!isset($offered[$section])) return self::invalid(__('Choose a content section.', 'takeaway-os'));
         $external = self::external()[$section] ?? null;
         $schema = $external ? array('label' => $external['label'], 'fields' => array()) : self::schema()[$section];
-        $published = self::published($section);
-        $draft = self::draft($section);
+        $can_manage = self::can_manage($section);
+        $published = $can_manage ? self::published($section) : array();
+        $draft = $can_manage ? self::draft($section) : null;
         $history = array();
-        foreach (self::history()[$section] ?? array() as $entry) {
+        foreach (($can_manage ? self::history()[$section] ?? array() : array()) as $entry) {
             $user = get_userdata((int) ($entry['author'] ?? 0));
             $history[] = array(
                 'id' => (string) $entry['id'],
@@ -251,6 +258,9 @@ final class TTOS_Content_Drafts {
     public static function write(WP_REST_Request $request) {
         $section = (string) $request->get_param('section');
         if (!isset(self::sections()[$section])) return self::invalid(__('Choose a content section.', 'takeaway-os'));
+        if (!self::can_manage($section)) {
+            return self::invalid(__('Edit this section on the storefront.', 'takeaway-os'), 403);
+        }
         if (!TTOS_Lock::acquire('content')) return self::invalid(__('Someone else is saving content. Try again in a moment.', 'takeaway-os'), 423);
         try {
             if (!hash_equals(self::revision($section), (string) $request->get_param('revision'))) {

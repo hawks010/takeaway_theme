@@ -126,6 +126,7 @@
 		"home": {
 			"word": "Wings",
 			"title": "Glazed. Loud. Late.",
+			"bentoSticker": "Fried twice",
 			"lede": "Korean fried chicken, bao and stone bowls from an open kitchen on Leith Walk. Double fried, glazed to order, at your door in thirty.",
 			"hero": "glaze-bird-a-cut.webp",
 			"rotator": [
@@ -174,6 +175,7 @@
 			],
 			"aboutTitle": "Built for the glaze.",
 			"aboutText": "Min-ji and Callum opened Glaze Bird in 2022 after two years of pop-ups. Everything is double fried and glazed the moment you order, never before.",
+			"favouritesStyle": "compact",
 			"aboutImg": "neon-bg.jpg",
 			"aboutImg2": "",
 			"locTitle": "Come and see us.",
