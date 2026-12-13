@@ -439,7 +439,7 @@ body[class*="takeaway-os"]{
     }
 }
 
-:is(.ttos-allergen-fields .ttos-check-grid, .ttos-meal-editor) input[type="checkbox"]{
+:is(.ttos-allergen-fields .ttos-check-grid, .ttos-meal-editor, .ttos-wrap .ttos-check) input[type="checkbox"]{
     appearance:auto;
     accent-color:var(--ttos-dark,#1a1410);
     background:revert!important;
@@ -450,8 +450,8 @@ body[class*="takeaway-os"]{
     height:18px;
     flex:0 0 auto;
 }
-:is(.ttos-allergen-fields .ttos-check-grid, .ttos-meal-editor) input[type="checkbox"]::before{display:none}
-:is(.ttos-allergen-fields .ttos-check-grid, .ttos-meal-editor) input[type="checkbox"]:focus-visible{
+:is(.ttos-allergen-fields .ttos-check-grid, .ttos-meal-editor, .ttos-wrap .ttos-check) input[type="checkbox"]::before{display:none}
+:is(.ttos-allergen-fields .ttos-check-grid, .ttos-meal-editor, .ttos-wrap .ttos-check) input[type="checkbox"]:focus-visible{
     outline:3px solid var(--ttos-dark,#1a1410);
     outline-offset:2px;
 }

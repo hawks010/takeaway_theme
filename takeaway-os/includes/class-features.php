@@ -11,6 +11,7 @@ defined('ABSPATH') || exit;
 final class TTOS_Features {
     public const MEAL_PARTS = array('main', 'side', 'drink');
     public static function hooks(): void {
+        add_filter('woocommerce_coupon_is_valid', array(__CLASS__, 'valid_promotion'), 20, 2);
         add_action('admin_menu', array(__CLASS__, 'menu'), 20);
         add_action('admin_init', array(__CLASS__, 'handle_posts'));
         add_action('admin_post_ttos_export_orders_csv', array(__CLASS__, 'export_orders_csv'));
@@ -132,6 +133,25 @@ final class TTOS_Features {
         $settings = self::get();
         $settings[$section] = wp_parse_args($values, self::defaults()[$section] ?? array());
         update_option('ttos_feature_settings', $settings, false);
+    }
+
+    /** Only constrain codes created by the scheduled offer form. */
+    public static function valid_promotion($valid, $coupon): bool {
+        if (!$valid) return false;
+        $rule = $coupon->get_meta('_ttos_promotion');
+        if ($rule === '' || $rule === null) return true;
+        $now = time();
+        if (!is_array($rule) || !TTOS_Feature_Registry::enabled('promo_engine') || !empty($rule['paused'])
+            || empty($rule['start']) || $now < $rule['start'] || $now >= ($rule['end'] ?? 0)) return false;
+        if (empty($rule['first'])) return true;
+        $user = wp_get_current_user();
+        if (!$user->ID || !$user->user_email) return false;
+        // Include guest purchases made with the same account email.
+        foreach (array($user->ID, $user->user_email) as $customer) {
+            if (wc_get_orders(array('customer' => $customer, 'limit' => 1, 'return' => 'ids',
+                'status' => array('processing', 'completed', 'on-hold', 'refunded')))) return false;
+        }
+        return true;
     }
 
     public static function handle_posts(): void {

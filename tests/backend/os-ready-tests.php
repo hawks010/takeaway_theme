@@ -410,3 +410,32 @@ test('Disabling marketing gates legacy actions and owner offers independently', 
     eq(TTOS_Admin::campaigns_enabled(), true);
     check(isset(TTOS_Content_Drafts::sections()['offers']));
 });
+
+test('Store-local offers reject invalid dates and handle summer time', function () {
+    eq(TTOS_Admin::promotion_time('2026-07-10T12:30'), strtotime('2026-07-10 11:30 UTC'));
+    eq(TTOS_Admin::promotion_time('2026-02-31T12:30'), 0);
+    eq(TTOS_Admin::promotion_time('2026-03-29T01:30'), 0);
+});
+
+test('Scheduled coupons enforce the shop switch, time window, pause and first-order history', function () {
+    $coupon = new class {
+        public $rule = '';
+        function get_meta($key) { return $this->rule; }
+    };
+    $GLOBALS['options']['ttos_settings'] = ['modules'=>['promo_engine'=>false]];
+    eq(TTOS_Features::valid_promotion(true, $coupon), true);
+    eq(TTOS_Features::valid_promotion(false, $coupon), false);
+    $active = ['start'=>time()-30,'end'=>time()+60];
+    $coupon->rule = $active;
+    eq(TTOS_Features::valid_promotion(true, $coupon), false);
+    $GLOBALS['options']['ttos_settings']['modules']['promo_engine'] = true;
+    eq(TTOS_Features::valid_promotion(true, $coupon), true);
+    foreach ([['start'=>time()+20], ['end'=>time()-10], ['paused'=>true], ['first'=>true]] as $change) {
+        $coupon->rule = $change + $active;
+        eq(TTOS_Features::valid_promotion(true, $coupon), false);
+    }
+    $GLOBALS['current_user'] = (object)['ID'=>12,'user_email'=>'customer@example.test'];
+    eq(TTOS_Features::valid_promotion(true, $coupon), true);
+    $GLOBALS['orders'] = [new FixtureOrder(3, 'customer@example.test')];
+    eq(TTOS_Features::valid_promotion(true, $coupon), false);
+});

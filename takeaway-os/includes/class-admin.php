@@ -188,6 +188,14 @@ final class TTOS_Admin {
             wp_die('This add-on is switched off.', '', array('response' => 403));
         }
 
+        if ($action === 'save_promotion') {
+            if (!current_user_can('ttos_manage_settings') || !current_user_can('ttos_view_reports')
+                || !TTOS_Feature_Registry::enabled('promo_engine')) wp_die('Promotions unavailable.', '', array('response' => 403));
+            if (!function_exists('wc_coupons_enabled') || !wc_coupons_enabled()) wp_die('Enable WooCommerce coupons first.');
+            self::save_promotion(wp_unslash($_POST));
+            self::redirect_notice('promotion-saved', 'takeaway-os-customers');
+        }
+
         if ($action === 'save_business' && current_user_can('ttos_manage_settings')) {
             $business = array_map('sanitize_text_field', wp_unslash($_POST['business'] ?? array()));
             TTOS_Settings::update_section('business', $business);
@@ -581,7 +589,7 @@ final class TTOS_Admin {
             $page = sanitize_key(wp_unslash($_POST['ttos_return']));
         }
         $url = add_query_arg(array('page' => $page, 'ttos_notice' => $notice), admin_url('admin.php'));
-        if ($notice === 'campaign-created' && !empty($_GET['campaigns'])) $url = add_query_arg('campaigns', 1, $url);
+        if ($notice === 'promotion-saved' || ($notice === 'campaign-created' && !empty($_GET['campaigns']))) $url = add_query_arg('campaigns', 1, $url);
         if (!empty($_POST['ttos_anchor'])) {
             $url .= '#' . sanitize_key(wp_unslash($_POST['ttos_anchor']));
         }
@@ -2322,7 +2330,81 @@ final class TTOS_Admin {
         return TTOS_Feature_Registry::enabled('promo_engine') || TTOS_Feature_Registry::enabled('crm_pro');
     }
 
+    public static function promotion_time(string $value): int {
+        $date = DateTimeImmutable::createFromFormat('!Y-m-d\TH:i', $value, wp_timezone());
+        return $date && $date->format('Y-m-d\TH:i') === $value ? $date->getTimestamp() : 0;
+    }
+
+    private static function save_promotion(array $post): void {
+        try {
+            if (isset($post['promotion_id'])) {
+                $coupon = new WC_Coupon(absint($post['promotion_id']));
+                $rule = $coupon->get_meta('_ttos_promotion');
+                if (!$coupon->get_id() || !is_array($rule)) wp_die('Offer not found.');
+                $rule['paused'] = !empty($post['pause']);
+            } else {
+                $code = is_string($post['code'] ?? null) ? trim($post['code']) : '';
+                $discount = filter_var($post['percent'] ?? null, FILTER_VALIDATE_INT);
+                $start = self::promotion_time(is_string($post['start'] ?? null) ? $post['start'] : '');
+                $end = self::promotion_time(is_string($post['end'] ?? null) ? $post['end'] : '');
+                if (!$start || $end <= max(time(), $start) || $discount < 1 || $discount > 100
+                    || !preg_match('/^[a-zA-Z0-9_-]{3,32}$/D', $code)) wp_die('Check the offer code, percentage and dates.');
+                if (wc_get_coupon_id_by_code($code)) wp_die('That code is already used. Choose another code.');
+                $rule = array('start' => $start, 'end' => $end, 'first' => !empty($post['first']));
+                $coupon = new WC_Coupon();
+                $coupon->set_code($code);
+                $coupon->set_discount_type('percent');
+                $coupon->set_amount($discount);
+                $coupon->set_individual_use(true);
+                $coupon->set_usage_limit_per_user(1);
+                $coupon->set_date_expires($end);
+                $coupon->update_meta_data('_ttos_generated_coupon', '1');
+            }
+            $coupon->update_meta_data('_ttos_promotion', $rule);
+            if (!$coupon->save()) wp_die('The offer could not be saved.');
+        } catch (Throwable $e) {
+            wp_die('Could not save this offer. Check your coupon settings.');
+        }
+    }
+
+    private static function promotions_panel(): void {
+        if (!current_user_can('ttos_manage_settings') || !TTOS_Feature_Registry::enabled('promo_engine')) return;
+        echo '<section class="ttos-card"><h2>Scheduled offers</h2>';
+        if (!function_exists('wc_coupons_enabled') || !wc_coupons_enabled()) {
+            echo '<p>Enable WooCommerce coupons to schedule offers.</p></section>';
+            return;
+        }
+        if (($_GET['ttos_notice'] ?? '') === 'promotion-saved') echo '<p role="status">Offer saved.</p>';
+        echo '<p>Customers enter the code at checkout. Each customer can use it once, on its own. Times use ' . esc_html(wp_timezone_string()) . '.</p>';
+        echo '<form method="post" class="ttos-grid ttos-grid-2">';
+        wp_nonce_field('ttos_save_promotion');
+        echo '<input type="hidden" name="ttos_action" value="save_promotion">
+            <label>Code (3–32 letters, numbers, hyphens or underscores)<input name="code" required pattern="[a-zA-Z0-9_\\-]{3,32}" maxlength="32"></label>
+            <label>Discount (%)<input type="number" name="percent" min="1" max="100" required></label>
+            <label>Starts<input type="datetime-local" required name="start" value="' . esc_attr(wp_date('Y-m-d\TH:i')) . '"></label>
+            <label>Ends<input type="datetime-local" required name="end"></label>
+            <label class="ttos-check"><input type="checkbox" name="first" value="1">First order only (sign-in required)</label>
+            <button class="ttos-button">Create offer</button></form>';
+        $ids = get_posts(array('post_type' => 'shop_coupon', 'post_status' => 'publish', 'fields' => 'ids',
+            'posts_per_page' => -1, 'meta_query' => array(array('key' => '_ttos_promotion', 'compare' => 'EXISTS'),
+                array('key' => 'date_expires', 'value' => time(), 'compare' => '>', 'type' => 'NUMERIC'))));
+        foreach ($ids as $id) {
+            $coupon = new WC_Coupon($id);
+            $rule = $coupon->get_meta('_ttos_promotion');
+            if (!is_array($rule) || ($rule['end'] ?? 0) <= time()) continue;
+            $paused = !empty($rule['paused']);
+            echo '<form method="post"><p><strong>' . esc_html($coupon->get_code()) . '</strong> · ' . esc_html($coupon->get_amount()) . '% off'
+                . (!empty($rule['first']) ? ' · First order only' : '') . ' · ' . esc_html(wp_date('j M Y H:i', $rule['start']) . ' – ' . wp_date('j M Y H:i', $rule['end']))
+                . ($paused ? ' · Paused' : '') . '</p>';
+            echo '<input type="hidden" name="_wpnonce" value="' . esc_attr(wp_create_nonce('ttos_save_promotion')) . '">';
+            echo '<input type="hidden" name="ttos_action" value="save_promotion"><input type="hidden" name="promotion_id" value="' . absint($id) . '">
+                <button class="ttos-button" name="pause" value="' . ($paused ? '0' : '1') . '">' . ($paused ? 'Resume' : 'Pause') . ' ' . esc_html($coupon->get_code()) . '</button></form>';
+        }
+        echo '</section>';
+    }
+
     private static function campaign_builder_panel(): void {
+        self::promotions_panel();
         $enabled = TTOS_Feature_Registry::enabled('promo_engine') || TTOS_Feature_Registry::enabled('crm_pro');
         echo '<section class="ttos-card"><h2>Direct-order campaign builder ' . ($enabled ? '<span class="ttos-good">Enabled</span>' : '<span class="ttos-warn">Add-on off</span>') . '</h2><p class="ttos-muted">Creates a coupon for opted-in customers in this group. No messages are sent.</p>';
         echo '<form method="post" class="ttos-grid ttos-grid-3">';
@@ -2618,7 +2700,7 @@ final class TTOS_Admin {
             'allergen_filters' => array('name' => 'Allergen filtering', 'description' => 'Customer-facing filters and warnings.', 'price' => '£250', 'status' => 'PRO PARTIAL', 'note' => 'Allergen data is mapped, but the public filter layer is not a finished paid surface.', 'toggleable' => true),
             'inventory_lite' => array('name' => 'Inventory Lite', 'description' => 'Sold-out toggles, limited item counts and daily availability.', 'price' => '£250', 'status' => 'IMPLEMENTED', 'note' => 'Implemented locally. Check the intended workflow with the client configuration.', 'toggleable' => true),
             'analytics_pro' => array('name' => 'Analytics Pro', 'description' => 'Best sellers, quiet hours, margin hints and owner reports.', 'price' => '£350', 'status' => 'IMPLEMENTED', 'note' => 'Implemented locally. Check the intended workflow with the client configuration.', 'toggleable' => true),
-            'promo_engine' => array('name' => 'Promo engine', 'description' => 'Timed discounts, first-order offers and direct-order campaigns.', 'price' => '£300', 'status' => 'PRO PARTIAL', 'note' => 'Manual campaigns and basic win-back automation are live; broader timed-promo automation still needs finishing.', 'toggleable' => true),
+            'promo_engine' => array('name' => 'Promo engine', 'description' => 'Timed discounts, first-order offers and direct-order campaigns.', 'price' => '£300', 'status' => 'IMPLEMENTED', 'note' => 'Scheduled percentage codes, signed-in first orders and direct campaigns. Confirm coupon behaviour before launch.', 'toggleable' => true),
             'content_manager' => array('name' => 'Content manager', 'description' => 'Owner-safe homepage sections, images and offer blocks.', 'price' => '£250', 'status' => 'CORE INCLUDED', 'note' => 'This behaviour is now part of the core CRM/site content experience.', 'toggleable' => true),
             'kds_pro' => array('name' => 'Kitchen Display Pro', 'description' => 'Large-screen kitchen board, filters and prep timers.', 'price' => '£350', 'status' => 'PRO PARTIAL', 'note' => 'Core tickets are live; enhanced KDS packaging should stay disabled until separated cleanly.', 'toggleable' => true),
             'epos_connector' => array('name' => 'EPOS connector', 'description' => 'Square/ICRTouch/webhook mapping.', 'price' => '£500+', 'status' => 'ADAPTER SETUP REQUIRED', 'note' => 'Integration settings exist for future use. Not active until configured and verified.', 'toggleable' => true),
