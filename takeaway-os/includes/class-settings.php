@@ -166,6 +166,7 @@ final class TTOS_Settings {
         }
         if (!empty($business['email']) && is_email($business['email'])) {
             update_option('admin_email', sanitize_email((string) $business['email']));
+            TTOS_Emails::sync_client_inbox((string) $business['email']);
         }
         if (!empty($business['address_1'])) {
             update_option('woocommerce_store_address', sanitize_text_field((string) $business['address_1']));

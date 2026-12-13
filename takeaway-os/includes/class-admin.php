@@ -984,6 +984,7 @@ final class TTOS_Admin {
         self::wizard_panel_end();
 
         self::wizard_panel_start('golive');
+        TTOS_Emails::launchpad_card();
         self::go_live_panel();
         self::wizard_panel_end();
 
@@ -1079,7 +1080,7 @@ final class TTOS_Admin {
         self::field('Restaurant name', 'business[restaurant_name]', $business['restaurant_name']);
         self::field('Tagline', 'business[tagline]', $business['tagline']);
         self::field('Phone', 'business[phone]', $business['phone']);
-        self::field('Email', 'business[email]', $business['email'], 'email');
+        self::field('Shop email', 'business[email]', $business['email'], 'email');
         self::field('Address line 1', 'business[address_1]', $business['address_1']);
         self::field('Address line 2', 'business[address_2]', $business['address_2']);
         self::field('Town', 'business[town]', $business['town']);
@@ -1401,7 +1402,7 @@ final class TTOS_Admin {
         self::field('Restaurant name', 'business[restaurant_name]', $business['restaurant_name']);
         self::field('Tagline', 'business[tagline]', $business['tagline']);
         self::field('Phone', 'business[phone]', $business['phone']);
-        self::field('Email', 'business[email]', $business['email'], 'email');
+        self::field('Shop email', 'business[email]', $business['email'], 'email');
         self::field('Address line 1', 'business[address_1]', $business['address_1']);
         self::field('Address line 2', 'business[address_2]', $business['address_2']);
         self::field('Town', 'business[town]', $business['town']);

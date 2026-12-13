@@ -86,17 +86,7 @@ final class TTOS_Setup_Health {
 
         if ($action === 'setup_health_run_email_test') {
             $admin_email = sanitize_email((string) get_option('admin_email'));
-            if (!$admin_email || !is_email($admin_email)) {
-                self::redirect('email-missing', 'actions');
-            }
-            $delivery = self::email_delivery_status();
-            if ($delivery['status'] !== 'pass') {
-                self::redirect('email-not-configured', 'actions');
-            }
-            $subject = 'Takeaway OS test email';
-            $message = "This is a Takeaway OS setup health email test.\n\nSite: " . home_url('/') . "\nTime: " . current_time('mysql');
-            $sent = TTOS_Emails::send('test', 'setup_health', $admin_email, $subject, $message);
-            self::redirect($sent ? 'email-sent' : 'email-failed', 'actions');
+            self::redirect(TTOS_Emails::send_test($admin_email), 'actions');
         }
 
         if ($action === 'setup_health_disable_builder') {
@@ -1143,10 +1133,18 @@ final class TTOS_Setup_Health {
         return count(self::active_smtp_plugins()) === 1 && self::smtp_configured();
     }
 
+    public static function smtp2go_ready(): bool {
+        if (!TTOS_Plugin_Checker::is_active('smtp2go/smtp2go-wordpress-plugin.php')
+            || !get_option('smtp2go_enabled') || !is_email((string) get_option('smtp2go_from_address'))) {
+            return false;
+        }
+        $key = class_exists('SMTP2GO\App\SettingsHelper') ? \SMTP2GO\App\SettingsHelper::getOption('smtp2go_api_key') : '';
+        return is_string($key) && trim($key) !== '';
+    }
+
     private static function smtp_configured(): bool {
         if (TTOS_Plugin_Checker::is_active('smtp2go/smtp2go-wordpress-plugin.php')) {
-            $key = defined('SMTP2GO_API_KEY') ? SMTP2GO_API_KEY : get_option('smtp2go_api_key', '');
-            return is_string($key) && trim($key) !== '';
+            return self::smtp2go_ready();
         }
         if (TTOS_Plugin_Checker::is_active('fluent-smtp/fluent-smtp.php')) {
             $data = (array) get_option('fluentmail-settings', array());

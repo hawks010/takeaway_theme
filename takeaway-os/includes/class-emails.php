@@ -8,12 +8,19 @@ final class TTOS_Emails {
     private const CAP = 'ttos_manage_settings';
     private const UPDATES = 'ttos_email_tracking_updates';
     private const STAGE_JOB = 'ttos_mail_kitchen_update';
+    private const SHOP_INBOX = 'ttos_client_shop_inbox';
+    private const SHOP_EVENTS = array('new_order', 'cancelled_order', 'failed_order');
 
     public static function hooks(): void {
         TTOS_Mail_Log::hooks();
         add_filter('wc_get_template', array(__CLASS__, 'template'), 30, 2);
         add_filter('woocommerce_email_styles', array(__CLASS__, 'styles'), 30);
         add_filter('woocommerce_email_from_name', array(__CLASS__, 'from_name'), 30);
+        add_filter('woocommerce_email_from_address', array(__CLASS__, 'from_address'), 30);
+        add_filter('woocommerce_email_headers', array(__CLASS__, 'customer_reply_to'), 30, 4);
+        foreach (self::SHOP_EVENTS as $event) {
+            add_filter('woocommerce_email_recipient_' . $event, array(__CLASS__, 'hold_inherited_recipient'), 30);
+        }
         foreach (array('customer_processing_order', 'customer_completed_order', 'customer_on_hold_order', 'customer_refunded_order') as $event) {
             add_filter('woocommerce_email_additional_content_' . $event, array(__CLASS__, 'additional_content'), 30, 3);
         }
@@ -31,6 +38,7 @@ final class TTOS_Emails {
         add_action('admin_menu', array(__CLASS__, 'menu'), 24);
         add_action('admin_post_ttos_email_preview', array(__CLASS__, 'preview'));
         add_action('admin_post_ttos_email_settings', array(__CLASS__, 'save_settings'));
+        add_action('admin_post_ttos_launchpad_email_test', array(__CLASS__, 'launchpad_test'));
     }
 
     public static function brand(): array {
@@ -70,6 +78,63 @@ final class TTOS_Emails {
 
     public static function from_name(string $name): string {
         return self::brand()['name'] ?: $name;
+    }
+
+    private static function client_setup(): bool {
+        return class_exists('TT_Provisioning') && !empty(TT_Provisioning::state()['started']) && !TT_Site_Guard::is_master();
+    }
+
+    private static function saved_inbox(): string {
+        $record = (array) get_option(self::SHOP_INBOX, array());
+        return ($record['site'] ?? '') === home_url('/') ? (string) ($record['email'] ?? '') : '';
+    }
+
+    /** The first Business details save on a clone replaces its copied shop recipients. */
+    public static function sync_client_inbox(string $candidate): void {
+        if (!self::client_setup() || is_wp_error(TT_Site_Guard::check())) {
+            return;
+        }
+        $email = is_email(trim($candidate)) ? trim($candidate) : '';
+        $previous = self::saved_inbox();
+        if ($email === '' || $previous === $email) {
+            return;
+        }
+        foreach (self::SHOP_EVENTS as $event) {
+            $key = 'woocommerce_' . $event . '_settings';
+            $settings = (array) get_option($key, array());
+            $current = (string) ($settings['recipient'] ?? '');
+            if ($previous === '' || $current === '' || $current === $previous) {
+                $settings['recipient'] = $email;
+                if ($previous === '') {
+                    unset($settings['cc'], $settings['bcc']);
+                }
+                update_option($key, $settings, false);
+            }
+        }
+        update_option(self::SHOP_INBOX, array('site' => home_url('/'), 'email' => $email), false);
+    }
+
+    public static function hold_inherited_recipient(string $recipient): string {
+        return self::client_setup() && TT_Provisioning::pending() && self::saved_inbox() === '' ? '' : $recipient;
+    }
+
+    public static function from_address(string $address): string {
+        $sender = (string) get_option('smtp2go_from_address', '');
+        return self::client_setup() && is_email($sender) && TTOS_Setup_Health::smtp2go_ready() ? $sender : $address;
+    }
+
+    public static function customer_reply_to($headers, string $id, $object, $email) {
+        if (!is_string($headers) || !self::client_setup() || !$email instanceof WC_Email || !$email->is_customer_email()
+            || !TTOS_Setup_Health::smtp2go_ready()
+            || ($email->get_reply_to_enabled() && is_email($email->get_reply_to_address()))) {
+            return $headers;
+        }
+        $reply = self::brand()['email'];
+        if (!is_email($reply)) {
+            return $headers;
+        }
+        $headers = preg_replace('/^Reply-To:[^\r\n]*(?:\r\n|\n|$)/im', '', $headers);
+        return rtrim((string) $headers, "\r\n") . "\r\nReply-To: " . $reply . "\r\n";
     }
 
     public static function template(string $path, string $template): string {
@@ -148,7 +213,19 @@ final class TTOS_Emails {
 
     /** Returns the mail transport's immediate result. This is separate from SMTP2GO delivery events. */
     public static function send(string $audience, string $event, string $to, string $subject, string $body, array $headers = array(), int $order_id = 0): bool {
-        $accepted = wp_mail($to, $subject, $body, $headers);
+        $managed_sender = self::client_setup() && TTOS_Setup_Health::smtp2go_ready();
+        if ($managed_sender) {
+            add_filter('wp_mail_from', array(__CLASS__, 'from_address'), 30);
+            add_filter('wp_mail_from_name', array(__CLASS__, 'from_name'), 30);
+        }
+        try {
+            $accepted = wp_mail($to, $subject, $body, $headers);
+        } finally {
+            if ($managed_sender) {
+                remove_filter('wp_mail_from', array(__CLASS__, 'from_address'), 30);
+                remove_filter('wp_mail_from_name', array(__CLASS__, 'from_name'), 30);
+            }
+        }
         TTOS_Mail_Log::record($audience, $event, $accepted, $order_id);
         return $accepted;
     }
@@ -306,6 +383,49 @@ final class TTOS_Emails {
         header('Content-Type: text/html; charset=utf-8');
         echo self::sample($name);
         exit;
+    }
+
+    private static function shop_test_inbox(): string {
+        return self::client_setup() ? self::saved_inbox() : self::brand()['email'];
+    }
+
+    /** A test is an explicit operator action, to the saved inbox only. */
+    public static function send_test(string $email): string {
+        if (!is_email($email)) {
+            return 'email-missing';
+        }
+        if (!TTOS_Setup_Health::mail_transport_ready()) {
+            return 'email-not-configured';
+        }
+        $subject = sprintf(__('%s order email test', 'takeaway-os'), self::brand()['name']);
+        $body = self::render($subject, '<p>' . esc_html__('If you received this, the shop inbox can receive messages from this site.', 'takeaway-os') . '</p>');
+        return self::send('test', 'setup_health', $email, $subject, $body, self::html_headers()) ? 'email-sent' : 'email-failed';
+    }
+
+    public static function launchpad_test(): void {
+        if (!current_user_can(self::CAP)) {
+            wp_die('', '', array('response' => 403));
+        }
+        check_admin_referer('ttos_launchpad_email_test');
+        $result = self::send_test(self::shop_test_inbox());
+        wp_safe_redirect(add_query_arg(
+            array('page' => 'takeaway-os-launchpad', 'ttos_email_test' => $result),
+            admin_url('admin.php')
+        ) . '#golive');
+        exit;
+    }
+
+    public static function launchpad_card(): void {
+        $inbox = self::shop_test_inbox();
+        $ready = TTOS_Setup_Health::mail_transport_ready();
+        $messages = array(
+            'email-sent' => __('The mail provider accepted the test. Check the shop inbox.', 'takeaway-os'),
+            'email-failed' => __('The test failed. Check the email log.', 'takeaway-os'),
+            'email-not-configured' => __('The mail connection needs attention from Inkfire.', 'takeaway-os'),
+            'email-missing' => __('Save the shop email in Business details first.', 'takeaway-os'),
+        );
+        $result = self::request('ttos_email_test');
+        require TTOS_DIR . 'views/emails/launchpad.php';
     }
 
     public static function save_settings(): void {

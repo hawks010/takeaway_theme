@@ -523,7 +523,6 @@ body:is([data-mood="dark"], [data-mood="night"]) .contact-page .field select { c
 .contact-page__map-split { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
 .contact-page__map-split .contact-page__location { display: flex; flex-direction: column; min-width: 0; }
 .contact-page__map-split .loc__map { flex: 1; min-height: clamp(280px, 30vw, 465px); }
-.contact-page__map-split + .contact__form { width: min(100%, 48rem); margin-inline: auto; }
 .contact-page__channels .contact-page__details, .contact-page__shop-list {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));

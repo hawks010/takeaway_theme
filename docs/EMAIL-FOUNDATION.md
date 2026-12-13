@@ -17,13 +17,16 @@ Launchpad branding supplies the approved logo, accent and optional offers image.
 
 ## Set up a client
 
-1. Enter the real shop details in Launchpad and preview Emails. Store transactional and marketing settings independently.
-2. Install the official SMTP2GO plugin. Verify the client's sending domain in SMTP2GO using the DNS records it gives you. Use a per-client sending key and one active WordPress mail transport. For a live cutover, validate the sender before switching off the prior transport. Keep API keys out of starter exports.
-3. Under WooCommerce → Settings → Emails, set the verified From address and a monitored new-order recipient. Send the existing Setup Health test to an approved mailbox. Check SMTP2GO Activity and confirm it reached the inbox. Monitor the provider quota and set low-credit and bounce alerts independently of WordPress.
-4. Run a paid and collection test order using approved test mode and recipients. Verify the shop email, customer receipt, invoice or payment link, refund and account recovery. Enable kitchen progress notifications if the shop wants the extra messages. Test the full journey from a real phone and in Outlook and Gmail.
-5. Add the storefront URL and `/wp-json/ttos/v1/email-health` to an independent HTTPS monitor. Route alerts to Inkfire and a monitored shop contact outside the site's mail stack. Confirm the service alerts on both an unreachable site and a 503 response. The endpoint reports WooCommerce new-order readiness and unresolved or overdue new-order handoffs from the past day. It does not send email, check provider inbox delivery, or require a shop login.
-6. If a shop email fails, use the WooCommerce/Takeaway order board as the order source. Check the email log and provider Activity before resending from the order. Only resend once the previous delivery can be reconciled.
+1. Clone the clean master in Hostinger and initialise the client on its new domain.
+2. Save **Business details** and **Branding** in Launchpad. Enter the inbox that should receive new orders in **Shop email**. The shop name and branding flow through to the email templates.
+3. In **Launchpad → Go live**, send one test to the shop inbox. Confirm it arrived before taking live orders.
+
+### Inkfire master setup
+
+Activate and connect SMTP2GO once on the master and configure a verified From address. Use the inherited sender on clones, with the shop name displayed and replies going to the shop inbox. Verify a client's own sending domain only if they want to send from it. Check the connection after cloning, since host-level secrets or settings dependent on WordPress salts can need reinjection. Never put credentials in a public export.
+
+Inkfire owns provider quota and bounce alerts, and off-site storefront and email monitoring. Use the storefront URL and `/wp-json/ttos/v1/email-health` in the monitor. Confirm an alert reaches Inkfire and the shop through a channel independent of the site's mail connection. If an order email fails, use the order board to find the ticket and the email log and provider activity to decide whether to resend.
 
 ## What the log means
 
-The filterable log keeps time, audience, event, order ID and handoff result for 30 days. Awaiting handoff means WooCommerce reached a new-order transition. Accepted means the configured mailer returned success. Delivered, deferred, rejected and bounced are provider-side outcomes. The application log excludes message bodies, addresses and order or reset tokens. Exclude the mail log and SMTP2GO settings from client starter copies. Off-site monitoring and provider alerts require a destination and must be configured per shop.
+The filterable log keeps time, audience, event, order ID and handoff result for 30 days. Awaiting handoff means WooCommerce reached a new-order transition. Accepted means the configured mailer returned success. Delivered, deferred, rejected and bounced are provider-side outcomes. The application log excludes message bodies, addresses and order or reset tokens. Keep the master free of client orders and email history. A private Hostinger clone can inherit the enabled transport and sender.
