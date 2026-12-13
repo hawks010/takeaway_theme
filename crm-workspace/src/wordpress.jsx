@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Addons } from './wp-addons.jsx';
-import { LogOut, Puzzle, PanelsTopLeft, CookingPot, Store, PanelLeft, ArrowUpRight, WandSparkles, ChevronRight, Truck, ShoppingBag, ChartColumn, Settings2, MessagesSquare, RefreshCw, X, ArrowRight, BookOpen, CalendarDays, ClipboardCheck, ClipboardList, FilePenLine, Globe, Menu as MenuIcon, Moon, Sprout, Sun, Users } from 'lucide-react';
+import { Drivers } from './wp-drivers.jsx';
+import { LogOut, Puzzle, PanelsTopLeft, CookingPot, Store, PanelLeft, ArrowUpRight, WandSparkles, ChevronRight, Truck, ShoppingBag, ChartColumn, Settings2, MessagesSquare, RefreshCw, X, ArrowRight, Bike, BookOpen, CalendarDays, ClipboardCheck, ClipboardList, FilePenLine, Globe, Menu as MenuIcon, Moon, Sprout, Sun, Users } from 'lucide-react';
 import { OrderDesk } from './wp-desk.jsx';
 import { Content } from './wp-content.jsx';
 import { Customers } from './wp-customers.jsx';
@@ -167,6 +168,7 @@ function Manager({ config }) {
     ['Shop', [
       ['today','Trading status & pause',CalendarDays],
       config.launchFulfilmentUrl && ['delivery','Delivery & collection',Truck,config.launchFulfilmentUrl],
+      config.driversEndpoint && ['drivers','Drivers',Bike],
       config.editUrl && ['edit','Edit shop details',Store,config.editUrl+'#shop-details'],
       config.websiteEndpoint && ['website','Branding & homepage',Globe],
       ['training','Help',BookOpen],
@@ -289,6 +291,7 @@ function Manager({ config }) {
           {view === 'launch' && <LaunchSetup config={config} />}
           {view === 'growth' && <Growth config={config} money={money} />}
           {view === 'training' && <Training links={config} />}
+          {view === 'drivers' && config.driversEndpoint && <Drivers config={config} />}
         </div>
       </div>
     </div>

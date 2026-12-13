@@ -26,3 +26,4 @@ h1 { margin: 0; font-size: 28px; line-height: 1.1; }
 .drv-problem { margin-top: 10px; }
 .drv-problem summary { min-height: 44px; display: flex; align-items: center; color: var(--muted, inherit); font-weight: 600; cursor: pointer; }
 .drv-problem-quick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+.drv-collect { font-weight: 700; color: #ffd60a; font-size: 17px; }

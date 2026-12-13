@@ -359,3 +359,35 @@ body:has(.tm-drawer[open]) { overflow:hidden; }
   #ttos-manager-root .tm-find { flex:1; }
   #ttos-manager-root .tm-find input { width:100%; }
 }
+
+/* Settings > Drivers */
+#ttos-manager-root .tm-drivers { display:grid; gap:16px; max-width:860px; }
+#ttos-manager-root .tm-drivers .tm-intro { margin-bottom:0; }
+#ttos-manager-root .tm-drivers .tm-intro h2 { margin:0; font-size:22px; }
+#ttos-manager-root .tm-drivers h3 { margin:0 0 10px; font-size:16px; display:flex; align-items:center; gap:8px; }
+#ttos-manager-root .tm-count { background:var(--tm-base); border-radius:999px; padding:0 9px; font-size:13px; line-height:24px; }
+#ttos-manager-root .tm-driver-link { display:flex; gap:16px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+#ttos-manager-root .tm-driver-link code { display:inline-block; margin-top:8px; padding:6px 10px; border-radius:8px; background:var(--tm-base); color:var(--tm-ink); font-size:14px; overflow-wrap:anywhere; }
+#ttos-manager-root .tm-driver-add { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; align-items:start; }
+#ttos-manager-root .tm-driver-add > .tm-driver-actions, #ttos-manager-root .tm-driver-add > .tm-field-error { grid-column:1/-1; }
+#ttos-manager-root :is(.tm-driver-add,.tm-driver-edit) label { display:grid; gap:5px; font-size:14px; font-weight:600; color:var(--tm-ink); }
+#ttos-manager-root :is(.tm-driver-add,.tm-driver-edit) input { width:100%; min-height:44px; padding:8px 12px; border-radius:10px; border:1px solid var(--tm-muted); background:var(--tm-surface); color:var(--tm-ink); font:inherit; font-weight:400; }
+#ttos-manager-root :is(.tm-driver-add,.tm-driver-edit) input:focus-visible { outline:3px solid var(--tm-focus); outline-offset:1px; }
+#ttos-manager-root label.has-error input { border-color:#b3261e; border-width:2px; }
+#ttos-manager-root .tm-field-error { color:#b3261e; font-size:13px; font-weight:600; margin:0; }
+#ttos-manager-root .tm-app[data-theme=dark] .tm-field-error { color:#ffb4ab; }
+#ttos-manager-root .tm-app[data-theme=dark] label.has-error input { border-color:#ffb4ab; }
+#ttos-manager-root .tm-driver-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+#ttos-manager-root .tm-driver-actions .tm-button { min-height:42px; border-radius:999px; padding:0 16px; display:inline-flex; align-items:center; gap:6px; }
+#ttos-manager-root .tm-dirty { font-size:13px; font-weight:650; color:var(--tm-preparing); }
+#ttos-manager-root .tm-driver-list { list-style:none; margin:0; padding:0; }
+#ttos-manager-root .tm-driver { display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; padding:14px 0; border-top:1px solid var(--tm-line); }
+#ttos-manager-root .tm-driver-main { display:grid; gap:3px; min-width:0; }
+#ttos-manager-root .tm-driver-main span { color:var(--tm-ink); overflow-wrap:anywhere; }
+#ttos-manager-root .tm-driver-main small { color:var(--tm-muted); font-size:13px; }
+#ttos-manager-root .tm-driver-edit { display:grid; grid-template-columns:1fr 1fr; gap:12px; width:100%; }
+#ttos-manager-root .tm-driver-edit .tm-driver-actions { grid-column:1/-1; }
+#ttos-manager-root .tm-driver > .tm-field-error { width:100%; }
+@media(max-width:767px) {
+  #ttos-manager-root .tm-driver-add, #ttos-manager-root .tm-driver-edit { grid-template-columns:minmax(0,1fr); }
+}

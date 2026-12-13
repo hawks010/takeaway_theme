@@ -66,6 +66,7 @@ $ttos_ver = rawurlencode(TTOS_VERSION . '.' . max(filemtime(TTOS_DIR . 'assets/d
         'out' => __('On the way', 'takeaway-os'),
         'paid' => __('Paid', 'takeaway-os'),
         'cash' => __('Collect payment: %s', 'takeaway-os'),
+        'checkPay' => __('Payment not confirmed (%s). Call the shop before handing over.', 'takeaway-os'),
         'arriving' => __('Arriving %s', 'takeaway-os'),
         'failed' => __('That did not save. Refresh and check the order.', 'takeaway-os'),
         'order' => __('Order #%s', 'takeaway-os'),

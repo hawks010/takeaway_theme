@@ -154,6 +154,9 @@ final class TTOS_Manager_Preview {
                 data-growth-price-decimals="<?php echo esc_attr((string) wc_get_price_decimals()); ?>"
                 data-growth-currency="<?php echo esc_attr(get_woocommerce_currency()); ?>"
             <?php endif; ?>
+            <?php if (class_exists('TTOS_Drivers') && TTOS_Drivers::staff_permission() && TTOS_Feature_Registry::enabled('drivers')): ?>
+                data-drivers-endpoint="<?php echo esc_url(rest_url('ttos/v1/manager/drivers')); ?>"
+            <?php endif; ?>
             data-kitchen-url="<?php echo esc_url(admin_url('admin.php?page=takeaway-os-kitchen')); ?>">
             <p><?php esc_html_e('Loading Takeaway Manager...', 'takeaway-os'); ?>
                 <a href="<?php echo esc_url($orders); ?>"><?php esc_html_e('Open Orders', 'takeaway-os'); ?></a>

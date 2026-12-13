@@ -51,7 +51,9 @@
       node.querySelector('.drv-name').textContent = o.first_name || '';
       node.querySelector('.drv-address').textContent = o.address || o.postcode || '';
       node.querySelector('.drv-notes').textContent = o.notes || '';
-      node.querySelector('.drv-money').textContent = o.paid ? t.paid + ' · ' + o.total : fmt(t.cash, o.total);
+      var money = node.querySelector('.drv-money');
+      money.textContent = o.paid ? t.paid + ' · ' + o.total : (o.pay === 'check' || o.pay === 'awaiting' ? fmt(t.checkPay, o.total) : fmt(t.cash, o.total));
+      money.className = 'drv-money' + (o.paid ? '' : ' drv-collect');
       var nav = node.querySelector('.drv-nav');
       if (o.address || o.postcode) nav.href = mapsUrl(o.address || o.postcode); else nav.hidden = true;
       var call = node.querySelector('.drv-call');
