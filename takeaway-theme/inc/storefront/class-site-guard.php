@@ -46,7 +46,10 @@ final class TT_Site_Guard {
 
 	public static function is_master(): bool {
 		$m = self::masters();
-		return in_array(self::home_host(), $m, true) || in_array(self::request_host(), $m, true) || in_array(self::site_host(), $m, true);
+		foreach (array(self::home_host(), self::request_host(), self::site_host()) as $host) {
+			if (in_array($host, $m, true) || in_array(preg_replace('/^www\./', '', $host), $m, true)) return true;
+		}
+		return false;
 	}
 
 	/** @return true|WP_Error */
@@ -54,7 +57,9 @@ final class TT_Site_Guard {
 		if (self::is_master()) {
 			return new WP_Error('tt_master', sprintf('This is the Inkfire master site (%s). Duplicate it to the client’s domain first, then run setup there.', self::home_host()));
 		}
-		if (self::home_host() === '' || self::request_host() !== self::home_host()) {
+		if (self::home_host() === '' || !filter_var(self::home_host(), FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME)
+			|| self::site_host() !== self::home_host() || self::request_host() !== self::home_host()
+			|| (!(defined('WP_CLI') && WP_CLI) && empty($_SERVER['HTTP_HOST']))) {
 			return new WP_Error('tt_domain_not_replaced', sprintf('This copy still points at %1$s but is being opened on %2$s. Run a search-replace of the old domain first.', self::home_host() ?: 'no domain', self::request_host()));
 		}
 		return true;

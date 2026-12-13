@@ -646,6 +646,10 @@ final class TTOS_Admin {
     }
 
     public static function page_dashboard(): void {
+        if (TTOS_Manager_Preview::primary()) {
+            TTOS_Manager_Preview::render();
+            return;
+        }
         self::shell_start('Owner CRM dashboard', 'Revenue, repeat-customer health and quick actions for service, marketing and growth.');
         $dashboard = self::dashboard_snapshot();
         $today = $dashboard['today']['summary'];
@@ -718,6 +722,41 @@ final class TTOS_Admin {
         }
         echo '</section></div>';
         self::shell_end();
+    }
+
+    /** Share aggregates only. Customer records stay in the gated desks. */
+    public static function manager_overview() {
+        if (!TTOS_Manager_Preview::customer_permission()) {
+            return new WP_Error('ttos_reports', 'Reports access required.', array('status' => 403));
+        }
+        if (!TTOS_WooCommerce::active()) {
+            return new WP_Error('ttos_shop', 'WooCommerce is unavailable. Check the shop connection.', array('status' => 503));
+        }
+        try {
+            $snapshot = self::dashboard_snapshot();
+            $week = array();
+            $now = current_datetime();
+            for ($i = 6; $i >= 0; $i--) {
+                $date = $now->modify("-$i days");
+                $day = $snapshot['week']['days'][$date->format('Y-m-d')] ?? array();
+                $week[] = array('label' => $date->format('D'), 'date' => $date->format('j M'), 'gross' => (float) ($day['gross'] ?? 0));
+            }
+            $response = new WP_REST_Response(array(
+                'currency' => get_woocommerce_currency(),
+                'today' => array_intersect_key($snapshot['today']['summary'], array_flip(array('orders','gross','aov'))),
+                'week' => $week,
+                'new' => $snapshot['new_customers_30'],
+                'repeat' => $snapshot['repeat_customers_30'],
+                'top' => array_map(static function ($item) {
+                    return array('name' => $item['name'], 'qty' => $item['qty']);
+                }, array_slice(array_values($snapshot['month']['top_items']), 0, 4)),
+                'service' => TTOS_Manager_Preview::today()->get_data(),
+            ));
+            $response->header('Cache-Control', 'private, no-store');
+            return $response;
+        } catch (Throwable $error) {
+            return new WP_Error('ttos_overview', 'Sales figures are unavailable. Open Orders to check service.', array('status' => 503));
+        }
     }
 
     private static function dashboard_snapshot(): array {

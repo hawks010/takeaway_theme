@@ -36,8 +36,12 @@ final class TT_Provisioning {
 	}
 
 	private static function permitted() {
-		if (!current_user_can('manage_options')) {
+		if (!current_user_can('manage_options') || (!(defined('WP_CLI') && WP_CLI) && !current_user_can('ttos_design_storefront'))) {
 			return new WP_Error('tt_setup_cap', 'Only the site administrator can provision the storefront.');
+		}
+		$state = self::state();
+		if (isset($state['host']) && $state['host'] !== TT_Site_Guard::home_host()) {
+			return new WP_Error('tt_setup_host', 'Setup belongs to another domain.');
 		}
 		return TT_Site_Guard::check();
 	}
@@ -54,7 +58,9 @@ final class TT_Provisioning {
 			return new WP_Error('tt_setup_data', 'This installation already contains shop data.');
 		}
 		TTOS_Production::set_paused(true);
-		add_option(self::OPTION, array('started' => gmdate('c')), '', false);
+		if (!add_option(self::OPTION, array('started' => gmdate('c'), 'host' => TT_Site_Guard::home_host()), '', false)) {
+			return new WP_Error('tt_setup_save', 'Could not start setup. Reload and check the site.');
+		}
 		return true;
 	}
 
@@ -141,7 +147,7 @@ final class TT_Provisioning {
 			flush_rewrite_rules(false);
 			$state['completed'] = gmdate('c');
 			$state['pages'] = $pages;
-			update_option(self::OPTION, $state, false);
+			if (!update_option(self::OPTION, $state, false)) return new WP_Error('tt_setup_save', 'Unable to mark setup complete. Check the site and retry.');
 		} finally {
 			$wpdb->get_var($wpdb->prepare('SELECT RELEASE_LOCK(%s)', $lock));
 		}
@@ -149,13 +155,13 @@ final class TT_Provisioning {
 	}
 
 	public static function add_screen(): void {
-		if (!self::pending() || is_wp_error(TT_Site_Guard::check())) return;
+		if (!self::pending() || is_wp_error(self::permitted()) || get_option('tt_set_plan')) return;
 		$hook = add_submenu_page('takeaway-os', 'Client setup', 'Client setup', 'manage_options', self::PAGE, array(__CLASS__, 'screen'));
 		if ($hook) add_action('load-' . $hook, array(__CLASS__, 'save_screen'));
 	}
 
 	public static function save_screen(): void {
-		if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') return;
+		if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || is_wp_error(self::permitted()) || get_option('tt_set_plan')) return;
 		check_admin_referer(self::PAGE);
 		$action = sanitize_key(is_string($_POST['setup_action'] ?? null) ? wp_unslash($_POST['setup_action']) : '');
 		$look = sanitize_key(is_string($_POST['look'] ?? null) ? wp_unslash($_POST['look']) : '');

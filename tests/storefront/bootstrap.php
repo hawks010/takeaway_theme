@@ -35,7 +35,7 @@ if (!function_exists('wp_get_attachment_image_url')) { function wp_get_attachmen
 if (!function_exists('get_permalink')) { function get_permalink($id) { return home_url('/?p=' . (int) $id); } }
 if (!function_exists('wp_parse_url')) { function wp_parse_url($u, $c = -1) { return parse_url($u, $c); } }
 function tt_require(string $file): void { if (file_exists(TT_STOREFRONT_DIR . $file)) require_once TT_STOREFRONT_DIR . $file; }
-foreach (['class-brand-roles.php', 'class-looks.php', 'class-layouts.php', 'class-schema.php', 'class-store.php', 'class-menu-source.php', 'class-renderer.php', 'class-routes.php', 'class-cart.php', 'class-features-front.php', 'class-site-guard.php', 'class-cli.php', 'class-editor-api.php', 'class-admin.php'] as $f) tt_require($f);
+foreach (['class-brand-roles.php', 'class-looks.php', 'class-layouts.php', 'class-schema.php', 'class-store.php', 'class-menu-source.php', 'class-renderer.php', 'class-routes.php', 'class-cart.php', 'class-features-front.php', 'class-site-guard.php', 'class-provisioning.php', 'class-set-wizard.php', 'class-cli.php', 'class-editor-api.php', 'class-admin.php'] as $f) tt_require($f);
 
 // WooCommerce doubles for the menu source (Task 4).
 $GLOBALS['terms'] = [];
@@ -77,3 +77,10 @@ if (!function_exists('is_account_page')) { function is_account_page() { return (
 if (!function_exists('get_posts')) { function get_posts($a = []) { $out = []; foreach ($GLOBALS['posts'] ?? [] as $p) { if (isset($a['post_type']) && !in_array($p['post_type'], (array) $a['post_type'], true)) continue; if (isset($a['meta_key']) && !isset($p['meta'][$a['meta_key']])) continue; if (isset($a['name']) && ($p['post_name'] ?? '') !== $a['name']) continue; if (($a['post_status'] ?? 'publish') !== 'any' && ($p['post_status'] ?? 'publish') !== ($a['post_status'] ?? 'publish')) continue; $out[] = $p['ID']; } return array_slice($out, 0, ($a['numberposts'] ?? 5) < 0 ? null : ($a['numberposts'] ?? 5)); } }
 
 function disabled($value, $compare = true, $echo = true) { $out = $value == $compare ? ' disabled="disabled"' : ''; if ($echo) echo $out; return $out; }
+function add_option($key, $value, ...$args) {
+	if (array_key_exists($key, $GLOBALS['options'])) return false;
+	return update_option($key, $value);
+}
+function rest_ensure_response($data) {
+	return $data instanceof WP_REST_Response ? $data : new WP_REST_Response($data);
+}

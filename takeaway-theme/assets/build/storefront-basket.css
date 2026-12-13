@@ -78,3 +78,70 @@
 	background: var(--text);
 	color: var(--surface);
 }
+
+/* Map older WooCommerce and Takeaway components to the resolved client palette. */
+.site--woo .woo-shell, .tt-storefront .basket-drawer {
+	--ink: var(--text);
+	--ink-2: var(--text-2);
+	--bg-2: var(--surface-2);
+	--bg-3: var(--s-line);
+	--tt-primary: var(--accent-text);
+	--tt-accent: var(--pop);
+	--tt-surface: var(--surface);
+	--tt-surface-soft: var(--surface-2);
+	--tt-text: var(--text);
+	--tt-dark: var(--text);
+	--tt-muted: var(--text-2);
+	--tt-border: var(--s-line);
+}
+.tt-order-basket-grid .sbag__lines { margin: 0; overflow: visible; }
+.tt-order-basket-grid .sline__options dd { min-width: 0; overflow-wrap: anywhere; }
+.site--woo .woo-shell :is(.woocommerce-MyAccount-navigation,.tt-account-hero,.tt-account-panel,
+	.tt-account-deal,.tt-account-order,.tt-account-upsell,.tt-account-allergen-grid label,
+	.ttos-smart-upsell,.ttos-tracker,.ttos-tracker-result,.ttos-tracker-timeline li,
+	.ttos-tracker-status,.ttos-checkout-map-card,.woocommerce-privacy-policy-text) {
+	background: var(--surface-2);
+	color: var(--text);
+	border-color: var(--s-line);
+	box-shadow: none;
+}
+.site--woo .woo-shell .woocommerce-MyAccount-navigation { background: transparent; border: 0; margin-bottom: 1rem; }
+.site--woo .woo-shell .tt-account-deal { min-height: 0; align-content: start; gap: 8px; }
+.site--woo .woo-shell .tt-account-deal-art { position: static; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: var(--surface); }
+.site--woo .woo-shell .tt-account-deal b { margin: 0; }
+.site--woo .woo-shell .tt-account-hero::after, .site--woo .tt-account-deal::before { display:none; }
+.site--woo .woo-shell :is(.tt-account-deal b,
+	.tt-account-stats > *, .tt-account-empty, .tt-account-secondary) { background: var(--surface); color: var(--text); }
+.site--woo .woo-shell :is(.tt-account-primary,.ttos-smart-upsell-add,.ttos-tracker-timeline li.is-active) {
+	background: var(--accent);
+	color: var(--on-accent);
+	box-shadow: none;
+	border-color: transparent;
+}
+.site--woo .woo-shell :is(.tt-account-primary,.tt-account-secondary,.ttos-smart-upsell-add,.ttos-order-btn) {
+	border-radius: var(--btn-radius);
+}
+.site--woo .woo-shell :is(.tt-account-kicker,.tt-account-hero p.tt-account-kicker,.ttos-tracker-status) {
+	color: var(--text);
+}
+.site--woo .woo-shell :is(.tt-account-hero p:not(.tt-account-kicker),.tt-account-deal-copy small,
+	.ttos-smart-upsells-head p:not(.ttos-panel-kicker),.ttos-smart-upsell-body p) { color: var(--text); }
+.site--woo .woo-shell :is(form.checkout,.ttos-tracker,.tt-account-premium) :is(input:not([type=radio],[type=checkbox],[type=submit]),select,textarea) {
+	background: var(--surface);
+	color: var(--text);
+	border-color: var(--text-2);
+}
+.site--woo .woo-shell #payment .woocommerce-privacy-policy-text,
+.site--woo .woo-shell #payment .payment_box,
+.site--woo .woo-shell .ttos-checkout-map-card {
+	background: var(--surface);
+	color: var(--text);
+}
+.site--woo .woo-shell .woocommerce-checkout-review-order-table :is(.product-total .woocommerce-Price-amount,
+	tfoot tr.order-total th, tfoot tr.order-total td, tfoot tr.order-total .woocommerce-Price-amount),
+.site--woo .woo-shell .ttos-smart-upsell-body .woocommerce-Price-amount,
+.site--woo .woo-shell .ttos-checkout-map-copy .ttos-panel-kicker { color: var(--text); }
+.site--woo .woo-shell .woocommerce-checkout-review-order-table tfoot tr.order-total {
+	background: var(--surface-2);
+}
+.site--woo .woo-shell :is(.tt-account-hero,.tt-account-grid,.tt-account-deal,.tt-account-panel) { overflow-wrap: anywhere; min-width: 0; }

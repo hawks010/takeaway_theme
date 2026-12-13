@@ -12,12 +12,19 @@ final class TTOS_Manager_Preview {
     private const PAGE_SIZE = 25;
     private static $hook = '';
 
+
+    public static function available(): bool {
+        return (!defined('TTOS_ENABLE_MANAGER_PREVIEW') || TTOS_ENABLE_MANAGER_PREVIEW === true)
+            && defined('TTOS_DIR') && is_readable(TTOS_DIR . self::ASSETS . 'manager.js')
+            && is_readable(TTOS_DIR . self::ASSETS . 'manager.css');
+    }
+
+    public static function primary(): bool {
+        return self::available() && self::permission() && ($_GET['ttos_classic'] ?? '') !== '1';
+    }
+
     public static function hooks(): void {
-        if (!defined('TTOS_ENABLE_MANAGER_PREVIEW') || TTOS_ENABLE_MANAGER_PREVIEW !== true
-            || !is_readable(TTOS_DIR . self::ASSETS . 'manager.js')
-            || !is_readable(TTOS_DIR . self::ASSETS . 'manager.css')) {
-            return;
-        }
+        if (!self::available()) return;
         add_action('admin_menu', array(__CLASS__, 'menu'), 20);
         add_action('admin_enqueue_scripts', array(__CLASS__, 'assets'));
         add_action('rest_api_init', array(__CLASS__, 'routes'));
@@ -37,12 +44,12 @@ final class TTOS_Manager_Preview {
 
     public static function menu(): void {
         if (!self::permission()) return;
-        self::$hook = (string) add_submenu_page('takeaway-os', 'Manager Preview', 'Manager Preview',
+        self::$hook = (string) add_submenu_page(null, 'Takeaway Manager', 'Takeaway Manager',
             'ttos_view_orders', 'takeaway-os-manager-preview', array(__CLASS__, 'render'));
     }
 
     public static function is_screen(string $hook): bool {
-        return self::$hook !== '' && $hook === self::$hook;
+        return (self::$hook !== '' && $hook === self::$hook) || ($hook === 'toplevel_page_takeaway-os' && self::primary());
     }
 
     public static function assets(string $hook): void {
@@ -59,6 +66,12 @@ final class TTOS_Manager_Preview {
         $orders = admin_url('admin.php?page=takeaway-os-orders');
         ?>
         <div id="ttos-manager-root"
+            data-shop="<?php echo esc_attr(TTOS_Settings::business_profile()['restaurant_name'] ?: get_bloginfo('name')); ?>"
+            data-classic-url="<?php echo esc_url(admin_url('admin.php?page=takeaway-os&ttos_classic=1')); ?>"
+            data-storefront-url="<?php echo esc_url(home_url('/')); ?>"
+            <?php if (class_exists('TT_Set_Wizard') && TT_Set_Wizard::allowed()): ?>
+                data-setup-endpoint="<?php echo esc_url(rest_url(TT_Set_Wizard::ROUTE)); ?>"
+            <?php endif; ?>
             data-orders-endpoint="<?php echo esc_url(rest_url('ttos/v1' . self::ROUTE)); ?>"
             data-today-endpoint="<?php echo esc_url(rest_url('ttos/v1' . self::TODAY_ROUTE)); ?>"
             data-nonce="<?php echo esc_attr(wp_create_nonce('wp_rest')); ?>"
@@ -75,13 +88,18 @@ final class TTOS_Manager_Preview {
                 data-website-endpoint="<?php echo esc_url(rest_url('ttos/v1' . self::WEBSITE_ROUTE)); ?>"
                 data-website-branding-url="<?php echo esc_url(admin_url('admin.php?page=takeaway-os-settings')); ?>"
                 data-website-content-url="<?php echo esc_url(admin_url('admin.php?page=takeaway-os-site-content&tab=homepage')); ?>"
-                data-storefront-url="<?php echo esc_url(home_url('/')); ?>"
+                <?php if (class_exists('TT_Editor_API') && TT_Editor_API::permission()): ?>
+                    data-edit-url="<?php echo esc_url(TT_Editor_API::edit_url(home_url('/'))); ?>"
+                <?php endif; ?>
+                data-health-url="<?php echo esc_url(admin_url('admin.php?page=takeaway-os-setup-health')); ?>"
+                data-emails-url="<?php echo esc_url(admin_url('admin.php?page=takeaway-os-emails')); ?>"
                 data-launch-endpoint="<?php echo esc_url(rest_url('ttos/v1' . TTOS_Manager_Launch::ROUTE)); ?>"
                 data-launch-hours-url="<?php echo esc_url(admin_url('admin.php?page=takeaway-os-site-content&tab=opening_times')); ?>"
                 data-launch-fulfilment-url="<?php echo esc_url(admin_url('admin.php?page=takeaway-os-delivery')); ?>"
                 data-launch-payments-url="<?php echo esc_url(admin_url('admin.php?page=takeaway-os-payments')); ?>"
             <?php endif; ?>
             <?php if (self::customer_permission()): ?>
+                data-overview-endpoint="<?php echo esc_url(rest_url('ttos/v1/manager/overview')); ?>"
                 data-today-reports-url="<?php echo esc_url(admin_url('admin.php?page=takeaway-os-reports&ttos_range=today')); ?>"
                 data-customers-endpoint="<?php echo esc_url(rest_url('ttos/v1' . self::CUSTOMER_ROUTE)); ?>"
                 data-customer-directory="<?php echo esc_url(rest_url('ttos/v1' . self::CUSTOMER_DIRECTORY)); ?>"
@@ -103,6 +121,11 @@ final class TTOS_Manager_Preview {
     }
 
     public static function routes(): void {
+        register_rest_route('ttos/v1', '/manager/overview', array(
+            'methods' => WP_REST_Server::READABLE,
+            'permission_callback' => array(__CLASS__, 'customer_permission'),
+            'callback' => array('TTOS_Admin', 'manager_overview'),
+        ));
         TTOS_Growth_Drafts::routes();
         TTOS_Manager_Menu::routes();
         TTOS_Manager_Launch::routes();

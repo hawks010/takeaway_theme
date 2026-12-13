@@ -158,17 +158,18 @@ export function OrderDesk({ config, money }) {
 
   useEffect(() => {
     load();
-    const timer = setInterval(() => { if (!document.hidden) load(); }, REFRESH_MS);
+    const refreshVisible = () => { if (!document.hidden) load(); };
+    const timer = setInterval(refreshVisible, REFRESH_MS);
     const online = () => { setState(previous => ({ ...previous, online: true })); load(); };
     const offline = () => setState(previous => ({ ...previous, online: false }));
     addEventListener('online', online);
     addEventListener('offline', offline);
-    document.addEventListener('visibilitychange', load);
+    document.addEventListener('visibilitychange', refreshVisible);
     return () => {
       clearInterval(timer);
       removeEventListener('online', online);
       removeEventListener('offline', offline);
-      document.removeEventListener('visibilitychange', load);
+      document.removeEventListener('visibilitychange', refreshVisible);
       inflight.current?.abort();
     };
   }, [load]);

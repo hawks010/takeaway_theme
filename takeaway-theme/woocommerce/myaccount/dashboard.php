@@ -48,14 +48,6 @@ if (is_array($saved_deals)) {
         }
     }
 }
-if (!$deal_cards) {
-    $deal_cards = array(
-        array('name' => __('Burger night box', 'takeaway-theme'), 'text' => __('Main, fries and a drink.', 'takeaway-theme'), 'price' => '9.99', 'url' => tt_menu_url(), 'image' => ''),
-        array('name' => __('Family feast', 'takeaway-theme'), 'text' => __('Easy sharing for the table.', 'takeaway-theme'), 'price' => '24.00', 'url' => tt_menu_url(), 'image' => ''),
-        array('name' => __('Midweek saver', 'takeaway-theme'), 'text' => __('A quick direct-order treat.', 'takeaway-theme'), 'price' => '12.50', 'url' => tt_menu_url(), 'image' => ''),
-    );
-}
-
 $upsells = function_exists('wc_get_products') ? wc_get_products(array(
     'status' => 'publish',
     'limit'  => 4,
@@ -76,7 +68,7 @@ $is_protected_account = array_intersect(array('administrator', 'shop_manager'), 
     <div class="tt-account-hero">
         <div>
             <p class="tt-account-kicker"><?php esc_html_e('Direct account', 'takeaway-theme'); ?></p>
-            <h2><?php echo esc_html(sprintf(__('Good to see you, %s', 'takeaway-theme'), $display_name)); ?> <span aria-hidden="true">✨</span></h2>
+            <h2><?php echo esc_html(sprintf(__('Good to see you, %s', 'takeaway-theme'), $display_name)); ?></h2>
             <p><?php esc_html_e('Your orders, rewards, food notes and quick actions in one clean place.', 'takeaway-theme'); ?></p>
         </div>
         <?php if ($recent_orders) : ?>
@@ -86,12 +78,13 @@ $is_protected_account = array_intersect(array('administrator', 'shop_manager'), 
         <?php endif; ?>
     </div>
 
+    <?php if ($deal_cards) : ?>
     <div class="tt-account-deals" aria-label="<?php esc_attr_e('Featured deals', 'takeaway-theme'); ?>">
         <?php foreach ($deal_cards as $index => $deal) : ?>
             <a class="tt-account-deal" href="<?php echo esc_url($deal['url']); ?>">
-                <span class="tt-account-deal-art" aria-hidden="true">
-                    <?php echo $deal['image'] ? wp_kses_post($deal['image']) : '<span class="tt-account-deal-placeholder"></span>'; ?>
-                </span>
+                <?php if ($deal['image']) : ?>
+                    <span class="tt-account-deal-art" aria-hidden="true"><?php echo wp_kses_post($deal['image']); ?></span>
+                <?php endif; ?>
                 <span class="tt-account-deal-copy">
                     <strong><?php echo esc_html($deal['name']); ?></strong>
                     <small><?php echo esc_html($deal['text']); ?></small>
@@ -103,6 +96,7 @@ $is_protected_account = array_intersect(array('administrator', 'shop_manager'), 
         <?php endforeach; ?>
     </div>
 
+    <?php endif; ?>
     <div class="tt-account-grid">
         <section class="tt-account-panel tt-account-overview">
             <div class="tt-account-panel-head">

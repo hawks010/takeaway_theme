@@ -147,9 +147,25 @@ test('Scheduled ticket labels keep the shop date across midnight and summer time
     eq(invoke_private('TTOS_Admin', 'format_requested_time', 'asap'), 'ASAP');
 });
 test('Kitchen board does not silently lose order 101',function(){for($i=1;$i<=205;$i++){$o=new FixtureOrder($i,'kitchen@example.test','10','processing');$o->data['_ttos_kitchen_status']='ttos-accepted';$GLOBALS['orders'][]=$o;}$counts=invoke_private('TTOS_Admin','order_board_counts');eq($counts['active'],205);eq($counts['new'],0);});
-test('Manager preview registers no hooks by default', function () {
+test('Bundled manager is primary for authorised staff with a classic escape hatch', function () {
+    if (!defined('TTOS_DIR')) define('TTOS_DIR', dirname(__DIR__, 2) . '/takeaway-os/');
     TTOS_Manager_Preview::hooks();
-    eq($GLOBALS['registered_hooks'], []);
+    eq(array_column($GLOBALS['registered_hooks'], 0), ['admin_menu', 'admin_enqueue_scripts', 'rest_api_init']);
+    eq(TTOS_Manager_Preview::is_screen('toplevel_page_takeaway-os'), true);
+    eq(TTOS_Manager_Preview::is_screen('dashboard'), false);
+    $_GET['ttos_classic'] = '1';
+    eq(TTOS_Manager_Preview::primary(), false);
+    unset($_GET['ttos_classic']);
+    $GLOBALS['caps']['ttos_view_orders'] = false;
+    eq(TTOS_Manager_Preview::primary(), false);
+});
+test('Manager overview requires reporting and order permissions', function () {
+    TTOS_Manager_Preview::routes();
+    $route = $GLOBALS['routes']['ttos/v1/manager/overview'];
+    foreach (['ttos_access','ttos_view_orders','ttos_view_reports'] as $cap) {
+        $GLOBALS['caps'] = [$cap => false];
+        eq(call_user_func($route['permission_callback']), false);
+    }
 });
 test('Manager menus use native menu capability for reading and saving', function () {
     TTOS_Manager_Preview::routes();

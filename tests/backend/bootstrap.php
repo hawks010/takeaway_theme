@@ -134,7 +134,7 @@ function post_type_exists($t){return false;}
 function taxonomy_exists($t){return false;}
 function wp_unschedule_hook($h){unset($GLOBALS['events'][$h]);return 1;}
 function wp_get_scheduled_event($h,$args=[]){return $GLOBALS['events'][$h]??false;}
-class TTOS_Page_Manager {static function ensure_all(...$a){} static function sync_woocommerce_page_options(){}}
+class TTOS_Page_Manager {static function ensure_all(...$a){return ["menu"=>42];} static function sync_woocommerce_page_options(){}}
 function get_transient($k){return $GLOBALS['transients'][$k]??false;}
 function set_transient($k,$v,$expiry=0){$GLOBALS['transients'][$k]=$v;}
 function flush_rewrite_rules(){}

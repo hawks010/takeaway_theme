@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
-export async function managerRequest(endpoint, nonce, body, controller) {
-  const timeout = setTimeout(() => controller.abort(), 10000);
+export async function managerRequest(endpoint, nonce, body, controller, timeoutMs = 10000) {
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const response = await fetch(endpoint, {
       method: body === null ? 'GET' : 'POST', credentials: 'same-origin', mode: 'same-origin', cache: 'no-store',

@@ -260,6 +260,19 @@ final class TT_Renderer {
 		return esc_attr((string) $s);
 	}
 
+	/** Use the approved alternate mark on dark surfaces, including customer pages. */
+	public function logo_for_surface(bool $inverse_only = false): string {
+		$logo = $this->src($this->brand['logo']);
+		$inverse = $this->src($this->get('home.inverseLogo'));
+		if ($inverse && $logo !== $this->src($this->look['brand']['logo'] ?? '') && strpos($this->str('home.inverseLogo'), 'openings/') === 0) {
+			$inverse = ''; // Never pair a replacement logo with a demo wordmark.
+		}
+		if ($inverse_only) return $inverse;
+		if (!$inverse || !$logo) return $logo;
+		$vars = TT_Brand_Roles::vars($this->brand, (string) $this->brand['font'], (array) $this->brand['overrides']);
+		return TT_Brand_Roles::on_color($vars['--surface']) === '#ffffff' ? $inverse : $logo;
+	}
+
 	/** An image value (bundled look image, attachment ID or URL) as a URL. */
 	/** An image URL escaped for a src attribute. Inline SVG/raster data images (the looks' built-in logos) are kept; esc_url would strip them. */
 	public function src_attr($n): string {

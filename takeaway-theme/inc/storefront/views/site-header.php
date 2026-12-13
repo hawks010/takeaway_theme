@@ -5,15 +5,10 @@ defined('ABSPATH') || exit;
 
 $preview = TT_Store::reviewing_recipe();
 $ordering = TT_Cart::enabled() && !$preview;
-$logo = $h->src($h->brand['logo']);
-$inverse = '';
 $opening = $h->str('home.heroStyle');
-if ($h->view === 'home' && isset(TT_Layouts::OPENINGS[$opening]) && $h->on('show.home.hero')) {
-	$inverse = $h->src($h->get('home.inverseLogo'));
-	if ($inverse && $logo !== $h->src($h->look['brand']['logo'] ?? '') && strpos($h->str('home.inverseLogo'), 'openings/') === 0) {
-		$inverse = ''; // Never pair a client's replacement logo with a demo wordmark.
-	}
-}
+$custom_header = $h->view === 'home' && isset(TT_Layouts::OPENINGS[$opening]) && $h->on('show.home.hero');
+$logo = $custom_header ? $h->src($h->brand['logo']) : $h->logo_for_surface();
+$inverse = $custom_header ? $h->logo_for_surface(true) : '';
 $browse = $h->url('browse');
 $sticky = TT_Layouts::choice('header.sticky', $h->get('header.sticky'));
 $logged_in = is_user_logged_in();
