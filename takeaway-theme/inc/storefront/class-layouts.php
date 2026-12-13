@@ -17,6 +17,14 @@ final class TT_Layouts {
 		'menuPage.itemCrop' => array('Menu item photo crop (width × height)', array('4x3', '1x1', '3x2')),
 	);
 
+	const FOOTERS = array(
+		'compact'   => array('Simple', 'Contact, navigation and policies in a compact footer.'),
+		'directory' => array('Directory', 'Opening hours, contact details and links in clear columns.'),
+		'social'    => array('Social grid', 'A photo grid and social links above the shop details.'),
+		'locations' => array('Locations', 'Location cards with directions, followed by hours and links.'),
+		'wordmark'  => array('Wordmark', 'A full-width shop name above the directory.'),
+	);
+
 	const HERO_VIEWS = array(
 		'stage'        => 'hero-stage',
 		'poster'       => 'hero-stage',

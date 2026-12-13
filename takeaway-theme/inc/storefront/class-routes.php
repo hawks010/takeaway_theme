@@ -38,13 +38,17 @@ final class TT_Routes {
 	}
 
 	public static function browse_canonical($redirect) {
-		return get_query_var('tt_view') === 'browse' && TT_Store::look() ? false : $redirect;
+		$view = get_query_var('tt_view');
+		return (($view === 'browse' && TT_Store::look()) || ($view === 'footer-layouts' && TT_Store::master_preview_host())) ? false : $redirect;
 	}
 
 	/** /journal/ and /journal/{slug}/ work even without a WordPress page or posts. */
 	public static function rewrites(): void {
 		add_rewrite_rule('^journal/?$', 'index.php?tt_view=journal', 'top');
 		add_rewrite_rule('^journal/([a-z0-9-]+)/?$', 'index.php?tt_view=journal&tt_post=$matches[1]', 'top');
+		if (TT_Store::master_preview_host()) {
+			add_rewrite_rule('^footer-layouts/?$', 'index.php?tt_view=footer-layouts', 'top');
+		}
 	}
 
 	public static function query_vars(array $vars): array {
@@ -56,6 +60,9 @@ final class TT_Routes {
 	/** The storefront view for this request, or '' when another template should handle it. */
 	public static function view(): string {
 		$view = get_query_var('tt_view');
+		if ($view === 'footer-layouts' && TT_Store::master_preview_host()) {
+			return 'footer-layouts';
+		}
 		if (in_array($view, array('journal', 'browse'), true)) {
 			return $view;
 		}
@@ -116,6 +123,9 @@ final class TT_Routes {
 			exit;
 		}
 		$view = self::view();
+		if ($view === 'footer-layouts') {
+			add_filter('wp_robots', 'wp_robots_no_robots');
+		}
 		if ($view !== '' && $view !== 'home' && self::maybe_render($view)) {
 			exit;
 		}

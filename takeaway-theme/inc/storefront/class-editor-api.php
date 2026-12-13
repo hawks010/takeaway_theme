@@ -37,7 +37,8 @@ final class TT_Editor_API {
 
 	/** The editor loads only for people who can edit, only on storefront pages. */
 	public static function enqueue(): void {
-		if (!class_exists('TT_Routes') || TT_Routes::view() === '' || !self::permission()) {
+		$view = class_exists('TT_Routes') ? TT_Routes::view() : '';
+		if ($view === '' || $view === 'footer-layouts' || !self::permission()) {
 			return;
 		}
 		$uri = trailingslashit(get_template_directory_uri());
@@ -59,7 +60,14 @@ final class TT_Editor_API {
 			'exitUrl'    => $here,
 			'canUpload'  => current_user_can('upload_files'),
 			'managerUrl' => admin_url('admin.php?page=takeaway-os-manager-preview'),
-			'contactLayouts' => $editing && TT_Routes::view() === 'contact' ? TT_Layouts::FIELDS['contact.layout'][1] : array(),
+			'contactLayouts' => $editing && $view === 'contact' ? TT_Layouts::FIELDS['contact.layout'][1] : array(),
+			'footerOptions' => $editing ? array(
+				'layouts'       => TT_Layouts::FOOTERS,
+				'locations'     => (string) TT_Store::value('footer.locations'),
+				'newsletterUrl' => (string) TT_Store::value('footer.newsletterUrl'),
+				'newsletterOn'  => TT_Store::shown('show.footer.newsletter'),
+				'previewUrl'    => TT_Store::master_preview_host() ? home_url('/footer-layouts/') : '',
+			) : null,
 		)) . ';', 'before');
 	}
 

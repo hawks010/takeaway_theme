@@ -42,7 +42,7 @@ test('Schema covers every string and image in every look', function () {
 		}
 		foreach ($fields as $p => $f) {
 			eq($f['cap'], TT_Schema::CAP, "$p cap");
-			check(in_array($f['type'], ['text', 'textarea', 'image', 'list', 'colour', 'choice', 'toggle', 'number'], true), "$p type {$f['type']}");
+			check(in_array($f['type'], ['text', 'textarea', 'image', 'list', 'colour', 'choice', 'toggle', 'number', 'url'], true), "$p type {$f['type']}");
 		}
 		eq($fields['home.hero']['type'], 'image', 'hero is an image');
 		eq($fields['home.reels.*.img']['type'], 'image', 'reel img is an image');
@@ -67,7 +67,7 @@ test('Every section has a show toggle', function () {
 	}
 	$order = array_map(fn($k) => explode('.', $k)[1], array_keys(TT_Schema::SECTIONS));
 	$views = array_values(array_unique($order));
-	eq($views, ['home', 'menu', 'about', 'contact', 'features', 'site'], 'render order');
+	eq($views, ['home', 'menu', 'about', 'contact', 'features', 'site', 'footer'], 'render order');
 });
 
 test('Takeaway OS business details win, and edits write through', function () {

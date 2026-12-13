@@ -87,7 +87,7 @@ test('No hard-coded copy', function () {
 		$GLOBALS['caps']['edit_theme_options'] = false;
 		$html = TT_Renderer::page('home');
 		$html = preg_replace('#<(script|style|svg|template)\b.*?</\1>#s', '', $html);
-		$text = html_entity_decode(strip_tags($html), ENT_QUOTES, 'UTF-8');
+		$text = tt_unbranded_copy($html);
 		// Decorative glyphs and separators (✦ ↗ · + “ ” ( ) /) are not copy.
 		$left = preg_replace('/[Ʃ0-9£.:–,\s✦↗·+“”()\/]+/u', '', $text);
 		eq($left, '', "$key: hard-coded copy left: " . mb_substr($left, 0, 300));

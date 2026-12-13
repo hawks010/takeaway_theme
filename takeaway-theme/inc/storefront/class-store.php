@@ -558,6 +558,17 @@ final class TT_Store {
 				return $field['type'] === 'text' ? sanitize_text_field((string) $value) : sanitize_textarea_field((string) $value);
 			case 'number':
 				return is_numeric($value) ? (float) $value : $bad;
+			case 'url':
+				if (!is_string($value)) {
+					return $bad;
+				}
+				$url = trim($value);
+				if ($url === '') {
+					return '';
+				}
+				$parts = wp_parse_url($url);
+				return ($parts['scheme'] ?? '') === 'https' && !empty($parts['host']) && !isset($parts['user']) && filter_var($url, FILTER_VALIDATE_URL)
+					? esc_url_raw($url, array('https')) : $bad;
 			case 'toggle':
 				if (is_bool($value)) {
 					return $value;

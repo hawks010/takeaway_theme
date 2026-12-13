@@ -71,6 +71,7 @@ final class TT_Schema {
 		'show.site.partners'      => true,
 		'show.site.map'           => true,
 		'show.site.ratings'       => true,
+		'show.footer.newsletter'  => 'footer.newsletterUrl',
 	);
 
 	/** Home sections an owner can reorder (the hero always comes first). */
@@ -98,6 +99,7 @@ final class TT_Schema {
 		}
 
 		$out['footer.locations'] = self::field('textarea', 'Additional footer locations, one per line (name | address | website)', 'layouts', '');
+		$out['footer.newsletterUrl'] = self::field('url', 'Newsletter signup URL', 'layouts', '');
 		$out['menuPage.hubHero'] = self::field('image', 'Menu hub hero image', 'menuPage', '');
 		$b = $def['brand'];
 		$out['brand.name'] = self::field('text', 'Business name', 'brand', (string) ($b['name'] ?? ''));

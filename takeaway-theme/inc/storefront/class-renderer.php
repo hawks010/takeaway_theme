@@ -146,7 +146,7 @@ final class TT_Renderer {
 
 	/* ---------- Views ---------- */
 
-	public function view_file(string $name): string {
+	public function view_file(string $name, array $view_args = array()): string {
 		$file = __DIR__ . '/views/' . $name . '.php';
 		if (!preg_match('/^[a-z-]+$/', $name) || !is_file($file)) {
 			return '';

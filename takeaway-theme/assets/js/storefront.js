@@ -12,6 +12,16 @@
 	const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 	const money = p => '£' + (p / 100).toFixed(2);
 
+	const credit = $('.sfoot__inkfire');
+	if (credit) {
+		const showCredit = () => delete credit.dataset.dismissed;
+		credit.addEventListener('focusin', showCredit);
+		credit.addEventListener('pointerenter', showCredit);
+		document.addEventListener('keydown', event => {
+			if (event.key === 'Escape' && credit.matches(':hover, :focus-within')) credit.dataset.dismissed = '';
+		});
+	}
+
 	/* ---------- Toast ---------- */
 	let toastEl;
 	const toast = msg => {

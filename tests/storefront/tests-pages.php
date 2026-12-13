@@ -3,6 +3,36 @@
 
 const TT_PAGES = ['home', 'menu', 'about', 'contact', 'journal'];
 
+function tt_unbranded_copy(string $html): string {
+	$text = html_entity_decode(strip_tags($html), ENT_QUOTES, 'UTF-8');
+	return str_replace([
+		'Built & Maintained by Inkfire.',
+		'Inkfire is a disabled-led digital agency that builds and supports accessible websites.',
+	], '', $text);
+}
+
+test('Footer layouts share live credits and the newsletter needs an enabled HTTPS signup', function () {
+	tt_editor_site();
+	foreach (array_keys(TT_Layouts::FOOTERS) as $layout) {
+		eq(TT_Store::set('footer.layout', $layout), true);
+		$html = TT_Renderer::page('contact');
+		check(strpos($html, 'data-footer-layout="' . $layout . '"') !== false, $layout);
+		check(strpos($html, 'Built &amp; Maintained by Inkfire.') !== false, 'the credit is in every footer');
+		check(strpos($html, '© ' . wp_date('Y')) !== false, 'the year follows the WordPress timezone');
+	}
+	check(is_wp_error(TT_Store::set('footer.newsletterUrl', 'http://signup.example/list')), 'requires https');
+	check(is_wp_error(TT_Store::set('footer.newsletterUrl', 'https://example.com@signup.example/list')), 'refuses credentials');
+	eq(TT_Store::set('footer.newsletterUrl', 'https://signup.example/list'), true);
+	check(strpos(TT_Renderer::page('contact'), 'href="https://signup.example/list"') !== false, 'signup links to the saved page');
+	eq(TT_Store::set('show.footer.newsletter', false), true);
+	check(strpos(TT_Renderer::page('contact'), 'sfoot__newsletter') === false, 'owners can hide the add-on');
+	$GLOBALS['wp_is'] = ['vars' => ['tt_view' => 'footer-layouts']];
+	tt_host('client.example', 'client.example');
+	check(TT_Routes::view() !== 'footer-layouts', 'client sites exclude the preview route');
+	tt_host('takeaway.inkfire.dev', 'takeaway.inkfire.dev');
+	eq(TT_Routes::view(), 'footer-layouts');
+});
+
 test('Marketing layout choices are validated and leave the ordering layout shared', function () {
 	tt_seed_menu('burger');
 	$GLOBALS['caps']['manage_options'] = true;
@@ -100,7 +130,7 @@ test('No hard-coded copy on menu, about, contact', function () {
 			$html = tt_sigma_page($key, $view);
 			check($html !== '', "$key $view renders");
 			$html = preg_replace('#<(script|style|svg|template)\b.*?</\1>#s', '', $html);
-			$text = html_entity_decode(strip_tags($html), ENT_QUOTES, 'UTF-8');
+			$text = tt_unbranded_copy($html);
 			$left = preg_replace('/[Ʃ0-9£.:–,\s✦↗·+“”()\/]+/u', '', $text);
 			eq($left, '', "$key $view: hard-coded copy left: " . mb_substr($left, 0, 300));
 		}

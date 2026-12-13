@@ -115,3 +115,18 @@ body.is-editing [data-tt-section]:hover, body.is-editing [data-tt-section]:focus
 .tte-layout-sketch[data-layout="details-and-map"] { grid-template-columns: .65fr 1.35fr; }
 .tte-layout-picker > button { margin-top: 16px; min-height: 44px; }
 .tte-layout-picker > button:disabled { opacity: .55; cursor: default; }
+.tte-layout-sketch[data-layout="compact"] i:first-child,
+.tte-layout-sketch[data-layout="wordmark"] i:first-child,
+.tte-layout-sketch[data-layout="social"] i:first-child,
+.tte-layout-sketch[data-layout="locations"] i:last-child { grid-column: 1 / -1; }
+.tte-layout-sketch[data-layout="compact"] { grid-template-rows: .5fr 1fr; }
+.tte-layout-sketch[data-layout="directory"] { grid-template-columns: 1fr 1fr 1fr; }
+.tte-layout-sketch[data-layout="wordmark"] { grid-template-rows: 1.5fr 1fr; }
+.tte-layout-sketch[data-layout="locations"] i { border: 1px solid #819bb5; }
+.tte-footer-settings { display: grid; gap: 14px; min-width: 0; margin: 22px 0 0; padding: 0; border: 0; }
+.tte-footer-settings legend { margin-bottom: 12px; font-weight: 700; }
+.tte-footer-settings label { display: grid; gap: 4px; font-weight: 600; }
+.tte-footer-settings small { color: #434a54; font-weight: 400; }
+.tte-footer-settings :is(textarea, input[type="url"]) { width: 100%; padding: 10px; border: 1px solid #cfd3da; border-radius: 8px; font: inherit; font-weight: 400; }
+.tte-footer-settings .tte-footer-check { display: flex; align-items: center; gap: 8px; }
+.tte-footer-settings a { color: #005db7; text-underline-offset: 3px; }
