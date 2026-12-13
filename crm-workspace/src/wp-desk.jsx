@@ -17,7 +17,7 @@ const failureText = {
   denied: 'Access expired. Reload the page and sign in again.',
 };
 
-function OrderCard({ order, drivers, config, money, onSaved, onConflict }) {
+function OrderCard({ kitchen, order, drivers, config, money, onSaved, onConflict }) {
   const [busy, setBusy] = useState('');
   const [failure, setFailure] = useState(null);
   const [prep, setPrep] = useState('15');
@@ -59,6 +59,7 @@ function OrderCard({ order, drivers, config, money, onSaved, onConflict }) {
         <h3 id={'tm-desk-' + order.id}>#{order.id}</h3>
         <span className="tm-tag" data-tone={method==='collection'?'ready':'accepted'}>{method==='collection'?'Collection':'Delivery'}{order.postcode && ' · '+order.postcode}</span>
       </div>
+      {kitchen && order.age_minutes != null && <b className="tm-elapsed">{order.age_minutes} min since order</b>}
       {order.earlier && <strong className="tm-ticket-note">Received before today</strong>}
       <div className="tm-ticket-meta"><strong>{order.customer}</strong> {order.received}</div>
       {order.stage!=='processing' && <span className="tm-tag" data-tone={tone}>{tag}</span>}
@@ -120,7 +121,7 @@ function OrderCard({ order, drivers, config, money, onSaved, onConflict }) {
   );
 }
 
-export function OrderDesk({ config, money, service }) {
+export function OrderDesk({ config, money, service, kitchen=false }) {
   const [filters, setFilters] = useState({ page: 1, service: 'all', view: 'all' });
   const [data, setData] = useState(null);
   const [state, setState] = useState({ loading: true, error: '', online: typeof navigator === 'undefined' ? true : navigator.onLine });
@@ -206,7 +207,7 @@ export function OrderDesk({ config, money, service }) {
         <button type="button" className="tm-button" onClick={load} disabled={state.loading}>
           <RefreshCw size={16} aria-hidden="true"/> Refresh
         </button>
-        <a className="tm-button" href={config.kitchenUrl}><ChefHat size={16} aria-hidden="true"/> Kitchen</a>
+        <a className="tm-button" href={kitchen?'#orders':config.kds?'#kitchen':config.kitchenUrl}><ChefHat size={16} aria-hidden="true"/> {kitchen?'Orders':'Kitchen'}</a>
       </div>
       {(!state.online || state.error === 'offline') && (
         <div className="tm-message tm-offline" role="alert">
@@ -223,7 +224,7 @@ export function OrderDesk({ config, money, service }) {
           {[-1,1].map(delta=><button className="tm-button" key={delta} disabled={state.loading || (delta<0 ? filters.page===1 : !data.has_more)}
             onClick={()=>{setData(null);setFilters(f=>({...f,page:f.page+delta}));}}>{delta<0?'Previous':'Next'}</button>)}
         </div>}
-        <div className="tm-lanes" data-single={columns.length===1}>
+        <div className="tm-lanes" data-kitchen={kitchen} data-single={columns.length===1}>
           {columns.map(([id,label])=>{
             const done = id==='done';
             const list = done ? data.done : data.orders.filter(order=>orderLane(order.stage)===id);
@@ -235,7 +236,7 @@ export function OrderDesk({ config, money, service }) {
                     <div className="tm-desk-top"><b>#{order.id}</b><span>{order.time}</span></div>
                     <div className="tm-desk-top">{order.method==='collection'?'Collection':'Delivery'}<b>{money(order.total,order.currency)}</b></div>
                   </li> :
-                  <OrderCard key={order.id} order={order} drivers={data.drivers} config={config} money={money} onSaved={saved} onConflict={load} />
+                  <OrderCard kitchen={kitchen} key={order.id} order={order} drivers={data.drivers} config={config} money={money} onSaved={saved} onConflict={load} />
                 )}
               </ul> : <p>{!list ? 'History unavailable' : done ? 'No recent completions' : 'No orders here'}</p>}
               {done && !!list?.length && <p>Up to six recent completions today</p>}

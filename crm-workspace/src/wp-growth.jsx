@@ -65,7 +65,7 @@ export function Growth({ config, money }) {
   return (
     <section className="tm-panel" aria-labelledby="tm-growth-title">
       <div className="tm-heading-row">
-        <div><h2 id="tm-growth-title">Growth drafts</h2><p>Plan offers for customers who have given marketing permission.</p></div>
+        <div><h2 id="tm-growth-title">Offer drafts</h2><p>Plan offers for customers who have given marketing permission.</p></div>
       </div>
       <form className="tm-growth-form" onSubmit={save}>
         <fieldset disabled={saving} className="tm-growth-fields">

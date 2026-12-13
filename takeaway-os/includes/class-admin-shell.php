@@ -6,7 +6,8 @@ final class TTOS_Admin_Shell {
     public static function primary_items(): array {
         return array(
             array('slug' => 'takeaway-os', 'label' => 'Dashboard', 'cap' => 'ttos_access'),
-            array('slug' => 'takeaway-os-launchpad', 'label' => 'Launchpad', 'cap' => 'ttos_manage_settings'),
+            array('slug' => 'takeaway-os-launchpad', 'label' => 'Shop setup', 'cap' => 'ttos_modules'),
+            array('slug' => 'takeaway-os-client-intake', 'label' => 'Client intake', 'cap' => 'ttos_modules'),
             array('slug' => 'takeaway-os-setup-health', 'label' => 'Setup Health', 'cap' => 'ttos_manage_settings'),
             array('slug' => 'takeaway-os-emails', 'label' => 'Emails', 'cap' => 'ttos_manage_settings'),
             array('slug' => 'takeaway-os-menu', 'label' => 'Menu', 'cap' => 'ttos_manage_menu'),
@@ -77,6 +78,16 @@ final class TTOS_Admin_Shell {
 
     public static function render_primary_nav(string $active = ''): void {
         $active = $active ? sanitize_key($active) : self::current_page();
+        if (TTOS_Manager_Preview::primary()) {
+            $target = array('takeaway-os-features' => 'addons', 'takeaway-os-modules' => 'addons',
+                'takeaway-os-customers' => !empty($_GET['campaigns']) ? 'marketing' : 'customers',
+                'takeaway-os-reports' => 'overview', 'takeaway-os-menu' => 'menu',
+                'takeaway-os-kitchen' => 'orders', 'takeaway-os-orders' => 'orders',
+                'takeaway-os-site-content' => 'content');
+            echo '<div class="ttos-compact-nav"><a href="' . esc_url(admin_url('admin.php?page=takeaway-os#' . ($target[$active] ?? 'settings'))) . '">← Back to CRM</a>';
+            if (!current_user_can('ttos_modules')) { echo '</div>'; return; }
+            echo '<details><summary>Admin tools</summary>';
+        }
         echo '<nav class="ttos-nav ttos-primary-nav" aria-label="Takeaway OS sections">';
         foreach (self::primary_items() as $item) {
             if (!empty($item['cap']) && !current_user_can($item['cap'])) {
@@ -91,6 +102,7 @@ final class TTOS_Admin_Shell {
             echo ' href="' . esc_url(admin_url('admin.php?page=' . $slug)) . '">' . esc_html((string) $item['label']) . '</a>';
         }
         echo '</nav>';
+        if (TTOS_Manager_Preview::primary()) echo '</details></div>';
     }
 
     public static function render_secondary_nav(array $items, array $args = array()): void {

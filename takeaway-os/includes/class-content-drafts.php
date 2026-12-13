@@ -132,6 +132,7 @@ final class TTOS_Content_Drafts {
             $out[$key] = array('label' => $def['label'], 'external' => true);
         }
         foreach (self::schema() as $key => $def) {
+            if ($key === 'offers' && !TTOS_Feature_Registry::enabled('promo_engine') && !current_user_can('ttos_modules')) continue;
             if (!in_array($key, $replaced, true)) $out[$key] = array('label' => $def['label'], 'external' => false);
         }
         return $out;

@@ -32,7 +32,7 @@ export function Website({ config }) {
       <div className="tm-heading-row">
         <div>
           <h2 id="tm-website-title">Website</h2>
-          <p>Review saved settings. Changes are made in the WordPress editors.</p>
+          <p>Review your saved branding and homepage content.</p>
         </div>
         <div className="tm-actions">
           <button type="button" className="tm-button" disabled={!result} onClick={() => setAttempt(previous => previous + 1)}>

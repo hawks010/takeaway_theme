@@ -118,8 +118,8 @@ function CustomerDetail({ email, config, money, close }) {
   );
 }
 
-export function Customers({ config, money }) {
-  const [target, setTarget] = useState({ page: 1, search: '', segment: 'all' });
+export function Customers({ config, money, initialSegment = 'all' }) {
+  const [target, setTarget] = useState({ page: 1, search: '', segment: initialSegment });
   const [selected, setSelected] = useState('');
   const search = useRef(null);
   const opener = useRef(null);
@@ -155,7 +155,7 @@ export function Customers({ config, money }) {
           <button type="submit" className="tm-button tm-primary">Search</button>
         </form>
         <div className="tm-segments" role="group" aria-label="Customer groups">
-          {Object.entries(segments).map(([id,label])=><button key={id} className="tm-button" aria-pressed={target.segment===id}
+          {Object.entries(segments).filter(([key])=>config.segments || ['all','marketing'].includes(key)).map(([id,label])=><button key={id} className="tm-button" aria-pressed={target.segment===id}
             onClick={()=>setTarget({page:1,segment:id,search:search.current.value.trim()})}>{label}</button>)}
         </div>
         <p className="tm-customer-count" role="status">

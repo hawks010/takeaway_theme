@@ -325,3 +325,88 @@ test('Tracker leaves scheduled deliveries to their requested time', function () 
     $o->data['_ttos_requested_time'] = wp_date('Y-m-d H:i', time() + 3 * HOUR_IN_SECONDS);
     eq(TTOS_Delivery_ETA::tracker_line($o), '');
 });
+
+test('Only paid live switches can change and other shop settings survive', function () {
+    $GLOBALS['options']['ttos_settings'] = ['business'=>['town'=>'York'],'modules'=>['social'=>false]];
+    $data = TTOS_Feature_Registry::addons()->get_data();
+    eq(count($data['items']), 15);
+    foreach ($data['items'] as $item) {
+        foreach ([true,false] as $enabled) {
+            $key = $item['key'];
+            $result = TTOS_Feature_Registry::switch_addon(new WP_REST_Request([
+                'key'=>$key, 'enabled'=>$enabled, 'revision'=>$data['revision'],
+            ]));
+            if ($key === 'multi_location') {
+                check(is_wp_error($result));
+                continue;
+            }
+            check(!is_wp_error($result), $key);
+            $data = $result->get_data();
+            eq(TTOS_Feature_Registry::enabled($key), $enabled, $key);
+            foreach (TTOS_Feature_Registry::get($key)['surfaces'] as $surface) {
+                eq(TTOS_Feature_Registry::surface_visible($surface), $enabled, $surface);
+            }
+            if ($key === 'accounting') eq(TTOS_Accounting::admin_permission(), $enabled);
+            if ($key === 'crm_pro') eq(TTOS_Growth_Drafts::permission(), $enabled);
+        }
+    }
+    eq(TTOS_Settings::get('business','town'), 'York');
+    eq(TTOS_Feature_Registry::enabled('social'), false);
+});
+test('Owner sees active extras only and cannot change them', function () {
+    $GLOBALS['options']['ttos_settings'] = ['modules'=>['printer'=>true]];
+    $GLOBALS['caps']['ttos_modules'] = false;
+    $data = TTOS_Feature_Registry::addons()->get_data();
+    eq(array_column($data['items'],'key'), ['printer']);
+    eq($data['editable'], false);
+    eq(TTOS_Manager_Preview::setup_permission(), false);
+    check(is_wp_error(TTOS_Feature_Registry::switch_addon(new WP_REST_Request(['key'=>'printer','enabled'=>false,'revision'=>$data['revision']]))));
+    eq(TTOS_Feature_Registry::enabled('printer'), true);
+    $GLOBALS['caps']['ttos_manage_settings'] = false;
+    eq(TTOS_Feature_Registry::can_view_addons(), false);
+});
+test('Add-on writes reject stale switches, core features and missing dependencies', function () {
+    $GLOBALS['options']['ttos_settings'] = ['modules'=>['online_ordering'=>false]];
+    $rev = TTOS_Feature_Registry::addons()->get_data()['revision'];
+    foreach (['online_ordering','missing','meal_deals'] as $key) {
+        check(is_wp_error(TTOS_Feature_Registry::switch_addon(new WP_REST_Request(['key'=>$key,'enabled'=>true,'revision'=>$rev]))));
+    }
+    $GLOBALS['option_interleave'] = static function () { $GLOBALS['options']['ttos_settings']['modules']['printer'] = true; };
+    check(is_wp_error(TTOS_Feature_Registry::switch_addon(new WP_REST_Request(['key'=>'crm_pro','enabled'=>true,'revision'=>$rev]))));
+    eq(TTOS_Feature_Registry::enabled('printer'),true);
+    eq(TTOS_Feature_Registry::enabled('crm_pro'),false);
+});
+
+test('Text updates require shop enablement, a configured provider and order-level opt-in', function () {
+    $order = new class {
+        public $meta = [];
+        function update_meta_data($key, $value) { $this->meta[$key] = $value; }
+    };
+    $GLOBALS['options']['ttos_settings'] = ['modules'=>['sms_updates'=>true]];
+    $_POST['ttos_sms_updates'] = '1';
+    TTOS_Features::save_sms_preference($order);
+    eq($order->meta['_ttos_sms_updates'], '0');
+    $GLOBALS['options']['ttos_feature_settings'] = ['sms'=>['twilio_sid'=>'fixture', 'twilio_token'=>'fixture','twilio_from'=>'fixture']];
+    TTOS_Features::save_sms_preference($order);
+    eq($order->meta['_ttos_sms_updates'], '1');
+    unset($_POST['ttos_sms_updates']);
+    TTOS_Features::save_sms_preference($order);
+    eq($order->meta['_ttos_sms_updates'], '0');
+    $GLOBALS['options']['ttos_settings']['modules']['sms_updates'] = false;
+    eq(TTOS_Features::sms_available(), false);
+});
+
+test('Disabling marketing gates legacy actions and owner offers independently', function () {
+    $GLOBALS['caps']['ttos_modules'] = false;
+    $GLOBALS['options']['ttos_settings'] = ['modules'=>['crm_pro'=>false, 'promo_engine'=>false, 'inventory_lite'=>false]];
+    eq(TTOS_Admin::campaigns_enabled(), false);
+    check(!isset(TTOS_Content_Drafts::sections()['offers']));
+    TTOS_Production::inventory_daily_reset(true);
+    $GLOBALS['options']['ttos_settings']['modules']['crm_pro'] = true;
+    eq(TTOS_Admin::campaigns_enabled(), true);
+    check(!isset(TTOS_Content_Drafts::sections()['offers']));
+    $GLOBALS['options']['ttos_settings']['modules']['crm_pro'] = false;
+    $GLOBALS['options']['ttos_settings']['modules']['promo_engine'] = true;
+    eq(TTOS_Admin::campaigns_enabled(), true);
+    check(isset(TTOS_Content_Drafts::sections()['offers']));
+});

@@ -241,7 +241,7 @@ export function Menu({ config, money }) {
           <h2 id="tm-menu-title">Menu</h2>
           <p>Edit dishes, photos, prices, allergens and choices. Changes show on the menu straight away.</p>
         </div>
-        <a className="tm-button" href={config.menuUrl}>Classic menu builder</a>
+        <a className="tm-button" href={config.menuUrl}>Add dishes & deals</a>
       </div>
       <p className="tm-visually-hidden" role="status">{orderNotice}</p>
       {!result && <p role="status" className="tm-empty">Loading menu…</p>}

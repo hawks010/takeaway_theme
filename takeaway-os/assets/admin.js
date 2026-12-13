@@ -36,12 +36,14 @@ jQuery(function($){
     $('.ttos-wizard-panel').removeClass('is-active');
     $('.ttos-wizard-step').removeClass('is-active');
     $panel.addClass('is-active');
+    $('#ttos-stage').val(step);
     $('.ttos-wizard-step[data-step="' + step + '"]').addClass('is-active');
     if (window.history && window.history.replaceState) {
       window.history.replaceState(null, '', window.location.pathname + window.location.search + '#ttos-step-' + step);
     }
   }
 
+  $('#ttos-stage').on('change', function(){ showWizardStep(this.value); });
   $('.ttos-wizard-step').on('click', function(){ showWizardStep($(this).data('step')); });
 
   $('.ttos-wizard-next').on('click', function(e){

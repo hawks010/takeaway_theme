@@ -100,7 +100,84 @@ final class TTOS_Feature_Registry {
         return $out;
     }
 
+    public static function can_view_addons(): bool {
+        return TTOS_Manager_Preview::permission() && (current_user_can('ttos_manage_settings') || current_user_can('ttos_modules'));
+    }
+
+    public static function can_switch(): bool {
+        return self::can_view_addons() && current_user_can('ttos_modules') && TTOS_Admin::modules_unlocked();
+    }
+
+    private static function selection(array $modules): array {
+        $selection = array();
+        foreach (self::definitions() as $key => $def) {
+            if ($def['tier'] === 'addon' && $def['status'] !== 'roadmap') $selection[$key] = !empty($modules[$key]);
+        }
+        return $selection;
+    }
+
+    public static function addons() {
+        $catalog = TTOS_Admin::module_catalog();
+        $selection = self::selection(TTOS_Settings::modules());
+        $staff = current_user_can('ttos_modules');
+        $items = array();
+        foreach (self::definitions() as $key => $def) {
+            if ($def['tier'] !== 'addon') continue;
+            $active = self::enabled($key);
+            if (!$staff && !$active) continue;
+            $blocked = array_values(array_filter($def['requires'], static fn($dep) => !self::enabled($dep)));
+            $items[] = array(
+                'key' => $key, 'label' => $def['label'], 'group' => $def['group'],
+                'description' => $catalog[$key]['description'] ?? '',
+                'selected' => $selection[$key] ?? false, 'active' => $active,
+                'switchable' => isset($selection[$key]) && !empty($catalog[$key]['toggleable']),
+                'requires' => array_map(static fn($dep) => self::get($dep)['label'], $blocked),
+            );
+        }
+        $response = new WP_REST_Response(array('items' => $items, 'editable' => self::can_switch(),
+            'revision' => hash('sha256', serialize($selection))));
+        $response->header('Cache-Control', 'private, no-store');
+        return $response;
+    }
+
+    public static function switch_addon(WP_REST_Request $request) {
+        if (!self::can_switch()) return new WP_Error('ttos_locked', 'Add-ons are locked.', array('status' => 403));
+        $key = $request->get_param('key');
+        $on = $request->get_param('enabled');
+        $revision = $request->get_param('revision');
+        $def = self::get($key);
+        if (!is_bool($on) || !$def || $def['tier'] !== 'addon' || $def['status'] !== 'ready'
+            || empty(TTOS_Admin::module_catalog()[$key]['toggleable'])) {
+            return new WP_Error('ttos_invalid_addon', 'Choose an available add-on.', array('status' => 400));
+        }
+        $saved = TTOS_Atomic_Option::update('ttos_settings', static function ($settings) use ($key, $on, $revision, $def) {
+            $modules = $settings['modules'] ?? array();
+            if (!hash_equals(hash('sha256', serialize(self::selection($modules))), $revision))
+                return new WP_Error('ttos_changed', 'Another person changed the add-ons. Refresh before trying again.', array('status' => 409));
+            foreach ($def['requires'] as $dep) {
+                if ($on && (!self::enabled($dep) || (isset($modules[$dep]) && !$modules[$dep])))
+                    return new WP_Error('ttos_dependency', 'Enable ' . self::get($dep)['label'] . ' first.', array('status' => 409));
+            }
+            $settings['modules'][$key] = $on;
+            return $settings;
+        });
+        if (is_wp_error($saved)) return $saved;
+        do_action('ttos_addon_changed', $key, $on);
+        do_action('litespeed_purge_all');
+        return self::addons();
+    }
+
     public static function register_routes(): void {
+        register_rest_route('ttos/v1', '/manager/addons', array(
+            array('methods' => WP_REST_Server::READABLE, 'permission_callback' => array(__CLASS__, 'can_view_addons'),
+                'callback' => array(__CLASS__, 'addons')),
+            array('methods' => WP_REST_Server::CREATABLE, 'permission_callback' => array(__CLASS__, 'can_switch'),
+                'callback' => array(__CLASS__, 'switch_addon'), 'args' => array(
+                    'key' => array('type' => 'string', 'required' => true),
+                    'enabled' => array('type' => 'boolean', 'required' => true),
+                    'revision' => array('type' => 'string', 'required' => true, 'pattern' => '^[a-f0-9]{64}$'),
+                )),
+        ));
         register_rest_route('ttos/v1', '/features', array(
             'methods' => WP_REST_Server::READABLE,
             'permission_callback' => '__return_true',

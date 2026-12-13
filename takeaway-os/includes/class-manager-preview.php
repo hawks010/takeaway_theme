@@ -42,6 +42,10 @@ final class TTOS_Manager_Preview {
         return self::permission() && current_user_can('ttos_manage_settings');
     }
 
+    public static function setup_permission(): bool {
+        return self::website_permission() && current_user_can('ttos_modules');
+    }
+
     public static function menu(): void {
         if (!self::permission()) return;
         self::$hook = (string) add_submenu_page(null, 'Takeaway Manager', 'Takeaway Manager',
@@ -73,7 +77,20 @@ final class TTOS_Manager_Preview {
             data-town="<?php echo esc_attr($business['town'] ?? ''); ?>"
             data-brand="<?php echo esc_attr(sanitize_hex_color($branding['primary'] ?? '')); ?>"
             data-logo="<?php echo esc_url($logo ? wp_get_attachment_image_url($logo, 'medium') : ''); ?>"
+            <?php if (TTOS_Feature_Registry::can_view_addons()): ?>
+                data-addons-endpoint="<?php echo esc_url(rest_url('ttos/v1/manager/addons')); ?>"
+            <?php endif; ?>
+            <?php if (self::setup_permission()): ?>
+                data-presets-url="<?php echo esc_url(admin_url('admin.php?page=takeaway-os-modules&presets=1')); ?>"
+                data-features-url="<?php echo esc_url(admin_url('admin.php?page=takeaway-os-features')); ?>"
+                data-launchpad-url="<?php echo esc_url(admin_url('admin.php?page=takeaway-os-launchpad')); ?>"
+            <?php endif; ?>
+            <?php if (current_user_can('manage_options')): ?>
             data-classic-url="<?php echo esc_url(admin_url('admin.php?page=takeaway-os&ttos_classic=1')); ?>"
+            <?php else: ?>
+            data-logout-url="<?php echo esc_url(wp_logout_url(home_url('/'))); ?>"
+            <?php endif; ?>
+            <?php if (TTOS_Feature_Registry::enabled('kds_pro')): ?> data-kds="1" <?php endif; ?>
             data-storefront-url="<?php echo esc_url(home_url('/')); ?>"
             <?php if (class_exists('TT_Set_Wizard') && TT_Set_Wizard::allowed()): ?>
                 data-setup-endpoint="<?php echo esc_url(rest_url(TT_Set_Wizard::ROUTE)); ?>"
@@ -100,14 +117,23 @@ final class TTOS_Manager_Preview {
                         data-builder-url="<?php echo esc_url(TT_Editor_API::edit_url(home_url('/'), true)); ?>"
                     <?php endif; ?>
                 <?php endif; ?>
+                data-launch-fulfilment-url="<?php echo esc_url(admin_url('admin.php?page=takeaway-os-delivery')); ?>"
+            <?php endif; ?>
+            <?php if (self::setup_permission()): ?>
                 data-health-url="<?php echo esc_url(admin_url('admin.php?page=takeaway-os-setup-health')); ?>"
                 data-emails-url="<?php echo esc_url(admin_url('admin.php?page=takeaway-os-emails')); ?>"
                 data-launch-endpoint="<?php echo esc_url(rest_url('ttos/v1' . TTOS_Manager_Launch::ROUTE)); ?>"
                 data-launch-hours-url="<?php echo esc_url(admin_url('admin.php?page=takeaway-os-site-content&tab=opening_times')); ?>"
-                data-launch-fulfilment-url="<?php echo esc_url(admin_url('admin.php?page=takeaway-os-delivery')); ?>"
                 data-launch-payments-url="<?php echo esc_url(admin_url('admin.php?page=takeaway-os-payments')); ?>"
             <?php endif; ?>
             <?php if (self::customer_permission()): ?>
+                <?php if (TTOS_Feature_Registry::enabled('crm_pro')): ?> data-segments="1" <?php endif; ?>
+                <?php if (TTOS_Feature_Registry::enabled('accounting')): ?>
+                    data-close-url="<?php echo esc_url(wp_nonce_url(admin_url('admin-post.php?action=ttos_export_daily_close_csv'), 'ttos_export_daily_close_csv')); ?>"
+                <?php endif; ?>
+                <?php if (TTOS_Feature_Registry::enabled('promo_engine') || TTOS_Feature_Registry::enabled('crm_pro')): ?>
+                    data-campaign-url="<?php echo esc_url(admin_url('admin.php?page=takeaway-os-customers&campaigns=1')); ?>"
+                <?php endif; ?>
                 data-overview-endpoint="<?php echo esc_url(rest_url('ttos/v1/manager/overview')); ?>"
                 data-today-reports-url="<?php echo esc_url(admin_url('admin.php?page=takeaway-os-reports&ttos_range=today')); ?>"
                 data-customers-endpoint="<?php echo esc_url(rest_url('ttos/v1' . self::CUSTOMER_ROUTE)); ?>"
@@ -307,6 +333,9 @@ final class TTOS_Manager_Preview {
         if (!TTOS_WooCommerce::active()) return self::unavailable_customer();
         $page = (int) $request->get_param('page');
         try {
+            if (!in_array($request->get_param('segment'), array('all', 'marketing'), true) && !TTOS_Feature_Registry::enabled('crm_pro')) {
+                return new WP_Error('ttos_segments_disabled', 'Customer groups are switched off.', array('status' => 403));
+            }
             $customers = TTOS_Admin::customer_directory($request->get_param('segment'), sanitize_text_field($request->get_param('search')));
         } catch (Throwable $error) {
             return self::unavailable_customer();

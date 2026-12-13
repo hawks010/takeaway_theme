@@ -7,7 +7,7 @@ final class TTOS_Manager_Launch {
     public static function routes(): void {
         register_rest_route('ttos/v1', self::ROUTE, array(
             'methods' => WP_REST_Server::READABLE,
-            'permission_callback' => array('TTOS_Manager_Preview', 'website_permission'),
+            'permission_callback' => array('TTOS_Manager_Preview', 'setup_permission'),
             'callback' => array(__CLASS__, 'read'),
         ));
     }

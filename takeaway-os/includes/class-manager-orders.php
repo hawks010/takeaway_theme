@@ -73,6 +73,7 @@ final class TTOS_Manager_Orders {
         $postcode = (string) ($method === 'delivery' ? ($order->get_shipping_postcode() ?: $order->get_billing_postcode()) : '');
         return array(
             'id' => $order->get_id(),
+            'age_minutes' => TTOS_Feature_Registry::enabled('kds_pro') && $date ? max(0, (int) floor((time() - $date->getTimestamp()) / 60)) : null,
             'earlier' => $date && wp_date('Y-m-d', $date->getTimestamp()) !== wp_date('Y-m-d'),
             'received' => $date ? wp_date('j M, H:i', $date->getTimestamp()) : '',
             'woo_status' => wc_get_order_status_name($order->get_status()),

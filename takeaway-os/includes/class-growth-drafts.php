@@ -15,7 +15,7 @@ final class TTOS_Growth_Drafts {
             && current_user_can('ttos_manage_settings')
             && TTOS_WooCommerce::active()
             && TTOS_Feature_Registry::enabled('crm_pro')
-            && apply_filters('ttos_growth_drafts_entitled', false) === true;
+            && apply_filters('ttos_growth_drafts_entitled', true) === true;
     }
 
     public static function routes(): void {

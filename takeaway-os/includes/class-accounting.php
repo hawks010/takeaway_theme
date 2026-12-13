@@ -41,7 +41,7 @@ final class TTOS_Accounting {
     }
 
     public static function admin_permission(): bool {
-        return current_user_can('ttos_manage_settings');
+        return current_user_can('ttos_manage_settings') && TTOS_Feature_Registry::enabled('accounting');
     }
 
     public static function rest_export(WP_REST_Request $request): WP_REST_Response {

@@ -23,6 +23,8 @@ final class TTOS_Features {
 
         add_shortcode('takeaway_meal_deals', array(__CLASS__, 'shortcode_meal_deals'));
         add_shortcode('takeaway_home_blocks', array(__CLASS__, 'shortcode_home_blocks'));
+        add_action('woocommerce_checkout_after_customer_details', array(__CLASS__, 'sms_field'), 26);
+        add_action('woocommerce_checkout_create_order', array(__CLASS__, 'save_sms_preference'));
         add_shortcode('takeaway_rewards', array(__CLASS__, 'shortcode_rewards'));
 
         add_filter('woocommerce_add_to_cart_validation', array(__CLASS__, 'validate_meal_deal_add_to_cart'), 20, 6);
@@ -137,16 +139,29 @@ final class TTOS_Features {
         $action = is_string($_POST['ttos_action']) ? sanitize_key(wp_unslash($_POST['ttos_action'])) : '';
         if (strpos($action, 'feature_') !== 0) return;
         $deal_action = in_array($action, array('feature_save_deal', 'feature_delete_deal'), true);
+        if ($deal_action && !TTOS_Feature_Registry::enabled('meal_deals')) wp_die('Meal deals are switched off.', '', array('response' => 403));
         if (!current_user_can('ttos_modules') && !($action === 'feature_save_deal' && current_user_can('ttos_manage_menu')
             && TTOS_Feature_Registry::enabled('meal_deals'))) return;
         check_admin_referer('ttos_' . $action);
 
         if ($action === 'feature_save_settings') {
             $raw = wp_unslash($_POST['feature_settings'] ?? array());
-            foreach (array('loyalty','sms','printer','epos','accounting','advanced_zones','content') as $section) {
-                $clean = self::sanitize_feature_section($section, isset($raw[$section]) && is_array($raw[$section]) ? $raw[$section] : array());
-                self::update_section($section, $clean);
+            $owners = array('loyalty' => 'loyalty', 'sms' => 'sms_updates', 'printer' => 'printer',
+                'epos' => 'epos_connector', 'accounting' => 'accounting', 'advanced_zones' => 'advanced_zones', 'content' => 'content_manager');
+            if (!is_array($raw) || count($raw) !== 1) wp_die('Reload this screen before saving.');
+            $section = array_key_first($raw);
+            $enabled = isset($owners[$section]) && TTOS_Feature_Registry::enabled($owners[$section]);
+            if ($section === 'loyalty' && TTOS_Feature_Registry::enabled('stamp_cards')) $enabled = true;
+            if (!$enabled || !is_array($raw[$section])) wp_die('This feature is unavailable.', '', array('response' => 403));
+            $clean = self::sanitize_feature_section($section, $raw[$section]);
+            if ($section === 'loyalty') {
+                $points = array('points_per_pound', 'redeem_rate_pence');
+                $stamps = array('stamp_target', 'reward_coupon_amount');
+                $fields = ($_GET['tool'] ?? '') === 'stamp_cards' ? $stamps : $points;
+                if (!TTOS_Feature_Registry::enabled($fields === $stamps ? 'stamp_cards' : 'loyalty')) wp_die('Rewards are disabled.');
+                $clean = array_replace(self::get('loyalty'), array_intersect_key($clean, array_flip($fields)));
             }
+            self::update_section($section, $clean);
             self::redirect('feature-settings-saved');
         }
 
@@ -174,6 +189,7 @@ final class TTOS_Features {
         }
 
         if ($action === 'feature_save_inventory') {
+            if (!TTOS_Feature_Registry::enabled('inventory_lite')) wp_die('Inventory is switched off.', '', array('response' => 403));
             self::save_inventory_rows(wp_unslash($_POST['inventory'] ?? array()));
             self::redirect('inventory-saved', 'inventory');
         }
@@ -184,6 +200,7 @@ final class TTOS_Features {
         }
 
         if ($action === 'feature_send_test_sms') {
+            if (!TTOS_Feature_Registry::enabled('sms_updates')) wp_die('SMS is switched off.', '', array('response' => 403));
             self::send_test_sms();
             self::redirect('test-sms-sent', 'integrations');
         }
@@ -272,28 +289,31 @@ final class TTOS_Features {
 
     private static function redirect(string $notice, string $anchor = ''): void {
         $url = add_query_arg(array('page' => 'takeaway-os-features', 'ttos_notice' => $notice), admin_url('admin.php'));
+        if (isset($_GET['tool'])) $url = add_query_arg('tool', sanitize_key(wp_unslash($_GET['tool'])), $url);
         if ($anchor) $url .= '#' . sanitize_key($anchor);
         wp_safe_redirect($url);
         exit;
     }
 
     public static function page_features(): void {
-        self::shell_start(
-            'Feature builder',
-            'Build, configure and test every paid Takeaway OS module before Codex gets the black box recorder.',
-            self::secondary_nav_items()
+        $tools = array(
+            'meal_deals' => 'meal_deals_panel', 'loyalty' => 'loyalty_panel', 'stamp_cards' => 'loyalty_panel',
+            'inventory_lite' => 'inventory_panel', 'advanced_zones' => 'delivery_zones_panel',
+            'analytics_pro' => 'analytics_panel', 'crm_pro' => 'crm_panel', 'accounting' => 'accounting_panel',
+            'printer' => 'integrations_panel', 'epos_connector' => 'integrations_panel', 'sms_updates' => 'integrations_panel',
         );
-        $modules = TTOS_Settings::modules();
-        self::feature_matrix($modules);
-        self::meal_deals_panel();
-        self::loyalty_panel();
-        self::inventory_panel();
-        self::delivery_zones_panel();
-        self::analytics_panel();
-        self::crm_panel();
-        self::content_panel();
-        self::integrations_panel();
-        self::accounting_panel();
+        $tool = sanitize_key(wp_unslash($_GET['tool'] ?? ''));
+        if (isset($tools[$tool]) && TTOS_Feature_Registry::enabled($tool)) {
+            self::shell_start(TTOS_Feature_Registry::get($tool)['label'], '');
+            self::{$tools[$tool]}();
+        } else {
+            self::shell_start('Add-on settings', 'Choose an enabled add-on to configure.');
+            foreach ($tools as $key => $callback) {
+                if (!TTOS_Feature_Registry::enabled($key)) continue;
+                echo '<p><a class="ttos-button" href="' . esc_url(admin_url('admin.php?page=takeaway-os-features&tool=' . $key)) . '">' . esc_html(TTOS_Feature_Registry::get($key)['label']) . '</a></p>';
+            }
+            self::content_panel();
+        }
         self::shell_end();
     }
 
@@ -401,16 +421,20 @@ final class TTOS_Features {
 
     private static function loyalty_panel(): void {
         $s = self::get('loyalty');
-        echo '<section id="loyalty" class="ttos-card"><h2>Loyalty and stamp cards ' . self::module_badge('loyalty') . ' ' . self::module_badge('stamp_cards') . '</h2><form method="post">';
+        $stamps = ($_GET['tool'] ?? '') === 'stamp_cards';
+        echo '<section id="loyalty" class="ttos-card"><h2>' . ($stamps ? 'Stamp rewards' : 'Points per order') . '</h2><form method="post">';
         wp_nonce_field('ttos_feature_save_settings');
         echo '<input type="hidden" name="ttos_action" value="feature_save_settings">';
-        self::settings_hidden_except('loyalty');
-        echo '<div class="ttos-grid ttos-grid-4">';
+
+        echo '<div class="ttos-grid ttos-grid-2">';
+        if (!$stamps) {
         self::field('Points per £1', 'feature_settings[loyalty][points_per_pound]', $s['points_per_pound'], 'number');
         self::field('Pence value per point', 'feature_settings[loyalty][redeem_rate_pence]', $s['redeem_rate_pence'], 'number');
+        } else {
         self::field('Stamps needed', 'feature_settings[loyalty][stamp_target]', $s['stamp_target'], 'number');
         self::field('Reward coupon amount (£)', 'feature_settings[loyalty][reward_coupon_amount]', $s['reward_coupon_amount'], 'number');
-        echo '</div><button class="ttos-button">Save loyalty settings</button></form><p><code>[takeaway_rewards]</code> shows the customer balance.</p></section>';
+        }
+        echo '</div><button class="ttos-button">Save rewards</button></form></section>';
     }
 
     private static function inventory_panel(): void {
@@ -434,7 +458,7 @@ final class TTOS_Features {
         echo '<p class="ttos-muted">These optional non-taxable fees are added to native WooCommerce shipping, not used instead of it. Minimum and free-delivery thresholds use the item subtotal before discounts and tax. For native-only pricing, leave this module off and configure Shipping in WooCommerce. Collection preference does not select Local pickup automatically.</p>';
         wp_nonce_field('ttos_feature_save_settings');
         echo '<input type="hidden" name="ttos_action" value="feature_save_settings">';
-        self::settings_hidden_except('advanced_zones');
+
         echo '<label>Zone rules<textarea name="feature_settings[advanced_zones][rules]" rows="7">' . esc_textarea($s['rules']) . '</textarea></label><button class="ttos-button">Save zone rules</button></form></section>';
     }
 
@@ -465,7 +489,7 @@ final class TTOS_Features {
         echo '<section id="content-manager" class="ttos-card"><h2>Owner-safe content manager ' . self::module_badge('content_manager') . '</h2><p class="ttos-muted">Use <code>[takeaway_home_blocks]</code> in the theme/homepage so owners can safely update offer text without touching Elementor or WordPress internals.</p><form method="post">';
         wp_nonce_field('ttos_feature_save_settings');
         echo '<input type="hidden" name="ttos_action" value="feature_save_settings">';
-        self::settings_hidden_except('content');
+
         echo '<div class="ttos-grid ttos-grid-2">';
         self::field('Hero eyebrow', 'feature_settings[content][hero_eyebrow]', $s['hero_eyebrow']); self::field('Hero title', 'feature_settings[content][hero_title]', $s['hero_title']);
         echo '</div><label>Hero text<textarea name="feature_settings[content][hero_text]" rows="3">' . esc_textarea($s['hero_text']) . '</textarea></label><div class="ttos-grid ttos-grid-2">';
@@ -481,22 +505,16 @@ final class TTOS_Features {
         $queue = self::integration_queue();
         $logs = get_option('ttos_integration_log', array()); if (!is_array($logs)) $logs = array();
 
-        echo '<section id="integrations" class="ttos-card ttos-integration-suite"><h2>Integrations ' . self::module_badge('sms_updates') . ' ' . self::module_badge('printer') . ' ' . self::module_badge('epos_connector') . '</h2>';
-        echo '<p class="ttos-muted">Printer, SMS and EPOS now use test buttons, connector profiles, detailed logs and a retry queue for failed webhook sends.</p>';
-        echo '<div class="ttos-grid ttos-grid-4">';
-        self::metric('Printer', self::integration_health_label('printer', $printer));
-        self::metric('EPOS', self::integration_health_label('epos', $epos));
-        self::metric('SMS', self::sms_health_label($sms));
-        self::metric('Retry queue', count($queue) . ' waiting');
-        echo '</div>';
-
+        $tool = sanitize_key(wp_unslash($_GET['tool'] ?? ''));
+        echo '<section id="integrations" class="ttos-card ttos-integration-suite">';
         echo '<form method="post">';
         wp_nonce_field('ttos_feature_save_settings');
         echo '<input type="hidden" name="ttos_action" value="feature_save_settings">';
-        self::settings_hidden_except('sms,printer,epos');
 
-        echo '<div class="ttos-grid ttos-grid-3 ttos-integrations-grid">';
 
+        echo '<div class="ttos-grid ttos-grid-1">';
+
+        if ($tool === 'sms_updates') {
         echo '<div class="ttos-integration-card"><h3>SMS updates</h3><p class="ttos-muted">Twilio-powered customer status texts. Leave credentials empty during staging to log “would send” messages.</p>';
         echo '<div class="ttos-grid ttos-grid-1">';
         self::field('Twilio SID', 'feature_settings[sms][twilio_sid]', $sms['twilio_sid']);
@@ -514,6 +532,8 @@ final class TTOS_Features {
         echo '<label>Out for delivery template<textarea name="feature_settings[sms][out_template]" rows="2">' . esc_textarea($sms['out_template']) . '</textarea></label>';
         echo '<label>Cancelled template<textarea name="feature_settings[sms][cancelled_template]" rows="2">' . esc_textarea($sms['cancelled_template']) . '</textarea></label></div>';
 
+        }
+        if ($tool === 'printer') {
         echo '<div class="ttos-integration-card"><h3>Printer connector</h3><p class="ttos-muted">Use a generic relay, PrintNode bridge or ESC/POS middleware endpoint. Failed sends are retried automatically.</p>';
         echo '<label>Connector profile<select name="feature_settings[printer][profile]">';
         foreach (self::printer_profiles() as $key => $label) echo '<option value="' . esc_attr($key) . '" ' . selected($printer['profile'], $key, false) . '>' . esc_html($label) . '</option>';
@@ -528,6 +548,8 @@ final class TTOS_Features {
         echo '</div><label class="ttos-check"><input type="checkbox" name="feature_settings[printer][send_on_new_order]" value="1" ' . checked($printer['send_on_new_order'], '1', false) . '> Send new orders to printer relay</label>';
         echo '<label class="ttos-check"><input type="checkbox" name="feature_settings[printer][send_on_status_change]" value="1" ' . checked($printer['send_on_status_change'], '1', false) . '> Send status changes to printer relay</label></div>';
 
+        }
+        if ($tool === 'epos_connector') {
         echo '<div class="ttos-integration-card"><h3>EPOS connector</h3><p class="ttos-muted">Generic JSON webhook now includes connector profiles and status mapping for EPOS middleware.</p>';
         echo '<label>Connector profile<select name="feature_settings[epos][profile]">';
         foreach (self::epos_profiles() as $key => $label) echo '<option value="' . esc_attr($key) . '" ' . selected($epos['profile'], $key, false) . '>' . esc_html($label) . '</option>';
@@ -542,11 +564,12 @@ final class TTOS_Features {
         echo '<label class="ttos-check"><input type="checkbox" name="feature_settings[epos][send_on_status_change]" value="1" ' . checked($epos['send_on_status_change'], '1', false) . '> Send status changes to EPOS</label>';
         echo '<label>Status map<textarea name="feature_settings[epos][status_map]" rows="7">' . esc_textarea($epos['status_map']) . '</textarea></label></div>';
 
+        }
         echo '</div><button class="ttos-button">Save integration settings</button></form>';
 
         echo '<div class="ttos-integration-actions">';
-        echo '<form method="post">'; wp_nonce_field('ttos_feature_send_test_hooks'); echo '<input type="hidden" name="ttos_action" value="feature_send_test_hooks"><button class="ttos-button ttos-button-dark">Send printer/EPOS test payloads</button></form>';
-        echo '<form method="post">'; wp_nonce_field('ttos_feature_send_test_sms'); echo '<input type="hidden" name="ttos_action" value="feature_send_test_sms"><button class="ttos-button ttos-button-dark">Send/log test SMS</button></form>';
+        if ($tool !== 'sms_updates') { echo '<form method="post">'; wp_nonce_field('ttos_feature_send_test_hooks'); echo '<input type="hidden" name="ttos_action" value="feature_send_test_hooks"><button class="ttos-button ttos-button-dark">Send test to this connector</button></form>'; }
+        if ($tool === 'sms_updates') { echo '<form method="post">'; wp_nonce_field('ttos_feature_send_test_sms'); echo '<input type="hidden" name="ttos_action" value="feature_send_test_sms"><button class="ttos-button ttos-button-dark">Send/log test SMS</button></form>'; }
         echo '<form method="post">'; wp_nonce_field('ttos_feature_retry_integrations'); echo '<input type="hidden" name="ttos_action" value="feature_retry_integrations"><button class="ttos-button">Retry failed queue now</button></form>';
         if (current_user_can('manage_options')) { echo '<form method="post">'; wp_nonce_field('ttos_feature_clear_integration_log'); echo '<input type="hidden" name="ttos_action" value="feature_clear_integration_log"><button class="ttos-button ttos-button-dark">Clear integration logs</button></form>'; }
         echo '</div>';
@@ -560,24 +583,13 @@ final class TTOS_Features {
 
     private static function accounting_panel(): void {
         $s = self::get('accounting');
-        echo '<section id="accounting" class="ttos-card"><h2>Accounting export ' . self::module_badge('accounting') . '</h2><form method="post">'; wp_nonce_field('ttos_feature_save_settings'); echo '<input type="hidden" name="ttos_action" value="feature_save_settings">'; self::settings_hidden_except('accounting');
+        echo '<section id="accounting" class="ttos-card"><h2>Accounting export ' . self::module_badge('accounting') . '</h2><form method="post">'; wp_nonce_field('ttos_feature_save_settings'); echo '<input type="hidden" name="ttos_action" value="feature_save_settings">';
         echo '<div class="ttos-grid ttos-grid-2">'; echo '<p>Tax is read from WooCommerce orders. This screen never calculates or changes tax rates.</p>'; self::field('Owner/accountant email', 'feature_settings[accounting][daily_email]', $s['daily_email'], 'email'); echo '</div><button class="ttos-button">Save accounting settings</button></form>';
         $daily = self::daily_close_snapshot();
         echo '<div class="ttos-grid ttos-grid-4">'; self::metric('Today gross', self::money($daily['gross'])); self::metric('Non-cash', self::money($daily['card'])); self::metric('Cash', self::money($daily['cash'])); self::metric('Recorded tax', self::money($daily['vat'])); echo '</div>';
         echo '<p><a class="ttos-button" href="' . esc_url(wp_nonce_url(admin_url('admin-post.php?action=ttos_export_orders_csv'), 'ttos_export_orders_csv')) . '">Export orders CSV</a></p>';
         self::accounting_export_log_table();
         echo '</section>';
-    }
-
-    private static function settings_hidden_except(string $sections_csv): void {
-        $keep = array_map('trim', explode(',', $sections_csv));
-        $all = self::get();
-        foreach ($all as $section => $values) {
-            if (in_array($section, $keep, true)) continue;
-            foreach ($values as $key => $value) {
-                echo '<input type="hidden" name="feature_settings[' . esc_attr($section) . '][' . esc_attr($key) . ']" value="' . esc_attr((string) $value) . '">';
-            }
-        }
     }
 
     private static function field(string $label, string $name, $value = '', string $type = 'text'): void {
@@ -1066,6 +1078,7 @@ final class TTOS_Features {
     public static function account_endpoint(): void { if (!TTOS_Feature_Registry::surface_visible('account.rewards')) return; add_rewrite_endpoint('takeaway-rewards', EP_ROOT | EP_PAGES); }
     /** My account > Rewards. Themes can override myaccount/takeaway-rewards.php; the shortcode is the fallback. */
     public static function account_rewards_endpoint(): void {
+        if (!TTOS_Feature_Registry::surface_visible('account.rewards')) return;
         $tpl = function_exists('locate_template') ? locate_template(array('woocommerce/myaccount/takeaway-rewards.php')) : '';
         if ($tpl && is_user_logged_in()) {
             $user = wp_get_current_user(); $email = strtolower($user->user_email); $stamps = get_option('ttos_stamp_cards', array());
@@ -1159,8 +1172,13 @@ final class TTOS_Features {
         foreach ($queue as $item) {
             $due = $manual || (int) ($item['next_run'] ?? 0) <= $now;
             if (!$due) { $remaining[] = $item; continue; }
-            $processed++;
             $type = sanitize_key($item['type'] ?? 'webhook');
+            $module = array('epos' => 'epos_connector', 'printer' => 'printer')[$type] ?? '';
+            if (!$module || !TTOS_Feature_Registry::enabled($module)) {
+                $remaining[] = $item;
+                continue;
+            }
+            $processed++;
             $settings = is_array($item['settings'] ?? null) ? $item['settings'] : array('endpoint' => $item['endpoint'] ?? '');
             $payload = is_array($item['payload'] ?? null) ? $item['payload'] : array();
             $ok = self::post_webhook($type, $settings, $payload, 'retry', false);
@@ -1336,7 +1354,29 @@ final class TTOS_Features {
         return $ok;
     }
 
+    public static function sms_available(): bool {
+        if (!TTOS_Feature_Registry::enabled('sms_updates')) return false;
+        $settings = self::get('sms');
+        if (self::sms_health_label($settings) !== 'Configured') return false;
+        foreach (array('accepted', 'ready', 'out', 'cancelled') as $stage) {
+            if ($settings['send_on_' . $stage] === '1' && trim($settings[$stage . '_template']) !== '') return true;
+        }
+        return false;
+    }
+
+    public static function sms_field(): void {
+        if (!self::sms_available()) return;
+        echo '<p class="form-row form-row-wide"><label><input type="checkbox" name="ttos_sms_updates" value="1"> '
+            . esc_html__('Text me updates about this order using my billing phone number.', 'takeaway-os') . '</label></p>';
+    }
+
+    public static function save_sms_preference($order): void {
+        $opted = ($_POST['ttos_sms_updates'] ?? '') === '1' && self::sms_available();
+        $order->update_meta_data('_ttos_sms_updates', $opted ? '1' : '0');
+    }
+
     private static function send_order_sms($order, string $status): void {
+        if ($order->get_meta('_ttos_sms_updates') !== '1' || !self::sms_available()) return;
         $phone = $order->get_billing_phone(); if (!$phone) return; $settings = self::get('sms'); $template = '';
         if ($status === 'ttos-accepted' && $settings['send_on_accepted'] === '1') $template = $settings['accepted_template'];
         if ($status === 'ttos-ready' && $settings['send_on_ready'] === '1') $template = $settings['ready_template'];
@@ -1377,8 +1417,8 @@ final class TTOS_Features {
             'customer' => array('name'=>'Test Customer','phone'=>'07123456789','email'=>'test@example.com'),
             'items' => array(array('name'=>'Test burger','qty'=>1,'total'=>'8.50','meta'=>array(array('key'=>'Sauce','value'=>'Garlic'))), array('name'=>'Chips','qty'=>1,'total'=>'4.00','meta'=>array())),
         );
-        if (TTOS_Feature_Registry::enabled('printer')) self::post_webhook('printer', self::get('printer'), $payload, 'test', true);
-        if (TTOS_Feature_Registry::enabled('epos_connector')) self::post_webhook('epos', self::get('epos'), $payload, 'test', true);
+        if (($_GET['tool'] ?? '') === 'printer' && TTOS_Feature_Registry::enabled('printer')) self::post_webhook('printer', self::get('printer'), $payload, 'test', true);
+        if (($_GET['tool'] ?? '') === 'epos_connector' && TTOS_Feature_Registry::enabled('epos_connector')) self::post_webhook('epos', self::get('epos'), $payload, 'test', true);
         if (!TTOS_Feature_Registry::enabled('printer') && !TTOS_Feature_Registry::enabled('epos_connector')) self::log('test', 'No printer or EPOS module enabled for test payload.');
     }
 
@@ -1399,7 +1439,7 @@ final class TTOS_Features {
     }
 
     public static function export_orders_csv(): void {
-        if (!current_user_can('ttos_view_reports') || !check_admin_referer('ttos_export_orders_csv')) wp_die('Not allowed.');
+        if (!TTOS_Feature_Registry::enabled('accounting') || !current_user_can('ttos_view_reports') || !check_admin_referer('ttos_export_orders_csv')) wp_die('Not allowed.');
         $rows = array();
         if (TTOS_WooCommerce::active()) {
             foreach (self::exportable_orders() as $o) {
@@ -1426,7 +1466,7 @@ final class TTOS_Features {
     }
 
     public static function export_customers_csv(): void {
-        if (!current_user_can('ttos_view_reports') || !check_admin_referer('ttos_export_customers_csv')) wp_die('Not allowed.');
+        if (!TTOS_Feature_Registry::enabled('crm_pro') || !current_user_can('ttos_view_reports') || !check_admin_referer('ttos_export_customers_csv')) wp_die('Not allowed.');
         $rows = array();
         foreach (self::customer_snapshot() as $email => $c) {
             $rows[] = array($c['name'], $email, $c['orders'], $c['total'], $c['last'], $c['dormant'] ? 'yes' : 'no');

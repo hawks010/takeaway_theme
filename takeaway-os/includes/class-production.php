@@ -133,11 +133,13 @@ final class TTOS_Production {
         }
 
         if ($action === 'production_reset_sold_out') {
+            if (!TTOS_Feature_Registry::enabled('inventory_lite')) wp_die('Inventory Lite is disabled.');
             self::inventory_daily_reset(true);
             self::redirect('inventory-reset', 'inventory');
         }
 
         if ($action === 'production_send_campaign') {
+            if (!TTOS_Admin::campaigns_enabled()) wp_die('Campaigns are disabled.');
             $campaign_id = sanitize_key(wp_unslash($_POST['campaign_id'] ?? ''));
             $result = self::send_campaign($campaign_id);
             $type = !empty($result['sent']) ? 'success' : 'warning';
@@ -162,9 +164,9 @@ final class TTOS_Production {
         self::readiness_panel();
         self::safety_panel();
         self::menu_tools_panel();
-        self::inventory_panel();
+        if (TTOS_Feature_Registry::enabled('inventory_lite')) self::inventory_panel();
         self::page_repair_panel();
-        self::campaign_panel();
+        if (TTOS_Admin::campaigns_enabled()) self::campaign_panel();
         self::handover_panel();
         self::shell_end();
     }
@@ -193,9 +195,9 @@ final class TTOS_Production {
             array('label' => 'Readiness', 'url' => '#readiness', 'active' => false),
             array('label' => 'Safety', 'url' => '#safety', 'active' => false),
             array('label' => 'Menu tools', 'url' => '#menu-tools', 'active' => false),
-            array('label' => 'Inventory', 'url' => '#inventory', 'active' => false),
+            ...(TTOS_Feature_Registry::enabled('inventory_lite') ? array(array('label' => 'Inventory', 'url' => '#inventory', 'active' => false)) : array()),
             array('label' => 'Pages', 'url' => '#page-repair', 'active' => false),
-            array('label' => 'Campaigns', 'url' => '#campaigns', 'active' => false),
+            ...(TTOS_Admin::campaigns_enabled() ? array(array('label' => 'Campaigns', 'url' => '#campaigns', 'active' => false)) : array()),
             array('label' => 'Handover', 'url' => '#handover', 'active' => false),
         );
     }
@@ -706,6 +708,7 @@ final class TTOS_Production {
     }
 
     public static function inventory_daily_reset(bool $manual = false): void {
+        if (!TTOS_Feature_Registry::enabled('inventory_lite')) return;
         if (!$manual && self::get('inventory_auto_reset') !== '1') return;
         if (!post_type_exists('product')) return;
         $q = new WP_Query(array('post_type'=>'product','post_status'=>array('publish','draft'),'posts_per_page'=>-1,'meta_query'=>array(array('key'=>'_stock_status','value'=>'outofstock'))));
@@ -721,7 +724,7 @@ final class TTOS_Production {
         $campaigns = get_option('ttos_customer_campaigns', array());
         if (!is_array($campaigns)) return array('sent' => 0, 'skipped' => 0, 'invalid' => 0);
         $campaign = null;
-        foreach ($campaigns as $item) if (($item['id'] ?? '') === $campaign_id) $campaign = $item;
+        foreach ($campaigns as $item) if ($campaign_id !== '' && sanitize_key($item['id'] ?? '') === $campaign_id) $campaign = $item;
         if (!$campaign) return array('sent' => 0, 'skipped' => 0, 'invalid' => 0);
         $profiles = get_option('ttos_customer_profiles', array());
         if (!is_array($profiles)) $profiles = array();
@@ -757,7 +760,7 @@ final class TTOS_Production {
     }
 
     public static function schedule_retention_after_completed_order(int $order_id): void {
-        if (self::get('retention_enabled') !== '1' || !function_exists('wc_get_order')) {
+        if (!TTOS_Admin::campaigns_enabled() || self::get('retention_enabled') !== '1' || !function_exists('wc_get_order')) {
             return;
         }
 
@@ -796,7 +799,7 @@ final class TTOS_Production {
             return;
         }
 
-        if (self::get('retention_enabled') !== '1') {
+        if (!TTOS_Admin::campaigns_enabled() || self::get('retention_enabled') !== '1') {
             self::clear_retention_job($email);
             self::log('retention', 'Skipped retention send because the feature is disabled.', array('email' => $email));
             return;
@@ -845,16 +848,20 @@ final class TTOS_Production {
 
     public static function export_campaign_contacts(): void {
         $campaign_id = sanitize_key(wp_unslash($_GET['campaign_id'] ?? ''));
-        if (!current_user_can('ttos_view_reports') || !check_admin_referer('ttos_export_campaign_contacts_' . $campaign_id)) wp_die('Not allowed.');
+        if (!TTOS_Admin::campaigns_enabled() || !current_user_can('ttos_view_reports') || !check_admin_referer('ttos_export_campaign_contacts_' . $campaign_id)) wp_die('Not allowed.');
         $campaigns = get_option('ttos_customer_campaigns', array());
         $campaign = null;
-        foreach ((array) $campaigns as $item) if (($item['id'] ?? '') === $campaign_id) $campaign = $item;
+        foreach ((array) $campaigns as $item) if ($campaign_id !== '' && sanitize_key($item['id'] ?? '') === $campaign_id) $campaign = $item;
         nocache_headers();
         header('Content-Type: text/csv; charset=utf-8');
         header('Content-Disposition: attachment; filename=takeaway-campaign-contacts-' . gmdate('Y-m-d') . '.csv');
         $out = fopen('php://output', 'w');
         TTOS_Accounting::write_csv_row($out, array('email','coupon','campaign'));
-        foreach ((array) ($campaign['emails'] ?? array()) as $email) TTOS_Accounting::write_csv_row($out, array($email, $campaign['code'] ?? '', $campaign['name'] ?? ''));
+        foreach ((array) ($campaign['emails'] ?? array()) as $email) {
+            $email = sanitize_email($email);
+            if (!is_email($email) || !self::customer_marketing_opt_in($email)) continue;
+            TTOS_Accounting::write_csv_row($out, array($email, $campaign['code'] ?? '', $campaign['name'] ?? ''));
+        }
         fclose($out); exit;
     }
 

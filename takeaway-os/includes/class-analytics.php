@@ -242,7 +242,7 @@ final class TTOS_Analytics {
     }
 
     public static function export_money_csv(): void {
-        if (!current_user_can('ttos_view_reports') || !check_admin_referer('ttos_export_money_csv')) wp_die('Not allowed.');
+        if (!TTOS_Feature_Registry::enabled('accounting') || !current_user_can('ttos_view_reports') || !check_admin_referer('ttos_export_money_csv')) wp_die('Not allowed.');
         $preset = sanitize_key($_GET['preset'] ?? '7days');
         $from = sanitize_text_field(wp_unslash($_GET['from'] ?? ''));
         $to = sanitize_text_field(wp_unslash($_GET['to'] ?? ''));
@@ -252,7 +252,7 @@ final class TTOS_Analytics {
     }
 
     public static function export_daily_close_csv(): void {
-        if (!current_user_can('ttos_view_reports') || !check_admin_referer('ttos_export_daily_close_csv')) wp_die('Not allowed.');
+        if (!TTOS_Feature_Registry::enabled('accounting') || !current_user_can('ttos_view_reports') || !check_admin_referer('ttos_export_daily_close_csv')) wp_die('Not allowed.');
         $range = self::range('today');
         $report = self::report($range['start'], $range['end']);
         self::download_csv('takeaway-daily-close-' . wp_date('Y-m-d', $range['start']) . '.csv', self::daily_close_rows($report));

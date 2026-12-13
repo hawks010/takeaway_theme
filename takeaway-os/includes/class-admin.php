@@ -16,6 +16,7 @@ final class TTOS_Admin {
         add_action('admin_post_ttos_export_customer_profiles_csv', array(__CLASS__, 'export_customer_profiles_csv'));
         add_action('in_admin_header', array(__CLASS__, 'suppress_foreign_notices'), 1000);
         add_action('admin_head', array(__CLASS__, 'suppress_foreign_notices_css'));
+        add_action('admin_head', array(__CLASS__, 'compact_menu'));
     }
 
     /**
@@ -48,7 +49,7 @@ final class TTOS_Admin {
 
     public static function menu(): void {
         add_menu_page('Takeaway OS', 'Takeaway OS', 'ttos_access', 'takeaway-os', array(__CLASS__, 'page_dashboard'), 'dashicons-store', 3);
-        add_submenu_page('takeaway-os', 'Launchpad', 'Launchpad', 'ttos_manage_settings', 'takeaway-os-launchpad', array(__CLASS__, 'page_launchpad'));
+        add_submenu_page('takeaway-os', 'Launchpad', 'Inkfire setup', 'ttos_modules', 'takeaway-os-launchpad', array(__CLASS__, 'page_launchpad'));
         add_submenu_page('takeaway-os', 'Menu Builder', 'Menu', 'ttos_manage_menu', 'takeaway-os-menu', array(__CLASS__, 'page_menu_builder'));
         add_submenu_page('takeaway-os', 'Orders', 'Orders', 'ttos_view_orders', 'takeaway-os-orders', array(__CLASS__, 'page_orders'));
         add_submenu_page('takeaway-os', 'Takeaway Tickets', 'Takeaway Tickets', 'ttos_view_orders', 'takeaway-os-kitchen', array(__CLASS__, 'page_kitchen'));
@@ -58,6 +59,12 @@ final class TTOS_Admin {
         add_submenu_page('takeaway-os', 'Payments', 'Payments', 'ttos_manage_settings', 'takeaway-os-payments', array(__CLASS__, 'page_payments'));
         add_submenu_page('takeaway-os', 'Delivery', 'Delivery', 'ttos_manage_settings', 'takeaway-os-delivery', array(__CLASS__, 'page_delivery'));
         add_submenu_page('takeaway-os', 'Add-ons', 'Add-ons', 'ttos_modules', 'takeaway-os-modules', array(__CLASS__, 'page_modules'));
+    }
+
+    public static function compact_menu(): void {
+        if (!TTOS_Manager_Preview::primary()) return;
+        // Leave page registration intact. The CRM and standalone screens link to the tools.
+        echo '<style>#toplevel_page_takeaway-os .wp-submenu li:has(a[href*="page=takeaway-os-"]):not(:has(a[href$="page=takeaway-os-launchpad"],a[href$="page=takeaway-os-modules"])) {display:none}</style>';
     }
 
     public static function order_submenu(): void {
@@ -113,9 +120,9 @@ final class TTOS_Admin {
             return;
         }
         wp_enqueue_media();
-        wp_enqueue_style('ttos-admin', TTOS_URL . 'assets/admin.css', array(), TTOS_VERSION . '-meal-builder-1');
+        wp_enqueue_style('ttos-admin', TTOS_URL . 'assets/admin.css', array(), (string) filemtime(TTOS_DIR . 'assets/admin.css'));
         wp_enqueue_script('jquery-ui-sortable');
-        wp_enqueue_script('ttos-admin', TTOS_URL . 'assets/admin.js', array('jquery', 'jquery-ui-sortable'), TTOS_VERSION . '-option-builder-1', true);
+        wp_enqueue_script('ttos-admin', TTOS_URL . 'assets/admin.js', array('jquery', 'jquery-ui-sortable'), (string) filemtime(TTOS_DIR . 'assets/admin.js'), true);
         wp_localize_script('ttos-admin', 'TTOSInstaller', array(
             'ajaxUrl' => admin_url('admin-ajax.php'),
             'nonce'   => wp_create_nonce('ttos_plugin_installer'),
@@ -139,11 +146,17 @@ final class TTOS_Admin {
         if (isset($_GET['activate-multi'])) {
             return;
         }
-        wp_safe_redirect(admin_url('admin.php?page=takeaway-os-launchpad'));
+        wp_safe_redirect(admin_url('admin.php?page=' . (current_user_can('ttos_modules') ? 'takeaway-os-launchpad' : 'takeaway-os')));
         exit;
     }
 
     public static function crm_mode_redirect(): void {
+        if (is_admin() && !wp_doing_ajax() && ($_GET['page'] ?? '') === 'takeaway-os-modules'
+            && ($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && !isset($_GET['presets'])
+            && TTOS_Manager_Preview::primary() && TTOS_Feature_Registry::can_switch()) {
+            wp_safe_redirect(admin_url('admin.php?page=takeaway-os#addons'));
+            exit;
+        }
         if (!is_admin() || wp_doing_ajax() || current_user_can('manage_options') || !current_user_can('ttos_access')) {
             return;
         }
@@ -170,6 +183,10 @@ final class TTOS_Admin {
         }
         $action = sanitize_key(wp_unslash($_POST['ttos_action']));
         check_admin_referer('ttos_' . $action);
+        if ((in_array($action, array('create_customer_campaign', 'create_customer_coupon'), true) && !self::campaigns_enabled())
+            || ($action === 'adjust_customer_loyalty' && !TTOS_Feature_Registry::enabled('loyalty'))) {
+            wp_die('This add-on is switched off.', '', array('response' => 403));
+        }
 
         if ($action === 'save_business' && current_user_can('ttos_manage_settings')) {
             $business = array_map('sanitize_text_field', wp_unslash($_POST['business'] ?? array()));
@@ -390,7 +407,7 @@ final class TTOS_Admin {
             if (!self::modules_unlocked()) {
                 self::redirect_notice('modules-locked', 'takeaway-os-modules','takeaway-os-production');
             }
-            $modules = array();
+            $modules = TTOS_Settings::modules();
             $catalog = self::module_catalog();
             foreach (TTOS_Settings::defaults()['modules'] as $slug => $default) {
                 $toggleable = !empty($catalog[$slug]['toggleable']);
@@ -490,23 +507,29 @@ final class TTOS_Admin {
             $type = sanitize_key(wp_unslash($_POST['coupon_type'] ?? 'fixed_cart'));
             $days = absint(wp_unslash($_POST['expires_days'] ?? 30));
             if ($email && $amount > 0) {
-                self::create_campaign_coupon(array($email), $amount, $type, $days, 'Customer reward');
-            }
+                if (!self::create_campaign_coupon(array($email), $amount, $type, $days, 'Customer reward')) wp_die('Coupon creation failed.');
+            } else wp_die('Check the email and discount.');
             wp_safe_redirect(add_query_arg(array('page' => 'takeaway-os-customers', 'customer' => rawurlencode($email), 'ttos_notice' => 'coupon-created'), admin_url('admin.php')));
             exit;
         }
 
         if ($action === 'create_customer_campaign' && current_user_can('ttos_view_reports')) {
-            $segment = sanitize_key(wp_unslash($_POST['campaign_segment'] ?? 'all'));
+            $segment = sanitize_key(wp_unslash($_POST['campaign_segment'] ?? ''));
+            if (!in_array($segment, array('all','new','regular','dormant','vip','marketing'), true)) wp_die('Choose a valid group.');
             $name = sanitize_text_field(wp_unslash($_POST['campaign_name'] ?? 'Direct-order campaign'));
             $amount = (float) wp_unslash($_POST['campaign_amount'] ?? 5);
             $type = sanitize_key(wp_unslash($_POST['campaign_type'] ?? 'fixed_cart'));
             $days = absint(wp_unslash($_POST['campaign_expires_days'] ?? 14));
+            if (!in_array($segment, array('all', 'marketing'), true) && !TTOS_Feature_Registry::enabled('crm_pro')) wp_die('CRM Pro is switched off.');
             $emails = self::customer_emails_for_segment($segment);
-            if ($emails && $amount > 0) {
+            if (!$emails || $amount <= 0 || !in_array($type, array('fixed_cart', 'percent'), true)
+                || ($type === 'percent' && $amount > 100) || $days < 1 || $days > 365) {
+                wp_die('Check the discount, expiry and audience. At least one customer must have opted in.', '', array('back_link' => true));
+            } else {
                 $code = self::create_campaign_coupon($emails, $amount, $type, $days, $name);
+                if (!$code) wp_die('Coupon creation failed. Check that coupons are enabled and try again.', '', array('back_link' => true));
                 $campaign = array(
-                    'id' => 'camp_' . wp_generate_password(8, false, false),
+                    'id' => 'camp_' . strtolower(wp_generate_password(8, false, false)),
                     'name' => $name,
                     'segment' => $segment,
                     'code' => $code,
@@ -539,7 +562,7 @@ final class TTOS_Admin {
         return $key !== '' && wp_check_password($key, $hash);
     }
 
-    private static function modules_unlocked(): bool {
+    public static function modules_unlocked(): bool {
         if (current_user_can('manage_options')) return true;
         $hash = (string) get_option('ttos_module_lock_hash', '');
         if ($hash === '') {
@@ -558,6 +581,7 @@ final class TTOS_Admin {
             $page = sanitize_key(wp_unslash($_POST['ttos_return']));
         }
         $url = add_query_arg(array('page' => $page, 'ttos_notice' => $notice), admin_url('admin.php'));
+        if ($notice === 'campaign-created' && !empty($_GET['campaigns'])) $url = add_query_arg('campaigns', 1, $url);
         if (!empty($_POST['ttos_anchor'])) {
             $url .= '#' . sanitize_key(wp_unslash($_POST['ttos_anchor']));
         }
@@ -745,6 +769,12 @@ final class TTOS_Admin {
                 'currency' => get_woocommerce_currency(),
                 'today' => array_intersect_key($snapshot['today']['summary'], array_flip(array('orders','gross','aov'))),
                 'week' => $week,
+                'audience' => $snapshot['segment_counts']['marketing'],
+                'insights' => TTOS_Feature_Registry::enabled('analytics_pro') ? array(
+                    'peak' => $snapshot['month']['busiest_hour'],
+                    'net' => $snapshot['month']['summary']['net'],
+                    'refunds' => $snapshot['month']['summary']['refunds'],
+                ) : null,
                 'payments' => $snapshot['week']['payment_methods'],
                 'tax' => $snapshot['week']['summary']['tax'],
                 'new' => $snapshot['new_customers_30'],
@@ -965,12 +995,19 @@ final class TTOS_Admin {
     }
 
     public static function page_launchpad(): void {
-        self::shell_start('Launchpad', 'Set up the whole restaurant from one place. After the wizard, the tabs become the normal edit screens.');
-        TTOS_Client_Intake::render_startup_panel();
-        self::setup_alerts_panel();
+        self::shell_start('Shop setup');
+        $summary = TTOS_Setup_Health::summary();
+        echo '<div class="ttos-progress-row"><div><strong>' . esc_html($summary['progress']) . '% of checks passed</strong>';
+        echo '<p>' . esc_html($summary['pending'] ? implode(' · ', array_slice($summary['pending'], 0, 3)) : 'No outstanding checks') . '</p></div>';
+        echo '<a class="ttos-button" href="' . esc_url(admin_url('admin.php?page=takeaway-os-setup-health')) . '">Review checks</a></div>';
+        if (TTOS_Client_Intake::startup_pending()) {
+            echo '<details class="ttos-intake"><summary>Request shop details from the client</summary>';
+            TTOS_Client_Intake::render_startup_panel();
+            echo '</details>';
+        }
         $required_done = TTOS_Plugin_Checker::required_complete();
         echo '<div class="ttos-wizard" data-required-complete="' . esc_attr($required_done ? '1' : '0') . '">';
-        echo '<aside class="ttos-wizard-rail"><div class="ttos-steps">';
+        echo '<label class="ttos-stage-picker">Setup step<select id="ttos-stage">';
         $steps = array(
             'required' => array('Required plugins', 'Install WooCommerce first.'),
             'business' => array('Business details', 'Site name, address and legal basics.'),
@@ -983,11 +1020,9 @@ final class TTOS_Admin {
         );
         $i = 1;
         foreach ($steps as $slug => $step) {
-            $class = $i === 1 ? ' is-active' : '';
-            echo '<button type="button" class="ttos-step ttos-wizard-step' . esc_attr($class) . '" data-step="' . esc_attr($slug) . '"><b>' . esc_html(sprintf('%02d', $i)) . '</b><span><strong>' . esc_html($step[0]) . '</strong><small>' . esc_html($step[1]) . '</small></span><em>Open</em></button>';
-            $i++;
+            echo '<option value="' . esc_attr($slug) . '">' . esc_html($i++ . ' of ' . count($steps) . ' · ' . $step[0]) . '</option>';
         }
-        echo '</div></aside><main class="ttos-wizard-main">';
+        echo '</select></label><main class="ttos-wizard-main">';
 
         self::wizard_panel_start('required', true);
         self::plugin_installer_panel();
@@ -1542,7 +1577,9 @@ final class TTOS_Admin {
 
         $modules = TTOS_Settings::modules();
         $catalog = self::module_catalog();
-        echo '<div class="ttos-grid ttos-grid-2"><section class="ttos-card"><h2>Paid feature switchboard</h2><p class="ttos-muted">Only enabled modules are shown to the client-facing CRM. Use this as your quote/build toggle panel.</p><form method="post">';
+        echo '<div class="ttos-grid ttos-grid-2">';
+        if (!TTOS_Manager_Preview::primary()) {
+        echo '<section class="ttos-card"><h2>Paid feature switchboard</h2><p class="ttos-muted">Only enabled modules are shown to the client-facing CRM. Use this as your quote/build toggle panel.</p><form method="post">';
         wp_nonce_field('ttos_save_modules');
         echo '<input type="hidden" name="ttos_action" value="save_modules"><div class="ttos-modules">';
         foreach ($catalog as $slug => $info) {
@@ -1554,6 +1591,7 @@ final class TTOS_Admin {
             echo '<i class="ttos-switch" aria-hidden="true"><em></em></i><span><strong>' . esc_html($info['name']) . '</strong><small>' . esc_html($info['description']) . '</small><small>' . esc_html($info['note']) . '</small></span><b>' . esc_html($info['price']) . '</b><u class="ttos-module-state">' . esc_html($state_label . ' · ' . $info['status']) . '</u></label>';
         }
         echo '</div><button class="ttos-button">Save add-ons</button></form></section>';
+        }
 
         echo '<section class="ttos-card"><h2>Affiliate / signup links</h2><p class="ttos-muted">Use your agency/referral URLs here. The setup screens can send clients to the right service through your link where the vendor allows affiliate referrals.</p><form method="post">';
         wp_nonce_field('ttos_save_service_links');
@@ -2010,6 +2048,12 @@ final class TTOS_Admin {
             return;
         }
 
+        if (!empty($_GET['campaigns']) && self::campaigns_enabled()) {
+            self::campaign_builder_panel();
+            self::campaign_history_panel();
+            self::shell_end();
+            return;
+        }
         $selected_email = isset($_GET['customer']) ? sanitize_email(wp_unslash($_GET['customer'])) : '';
         $segment = isset($_GET['segment']) ? sanitize_key($_GET['segment']) : 'all';
         $search = isset($_GET['customer_search']) ? sanitize_text_field(wp_unslash($_GET['customer_search'])) : '';
@@ -2028,12 +2072,13 @@ final class TTOS_Admin {
         }
 
         self::customer_import_panel();
-        self::campaign_builder_panel();
+        if (self::campaigns_enabled()) self::campaign_builder_panel();
 
         echo '<section class="ttos-card"><div class="ttos-order-cockpit-head"><div><h2>Customer segments</h2><p class="ttos-muted">Filter the list, open a customer profile, then add notes, loyalty adjustments or a targeted reward.</p></div>';
         echo '<form method="get" class="ttos-inline-form"><input type="hidden" name="page" value="takeaway-os-customers">';
         echo '<select name="segment">';
-        $segments = array('all' => 'All customers', 'vip' => 'VIP', 'regular' => 'Regular', 'new' => 'New', 'dormant' => 'Dormant', 'marketing' => 'Marketing OK');
+        $segments = !TTOS_Feature_Registry::enabled('crm_pro') ? array('all' => 'All customers', 'marketing' => 'Marketing OK') : array('all' => 'All customers', 'vip' => 'VIP', 'regular' => 'Regular', 'new' => 'New', 'dormant' => 'Dormant', 'marketing' => 'Marketing OK');
+        if (!isset($segments[$segment])) $segment = 'all';
         foreach ($segments as $key => $label) echo '<option value="' . esc_attr($key) . '" ' . selected($segment, $key, false) . '>' . esc_html($label) . '</option>';
         echo '</select><input type="search" name="customer_search" value="' . esc_attr($search) . '" placeholder="Search name/email"><button class="ttos-mini">Filter</button></form></div>';
 
@@ -2045,7 +2090,7 @@ final class TTOS_Admin {
         if (!$filtered) echo '<tr><td colspan="9"><span class="ttos-muted">No customers match this filter yet.</span></td></tr>';
         echo '</tbody></table></section>';
 
-        self::campaign_history_panel();
+        if (self::campaigns_enabled()) self::campaign_history_panel();
         self::shell_end();
     }
 
@@ -2214,7 +2259,8 @@ final class TTOS_Admin {
 
     private static function customer_emails_for_segment(string $segment): array {
         $customers = self::customer_snapshot_enhanced(500);
-        return array_keys(self::filter_customers($customers, $segment, ''));
+        $permitted = self::filter_customers($customers, 'marketing', '');
+        return array_keys(self::filter_customers($permitted, $segment, ''));
     }
 
     private static function customer_status_badge(string $status): string {
@@ -2259,22 +2305,32 @@ final class TTOS_Admin {
         self::field('Birthday / useful date', 'birthday', $customer['birthday']);
         echo '<label>Internal notes<textarea name="customer_notes" rows="5">' . esc_textarea($customer['internal_notes']) . '</textarea></label>';
         echo '<label class="ttos-check"><input type="checkbox" name="marketing_ok" value="1" ' . checked($customer['marketing_ok'], '1', false) . '> Marketing permission recorded</label><button class="ttos-button">Save customer profile</button></form>';
+        if (TTOS_Feature_Registry::enabled('loyalty')) {
         echo '<hr><h3>Loyalty adjustment</h3><form method="post" class="ttos-inline-form">';
         wp_nonce_field('ttos_adjust_customer_loyalty');
         echo '<input type="hidden" name="ttos_action" value="adjust_customer_loyalty"><input type="hidden" name="customer_email" value="' . esc_attr($email) . '"><input type="number" name="points" placeholder="+50 or -20"><input type="text" name="points_note" placeholder="Reason"><button class="ttos-mini">Apply</button></form>';
+        }
+        if (self::campaigns_enabled()) {
         echo '<h3>One-customer coupon</h3><form method="post" class="ttos-inline-form">';
         wp_nonce_field('ttos_create_customer_coupon');
-        echo '<input type="hidden" name="ttos_action" value="create_customer_coupon"><input type="hidden" name="customer_email" value="' . esc_attr($email) . '"><select name="coupon_type"><option value="fixed_cart">£ off basket</option><option value="percent">% off</option></select><input type="number" name="coupon_amount" step="0.01" value="5"><input type="number" name="expires_days" value="30"><button class="ttos-mini">Create reward</button></form></div></div></section>';
+        echo '<input type="hidden" name="ttos_action" value="create_customer_coupon"><input type="hidden" name="customer_email" value="' . esc_attr($email) . '"><select name="coupon_type"><option value="fixed_cart">£ off basket</option><option value="percent">% off</option></select><input type="number" name="coupon_amount" step="0.01" value="5"><input type="number" name="expires_days" value="30"><button class="ttos-mini">Create reward</button></form>';
+        }
+        echo '</div></div></section>';
+    }
+
+    public static function campaigns_enabled(): bool {
+        return TTOS_Feature_Registry::enabled('promo_engine') || TTOS_Feature_Registry::enabled('crm_pro');
     }
 
     private static function campaign_builder_panel(): void {
         $enabled = TTOS_Feature_Registry::enabled('promo_engine') || TTOS_Feature_Registry::enabled('crm_pro');
-        echo '<section class="ttos-card"><h2>Direct-order campaign builder ' . ($enabled ? '<span class="ttos-good">Enabled</span>' : '<span class="ttos-warn">Add-on off</span>') . '</h2><p class="ttos-muted">Creates a WooCommerce coupon restricted to the chosen customer segment. You can then use the email list for SMS/email follow-up without handing customer data to aggregators.</p>';
+        echo '<section class="ttos-card"><h2>Direct-order campaign builder ' . ($enabled ? '<span class="ttos-good">Enabled</span>' : '<span class="ttos-warn">Add-on off</span>') . '</h2><p class="ttos-muted">Creates a coupon for opted-in customers in this group. No messages are sent.</p>';
         echo '<form method="post" class="ttos-grid ttos-grid-3">';
         wp_nonce_field('ttos_create_customer_campaign');
         echo '<input type="hidden" name="ttos_action" value="create_customer_campaign">';
         self::field('Campaign name', 'campaign_name', 'We miss you - order direct');
-        echo '<label>Segment<select name="campaign_segment"><option value="dormant">Dormant customers</option><option value="vip">VIP customers</option><option value="regular">Regular customers</option><option value="new">New customers</option><option value="marketing">Marketing OK</option><option value="all">All customers</option></select></label>';
+        if (!TTOS_Feature_Registry::enabled('crm_pro')) echo '<input type="hidden" name="campaign_segment" value="marketing">';
+        else echo '<label>Segment<select name="campaign_segment"><option value="dormant">Dormant customers</option><option value="vip">VIP customers</option><option value="regular">Regular customers</option><option value="new">New customers</option><option value="marketing">Marketing OK</option><option value="all">All opted-in customers</option></select></label>';
         echo '<label>Discount type<select name="campaign_type"><option value="fixed_cart">£ off basket</option><option value="percent">% off basket</option></select></label>';
         self::field('Discount amount', 'campaign_amount', '5', 'number');
         self::field('Expires in days', 'campaign_expires_days', '14', 'number');
@@ -2301,21 +2357,24 @@ final class TTOS_Admin {
     }
 
     private static function create_campaign_coupon(array $emails, float $amount, string $type, int $expires_days, string $label): string {
-        if (!post_type_exists('shop_coupon')) return '';
-        $emails = array_values(array_filter(array_unique(array_map('sanitize_email', $emails))));
-        if (!$emails) return '';
-        $type = in_array($type, array('fixed_cart','percent'), true) ? $type : 'fixed_cart';
-        $code = 'DIRECT-' . strtoupper(wp_generate_password(7, false, false));
-        $id = wp_insert_post(array('post_title' => $code, 'post_type' => 'shop_coupon', 'post_status' => 'publish', 'post_excerpt' => $label));
-        if ($id && !is_wp_error($id)) {
-            update_post_meta($id, '_ttos_generated_coupon', '1');
-            update_post_meta($id, 'discount_type', $type);
-            update_post_meta($id, 'coupon_amount', wc_format_decimal($amount));
-            update_post_meta($id, 'usage_limit_per_user', '1');
-            update_post_meta($id, 'customer_email', $emails);
-            update_post_meta($id, 'date_expires', time() + max(1, $expires_days) * DAY_IN_SECONDS);
+        if (!function_exists('wc_coupons_enabled') || !wc_coupons_enabled() || !class_exists('WC_Coupon')) return '';
+        $emails = array_values(array_filter(array_unique(array_map('sanitize_email', $emails)), 'is_email'));
+        if (!$emails || $amount <= 0 || !in_array($type, array('fixed_cart','percent'), true)
+            || ($type === 'percent' && $amount > 100) || $expires_days < 1 || $expires_days > 365) return '';
+        try {
+            $coupon = new WC_Coupon();
+            $coupon->set_code('DIRECT-' . strtoupper(wp_generate_password(9, false, false)));
+            $coupon->set_description($label);
+            $coupon->set_discount_type($type);
+            $coupon->set_amount(wc_format_decimal($amount));
+            $coupon->set_email_restrictions($emails);
+            $coupon->set_usage_limit_per_user(1);
+            $coupon->set_date_expires(time() + $expires_days * DAY_IN_SECONDS);
+            $coupon->update_meta_data('_ttos_generated_coupon', '1');
+            return $coupon->save() ? $coupon->get_code() : '';
+        } catch (Throwable $error) {
+            return '';
         }
-        return $code;
     }
 
     private static function import_customer_profiles() {
@@ -2426,10 +2485,12 @@ final class TTOS_Admin {
         self::metric('Items', (string) $summary['items']);
         echo '</div>';
 
+        if ($accounting_on) {
         $export_args = array('action' => 'ttos_export_money_csv', 'preset' => $preset, 'from' => $from, 'to' => $to);
         $export_url = wp_nonce_url(add_query_arg($export_args, admin_url('admin-post.php')), 'ttos_export_money_csv');
         $daily_url = wp_nonce_url(add_query_arg(array('action' => 'ttos_export_daily_close_csv'), admin_url('admin-post.php')), 'ttos_export_daily_close_csv');
         echo '<section class="ttos-card"><div class="ttos-card-head"><div><h2>Accounting exports ' . ($accounting_on ? '<span class="ttos-good">Enabled</span>' : '<span class="ttos-warn">Add-on off</span>') . '</h2><p class="ttos-muted">' . esc_html(TTOS_Analytics::report_scope()) . '</p></div><p><a class="ttos-button" href="' . esc_url($export_url) . '">Export selected range CSV</a> <a class="ttos-mini" href="' . esc_url($daily_url) . '">Daily close CSV</a></p></div></section>';
+        }
 
         echo '<div class="ttos-grid ttos-grid-2">';
         echo '<section class="ttos-card"><h2>Payment split</h2>';
@@ -2448,6 +2509,7 @@ final class TTOS_Admin {
         self::report_bar_table($report['statuses'], 'orders', max(1, (int) $summary['orders']), 'number');
         echo '</section>';
 
+        if ($analytics_on) {
         echo '<section class="ttos-card"><h2>Busiest hour</h2>';
         $busiest = $report['busiest_hour'];
         if ($busiest['hour'] === null) {
@@ -2457,6 +2519,7 @@ final class TTOS_Admin {
             self::hour_chart($report['hours']);
         }
         echo '</section>';
+        }
         echo '</div>';
 
         echo '<section class="ttos-card"><h2>Daily takings</h2><table class="ttos-table"><thead><tr><th>Day</th><th>Orders</th><th>Gross</th><th>Net</th><th>Discounts</th><th>Refunds</th><th>Fees</th></tr></thead><tbody>';
@@ -2466,6 +2529,7 @@ final class TTOS_Admin {
         if (!$report['days']) echo '<tr><td colspan="7"><span class="ttos-muted">No orders in this range.</span></td></tr>';
         echo '</tbody></table></section>';
 
+        if ($analytics_on) {
         echo '<section class="ttos-card"><h2>Top menu items ' . ($analytics_on ? '<span class="ttos-good">Analytics Pro</span>' : '<span class="ttos-warn">Analytics add-on off</span>') . '</h2><table class="ttos-table"><thead><tr><th>Item</th><th>Qty</th><th>Gross</th><th>Est. cost</th><th>Est. margin</th></tr></thead><tbody>';
         foreach ($report['top_items'] as $item) {
             echo '<tr><td><strong>' . esc_html($item['name']) . '</strong></td><td>' . esc_html((string) $item['qty']) . '</td><td>' . esc_html(self::money($item['gross'])) . '</td><td>' . esc_html($item['estimated_cost'] > 0 ? self::money($item['estimated_cost']) : 'Add cost price') . '</td><td>' . esc_html($item['estimated_cost'] > 0 ? self::money($item['estimated_margin']) : '—') . '</td></tr>';
@@ -2473,6 +2537,7 @@ final class TTOS_Admin {
         if (!$report['top_items']) echo '<tr><td colspan="5"><span class="ttos-muted">No menu sales yet. Add cost prices in Menu Builder to unlock margin hints.</span></td></tr>';
         echo '</tbody></table></section>';
 
+        }
         self::shell_end();
     }
 
