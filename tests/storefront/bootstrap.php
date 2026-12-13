@@ -1,6 +1,7 @@
 <?php
 // Storefront tests run on the backend test doubles plus the real Takeaway OS settings classes.
 require dirname(__DIR__) . '/backend/bootstrap.php';
+require dirname(__DIR__, 2) . '/takeaway-theme/inc/contact.php';
 define('TT_LOOKS_DIR', dirname(__DIR__, 2) . '/takeaway-theme/assets/looks/');
 define('TT_STOREFRONT_DIR', dirname(__DIR__, 2) . '/takeaway-theme/inc/storefront/');
 define('TT_LOOKS_URL', 'https://fixture.invalid/wp-content/themes/takeaway-theme/assets/looks/');

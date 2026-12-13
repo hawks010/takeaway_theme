@@ -603,7 +603,7 @@
 		const d = new FormData(f), err = $('#cErr', f);
 		if (!d.get('name') || !d.get('email') || !d.get('message')) { err.textContent = ui('fillRequired'); err.hidden = false; return; }
 		d.append('action', 'tt_contact'); d.append('nonce', f.dataset.nonce || '');
-		d.set('message', (d.get('topic') ? d.get('topic') + ': ' : '') + d.get('message'));
+		err.hidden = true;
 		const btn = $('button[type="submit"]', f); btn.disabled = true;
 		fetch(S.contact, { method: 'POST', body: d, credentials: 'same-origin' }).then(r => r.json()).then(j => {
 			if (!j || !j.success) throw j;

@@ -20,21 +20,82 @@
       "lede": "Browse the sample menu and explore the ordering experience."
     },
     "about": {
-      "title": "About our kitchen",
-      "lede": "Meet the people behind your takeaway and find out how to visit or get in touch.",
-      "story": "This is where we share how our kitchen started and what goes into the food we serve.",
-      "story2": "You can browse the menu, choose delivery or collection, and order straight from the kitchen.",
+      "title": "Lorem ipsum dolor sit amet",
+      "lede": "Consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam.",
+      "introCta": "Browse the menu",
+      "storyLede": "Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas.",
+      "story": "Praesent sapien massa, convallis a pellentesque nec, egestas non nisi. Nulla porttitor accumsan tincidunt. Vestibulum ac diam sit amet quam vehicula elementum sed sit amet dui. Curabitur arcu erat, accumsan id imperdiet et, porttitor at sem.",
+      "story2": "Vivamus suscipit tortor eget felis porttitor volutpat. Donec sollicitudin molestie malesuada. Mauris blandit aliquet elit, eget tincidunt nibh pulvinar a. Quisque velit nisi, pretium ut lacinia in, elementum id enim.",
+      "valuesLede": "Egestas sed tempus urna et pharetra pharetra massa massa ultricies.",
       "values": [
-        ["Order direct", "See what’s on the menu and place your order with the kitchen."],
-        ["Delivery or collection", "Choose the way you’d like to get your food."],
-        ["Talk to us", "Get in touch if you have a question about the menu or your order."]
-      ]
+        [
+          "Integer posuere",
+          "Leo integer malesuada nunc vel risus commodo viverra maecenas accumsan lacus vel facilisis volutpat est."
+        ],
+        [
+          "Viverra aliquet",
+          "Vestibulum morbi blandit cursus risus at ultrices mi tempus imperdiet nulla malesuada pellentesque elit."
+        ],
+        [
+          "Aenean euismod",
+          "Faucibus purus in massa tempor nec feugiat nisl pretium fusce id velit ut tortor pretium viverra."
+        ]
+      ],
+      "quote": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus posuere velit aliquet.",
+      "quoteBy": "— Lorem ipsum",
+      "peopleText": "Aenean eu leo quam. Pellentesque ornare sem lacinia quam venenatis vestibulum.",
+      "peopleBody": "Nullam quis risus eget urna mollis ornare vel eu leo. Cras mattis consectetur purus sit amet fermentum. Etiam porta sem malesuada magna mollis euismod.",
+      "peopleCta": "Contact the kitchen",
+      "galleryLede": "Id aliquet lectus proin nibh nisl condimentum id venenatis a condimentum.",
+      "visitLede": "Donec ullamcorper nulla non metus auctor fringilla. Morbi leo risus, porta ac consectetur ac, vestibulum at eros.",
+      "introStyle": "banner"
     },
     "contact": {
       "title": "Contact",
       "lede": "Questions about an order, allergens or visiting us? Get in touch.",
       "layout": "contact-essentials"
+    },
+    "history": {
+      "title": "Tempus urna et pharetra",
+      "lede": "Amet facilisis magna etiam tempor orci eu lobortis elementum nibh. Leo vel orci porta non pulvinar.",
+      "steps": [
+        [
+          "Inceptos himenaeos",
+          "Duis mollis, est non commodo luctus, nisi erat porttitor ligula, eget lacinia odio sem nec elit."
+        ],
+        [
+          "Parturient montes",
+          "Maecenas sed diam eget risus varius blandit sit amet non magna. Donec id elit non mi porta gravida."
+        ],
+        [
+          "Vulputate aenean",
+          "Sed posuere consectetur est at lobortis. Integer posuere erat a ante venenatis dapibus posuere."
+        ]
+      ],
+      "then": {
+        "caption": "Cras justo odio, dapibus ac facilisis in."
+      },
+      "now": {
+        "caption": "Etiam porta sem malesuada magna mollis."
+      }
     }
   },
-  "skin": "foundation"
+  "skin": "foundation",
+  "ui": {
+    "aboutStoryTitle": "Elit sed do eiusmod",
+    "valuesTitle": "Viverra maecenas accumsan",
+    "aboutPeopleTitle": "Amet consectetur",
+    "aboutGalleryTitle": "Nibh praesent tristique",
+    "aboutVisitTitle": "Quis varius quam"
+  },
+  "show": {
+    "show.home.history": false,
+    "show.about.story": true,
+    "show.about.history": true,
+    "show.about.values": true,
+    "show.about.quote": true,
+    "show.about.people": true,
+    "show.about.gallery": true,
+    "show.about.visit": true
+  }
 }

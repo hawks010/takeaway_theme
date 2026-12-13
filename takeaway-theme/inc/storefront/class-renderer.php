@@ -397,11 +397,23 @@ final class TT_Renderer {
 	}
 
 	public function has_contact_form(): bool {
-		return $this->on('show.contact.form') && TT_Layouts::choice('contact.layout', $this->str('contact.layout')) !== 'details-and-map';
+		return $this->on('show.contact.form');
 	}
 
 	public function directions(): string {
 		return 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode((string) $this->brand['name'] . ' ' . $this->address());
+	}
+
+	/** The additional shops shown in the Contact directory and the locations footer. */
+	public function additional_locations(): array {
+		$locations = array();
+		foreach (preg_split('/\R/', $this->str('footer.locations')) as $line) {
+			list($name, $address, $url) = array_pad(array_map('trim', explode('|', $line, 3)), 3, '');
+			if ($name !== '' && $address !== '') {
+				$locations[] = array('name' => $name, 'address' => $address, 'url' => esc_url_raw($url, array('https', 'http')));
+			}
+		}
+		return $locations;
 	}
 
 	public function is_scot(): bool {
@@ -467,8 +479,12 @@ final class TT_Renderer {
 	}
 
 	public function map_frame(): string {
-		$lat = (float) $this->get('biz.map.lat');
-		$lng = (float) $this->get('biz.map.lng');
+		$lat = $this->get('biz.map.lat');
+		$lng = $this->get('biz.map.lng');
+		if (!is_numeric($lat) || !is_numeric($lng) || abs((float) $lat) > 90 || abs((float) $lng) > 180
+			|| ((float) $lat === 0.0 && (float) $lng === 0.0)) {
+			return '<div class="map map--placeholder" aria-hidden="true">' . $this->icon('pin') . '</div>';
+		}
 		$f = static function ($v) {
 			return rtrim(rtrim(sprintf('%.6F', $v), '0'), '.');
 		};

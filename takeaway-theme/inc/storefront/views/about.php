@@ -12,12 +12,23 @@ $band = static function (string $key, string $html, string $variant = '') use ($
 		. '" data-about-section="' . $h->a($key) . '" data-tone="' . $h->a($tone) . '"><div class="wrap about-band__in">' . $html . '</div></section>';
 };
 
-$intro = '<div><h1>' . $h->T('about.title') . '</h1>' . $h->T('about.lede', 'p', 'about-page__intro-copy') . '</div>';
-$split_intro = $h->str('about.introStyle') !== 'centred';
-if ($split_intro) {
+$paragraph = static function (string $path, string $class = '') use ($h): string {
+	return $h->str($path) !== '' ? $h->T($path, 'p', $class) : '';
+};
+$cta = static function (string $path, string $destination) use ($h): string {
+	return $h->str($path) !== '' ? '<a class="about-page__cta" href="' . esc_url($h->url($destination)) . '">' . $h->T($path) . ' ' . $h->arrow() . '</a>' : '';
+};
+
+$hero_style = $h->str('about.introStyle');
+if (!isset(TT_Layouts::ABOUT_HEROES[$hero_style])) {
+	$hero_style = 'split';
+}
+$intro = '<div class="about-page__hero-copy"><h1>' . $h->T('about.title') . '</h1><div>'
+	. $paragraph('about.lede', 'about-page__intro-copy') . $cta('about.introCta', 'menu') . '</div></div>';
+if ($hero_style !== 'centred') {
 	$intro .= $h->PH('about.img', 'about-page__photo', true, $h->str('about.imgAlt'), true);
 }
-$body = $band('intro', $intro, $split_intro ? 'about-band--split' : 'about-band--centred');
+$body = $band('intro', $intro, 'about-band--' . $hero_style);
 
 $layout = $h->str('about.layout');
 foreach (TT_Store::order('about', TT_Layouts::about_order($layout)) as $key) {
@@ -27,8 +38,8 @@ foreach (TT_Store::order('about', TT_Layouts::about_order($layout)) as $key) {
 	switch ($key) {
 		case 'story':
 			$split_story = $h->str('about.storyStyle') === 'split';
-			$heading = '<h2>' . $h->U('aboutStoryTitle') . '</h2>';
-			$copy = $h->T('about.story', 'p') . $h->T('about.story2', 'p');
+			$heading = '<h2>' . $h->U('aboutStoryTitle') . '</h2>' . $paragraph('about.storyLede', 'about-page__intro-copy');
+			$copy = $paragraph('about.story') . $paragraph('about.story2');
 			$content = $split_story
 				? '<div>' . $heading . '<div class="about-page__prose">' . $copy . '</div></div>'
 					. $h->PH('about.storyImg', 'about-page__photo', false, $h->str('about.storyImgAlt'), true)
@@ -68,7 +79,7 @@ foreach (TT_Store::order('about', TT_Layouts::about_order($layout)) as $key) {
 				}
 			}
 			if ($items !== '' || $h->edit) {
-				$body .= $band($key, '<h2>' . $h->U('valuesTitle') . '</h2>' . ($items !== '' ? '<ul class="about-page__values" role="list">' . $items . '</ul>' : ''));
+				$body .= $band($key, '<h2>' . $h->U('valuesTitle') . '</h2>' . $paragraph('about.valuesLede', 'about-page__intro-copy') . ($items !== '' ? '<ul class="about-page__values" role="list">' . $items . '</ul>' : ''));
 			}
 			break;
 
@@ -80,7 +91,8 @@ foreach (TT_Store::order('about', TT_Layouts::about_order($layout)) as $key) {
 			break;
 
 		case 'people':
-			$body .= $band($key, '<div><h2>' . $h->U('aboutPeopleTitle') . '</h2>' . $h->T('about.peopleText', 'p', 'about-page__intro-copy') . '</div>'
+			$body .= $band($key, '<div><h2>' . $h->U('aboutPeopleTitle') . '</h2>' . $paragraph('about.peopleText', 'about-page__intro-copy')
+				. $paragraph('about.peopleBody') . $cta('about.peopleCta', 'contact') . '</div>'
 				. $h->PH('about.peopleImg', 'about-page__photo', false, $h->str('about.peopleImgAlt'), true), 'about-band--split');
 			break;
 
@@ -89,7 +101,7 @@ foreach (TT_Store::order('about', TT_Layouts::about_order($layout)) as $key) {
 			foreach (array(1, 2, 3) as $i) {
 				$images .= $h->PH('about.galleryImg' . $i, 'about-page__photo', false, $h->str('about.galleryAlt' . $i), true);
 			}
-			$body .= $band($key, '<h2>' . $h->U('aboutGalleryTitle') . '</h2><div class="about-page__gallery">' . $images . '</div>');
+			$body .= $band($key, '<h2>' . $h->U('aboutGalleryTitle') . '</h2>' . $paragraph('about.galleryLede', 'about-page__intro-copy') . '<div class="about-page__gallery">' . $images . '</div>');
 			break;
 
 		case 'visit':
@@ -103,7 +115,7 @@ foreach (TT_Store::order('about', TT_Layouts::about_order($layout)) as $key) {
 					$hours .= '<div><dt>' . $h->e($row[0]) . '</dt><dd>' . $h->e($h->hours_text($row)) . '</dd></div>';
 				}
 			}
-			$body .= $band($key, '<div><h2>' . $h->U('aboutVisitTitle') . '</h2>' . $address . '<div class="about-page__contact">' . $details . $directions
+			$body .= $band($key, '<div><h2>' . $h->U('aboutVisitTitle') . '</h2>' . $paragraph('about.visitLede', 'about-page__intro-copy') . $address . '<div class="about-page__contact">' . $details . $directions
 				. '<a href="' . esc_url($h->url('contact')) . '">' . $h->U('navContact') . '</a></div></div>'
 				. ($hours !== '' ? '<div><h3>' . $h->U('openingHours') . '</h3><dl class="about-page__hours">' . $hours . '</dl></div>' : ''), $hours !== '' ? 'about-band--split' : '');
 			break;

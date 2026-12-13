@@ -148,8 +148,11 @@ final class TT_Store {
 		if (!$look) {
 			return self::$site = array();
 		}
+		return self::$site = self::site_from($look, self::data()['site']);
+	}
+
+	private static function site_from(array $look, array $edits): array {
 		$site = $look['site'];
-		$edits = self::data()['site'];
 		uksort($edits, static function ($a, $b) {
 			return substr_count($a, '.') <=> substr_count($b, '.') ?: strcmp($a, $b);
 		});
@@ -159,7 +162,7 @@ final class TT_Store {
 		foreach (self::reviewing_recipe() ? array() : self::overlay() as $path => $value) {
 			self::put($site, $path, $value);
 		}
-		return self::$site = $site;
+		return $site;
 	}
 
 	public static function ui(string $key): string {
@@ -204,17 +207,29 @@ final class TT_Store {
 
 	public static function shown(string $key): bool {
 		$look = self::look();
-		if (!$look || !array_key_exists($key, TT_Schema::SECTIONS)) {
+		return $look && self::section_visible($key, $look, self::data()['show'], self::site());
+	}
+
+	public static function draft_visibility(array $look, array $parts): array {
+		$site = self::site_from($look, $parts['site']);
+		$visibility = array();
+		foreach (array_keys(TT_Schema::SECTIONS) as $key) {
+			$visibility[$key] = self::section_visible($key, $look, $parts['show'], $site);
+		}
+		return $visibility;
+	}
+
+	private static function section_visible(string $key, array $look, array $show, array $site): bool {
+		if (!array_key_exists($key, TT_Schema::SECTIONS)) {
 			return false;
 		}
-		$show = self::data()['show'];
 		if (array_key_exists($key, $show)) {
 			return (bool) $show[$key];
 		}
-		if (in_array($key, array('show.about.history', 'show.about.values'), true) && self::value('about.layout') === 'short-story') {
+		if (in_array($key, array('show.about.history', 'show.about.values'), true) && ($site['about']['layout'] ?? '') === 'short-story') {
 			return false;
 		}
-		return (bool) ($look['show'][$key] ?? TT_Schema::section_default(self::site(), TT_Schema::SECTIONS[$key]));
+		return (bool) ($look['show'][$key] ?? TT_Schema::section_default($site, TT_Schema::SECTIONS[$key]));
 	}
 
 	public static function value(string $path) {

@@ -12,17 +12,19 @@ $form = '';
 if ($h->has_contact_form()) {
 	$nonce = function_exists('wp_create_nonce') ? wp_create_nonce('tt_contact_submit') : '';
 	$topics = '';
-	foreach (array('topicGeneral', 'topicAllergens', 'topicCatering', 'topicFeedback') as $t) {
-		$topics .= '<option>' . $h->e($h->ux($t)) . '</option>';
+	foreach (tt_contact_topics() as $key => list($label, $default)) {
+		$topics .= '<option value="' . $h->a($key) . '">' . $h->e($h->ux($label) ?: $default) . '</option>';
 	}
-	$form = '<form id="contact-form" class="contact__form" tabindex="-1" data-form="contact" data-nonce="' . $h->a($nonce) . '" aria-labelledby="contact-form-title" novalidate>'
+	$form = '<form id="contact-form" class="contact__form" tabindex="-1" data-form="contact" data-nonce="' . $h->a($nonce) . '" aria-labelledby="contact-form-title">'
 		. '<h2 class="contact-page__heading" id="contact-form-title">' . $h->U('contactMessageTitle') . '</h2>'
-		. '<input type="text" name="website" class="sr" tabindex="-1" autocomplete="off" aria-hidden="true">'
-		. '<div class="fields"><div class="field"><label for="cName">' . $h->U('yourName') . '</label><input id="cName" name="name" autocomplete="name" required></div>'
-		. '<div class="field"><label for="cEmail">' . $h->U('emailLabel') . '</label><input id="cEmail" name="email" type="email" autocomplete="email" required></div>'
+		. '<div hidden aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>'
+		. '<div class="fields"><div class="field"><label for="cName">' . $h->U('yourName') . '</label><input id="cName" name="name" autocomplete="name" maxlength="120" required></div>'
+		. '<div class="field"><label for="cEmail">' . $h->U('emailLabel') . '</label><input id="cEmail" name="email" type="email" autocomplete="email" maxlength="254" required></div>'
 		. '<div class="field full"><label for="cTopic">' . $h->U('topicLabel') . '</label><select id="cTopic" name="topic">' . $topics . '</select></div>'
-		. '<div class="field full"><label for="cMsg">' . $h->U('messageLabel') . '</label><textarea id="cMsg" name="message" rows="5" required></textarea></div></div>'
-		. '<p class="field__err" id="cErr" role="alert" hidden></p><button type="submit" class="sbtn sbtn--accent">' . $h->U('sendMessage') . '</button></form>';
+		. '<div class="field full"><label for="cMsg">' . $h->U('messageLabel') . '</label><textarea id="cMsg" name="message" rows="5" maxlength="4000" required></textarea></div></div>'
+		. '<p class="field__err" id="cErr" role="alert" hidden></p><div class="contact-page__form-actions">'
+		. '<button type="submit" class="sbtn sbtn--accent">' . $h->U('sendMessage') . '</button>'
+		. '<a class="contact-page__privacy" href="' . esc_url($h->url('privacy')) . '">' . $h->U('legalPrivacy') . '</a></div></form>';
 }
 
 $cards = $h->section('show.contact.cards', static function () use ($h) {
@@ -55,6 +57,7 @@ $map = $h->on('show.site.map') ? '<section class="contact-page__location"><div c
 	. ($h->str('biz.street') !== '' ? '<a href="' . esc_url($h->directions()) . '">' . $h->U('footerDirections') . '</a>' : '')
 	. '</div><div class="loc__map">' . $h->map_frame() . '</div></section>' : '';
 
+$form_jump = $form !== '' ? '<a class="contact-page__jump" href="#contact-form">' . $h->U('contactMessageTitle') . ' ' . $h->arrow() . '</a>' : '';
 switch ($layout) {
 	case 'form-and-details':
 		$rail = $details . $hours;
@@ -69,12 +72,31 @@ switch ($layout) {
 			. ($visit !== '' ? '<div class="contact-page__rail">' . $visit . '</div>' : '') . $form . '</div>';
 		break;
 	case 'details-and-map':
-		$body = '<div class="contact-page__grid contact-page__visit"><div class="contact-page__rail">' . $intro . $details . $hours . '</div>' . $map . '</div>';
+		$rail = $details . $hours;
+		$body = '<div>' . $intro . $form_jump . '</div><div class="contact-page__grid contact-page__map-split">'
+			. ($rail !== '' ? '<div class="contact-page__rail">' . $rail . '</div>' : '') . $map . '</div>' . $form;
+		break;
+	case 'direct-contact':
+		$body = '<div class="contact-page__mast">' . $intro . $form_jump . '</div>'
+			. ($details !== '' ? '<div class="contact-page__channels">' . $details . '</div>' : '')
+			. '<div class="contact-page__grid contact-page__message">' . $form . $hours . '</div>' . $map;
 		break;
 	default:
 		$body = '<div class="contact-page__grid contact-page__essentials"><div class="contact-page__rail">' . $intro . $details . '</div>' . $form . '</div>'
 			. ($hours !== '' || $map !== '' ? '<div class="contact-page__grid contact-page__visit">' . $hours . $map . '</div>' : '');
 }
 
+$locations = $h->on('show.contact.locations') ? $h->additional_locations() : array();
+if ($locations) {
+	$primary = $h->str('biz.street') !== '' ? array(array('name' => $h->brand['name'], 'address' => $h->address(), 'url' => $h->directions())) : array();
+	$items = '';
+	foreach (array_merge($primary, $locations) as $location) {
+		$url = $location['url'] ?: 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode($location['address']);
+		$items .= '<li><h3>' . $h->e($location['name']) . '</h3><p>' . $h->e($location['address']) . '</p>'
+			. '<a href="' . esc_url($url) . '">' . $h->U('footerDirections') . '<span class="sr">: ' . $h->e($location['name']) . '</span></a></li>';
+	}
+	$body .= '<section class="contact-page__shops"><h2 class="contact-page__heading">' . $h->U('footerLocations') . '</h2>'
+		. '<ul class="contact-page__shop-list" role="list">' . $items . '</ul></section>';
+}
 return $h->wrap('<div class="wrap contact-page__in" data-contact-layout="' . $h->a($layout) . '">' . $body . '</div>'
 	. $h->section('show.contact.faq', static function () use ($h) { return $h->part('faq'); }), 'contact-page');

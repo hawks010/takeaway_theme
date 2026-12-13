@@ -9,11 +9,12 @@ final class TT_Layouts {
 		'header.sticky'     => array('Sticky header', array('always', 'on-scroll-up', 'on-scroll-down', 'never')),
 		'home.heroStyle'    => array('Home hero', array('stage', 'photo', 'bento', 'poster', 'editorial', 'split', 'screening', 'feature-grid', 'panoramic', 'paper', 'restaurant', 'street-food', 'plate')),
 		'home.composition'  => array('Homepage composition', array('preset', 'food-led', 'story-led', 'visit-led', 'quick-order', 'mobile-trading')),
+		'about.introStyle'  => array('About hero', array('split', 'banner', 'centred')),
 		'about.layout'      => array('About layout', array('story-and-values', 'short-story', 'history-and-visit')),
 		'home.bentoStyle'       => array('Bento headline layout', array('stacked', 'banner')),
 		'home.favouritesStyle'  => array('Featured dishes layout', array('taster', 'photo-grid', 'signature')),
 		'home.marqueePosition'  => array('Marquee position', array('preset', 'after-hero', 'reviews', 'after-favourites', 'after-feature', 'hidden')),
-		'contact.layout'    => array('Contact layout', array('contact-essentials', 'form-and-details', 'details-first', 'details-and-map')),
+		'contact.layout'    => array('Contact layout', array('contact-essentials', 'form-and-details', 'details-first', 'details-and-map', 'direct-contact')),
 		'menuPage.itemCrop' => array('Menu item photo crop (width × height)', array('4x3', '1x1', '3x2')),
 	);
 
@@ -26,14 +27,20 @@ final class TT_Layouts {
 	);
 
 	const ABOUT_SECTIONS = array(
-		'intro'   => array('Introduction', array('about.title', 'about.lede', 'about.introStyle', 'about.img', 'about.imgAlt')),
-		'story'   => array('Our story', array('ui.aboutStoryTitle', 'about.story', 'about.story2', 'about.storyStyle', 'about.storyImg', 'about.storyImgAlt')),
+		'intro'   => array('Hero', array('about.introStyle', 'about.title', 'about.lede', 'about.introCta', 'about.img', 'about.imgAlt')),
+		'story'   => array('Our story', array('ui.aboutStoryTitle', 'about.storyLede', 'about.story', 'about.story2', 'about.storyStyle', 'about.storyImg', 'about.storyImgAlt')),
 		'history' => array('Timeline', array('history.title', 'history.lede', 'history.steps', 'history.then.img', 'history.then.caption', 'history.now.img', 'history.now.caption')),
-		'values'  => array('Values', array('ui.valuesTitle', 'about.values')),
+		'values'  => array('Values', array('ui.valuesTitle', 'about.valuesLede', 'about.values')),
 		'quote'   => array('Quote', array('about.quote', 'about.quoteBy')),
-		'people'  => array('People', array('ui.aboutPeopleTitle', 'about.peopleText', 'about.peopleImg', 'about.peopleImgAlt')),
-		'gallery' => array('Photo gallery', array('ui.aboutGalleryTitle', 'about.galleryImg1', 'about.galleryAlt1', 'about.galleryImg2', 'about.galleryAlt2', 'about.galleryImg3', 'about.galleryAlt3')),
-		'visit'   => array('Visit us', array('ui.aboutVisitTitle', 'biz.street', 'biz.town', 'biz.postcode', 'biz.phone', 'biz.email')),
+		'people'  => array('People', array('ui.aboutPeopleTitle', 'about.peopleText', 'about.peopleBody', 'about.peopleCta', 'about.peopleImg', 'about.peopleImgAlt')),
+		'gallery' => array('Photo gallery', array('ui.aboutGalleryTitle', 'about.galleryLede', 'about.galleryImg1', 'about.galleryAlt1', 'about.galleryImg2', 'about.galleryAlt2', 'about.galleryImg3', 'about.galleryAlt3')),
+		'visit'   => array('Visit us', array('ui.aboutVisitTitle', 'about.visitLede', 'biz.street', 'biz.town', 'biz.postcode', 'biz.phone', 'biz.email')),
+	);
+
+	const ABOUT_HEROES = array(
+		'banner'   => 'Photo banner',
+		'split'    => 'Split photo',
+		'centred'  => 'Centred text',
 	);
 
 	const ABOUT_TONES = array('surface' => 'Site surface', 'cream' => 'Cream', 'ink' => 'Black');

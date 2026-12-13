@@ -78,11 +78,9 @@ if ($layout === 'locations') {
 	$locations = '<li><strong>' . $h->e($name) . '</strong>' . $address . $contact
 		. '<a class="sfoot__location-link" href="' . esc_url($h->directions()) . '">' . $h->U('footerDirections') . '</a></li>';
 	$extra = '';
-	foreach (preg_split('/\R/', $h->str('footer.locations')) as $line) {
-		list($title, $place, $url) = array_pad(array_map('trim', explode('|', $line, 3)), 3, '');
-		if ($title === '' || $place === '') continue;
-		$extra .= '<li><strong>' . $h->e($title) . '</strong><p>' . $h->e($place) . '</p>'
-			. (esc_url($url) !== '' ? '<a class="sfoot__location-link" href="' . esc_url($url) . '">' . $h->U('footerDirections') . '</a>' : '') . '</li>';
+	foreach ($h->additional_locations() as $location) {
+		$extra .= '<li><strong>' . $h->e($location['name']) . '</strong><p>' . $h->e($location['address']) . '</p>'
+			. ($location['url'] !== '' ? '<a class="sfoot__location-link" href="' . esc_url($location['url']) . '">' . $h->U('footerDirections') . '</a>' : '') . '</li>';
 	}
 	if ($preview && $extra === '') {
 		$extra = '<li><strong>' . esc_html__('Example second branch', 'takeaway-theme') . '</strong><p>' . esc_html__('Address and directions can be added in the footer editor.', 'takeaway-theme') . '</p></li>';

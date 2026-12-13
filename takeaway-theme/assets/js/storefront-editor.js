@@ -75,7 +75,7 @@
 		(contactLayouts.length ? '<button type="button" data-tte="layout" disabled>Layout</button>' : '') +
 		(footerOptions ? '<button type="button" data-tte="footer" disabled>Footer</button>' : '') +
 		'<button type="button" data-tte="brand">Brand</button>' +
-		'<button type="button" data-tte="sections" disabled>Sections</button>' +
+		'<button type="button" data-tte="sections" disabled>' + (C.aboutSections?.intro ? 'Hero &amp; sections' : 'Sections') + '</button>' +
 		'<button type="button" data-tte="history">History</button>' +
 		'<button type="button" data-tte="preview">Preview</button>' +
 		'<button type="button" data-tte="discard">Discard</button>' +
@@ -231,15 +231,17 @@
 		'contact-essentials': ['Contact essentials', 'Contact details beside the message form, with hours and the map below.'],
 		'form-and-details': ['Form and details', 'A larger message form with contact details and hours beside it.'],
 		'details-first': ['Details first', 'Phone, email and address across the top, with the form below.'],
-		'details-and-map': ['Details and map', 'A wider map alongside contact details and hours. This layout hides the form.'],
+		'details-and-map': ['Details and map', 'Contact details and opening hours beside the map, with the form below.'],
+		'direct-contact': ['Direct contact', 'Centred introduction and contact links above the form.'],
 	};
+	const layoutOptions = (labels, current, name) => Object.entries(labels).map(([key, [label, note]]) =>
+		'<label class="tte-layout-option"><input type="radio" name="' + esc(name) + '" value="' + esc(key) + '"' +
+		(key === current ? ' checked' : '') + '><span class="tte-layout-sketch" data-layout="' + esc(key) +
+		'" aria-hidden="true"><i></i><i></i><i></i></span><strong>' + esc(label) + '</strong><span>' + esc(note) + '</span></label>'
+	).join('');
 	const layoutPanel = (title, path, current, labels, settings = '', extraChanges = () => []) => {
 		const body = el('<form class="tte-layout-picker"><fieldset class="tte-layout-list"><legend class="sr">' + esc(title) + '</legend>' +
-			Object.entries(labels).map(([key, [label, note]]) => {
-				return '<label class="tte-layout-option"><input type="radio" name="layout" value="' + esc(key) + '"' +
-					(key === current ? ' checked' : '') + '><span class="tte-layout-sketch" data-layout="' + esc(key) +
-					'" aria-hidden="true"><i></i><i></i><i></i></span><strong>' + esc(label) + '</strong><span>' + esc(note) + '</span></label>';
-			}).join('') + '</fieldset>' + settings + '<button type="submit" class="btn btn--soft" disabled>Apply to draft</button></form>');
+			layoutOptions(labels, current, 'layout') + '</fieldset>' + settings + '<button type="submit" class="btn btn--soft" disabled>Apply to draft</button></form>');
 		const picker = panel(title, body);
 		const fieldsets = $$('fieldset', body);
 		const submit = $('button[type="submit"]', body);
@@ -267,10 +269,19 @@
 			}
 		});
 	};
+	const locationField = current => '<label>Additional shop locations <small>One per line. Use Name | Address | Directions URL. Shared with the locations footer.</small><textarea name="locations" rows="3">' + esc(current) + '</textarea></label>';
+	const contactPanel = () => {
+		const locations = C.contactLocations;
+		const settings = '<fieldset class="tte-footer-settings"><legend>Shop locations</legend>' + locationField(locations) + '</fieldset>';
+		layoutPanel('Contact layout', 'contact.layout', contact.dataset.contactLayout, Object.fromEntries(contactLayouts.map(key => [key, contactLabels[key]])), settings, data => {
+			const value = String(data.get('locations')).trim();
+			return value !== locations ? [{ path: 'footer.locations', value }] : [];
+		});
+	};
 	const footerPanel = () => {
 		const options = footerOptions;
 		const settings = '<fieldset class="tte-footer-settings"><legend>Footer content</legend>' +
-			'<label>Additional locations <small>One per line. Use Name | Address | Directions URL.</small><textarea name="locations" rows="3">' + esc(options.locations) + '</textarea></label>' +
+			locationField(options.locations) +
 			'<label class="tte-footer-check"><input type="checkbox" name="orderCta"' + (options.orderCta ? ' checked' : '') + '> Show the “Hungry yet?” order banner</label>' +
 			'<label class="tte-footer-check"><input type="checkbox" name="newsletterOn"' + (options.newsletterOn ? ' checked' : '') + '> Show the offers signup</label>' +
 			'<label>Sender public account ID <small>Use the public ID in the Sender website snippet.</small><input name="senderAccount" value="' + esc(options.senderAccount) + '" maxlength="64" pattern="[A-Za-z0-9_\\-]+" autocomplete="off"></label>' +
@@ -374,6 +385,12 @@
 	const aboutField = field => {
 		const { path, type, value, options, label } = field;
 		const attr = ' data-about-path="' + esc(path) + '"';
+		if (path === 'about.introStyle') {
+			const notes = { banner: 'Wide image below the headline.', split: 'Image beside the text.', centred: 'A text-led hero without a photo.' };
+			const layouts = Object.fromEntries(Object.entries(options).map(([key, name]) => [key, [name, notes[key]]]));
+			return '<fieldset class="tte-layout-list tte-about-hero-options"><legend>' + esc(label) + '</legend>' +
+				layoutOptions(layouts, value, path) + '</fieldset>';
+		}
 		if (type === 'list') {
 			return '<fieldset class="tte-about-list" data-about-list="' + esc(path) + '"><legend>' + esc(label) + '</legend>' +
 				(Array.isArray(value) ? value.map(item => aboutItem(path, item)).join('') : '') +
@@ -408,13 +425,14 @@
 				'<button type="button" class="btn btn--soft" data-about-move="-1" aria-label="Move ' + name + ' up">↑</button>' +
 				'<button type="button" class="btn btn--soft" data-about-move="1" aria-label="Move ' + name + ' down">↓</button></div></div>';
 			return '<article class="tte-about-row" data-about-key="' + esc(key) + '"><h3>' + name + '</h3>' + controls +
-				'<details class="tte-about-fields"><summary>Edit ' + name.toLowerCase() + ' content and design</summary><div class="tte-about-inputs">' +
+				'<details class="tte-about-fields"' + (key === 'intro' ? ' open' : '') + '><summary>' +
+				(key === 'intro' ? 'Layout, copy and photo' : 'Edit ' + name.toLowerCase() + ' content and design') + '</summary><div class="tte-about-inputs">' +
 				spec.fields.map(aboutField).join('') + (key === 'visit' ? '<p class="own__hint">Opening hours use the shop hours saved in Takeaway Manager.</p>' : '') + '</div></details></article>';
 		};
-		const form = el('<form class="tte-about-form"><p class="own__hint">Choose the sections to show. The introduction stays first.</p><fieldset class="tte-about-all"><legend class="sr">About sections</legend>' +
+		const form = el('<form class="tte-about-form"><p class="own__hint">Choose the hero layout, then show and arrange the sections you need.</p><fieldset class="tte-about-all"><legend class="sr">About sections</legend>' +
 			section('intro') + '<div data-about-order>' + order.map(section).join('') + '</div></fieldset>' +
 			'<button type="submit" class="btn btn--soft">Apply to draft</button></form>');
-		const dialog = panel('About sections', form);
+		const dialog = panel('About hero and sections', form);
 		const rows = $('[data-about-order]', form);
 		const readOrder = () => Array.from(rows.children, row => row.dataset.aboutKey);
 		const moveLimits = () => Array.from(rows.children).forEach((row, index) => {
@@ -481,7 +499,9 @@
 						const data = $$('[data-about-item]', list).map(item => [$('input', item).value.trim(), $('textarea', item).value.trim()]).filter(item => item.some(Boolean));
 						if (JSON.stringify(data) !== JSON.stringify(value || [])) fields.push({ path, value: data });
 					} else {
-						const data = $('[data-about-path="' + CSS.escape(path) + '"]', row).value.trim();
+						const data = path === 'about.introStyle'
+							? form.elements.namedItem(path).value
+							: $('[data-about-path="' + CSS.escape(path) + '"]', row).value.trim();
 						if (data !== String(value ?? '')) fields.push({ path, value: data });
 					}
 				});
@@ -524,7 +544,7 @@
 		const b = e.target.closest('button');
 		if (!b || b.disabled) return;
 		switch (b.dataset.tte) {
-			case 'layout': layoutPanel('Contact layout', 'contact.layout', contact.dataset.contactLayout, Object.fromEntries(contactLayouts.map(key => [key, contactLabels[key]]))); break;
+			case 'layout': contactPanel(); break;
 			case 'footer': footerPanel(); break;
 			case 'brand': brandPanel(); break;
 			case 'sections': sectionsPanel(); break;

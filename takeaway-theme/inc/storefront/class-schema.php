@@ -22,7 +22,7 @@ final class TT_Schema {
 	/**
 	 * Sections and optional elements that can be hidden, in the order the home, menu, about
 	 * and contact views render them, then the parts shared by every page.
-	 * Value: true (shown by default) or a site path whose content decides the default.
+	 * Value: true, or one or more site paths where content enables the section.
 	 */
 	const SECTIONS = array(
 		'show.home.hero'          => true,
@@ -49,15 +49,16 @@ final class TT_Schema {
 		'show.menu.popular'       => true,
 		'show.menu.search'        => true,
 		'show.menu.allergens'     => true,
-		'show.about.story'        => true,
+		'show.about.story'        => array('about.story', 'about.story2', 'about.storyLede', 'about.storyImg'),
 		'show.about.history'      => 'history',
 		'show.about.values'       => 'about.values',
 		'show.about.quote'        => 'about.quote',
-		'show.about.people'       => 'about.peopleText',
-		'show.about.gallery'      => 'about.galleryImg1',
+		'show.about.people'       => array('about.peopleText', 'about.peopleBody', 'about.peopleImg'),
+		'show.about.gallery'      => array('about.galleryImg1', 'about.galleryImg2', 'about.galleryImg3'),
 		'show.about.visit'        => true,
 		'show.contact.form'       => true,
 		'show.contact.cards'      => true,
+		'show.contact.locations'  => 'footer.locations',
 		'show.contact.faq'        => 'faq',
 		'show.features.points'    => true,
 		'show.features.stamps'    => true,
@@ -101,12 +102,11 @@ final class TT_Schema {
 			$out[$path] = $f;
 		}
 
-		$out['footer.locations'] = self::field('textarea', 'Additional footer locations, one per line (name | address | website)', 'layouts', '');
+		$out['footer.locations'] = self::field('textarea', 'Additional shop locations, one per line (name | address | directions URL)', 'layouts', '');
 		$out['footer.newsletterUrl'] = self::field('url', 'Hosted offers signup URL', 'layouts', '');
 		$out['footer.senderAccount'] = self::field('public_id', 'Sender public account ID', 'layouts', '');
 		$out['footer.senderForm'] = self::field('public_id', 'Sender embedded form ID', 'layouts', '');
 		$out['menuPage.hubHero'] = self::field('image', 'Menu hub hero image', 'menuPage', '');
-		$out['about.introStyle'] = self::field('choice', 'Introduction layout', 'about', 'split', array('split', 'centred'));
 		$out['about.storyStyle'] = self::field('choice', 'Story layout', 'about', 'text', array('text', 'split'));
 		foreach (array('imgAlt', 'storyImgAlt', 'peopleImgAlt', 'galleryAlt1', 'galleryAlt2', 'galleryAlt3') as $field) {
 			$out['about.' . $field] = self::field('text', 'Photo description', 'about', '');
@@ -114,7 +114,15 @@ final class TT_Schema {
 		foreach (array('storyImg', 'peopleImg', 'galleryImg1', 'galleryImg2', 'galleryImg3') as $field) {
 			$out['about.' . $field] = self::field('image', self::label('about.' . $field), 'about', '');
 		}
-		$out['about.peopleText'] = self::field('textarea', 'People section introduction', 'about', '');
+		foreach (array(
+			'storyLede' => 'Story subtitle', 'valuesLede' => 'Values subtitle',
+			'peopleText' => 'People subtitle', 'peopleBody' => 'People body text',
+			'galleryLede' => 'Gallery subtitle', 'visitLede' => 'Visit subtitle',
+		) as $field => $label) {
+			$out['about.' . $field] = self::field('textarea', $label, 'about', self::dig($def['site'], 'about.' . $field) ?? '');
+		}
+		$out['about.introCta'] = self::field('text', 'Menu button label (blank to hide)', 'about', self::dig($def['site'], 'about.introCta') ?? '');
+		$out['about.peopleCta'] = self::field('text', 'Contact button label (blank to hide)', 'about', self::dig($def['site'], 'about.peopleCta') ?? '');
 		foreach (TT_Layouts::ABOUT_SECTIONS as $key => $definition) {
 			$out['about.tone.' . $key] = self::field('choice', 'Background', 'about', TT_Layouts::ABOUT_DEFAULT_TONES[$key] ?? 'surface', array_keys(TT_Layouts::ABOUT_TONES));
 		}
@@ -139,13 +147,18 @@ final class TT_Schema {
 		return $out;
 	}
 
-	/** Default for a show toggle: true, or whether the look has content at the given path. */
+	/** A content-based section needs at least one populated field. */
 	public static function section_default(array $site, $rule): bool {
 		if ($rule === true) {
 			return true;
 		}
-		$v = self::dig($site, (string) $rule);
-		return is_array($v) ? count($v) > 0 : !empty($v) && $v !== '0';
+		foreach ((array) $rule as $path) {
+			$value = self::dig($site, $path);
+			if (!empty($value)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** The schema key for a concrete path: numeric segments become `*`. */

@@ -61,6 +61,7 @@ final class TT_Editor_API {
 			'canUpload'  => current_user_can('upload_files'),
 			'managerUrl' => admin_url('admin.php?page=takeaway-os-manager-preview'),
 			'contactLayouts' => $editing && $view === 'contact' ? TT_Layouts::FIELDS['contact.layout'][1] : array(),
+			'contactLocations' => $editing && $view === 'contact' ? (string) TT_Store::value('footer.locations') : '',
 			'aboutSections' => $editing && $view === 'about' ? self::about_sections() : array(),
 			'footerOptions' => $editing ? array(
 				'layouts'       => TT_Layouts::FOOTERS,
@@ -121,12 +122,12 @@ final class TT_Editor_API {
 			}
 		}
 		$show = array();
-		foreach (TT_Schema::SECTIONS as $key => $rule) {
+		foreach (TT_Store::draft_visibility($look, $parts) as $key => $on) {
 			$show[] = array(
 				'key'   => $key,
 				'group' => explode('.', $key)[1],
 				'label' => self::show_label($key),
-				'on'    => array_key_exists($key, $parts['show']) ? (bool) $parts['show'][$key] : TT_Schema::section_default(TT_Store::site(), $rule),
+				'on'    => $on,
 			);
 		}
 		$saved_order = isset($parts['order']['home']) && is_array($parts['order']['home']) ? $parts['order']['home'] : array();
@@ -278,7 +279,8 @@ final class TT_Editor_API {
 	private static function about_sections(): array {
 		$schema = TT_Schema::fields(TT_Store::draft_look_key());
 		$field_labels = array(
-			'about.img' => 'Introduction photo', 'about.imgAlt' => 'Introduction photo description',
+			'about.introStyle' => 'Hero layout', 'about.title' => 'Hero title', 'about.lede' => 'Hero subtitle',
+			'about.img' => 'Hero photo', 'about.imgAlt' => 'Hero photo description',
 			'about.storyImg' => 'Story photo', 'about.storyImgAlt' => 'Story photo description',
 			'about.peopleImg' => 'People photo', 'about.peopleImgAlt' => 'People photo description',
 			'about.galleryImg1' => 'First gallery photo', 'about.galleryAlt1' => 'First photo description',
@@ -301,7 +303,7 @@ final class TT_Editor_API {
 				$value = TT_Store::value($path) ?? $field['default'];
 				$options = array();
 				foreach ($field['options'] ?? array() as $choice) {
-					$options[$choice] = TT_Layouts::ABOUT_TONES[$choice] ?? ucfirst($choice);
+					$options[$choice] = $path === 'about.introStyle' ? TT_Layouts::ABOUT_HEROES[$choice] : (TT_Layouts::ABOUT_TONES[$choice] ?? ucfirst($choice));
 				}
 				$fields[] = array('path' => $path, 'label' => $field_labels[$path] ?? $field['label'], 'type' => $field['type'], 'value' => $value, 'options' => $options);
 			}
@@ -328,7 +330,7 @@ final class TT_Editor_API {
 			'values' => 'What we stand for', 'quote' => 'Quote', 'visit' => 'Visit us', 'form' => 'Contact form', 'cards' => 'Contact cards',
 			'points' => 'Points', 'stamps' => 'Stamp card', 'deals' => 'Meal deals', 'stock' => 'Stock left', 'offers' => 'Offers',
 			'promo' => 'Promo bar', 'socials' => 'Social links', 'hygiene' => 'Hygiene rating', 'apps' => 'App buttons', 'partners' => 'Delivery partners',
-			'map' => 'Map', 'ratings' => 'Ratings',
+			'map' => 'Map', 'ratings' => 'Ratings', 'locations' => 'Shop locations',
 		);
 		$leaf = (string) substr((string) strrchr($key, '.'), 1);
 		return $names[$leaf] ?? ucfirst(str_replace('_', ' ', $leaf));

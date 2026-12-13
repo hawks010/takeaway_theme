@@ -87,6 +87,68 @@ test('About sections can be toggled, styled and reordered through shared drafts'
 	check(strpos(TT_Renderer::page('about'), 'Meet the weekday kitchen team.') !== false, 'published content is live');
 });
 
+test('The dev About foundation populates every section and shares content across three editable heroes', function () {
+	tt_editor_site('');
+	tt_host('takeaway.inkfire.dev', 'takeaway.inkfire.dev');
+	update_option('tt_master_preview_look', 'foundation');
+	$original = TT_Renderer::page('about');
+	foreach (array_keys(TT_Layouts::ABOUT_SECTIONS) as $section) {
+		check(strpos($original, 'data-about-section="' . $section . '"') !== false, $section . ' is visible');
+	}
+	check(strpos($original, 'Lorem ipsum dolor sit amet') !== false, 'foundation preview copy');
+	check(strpos($original, 'about-band--banner') !== false, 'the foundation showcases the photo banner');
+	check(strpos($original, 'Browse the menu') !== false && strpos($original, 'Contact the kitchen') !== false, 'working menu and contact calls to action');
+	check(!isset(tt_classes(TT_Renderer::page('home'))['hist']), 'sample timeline stays off Home');
+	$show = array_column(tt_api('state')->data['show'], 'on', 'key');
+	check($show['show.about.gallery'], 'the picker respects the preset even when a gallery has only placeholders');
+	foreach (array_keys(TT_Layouts::ABOUT_HEROES) as $style) {
+		eq(tt_status(tt_api('field', ['path' => 'about.introStyle', 'value' => $style])), 200);
+		tt_preview(true);
+		$hero = explode('</section>', TT_Renderer::page('about'))[0];
+		check(strpos($hero, 'about-band--' . $style) !== false, 'selected hero style');
+		eq(strpos($hero, 'about-page__photo') !== false, $style !== 'centred');
+		check(strpos($hero, 'Lorem ipsum dolor sit amet') !== false, 'the same hero copy follows the selection');
+		tt_preview(false);
+	}
+	check(strpos(TT_Renderer::page('about'), 'about-band--banner') !== false, 'draft layout does not change the public hero');
+	eq(tt_status(tt_api('field', ['path' => 'show.about.gallery', 'value' => false])), 200);
+	tt_preview(true);
+	check(strpos(TT_Renderer::page('about'), 'data-about-section="gallery"') === false, 'owner can override the foundation default');
+	tt_preview(false);
+	check(!isset(TT_Looks::all()['foundation']), 'foundation copy is unavailable to the client setup catalogue');
+});
+
+test('A new photo can activate a gallery, and the section picker follows draft content', function () {
+	tt_editor_site();
+	$show = array_column(tt_api('state')->data['show'], 'on', 'key');
+	eq($show['show.about.gallery'], false);
+	$GLOBALS['images'] = [501];
+	eq(tt_status(tt_api('field', ['path' => 'about.galleryImg3', 'value' => 501])), 200);
+	$show = array_column(tt_api('state')->data['show'], 'on', 'key');
+	eq($show['show.about.gallery'], true);
+	eq(TT_Store::shown('show.about.gallery'), false);
+	tt_preview(true);
+	eq(TT_Store::shown('show.about.gallery'), true);
+	tt_preview(false);
+});
+
+test('Contact uses shared locations and has a form under the map or in the direct contact layout', function () {
+	tt_editor_site();
+	eq(TT_Store::set('footer.locations', 'North Kitchen | 1 High Street | https://maps.example/north'), true);
+	eq(TT_Store::set('footer.layout', 'locations'), true);
+	foreach (['details-and-map', 'direct-contact'] as $layout) {
+		eq(TT_Store::set('contact.layout', $layout), true);
+		$page = TT_Renderer::page('contact');
+		check(strpos($page, 'class="contact-page__shop-list"') !== false, 'shop directory');
+		check(strpos($page, 'https://maps.example/north') !== false, 'shared directions');
+		eq(substr_count($page, 'id="contact-form"'), 1, 'one contact form per page');
+	}
+	eq(TT_Store::set('show.contact.form', false), true);
+	$page = TT_Renderer::page('contact');
+	check(strpos($page, 'id="contact-form"') === false && strpos($page, 'href="#contact-form"') === false, 'no links to a disabled form');
+	check(strpos(TT_Renderer::page('about'), 'North Kitchen') !== false, 'the locations footer uses the same branch data');
+});
+
 test('Marketing layout choices are validated and leave the ordering layout shared', function () {
 	tt_seed_menu('burger');
 	$GLOBALS['caps']['manage_options'] = true;
@@ -101,7 +163,9 @@ test('Marketing layout choices are validated and leave the ordering layout share
 	check(isset(tt_classes($home)['hhp']), 'selected photo hero');
 	check(strpos($home, 'data-tt-section="story"') < strpos($home, 'data-tt-section="taster"'), 'story comes first');
 	check(!isset(tt_classes(TT_Renderer::page('about'))['about-band--values']), 'short story skips the values block');
-	check(!isset(tt_classes(TT_Renderer::page('contact'))['contact__form']), 'details layout skips the form');
+	check(isset(tt_classes(TT_Renderer::page('contact'))['contact__form']), 'the map layout also has a contact form');
+	eq(TT_Store::set('show.contact.form', false), true);
+	check(!isset(tt_classes(TT_Renderer::page('contact'))['contact__form']), 'the owner can hide the form');
 	eq(TT_Renderer::page('menu'), $menu, 'shared ordering page is unaffected');
 });
 
@@ -197,7 +261,7 @@ test('Show toggles work on every page', function () {
 		'show.about.story' => ['about', 'about-band--story'], 'show.about.history' => ['about', 'about-band--history'], 'show.about.values' => ['about', 'about-band--values'],
 		'show.about.quote' => ['about', 'about-band--quote'], 'show.about.visit' => ['about', 'about-band--visit'],
 		'show.about.people' => ['about', 'about-band--people'], 'show.about.gallery' => ['about', 'about-band--gallery'],
-		'show.contact.form' => ['contact', 'contact__form'], 'show.contact.cards' => ['contact', 'ccard'], 'show.contact.faq' => ['contact', 'faq'],
+		'show.contact.form' => ['contact', 'contact__form'], 'show.contact.cards' => ['contact', 'ccard'], 'show.contact.locations' => ['contact', 'contact-page__shops'], 'show.contact.faq' => ['contact', 'faq'],
 	];
 	foreach (array_keys(TT_Schema::SECTIONS) as $key) {
 		if (!preg_match('/^show\.(menu|about|contact)\./', $key)) continue;
@@ -206,6 +270,7 @@ test('Show toggles work on every page', function () {
 		tt_seed_menu('burger');
 		$GLOBALS['caps']['manage_options'] = true;
 		TT_Store::apply_look('burger');
+		if ($key === 'show.contact.locations') TT_Store::set('footer.locations', 'North Kitchen | 1 High Street');
 		TT_Store::set($key, true);
 		check(isset(tt_classes(TT_Renderer::page($view))[$cls]), "$key on: .$cls missing");
 		TT_Store::set($key, false);
