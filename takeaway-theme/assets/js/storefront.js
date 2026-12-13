@@ -293,7 +293,12 @@
 		credentials: 'same-origin', ...opts,
 		headers: { 'Content-Type': 'application/json', Nonce: nonce, ...(opts.headers || {}) },
 	}).then(async r => { const n = r.headers.get('Nonce'); if (n) nonce = n; const j = await r.json().catch(() => ({})); if (!r.ok) throw j; return j; });
-	const minor = (v, c) => Math.round(Number(v) * 100 / Math.pow(10, (c && c.currency_minor_unit) || 2));
+	const minor = (v, c) => Math.round(Number(v) * 100 / Math.pow(10, c?.currency_minor_unit ?? 2));
+	const cartAmount = (value, currency) => currency?.currency_code
+		? new Intl.NumberFormat(document.documentElement.lang || 'en-GB', {
+			style: 'currency', currency: currency.currency_code,
+		}).format(Number(value) / Math.pow(10, currency.currency_minor_unit ?? 2))
+		: money(minor(value, currency));
 	const errorText = error => error?.message ? String(error.message).replace(/<[^>]+>/g, '') : ui('addFailed');
 	const paintBag = c => {
 		const n = c ? c.items_count : 0;
@@ -309,14 +314,26 @@
 		if (!c) return;
 		const t = c.totals || {};
 		$$('[data-bag-total]').forEach(x => { x.textContent = money(minor(t.total_price, t)); });
-		$$('#sbag, [data-bag-content]').forEach(bag => {
-			window.TT_RenderBasket?.(bag, c, { ui, amount: (value, totals) => money(minor(value, totals)), checkoutUrl: S.checkoutUrl });
+		$$('#sbag, [data-bag-content], [data-order-basket]').forEach(bag => {
+			window.TT_RenderBasket?.(bag, c, {
+				ui, amount: cartAmount, checkoutUrl: S.checkoutUrl,
+				coupon: (code, remove) => changeCart(remove ? 'cart/remove-coupon' : 'cart/apply-coupon', { code }),
+			});
 		});
 	};
+	let cartWork = Promise.resolve();
+	const changeCart = (path, data) => {
+		const request = cartWork.then(() => api(path, { method: 'POST', body: JSON.stringify(data) })).then(paintBag);
+		cartWork = request.catch(() => {});
+		return request;
+	};
+	window.TT_AddCheckoutExtra = (id, name) => addItem({ id, quantity: 1, ttos_as_listed: true }, name)
+		.then(() => window.jQuery?.(document.body).trigger('update_checkout'))
+		.catch(error => { throw new Error(errorText(error)); });
 	const loadBag = () => api('cart').then(paintBag).catch(() => {});
 	const addItem = (data, name) => modeSave
-		.then(() => api('cart/add-item', { method: 'POST', body: JSON.stringify(data) }))
-		.then(c => { paintBag(c); toast(ui('addedToBag', { name })); });
+		.then(() => changeCart('cart/add-item', data))
+		.then(() => toast(ui('addedToBag', { name })));
 	const ready = S.api ? loadBag() : Promise.resolve();
 
 	/* ---------- Fulfilment preference shared with WooCommerce ---------- */
@@ -682,8 +699,8 @@
 				if (updatingQuantity) break;
 				updatingQuantity = true;
 				const qn = +a.dataset.q, path = qn > 0 ? 'cart/update-item' : 'cart/remove-item';
-				api(path, { method: 'POST', body: JSON.stringify(qn > 0 ? { key: a.dataset.key, quantity: qn } : { key: a.dataset.key }) })
-					.then(paintBag).catch(() => toast(ui('addFailed'))).finally(() => { updatingQuantity = false; });
+				changeCart(path, qn > 0 ? { key: a.dataset.key, quantity: qn } : { key: a.dataset.key })
+					.catch(() => toast(ui('addFailed'))).finally(() => { updatingQuantity = false; });
 				break;
 			}
 			case 'open-time': openMethod(); break;

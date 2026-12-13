@@ -852,20 +852,7 @@ final class TTOS_WooCommerce {
             return;
         }
 
-        $map_src = self::tracking_map_src();
-        $estimate = self::checkout_estimate_text();
-        echo '<section class="ttos-checkout-experience" aria-labelledby="ttos-checkout-experience-title">';
-        echo '<div class="ttos-checkout-map-card">';
-        echo '<div class="ttos-checkout-map-copy"><p class="ttos-panel-kicker">' . esc_html__('Tracking preview', 'takeaway-os') . '</p><h3 id="ttos-checkout-experience-title">' . esc_html__('Follow your food from kitchen to door', 'takeaway-os') . '</h3>';
-        echo '<p>' . esc_html($estimate) . '</p><ol class="ttos-tracking-steps"><li>' . esc_html__('Order received', 'takeaway-os') . '</li><li>' . esc_html__('Kitchen accepts', 'takeaway-os') . '</li><li>' . esc_html__('Preparing', 'takeaway-os') . '</li><li>' . esc_html__('Ready or out for delivery', 'takeaway-os') . '</li></ol></div>';
-        if ($map_src !== '') {
-            echo '<div class="ttos-checkout-map-frame"><iframe title="' . esc_attr__('Restaurant map preview', 'takeaway-os') . '" src="' . esc_url($map_src) . '" loading="lazy"></iframe></div>';
-        } else {
-            echo '<div class="ttos-checkout-map-frame ttos-checkout-map-frame--empty"><span>' . esc_html__('Map appears here once the restaurant address or coordinates are configured.', 'takeaway-os') . '</span></div>';
-        }
-        echo '</div>';
         self::render_recommendations('checkout');
-        echo '</section>';
     }
 
     public static function thankyou_tracking_prompt($order_id): void {
@@ -886,10 +873,11 @@ final class TTOS_WooCommerce {
     public static function account_tracking_link($order): void {
         if (!is_wc_endpoint_url('view-order') || !self::customer_owns_order($order)) return;
         echo '<p><a class="ttos-order-btn ttos-account-track" href="' . esc_url(self::order_tracking_url($order)) . '">' . esc_html__('Track order', 'takeaway-os') . '</a></p>';
+        echo TTOS_Order_Experience::feedback($order);
     }
 
     private static function render_recommendations(string $context): void {
-        $products = self::recommendation_products($context === 'checkout' ? 3 : 4);
+        $products = self::recommendation_products($context === 'checkout' ? 3 : 4, $context === 'checkout');
         if (!$products) {
             return;
         }
@@ -910,7 +898,7 @@ final class TTOS_WooCommerce {
             echo '<article class="ttos-smart-upsell">';
             echo '<a class="ttos-smart-upsell-media" href="' . esc_url(get_permalink($product_id)) . '" tabindex="-1" aria-hidden="true">' . wp_kses_post($product->get_image('woocommerce_thumbnail')) . '</a>';
             echo '<div class="ttos-smart-upsell-body"><h3>' . esc_html($product->get_name()) . '</h3><p>' . wp_kses_post($product->get_price_html()) . '</p></div>';
-            echo '<a class="ttos-smart-upsell-add" href="' . esc_url($url) . '">' . esc_html__('Add', 'takeaway-os') . '</a>';
+            echo '<a class="ttos-smart-upsell-add" data-order-extra="' . esc_attr((string) $product_id) . '" href="' . esc_url($url) . '">' . esc_html__('Add', 'takeaway-os') . '</a>';
             echo '</article>';
         }
         echo '</div></section>';
@@ -946,7 +934,7 @@ final class TTOS_WooCommerce {
         echo '</div><p class="ttos-smart-upsells-footnote">' . esc_html__('Suggested extras are added as separate items. Check their allergen information in your basket.', 'takeaway-os') . '</p></section>';
     }
 
-    private static function recommendation_products(int $limit = 4): array {
+    private static function recommendation_products(int $limit = 4, bool $extras_only = false): array {
         if (!function_exists('WC') || !WC()->cart || !function_exists('wc_get_products')) {
             return array();
         }
@@ -986,7 +974,7 @@ final class TTOS_WooCommerce {
             'order'        => 'ASC',
         ));
 
-        $addon_terms = array('side', 'sides', 'drink', 'drinks', 'dessert', 'desserts', 'dip', 'dips', 'sauce', 'sauces', 'extras', 'meal-deals');
+        $addon_terms = self::addon_term_slugs();
         $scored = array();
         $seen_names = array();
         foreach ($candidates as $candidate) {
@@ -1002,7 +990,9 @@ final class TTOS_WooCommerce {
             $terms = wp_get_post_terms($candidate->get_id(), 'product_cat', array('fields' => 'slugs'));
             $terms = is_wp_error($terms) ? array() : $terms;
             $score = !empty($explicit[$candidate->get_id()]) ? 100 : 0;
-            if (array_intersect($terms, $addon_terms)) {
+            $is_addon = (bool) array_intersect($terms, $addon_terms);
+            if ($extras_only && !$is_addon && $score === 0) continue;
+            if ($is_addon) {
                 $score += 35;
             }
             if (array_intersect($terms, $cart_terms)) {
@@ -1218,66 +1208,12 @@ final class TTOS_WooCommerce {
         return $cache[$email] = $history;
     }
 
-    private static function checkout_estimate_text(): string {
-        $delivery = self::site_content('delivery_collection', 'delivery_estimate_text');
-        $collection = self::site_content('delivery_collection', 'collection_estimate_text');
-        $trading = class_exists('TTOS_Settings') ? TTOS_Settings::get('trading') : array();
-        if ($delivery === '' && !empty($trading['delivery_time'])) {
-            $delivery = sprintf(__('Delivery around %s minutes', 'takeaway-os'), $trading['delivery_time']);
-        }
-        if ($collection === '' && !empty($trading['prep_time'])) {
-            $collection = sprintf(__('Collection ready in around %s minutes', 'takeaway-os'), $trading['prep_time']);
-        }
-        $bits = array_filter(array($delivery, $collection));
-        return $bits ? implode(' · ', $bits) : __('Tracking opens once the kitchen receives your paid order.', 'takeaway-os');
-    }
-
     public static function order_tracking_url($order): string {
         $args = array('ttos_order_id' => $order->get_id());
         if (!$order->get_customer_id()) $args['ttos_key'] = $order->get_order_key();
         $page_id = absint(get_option('ttos_page_tracker', 0));
         $url = $page_id ? get_permalink($page_id) : false;
         return add_query_arg($args, $url ?: home_url('/order-tracker/'));
-    }
-
-    private static function tracking_map_src(): string {
-        $lat = self::site_content('contact_map', 'lat');
-        $lng = self::site_content('contact_map', 'lng');
-        if ($lat !== '' && $lng !== '') {
-            $lat_f = (float) $lat;
-            $lng_f = (float) $lng;
-            $bbox = sprintf('%F,%F,%F,%F', $lng_f - 0.004, $lat_f - 0.002, $lng_f + 0.004, $lat_f + 0.002);
-            return 'https://www.openstreetmap.org/export/embed.html?bbox=' . rawurlencode($bbox) . '&layer=mapnik&marker=' . rawurlencode($lat_f . ',' . $lng_f);
-        }
-        $address = self::business_address();
-        if ($address === '') {
-            return '';
-        }
-        return 'https://maps.google.com/maps?q=' . rawurlencode($address) . '&z=14&output=embed';
-    }
-
-    private static function business_address(): string {
-        $business = class_exists('TTOS_Site_Content') ? TTOS_Site_Content::get('business_info') : array();
-        if (!is_array($business)) {
-            $business = array();
-        }
-        $settings = class_exists('TTOS_Settings') ? TTOS_Settings::get('business') : array();
-        $parts = array();
-        foreach (array('address_1', 'address_2', 'town', 'county', 'postcode') as $key) {
-            $value = (string) (($business[$key] ?? '') ?: ($settings[$key] ?? ''));
-            if ($value !== '') {
-                $parts[] = $value;
-            }
-        }
-        return implode(', ', $parts);
-    }
-
-    private static function site_content(string $section, string $key): string {
-        if (!class_exists('TTOS_Site_Content')) {
-            return '';
-        }
-        $value = TTOS_Site_Content::get($section, $key, '');
-        return is_scalar($value) ? trim((string) $value) : '';
     }
 
     // -------------------------------------------------------------------------

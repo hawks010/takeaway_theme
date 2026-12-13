@@ -4,6 +4,14 @@ $tests=[];
 function test($name,$fn){global $tests;$tests[$name]=$fn;}
 function check($ok,$message='Assertion failed'){if(!$ok)throw new RuntimeException($message);}
 function eq($actual,$expected,$message=''){check($actual===$expected,$message?:'Expected '.substr(var_export($expected,true),0,300).', got '.substr(var_export($actual,true),0,300));}
+test('Tips are optional and recognize only the offered amounts',function(){
+    eq(TTOS_Order_Experience::tip_amount('2'),0);
+    TTOS_Settings::update_section('trading',['tips_enabled'=>'1']);
+    eq(TTOS_Order_Experience::tip_amount('2'),2);
+    eq(TTOS_Order_Experience::tip_amount('0'),0);
+    eq(TTOS_Order_Experience::tip_amount('1.5'),0);
+    eq(TTOS_Order_Experience::tip_amount(['2']),0);
+});
 test('Forced closure wins over the weekly schedule',function(){ $GLOBALS['options']['ttos_site_content']['opening_times']['override']='force_closed';eq(TTOS_Operations::ordering_state('delivery')['open'],false);});
 test('Forced closure also disables configured preorders',function(){ $GLOBALS['options']['ttos_operations_settings']=['checkout'=>['preorder_enabled'=>'1']];$GLOBALS['options']['ttos_site_content']['opening_times']['override']='force_closed';eq(TTOS_Operations::can_accept_menu_orders(),false);});
 test('Temporary closure disables preorders',function(){ $GLOBALS['options']['ttos_operations_settings']=['checkout'=>['preorder_enabled'=>'1']];$GLOBALS['options']['ttos_site_content']['opening_times']['temporary_closure']='1';eq(TTOS_Operations::can_accept_menu_orders(),false);});

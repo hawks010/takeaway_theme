@@ -2,3 +2,79 @@
 @import "tailwindcss/theme.css" layer(theme) prefix(tt);
 @import "tailwindcss/utilities.css" layer(utilities) prefix(tt) source(none);
 @source "../js/storefront-basket.js";
+
+/* Layout shared by the order pages and their WordPress/WooCommerce content slots. */
+.tt-order-app { @apply tt:pb-14; }
+.tt-order-back { @apply tt:inline-flex tt:min-h-11 tt:items-center tt:font-semibold tt:underline tt:underline-offset-4; color: var(--accent-text); }
+.tt-order-basket-grid { @apply tt:grid tt:gap-5 tt:items-start tt:lg:grid-cols-[minmax(0,1fr)_minmax(18rem,.48fr)]; }
+.tt-order-basket-grid .sbag__lines, .tt-order-basket-summary, .tt-order-tip, .tt-order-feedback {
+	@apply tt:min-w-0 tt:rounded-2xl tt:p-4 tt:sm:p-6;
+	background: var(--surface);
+	border: 1px solid var(--s-line);
+}
+.tt-order-basket-grid .sline { @apply tt:py-4; }
+.site--woo .tt-order-basket-summary .btn--primary,
+.site--woo [data-order-basket] .sbag__empty .btn--primary {
+	background: var(--text);
+	color: var(--surface);
+}
+.tt-order-basket-grid .sline__options dt { @apply tt:font-semibold; }
+.tt-order-basket-grid .sline__options div { @apply tt:mb-1; }
+.tt-order-basket-summary .totals { @apply tt:mb-4; }
+.tt-order-basket-summary .totals > div { @apply tt:gap-3 tt:py-2; }
+.tt-order-coupons { @apply tt:mt-5; }
+.tt-order-coupons summary, .tt-order-feedback summary { @apply tt:min-h-11 tt:cursor-pointer tt:content-center tt:font-semibold; }
+.tt-order-coupons form { @apply tt:mt-2 tt:flex tt:flex-wrap tt:items-end tt:gap-2; }
+.tt-order-coupons label, .tt-order-feedback label { @apply tt:grid tt:gap-1 tt:font-semibold; }
+.tt-order-coupons input, .tt-order-feedback :is(select,textarea) {
+	@apply tt:min-h-11 tt:w-full tt:rounded-xl tt:px-3 tt:py-2;
+	color: var(--text);
+	background: var(--surface);
+	border: 1px solid var(--s-line);
+}
+.tt-order-coupons button { @apply tt:min-h-11 tt:rounded-full tt:px-3 tt:font-semibold; color: var(--text); background: var(--surface-2); }
+.tt-order-native-enhanced :is(.woocommerce-cart-form,.cart-collaterals,.cart-empty,.return-to-shop) { display: none; }
+.tt-order-app .woo-checkout-details {
+	@apply tt:grid tt:min-w-0 tt:gap-5;
+	grid-column: 1;
+}
+
+.woocommerce-checkout .tt-order-app .ttos-smart-upsells--checkout .ttos-smart-upsells-grid {
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+}
+
+.woocommerce-checkout .tt-order-app .ttos-smart-upsells--checkout .ttos-smart-upsell {
+	grid-template-columns: 48px minmax(0, 1fr) auto;
+}
+
+.woocommerce-checkout .tt-order-app .ttos-smart-upsells--checkout .ttos-smart-upsell-media {
+	width: 48px;
+	height: 48px;
+}
+
+.tt-order-app #order_review td.product-name {
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.tt-order-allergens { @apply tt:mb-2 tt:mt-1 tt:text-sm; }
+.tt-order-allergens summary { @apply tt:min-h-11 tt:cursor-pointer tt:content-center tt:font-semibold; }
+.tt-order-allergens p { @apply tt:mb-2 tt:leading-relaxed; }
+.tt-order-tip { grid-column: 1; }
+.tt-order-tip legend { @apply tt:px-1 tt:font-semibold; }
+.tt-order-choices { @apply tt:flex tt:flex-wrap tt:gap-2; }
+.tt-order-choices label { @apply tt:inline-flex tt:min-h-11 tt:cursor-pointer tt:items-center tt:gap-2 tt:rounded-full tt:px-3 tt:font-medium; background: var(--surface-2); }
+.tt-order-choices label:has(:checked) { outline: 2px solid var(--accent-text); }
+.tt-order-choices label:has(:focus-visible) { outline: 3px solid var(--accent-text); outline-offset: 3px; }
+.tt-order-feedback { @apply tt:mt-4; }
+.tt-order-feedback form { @apply tt:grid tt:gap-3; }
+.tt-order-feedback form button { @apply tt:justify-self-start; }
+.tt-order-app .ttos-smart-upsells { @apply tt:mt-5; }
+.tt-order-app .ttos-smart-upsell-add:disabled { @apply tt:opacity-75; }
+.tt-order-account-nav a { @apply tt:min-h-11 tt:content-center; }
+.tt-order-timeline .is-active { @apply tt:font-bold; }
+
+.site :is(.ttos-tracker, .ttos-tracker-result) .ttos-order-btn {
+	background: var(--text);
+	color: var(--surface);
+}

@@ -366,6 +366,7 @@ final class TTOS_Shortcodes {
 
     public static function tracker_response_headers(): void {
         if (!isset($_GET['ttos_order_id']) && !isset($_GET['ttos_key'])) return;
+        do_action('litespeed_control_set_nocache', 'Private order tracking');
         nocache_headers();
         header('Referrer-Policy: no-referrer');
     }
@@ -433,10 +434,11 @@ final class TTOS_Shortcodes {
 
         $timeline = '';
         if (isset($steps[$stage])) {
+            $current = array_search($stage, array_keys($steps), true);
             foreach ($steps as $slug => $label) {
                 $state = '';
                 if ($slug === $stage) $state = ' class="is-active" aria-current="step"';
-                elseif ($slug === 'received') $state = ' class="is-done"';
+                elseif (array_search($slug, array_keys($steps), true) < $current) $state = ' class="is-done"';
                 $timeline .= '<li' . $state . '>' . esc_html($label) . '</li>';
             }
             $timeline = '<ol class="ttos-tracker-timeline" aria-label="' . esc_attr__('Order progress', 'takeaway-os') . '">' . $timeline . '</ol>';
@@ -451,7 +453,8 @@ final class TTOS_Shortcodes {
             . ($requested !== '' ? '<p class="ttos-tracker-detail">' . esc_html($requested) . '</p>' : '')
             . ($eta_line !== '' ? '<p class="ttos-tracker-detail ttos-tracker-eta">' . esc_html($eta_line) . '</p>' : '') . $payment . $timeline
             . '<a class="ttos-order-btn ttos-tracker-refresh" href="' . esc_url(TTOS_WooCommerce::order_tracking_url($order)) . '">'
-            . esc_html__('Refresh status', 'takeaway-os') . '</a></section>';
+            . esc_html__('Refresh status', 'takeaway-os') . '</a>'
+            . TTOS_Order_Experience::feedback($order) . '</section>';
     }
 
     public static function allergens(): string {

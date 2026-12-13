@@ -15,6 +15,8 @@ final class TTOS_Operations {
         add_action('template_redirect', array(__CLASS__, 'handle_fulfilment_selection'), 5);
         add_action('wp', array(__CLASS__, 'maybe_hide_product_purchase'));
         add_action('woocommerce_checkout_update_order_review', array(__CLASS__, 'sync_checkout_method'), 5);
+        add_filter('woocommerce_cart_needs_shipping', array(__CLASS__, 'needs_delivery_shipping'));
+        add_filter('woocommerce_package_rates', array(__CLASS__, 'delivery_shipping_rates'));
         add_filter('woocommerce_checkout_fields', array(__CLASS__, 'checkout_fields'));
         add_filter('woocommerce_checkout_get_value', array(__CLASS__, 'checkout_postcode'), 10, 2);
         add_filter('woocommerce_update_order_review_fragments', array(__CLASS__, 'checkout_time_fragment'));
@@ -415,6 +417,15 @@ final class TTOS_Operations {
             if ($prefix !== '' && strpos($postcode, $prefix) === 0) return true;
         }
         return false;
+    }
+
+    public static function needs_delivery_shipping(bool $needs_shipping): bool {
+        return $needs_shipping && self::current_checkout_method() !== 'collection';
+    }
+
+    public static function delivery_shipping_rates(array $rates): array {
+        if (self::current_checkout_method() !== 'delivery') return $rates;
+        return array_filter($rates, static fn($rate) => !in_array($rate->get_method_id(), array('local_pickup', 'pickup_location'), true));
     }
 
     /** Keep WooCommerce rates and totals authoritative while rejecting incompatible native rates. */

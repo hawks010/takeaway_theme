@@ -244,6 +244,7 @@ final class TTOS_Admin {
             }
             $trading['collection_enabled'] = !empty($raw['collection_enabled']) ? '1' : '0';
             $trading['delivery_enabled'] = !empty($raw['delivery_enabled']) ? '1' : '0';
+            $trading['tips_enabled'] = !empty($raw['tips_enabled']) ? '1' : '0';
             TTOS_Settings::update_section('trading', $trading);
             self::redirect_notice('delivery-saved');
         }
@@ -1231,6 +1232,7 @@ final class TTOS_Admin {
         self::field('Service charge (%)', 'trading[service_charge]', $trading['service_charge'] ?? '0', 'number');
         echo '</div><label>Delivery postcode notes<textarea name="trading[delivery_postcodes]" rows="5">' . esc_textarea($trading['delivery_postcodes']) . '</textarea></label>';
         echo '<label class="ttos-check"><input type="checkbox" name="trading[delivery_enabled]" value="1" ' . checked($trading['delivery_enabled'], '1', false) . '> Delivery enabled</label>';
+        echo '<label class="ttos-check"><input type="checkbox" name="trading[tips_enabled]" value="1" ' . checked($trading['tips_enabled'], '1', false) . '> Offer an optional tip at checkout</label>';
         echo '<label class="ttos-check"><input type="checkbox" name="trading[collection_enabled]" value="1" ' . checked($trading['collection_enabled'], '1', false) . '> Collection enabled</label>';
         echo '<button class="ttos-button">' . esc_html($button) . '</button></form></section>';
     }
@@ -1452,6 +1454,7 @@ final class TTOS_Admin {
         echo '</div>';
         echo '<label>Delivery postcode notes<textarea name="trading[delivery_postcodes]" rows="5">' . esc_textarea($trading['delivery_postcodes']) . '</textarea></label>';
         echo '<label class="ttos-check"><input type="checkbox" name="trading[delivery_enabled]" value="1" ' . checked($trading['delivery_enabled'], '1', false) . '> Delivery enabled</label>';
+        echo '<label class="ttos-check"><input type="checkbox" name="trading[tips_enabled]" value="1" ' . checked($trading['tips_enabled'], '1', false) . '> Offer an optional tip at checkout</label>';
         echo '<label class="ttos-check"><input type="checkbox" name="trading[collection_enabled]" value="1" ' . checked($trading['collection_enabled'], '1', false) . '> Collection enabled</label>';
         echo '<button class="ttos-button">Save delivery rules</button></form></section>';
         self::shell_end();

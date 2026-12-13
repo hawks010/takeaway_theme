@@ -183,6 +183,14 @@ final class TT_Routes {
 		echo '<p class="woo-shell__login"><a href="' . esc_url($url) . '">' . esc_html__('Sign in to your account', 'takeaway-theme') . '</a></p>';
 	}
 
+	public static function checkout_details_start(): void {
+		echo '<div class="woo-checkout-details">';
+	}
+
+	public static function checkout_details_end(): void {
+		echo '</div>';
+	}
+
 	public static function checkout_summary_start(): void {
 		echo '<section class="woo-checkout-summary" aria-labelledby="order_review_heading">';
 	}
@@ -240,13 +248,10 @@ final class TT_Routes {
 			if (function_exists('is_checkout') && is_checkout() && !is_wc_endpoint_url()) {
 				remove_action('woocommerce_before_checkout_form', 'woocommerce_checkout_login_form', 10);
 				add_action('woocommerce_before_checkout_form', array(__CLASS__, 'checkout_login_link'), 10);
+				add_action('woocommerce_checkout_before_customer_details', array(__CLASS__, 'checkout_details_start'), 0);
+				add_action('woocommerce_checkout_after_customer_details', array(__CLASS__, 'checkout_details_end'), 99);
 				add_action('woocommerce_checkout_before_order_review_heading', array(__CLASS__, 'checkout_summary_start'));
 				add_action('woocommerce_checkout_after_order_review', array(__CLASS__, 'checkout_summary_end'));
-				if (class_exists('TTOS_WooCommerce')) {
-					$extras = array('TTOS_WooCommerce', 'checkout_experience_panel');
-					remove_action('woocommerce_checkout_after_customer_details', $extras, 20);
-					add_action('woocommerce_checkout_after_order_review', $extras, 20);
-				}
 			}
 			$args['title'] = (string) get_the_title((int) get_queried_object_id());
 			if (function_exists('is_product') && is_product() && function_exists('woocommerce_content')) {

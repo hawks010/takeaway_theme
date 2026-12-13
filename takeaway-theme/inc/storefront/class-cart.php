@@ -60,11 +60,24 @@ final class TT_Cart {
 		if (!class_exists('TT_Routes') || TT_Routes::view() === '' || !TT_Store::look()) {
 			return;
 		}
-		$ver = defined('TTHEME_VERSION') ? TTHEME_VERSION : null;
 		$assets = trailingslashit(get_template_directory_uri()) . 'assets/';
-		wp_enqueue_style('tt-storefront-basket', $assets . 'css/storefront-basket.css', array('tt-storefront'), $ver);
-		wp_enqueue_script('tt-storefront-basket', $assets . 'js/storefront-basket.js', array('wp-element'), $ver, array('in_footer' => true, 'strategy' => 'defer'));
+		wp_enqueue_style('tt-storefront-basket', $assets . 'css/storefront-basket.css', array('tt-storefront'), (string) filemtime(get_template_directory() . '/assets/css/storefront-basket.css'));
+		wp_enqueue_script('tt-storefront-basket', $assets . 'js/storefront-basket.js', array('wp-element'), (string) filemtime(get_template_directory() . '/assets/js/storefront-basket.js'), array('in_footer' => true, 'strategy' => 'defer'));
 		wp_enqueue_script('tt-storefront', $assets . 'js/storefront.js', array('tt-storefront-basket'), (string) filemtime(get_template_directory() . '/assets/js/storefront.js'), array('in_footer' => true, 'strategy' => 'defer'));
+		wp_add_inline_script('tt-storefront-basket', 'window.TT_ORDER_UI=' . wp_json_encode(array(
+			'coupon' => __('Have a discount code?', 'takeaway-theme'),
+			'code' => __('Discount code', 'takeaway-theme'),
+			'apply' => __('Apply', 'takeaway-theme'),
+			'remove' => __('Remove', 'takeaway-theme'),
+			'couponFailed' => __('The code could not be updated.', 'takeaway-theme'),
+			'delivery' => __('Delivery', 'takeaway-theme'),
+			'tax' => __('Tax', 'takeaway-theme'),
+			'discount' => __('Discounts', 'takeaway-theme'),
+			'adding' => __('Adding…', 'takeaway-theme'),
+			'added' => __('Added', 'takeaway-theme'),
+			'account' => __('Account navigation', 'takeaway-theme'),
+			'allergens' => __('Allergen information', 'takeaway-os'),
+		)) . ';', 'before');
 		wp_add_inline_script('tt-storefront', 'window.TT_STORE=' . wp_json_encode(self::config()) . ';', 'before');
 	}
 }
