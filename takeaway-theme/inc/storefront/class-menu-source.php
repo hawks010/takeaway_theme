@@ -190,7 +190,8 @@ final class TT_Menu_Source {
 		if (function_exists('taxonomy_exists') && taxonomy_exists('ttos_allergen')) {
 			$names = wp_get_object_terms($p->get_id(), 'ttos_allergen', array('fields' => 'names'));
 			if (is_array($names) && $names) {
-				return array_values(array_map('strval', $names));
+				$labels = class_exists('TTOS_WooCommerce') ? TTOS_WooCommerce::allergen_list() : array();
+				return array_values(array_map(static fn($name) => $labels[(string) $name] ?? (string) $name, $names));
 			}
 		}
 		$raw = $p->get_meta('_ttos_allergens');

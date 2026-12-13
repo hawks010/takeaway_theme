@@ -33,7 +33,7 @@ final class TTOS_Production {
     }
 
     public static function menu(): void {
-        add_submenu_page('takeaway-os', 'Production Tools', 'Production Tools', 'ttos_manage_settings', 'takeaway-os-production', array(__CLASS__, 'page'));
+        add_submenu_page('takeaway-os', 'Production Tools', 'Production Tools', 'ttos_modules', 'takeaway-os-production', array(__CLASS__, 'page'));
     }
 
     public static function defaults(): array {
@@ -81,7 +81,7 @@ final class TTOS_Production {
 
     public static function handle_posts(): void {
         if (!is_admin() || empty($_POST['ttos_action'])) return;
-        if (!current_user_can('ttos_manage_settings')) return;
+        if (!current_user_can('ttos_modules')) return;
         $action = sanitize_key(wp_unslash($_POST['ttos_action']));
         if (strpos($action, 'production_') !== 0) return;
         check_admin_referer('ttos_' . $action);

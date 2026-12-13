@@ -4,6 +4,9 @@ defined('ABSPATH') || exit;
 
 final class TTOS_Admin {
     public static function hooks(): void {
+        add_filter('show_admin_bar', static function ($show) {
+            return current_user_can('ttos_access') && !current_user_can('ttos_modules') && !current_user_can('manage_options') ? false : $show;
+        });
         add_action('admin_menu', array(__CLASS__, 'menu'));
         add_action('admin_menu', array(__CLASS__, 'order_submenu'), 999);
         add_action('admin_enqueue_scripts', array(__CLASS__, 'assets'));
@@ -252,6 +255,24 @@ final class TTOS_Admin {
             self::redirect_notice('branding-saved');
         }
 
+        if ($action === 'save_zone_charges') {
+            if (!current_user_can('ttos_manage_settings') || !TTOS_Feature_Registry::enabled('advanced_zones')) {
+                wp_die('Delivery zones unavailable.', '', array('response' => 403));
+            }
+            $prices = wp_unslash($_POST['charges'] ?? array());
+            $revision = $_POST['zone_revision'] ?? '';
+            $saved = TTOS_Atomic_Option::update('ttos_feature_settings', static function ($settings) use ($prices, $revision) {
+                $raw = $settings['advanced_zones']['rules'] ?? TTOS_Features::defaults()['advanced_zones']['rules'];
+                $rules = self::price_zone_rules($raw, $prices, $revision);
+                if (is_wp_error($rules)) return $rules;
+                $settings['advanced_zones']['rules'] = $rules;
+                return $settings;
+            });
+            if (is_wp_error($saved)) wp_die(esc_html($saved->get_error_message()), '', array('back_link' => true));
+            do_action('litespeed_purge_all');
+            self::redirect_notice('delivery-saved', 'takeaway-os-delivery');
+        }
+
         if ($action === 'save_trading' && current_user_can('ttos_manage_settings')) {
             $raw = wp_unslash($_POST['trading'] ?? array());
             if (!is_array($raw)) { $raw = array(); }
@@ -287,7 +308,7 @@ final class TTOS_Admin {
             self::redirect_notice('data-retention-saved', 'takeaway-os-settings');
         }
 
-        if ($action === 'generate_pages' && current_user_can('ttos_manage_settings')) {
+        if ($action === 'generate_pages' && current_user_can('ttos_modules')) {
             TTOS_Page_Manager::ensure_all('fresh_if_unsafe');
             TTOS_Page_Manager::sync_woocommerce_page_options();
             self::redirect_notice('pages-generated');
@@ -300,7 +321,7 @@ final class TTOS_Admin {
             self::redirect_notice('starter-menu-created');
         }
 
-        if ($action === 'apply_woocommerce_profile' && current_user_can('ttos_manage_settings')) {
+        if ($action === 'apply_woocommerce_profile' && current_user_can('ttos_modules')) {
             if (TTOS_WooCommerce::active()) {
                 TTOS_Onboarding::apply_profile();
                 self::redirect_notice('profile-applied', 'takeaway-os-launchpad');
@@ -1522,16 +1543,58 @@ final class TTOS_Admin {
         self::shell_end();
     }
 
+    /** Preserve area membership, precedence and unknown columns owned by setup. */
+    public static function price_zone_rules(string $raw, $prices, $revision) {
+        if (!is_string($revision) || !hash_equals(hash('sha256', $raw), $revision)) {
+            return new WP_Error('changed', 'Delivery zones changed. Reload the page and try again.');
+        }
+        $error = new WP_Error('invalid', 'Check every zone. Use positive amounts or zero with up to two decimal places.');
+        if (!is_array($prices) || !$prices) return $error;
+        $lines = preg_split('/\r\n|\r|\n/', $raw);
+        $index = 0;
+        foreach ($lines as $i => $line) {
+            $parts = explode('|', $line);
+            if (count($parts) < 5) continue;
+            foreach (array('fee', 'min', 'free') as $column => $key) {
+                $value = $prices[$index][$key] ?? null;
+                if (!is_string($value) || !preg_match('/^[0-9]{1,5}(\.[0-9]{1,2})?$/D', $value)) return $error;
+                $parts[2 + $column] = $value;
+            }
+            $lines[$i] = implode('|', $parts);
+            $index++;
+        }
+        return $index === count($prices) ? implode("\n", $lines) : $error;
+    }
+
+    private static function zone_charges(): void {
+        if (!TTOS_Feature_Registry::enabled('advanced_zones')) return;
+        $zones = TTOS_Features::delivery_rules();
+        if (!$zones) return;
+        echo '<section class="ttos-card"><h2>Delivery zone charges</h2><p>The first matching postcode sets the zone fee. The shop minimum also applies. Use 0 to turn off a free delivery threshold. Contact Inkfire to change postcode coverage.</p><form method="post">';
+        echo '<input type="hidden" name="_wpnonce" value="' . esc_attr(wp_create_nonce('ttos_save_zone_charges')) . '">';
+        echo '<input type="hidden" name="ttos_action" value="save_zone_charges"><input type="hidden" name="zone_revision" value="' . esc_attr(hash('sha256', TTOS_Features::get('advanced_zones', 'rules'))) . '">';
+        foreach ($zones as $i => $rule) {
+            echo '<fieldset><legend><strong>' . esc_html($rule['name'] . ' · ' . implode(', ', $rule['prefixes'])) . '</strong></legend><div class="ttos-grid ttos-grid-3">';
+            foreach (array('fee' => 'Zone fee (£)', 'min' => 'Zone minimum (£)', 'free' => 'Free delivery from (£)') as $key => $label) {
+                echo '<label>' . esc_html($label) . '<input required type="number" min="0" max="99999.99" step="0.01" name="charges[' . (int) $i . '][' . esc_attr($key) . ']" value="' . esc_attr((string) $rule[$key]) . '"></label>';
+            }
+            echo '</div></fieldset>';
+        }
+        echo '<button class="ttos-button">Save zone charges</button></form></section>';
+    }
+
     public static function page_delivery(): void {
-        self::shell_start('Delivery & collection', 'Availability without EPOS, simple trading rules, and customer-facing delivery promises.');
+        self::shell_start('Delivery & collection', 'Choose services, minimum spend and preparation times. Shipping rates are managed separately. Saving a delivery note does not change checkout prices.');
         $trading = TTOS_Settings::get('trading');
         echo '<section class="ttos-card"><form method="post">';
         wp_nonce_field('ttos_save_trading');
         echo '<input type="hidden" name="ttos_action" value="save_trading"><div class="ttos-grid ttos-grid-3">';
         self::field('Minimum order (£)', 'trading[min_order]', $trading['min_order']);
+        echo '<details><summary>Delivery reference values</summary><p>For shop records only. These values do not set shipping rates or postcode coverage.</p>';
         self::field('Delivery fee (£)', 'trading[delivery_fee]', $trading['delivery_fee']);
         self::field('Free delivery over (£)', 'trading[free_delivery_over]', $trading['free_delivery_over']);
         self::field('Delivery radius (miles)', 'trading[delivery_radius]', $trading['delivery_radius']);
+        echo '</details>';
         self::field('Prep time (mins)', 'trading[prep_time]', $trading['prep_time']);
         self::field('Delivery promise (mins)', 'trading[delivery_time]', $trading['delivery_time']);
         self::field('Service charge (%)', 'trading[service_charge]', $trading['service_charge'] ?? '0', 'number');
@@ -1541,6 +1604,7 @@ final class TTOS_Admin {
         echo '<label class="ttos-check"><input type="checkbox" name="trading[tips_enabled]" value="1" ' . checked($trading['tips_enabled'], '1', false) . '> Offer an optional tip at checkout</label>';
         echo '<label class="ttos-check"><input type="checkbox" name="trading[collection_enabled]" value="1" ' . checked($trading['collection_enabled'], '1', false) . '> Collection enabled</label>';
         echo '<button class="ttos-button">Save delivery rules</button></form></section>';
+        self::zone_charges();
         self::shell_end();
     }
 
@@ -1732,7 +1796,7 @@ final class TTOS_Admin {
             echo '<a class="ttos-mini" href="' . esc_url(admin_url('admin.php?page=takeaway-os-kitchen&ttos_view=fullscreen')) . '" target="_blank" rel="noreferrer noopener">Open full-screen</a>';
         }
         echo '<button type="button" class="ttos-mini ttos-test-alert">Test ping</button>';
-        echo '<a class="ttos-mini" href="' . esc_url(admin_url('admin.php?page=takeaway-os-golive#logs')) . '">Logs</a>';
+        if (current_user_can('ttos_modules')) echo '<a class="ttos-mini" href="' . esc_url(admin_url('admin.php?page=takeaway-os-golive#logs')) . '">Logs</a>';
         echo '</div></section>';
         echo '<div class="ttos-order-connection" hidden><p id="ttos-order-connection-status" role="status" aria-atomic="true"></p><button type="button" class="ttos-mini ttos-order-refresh">Refresh board</button></div>';
     }

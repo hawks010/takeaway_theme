@@ -88,7 +88,7 @@ final class TTOS_Operations {
 
     public static function menu(): void {
         add_submenu_page('takeaway-os', 'Operations', 'Operations', 'ttos_manage_settings', 'takeaway-os-operations', array(__CLASS__, 'page_operations'));
-        add_submenu_page('takeaway-os', 'Go Live', 'Go Live', 'ttos_manage_settings', 'takeaway-os-golive', array(__CLASS__, 'page_go_live'));
+        add_submenu_page('takeaway-os', 'Go Live', 'Go Live', 'ttos_modules', 'takeaway-os-golive', array(__CLASS__, 'page_go_live'));
     }
 
     public static function handle_posts(): void {
@@ -96,6 +96,7 @@ final class TTOS_Operations {
         if (!current_user_can('ttos_manage_settings')) return;
         $action = sanitize_key(wp_unslash($_POST['ttos_action']));
         if (strpos($action, 'operations_') !== 0 && strpos($action, 'golive_') !== 0) return;
+        if (strpos($action, 'golive_') === 0 && !current_user_can('ttos_modules')) return;
         check_admin_referer('ttos_' . $action);
 
         if ($action === 'operations_save_checkout') {
@@ -149,11 +150,14 @@ final class TTOS_Operations {
     }
 
     public static function page_operations(): void {
-        self::shell_start('Operations', 'Checkout, fulfilment, handover mode and owner-safe behaviour. This is the boring bit that stops Friday night chaos.', 'takeaway-os-operations');
+        $staff = current_user_can('ttos_modules');
+        self::shell_start($staff ? 'Operations' : 'Checkout & preorders', 'Set service times and how far ahead customers can order.', 'takeaway-os-operations');
         self::checkout_panel();
-        self::handover_panel();
-        self::status_panel();
-        self::system_check_panel();
+        if ($staff) {
+            self::handover_panel();
+            self::status_panel();
+            self::system_check_panel();
+        }
         self::shell_end();
     }
 

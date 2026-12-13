@@ -439,3 +439,27 @@ test('Scheduled coupons enforce the shop switch, time window, pause and first-or
     $GLOBALS['orders'] = [new FixtureOrder(3, 'customer@example.test')];
     eq(TTOS_Features::valid_promotion(true, $coupon), false);
 });
+
+test('Owner zone charges preserve postcode priority and reject partial or stale changes', function () {
+    $rules = "Local|MK18|1.50|12|30\nNearby|MK17,OX27|3|18|45";
+    $revision = hash('sha256', $rules);
+    $prices = [['fee'=>'2.25','min'=>'12','free'=>'30'],['fee'=>'3','min'=>'18','free'=>'45']];
+    eq(TTOS_Admin::price_zone_rules($rules,$prices,$revision),str_replace('1.50','2.25',$rules));
+    check(is_wp_error(TTOS_Admin::price_zone_rules($rules,$prices,'old')));
+    check(is_wp_error(TTOS_Admin::price_zone_rules($rules,[$prices[0]],$revision)));
+    foreach (['-1','1.999','MK19|2','',[]] as $value) {
+        $prices[0]['fee']=$value;
+        check(is_wp_error(TTOS_Admin::price_zone_rules($rules,$prices,$revision)));
+    }
+});
+
+test('Client CRM ignores classic view and excludes internal tools from owner permissions', function () {
+    $GLOBALS['caps'] = ['ttos_access'=>true,'ttos_view_orders'=>true,'ttos_manage_settings'=>true,'manage_options'=>false,'ttos_modules'=>false];
+    $_GET['ttos_classic']='1';
+    check(TTOS_Manager_Preview::primary());
+    unset($_GET['ttos_classic']);
+    require_once dirname(__DIR__, 2) . '/takeaway-os/includes/class-admin-shell.php';
+    foreach (TTOS_Admin_Shell::primary_items() as $item) {
+        if (in_array($item['slug'],['takeaway-os-golive','takeaway-os-setup-health','takeaway-os-production','takeaway-os-client-intake'],true)) eq($item['cap'],'ttos_modules');
+    }
+});

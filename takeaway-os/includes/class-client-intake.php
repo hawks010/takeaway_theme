@@ -23,7 +23,7 @@ final class TTOS_Client_Intake {
             'takeaway-os',
             'Client Intake',
             'Client Intake',
-            'ttos_manage_settings',
+            'ttos_modules',
             'takeaway-os-client-intake',
             array(__CLASS__, 'page')
         );
@@ -259,7 +259,7 @@ final class TTOS_Client_Intake {
     }
 
     public static function handle_admin_posts(): void {
-        if (!is_admin() || empty($_POST['ttos_action']) || !current_user_can('ttos_manage_settings')) {
+        if (!is_admin() || empty($_POST['ttos_action']) || !current_user_can('ttos_modules')) {
             return;
         }
 
@@ -604,7 +604,7 @@ final class TTOS_Client_Intake {
     }
 
     public static function render_startup_panel(): void {
-        if (!current_user_can('ttos_manage_settings') || !self::startup_pending()) {
+        if (!current_user_can('ttos_modules') || !self::startup_pending()) {
             return;
         }
         $business_name = (string) TTOS_Settings::get('business', 'restaurant_name');
@@ -2380,7 +2380,7 @@ final class TTOS_Client_Intake {
     }
 
     public static function download_upload(): void {
-        if (!current_user_can('ttos_manage_settings')) {
+        if (!current_user_can('ttos_modules')) {
             wp_die('Not allowed.');
         }
         $intake_id = sanitize_text_field((string) ($_GET['intake_id'] ?? ''));

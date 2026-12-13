@@ -8,7 +8,7 @@ final class TTOS_Admin_Shell {
             array('slug' => 'takeaway-os', 'label' => 'Dashboard', 'cap' => 'ttos_access'),
             array('slug' => 'takeaway-os-launchpad', 'label' => 'Shop setup', 'cap' => 'ttos_modules'),
             array('slug' => 'takeaway-os-client-intake', 'label' => 'Client intake', 'cap' => 'ttos_modules'),
-            array('slug' => 'takeaway-os-setup-health', 'label' => 'Setup Health', 'cap' => 'ttos_manage_settings'),
+            array('slug' => 'takeaway-os-setup-health', 'label' => 'Setup Health', 'cap' => 'ttos_modules'),
             array('slug' => 'takeaway-os-emails', 'label' => 'Emails', 'cap' => 'ttos_manage_settings'),
             array('slug' => 'takeaway-os-menu', 'label' => 'Menu', 'cap' => 'ttos_manage_menu'),
             array('slug' => 'takeaway-os-orders', 'label' => 'Orders', 'cap' => 'ttos_view_orders'),
@@ -22,8 +22,8 @@ final class TTOS_Admin_Shell {
             array('slug' => 'takeaway-os-modules', 'label' => 'Add-ons', 'cap' => 'ttos_modules'),
             array('slug' => 'takeaway-os-features', 'label' => 'Feature Builder', 'cap' => 'ttos_modules'),
             array('slug' => 'takeaway-os-operations', 'label' => 'Operations', 'cap' => 'ttos_manage_settings'),
-            array('slug' => 'takeaway-os-golive', 'label' => 'Go Live', 'cap' => 'ttos_manage_settings'),
-            array('slug' => 'takeaway-os-production', 'label' => 'Production Tools', 'cap' => 'ttos_manage_settings'),
+            array('slug' => 'takeaway-os-golive', 'label' => 'Go Live', 'cap' => 'ttos_modules'),
+            array('slug' => 'takeaway-os-production', 'label' => 'Production Tools', 'cap' => 'ttos_modules'),
         );
     }
 

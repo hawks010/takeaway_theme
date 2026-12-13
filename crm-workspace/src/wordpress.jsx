@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Addons } from './wp-addons.jsx';
-import { Puzzle, PanelsTopLeft, CookingPot, Store, PanelLeft, ArrowUpRight, WandSparkles, ChevronRight, Truck, ShoppingBag, ChartColumn, Settings2, MessagesSquare, RefreshCw, X, ArrowRight, BookOpen, CalendarDays, ClipboardCheck, ClipboardList, FilePenLine, Globe, Menu as MenuIcon, Moon, Sprout, Sun, Users } from 'lucide-react';
+import { LogOut, Puzzle, PanelsTopLeft, CookingPot, Store, PanelLeft, ArrowUpRight, WandSparkles, ChevronRight, Truck, ShoppingBag, ChartColumn, Settings2, MessagesSquare, RefreshCw, X, ArrowRight, BookOpen, CalendarDays, ClipboardCheck, ClipboardList, FilePenLine, Globe, Menu as MenuIcon, Moon, Sprout, Sun, Users } from 'lucide-react';
 import { OrderDesk } from './wp-desk.jsx';
 import { Content } from './wp-content.jsx';
 import { Customers } from './wp-customers.jsx';
@@ -165,19 +165,27 @@ function Manager({ config }) {
   ].filter(Boolean);
   const groups = [
     ['Shop', [
-      ['today','Trading hours & pause',CalendarDays],
+      ['today','Trading status & pause',CalendarDays],
       config.launchFulfilmentUrl && ['delivery','Delivery & collection',Truck,config.launchFulfilmentUrl],
-      config.editUrl && ['edit','Edit shop details',Store,config.editUrl],
-      config.websiteEndpoint && ['website','Website details',Globe],
+      config.editUrl && ['edit','Edit shop details',Store,config.editUrl+'#shop-details'],
+      config.websiteEndpoint && ['website','Branding & homepage',Globe],
       ['training','Help',BookOpen],
     ]],
+    ['Ordering & notifications', [
+      config.ordersUrl && config.operationsUrl && ['tickets','Order alerts & tickets',ClipboardList,config.ordersUrl],
+      config.operationsUrl && ['checkout','Checkout & preorders',ShoppingBag,config.operationsUrl],
+      config.paymentStatusUrl && ['payments','Payment status',ClipboardCheck,config.paymentStatusUrl],
+      config.emailsUrl && ['emails','Order emails & log',MessagesSquare,config.emailsUrl],
+    ]],
     ['Inkfire setup', [
+      config.intakeUrl && ['intake','Client intake',FilePenLine,config.intakeUrl],
       config.setupEndpoint && ['setup','Guided setup',WandSparkles],
       config.launchpadUrl && ['manual','Shop setup',Settings2,config.launchpadUrl],
       config.builderUrl && ['builder','Layout builder',PanelsTopLeft,config.builderUrl],
       config.launchEndpoint && ['launch','Launch checks',ClipboardCheck],
       config.healthUrl && ['health','Setup health',Settings2,config.healthUrl],
-      config.emailsUrl && ['emails','Email settings',MessagesSquare,config.emailsUrl],
+      config.goLiveUrl && ['golive','Go live',ClipboardList,config.goLiveUrl],
+      config.productionUrl && ['production','Production tools',Settings2,config.productionUrl],
     ]],
   ];
   const children = [
@@ -257,7 +265,7 @@ function Manager({ config }) {
           <button className="tm-button" title="Dark mode" aria-label="Dark mode" aria-pressed={dark} onClick={() => setDark(!dark)}>
             {dark ? <Sun size={17}/> : <Moon size={17}/>}
           </button>
-          <a href={config.classicUrl||config.logoutUrl} className="tm-button" aria-label={config.classicUrl?'Exit to WordPress':'Sign out'} title={config.classicUrl?'Exit to WordPress':'Sign out'}><X size={17}/><span>{config.classicUrl?'Exit':'Sign out'}</span></a>
+          <a href={config.classicUrl||config.logoutUrl} className="tm-button" aria-label={config.classicUrl?'Exit to WordPress':'Sign out'} title={config.classicUrl?'Exit to WordPress':'Sign out'}><LogOut size={17}/><span>{config.classicUrl?'Exit':'Sign out'}</span></a>
         </header>
         <div className="tm-main" role="region" ref={main} tabIndex={-1} aria-label={internal.find(([id])=>id===view)?.[1]}>
           {view === 'settings' && settings}

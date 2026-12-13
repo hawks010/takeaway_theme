@@ -9,11 +9,11 @@ final class TTOS_Setup_Health {
     }
 
     public static function menu(): void {
-        add_submenu_page('takeaway-os', 'Setup Health', 'Setup Health', 'ttos_manage_settings', 'takeaway-os-setup-health', array(__CLASS__, 'page'));
+        add_submenu_page('takeaway-os', 'Setup Health', 'Setup Health', 'ttos_modules', 'takeaway-os-setup-health', array(__CLASS__, 'page'));
     }
 
     public static function handle_posts(): void {
-        if (!is_admin() || empty($_POST['ttos_action']) || !current_user_can('ttos_manage_settings')) {
+        if (!is_admin() || empty($_POST['ttos_action']) || !current_user_can('ttos_modules')) {
             return;
         }
 

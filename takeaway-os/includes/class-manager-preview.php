@@ -20,7 +20,7 @@ final class TTOS_Manager_Preview {
     }
 
     public static function primary(): bool {
-        return self::available() && self::permission() && ($_GET['ttos_classic'] ?? '') !== '1';
+        return self::available() && self::permission() && (!current_user_can('manage_options') || ($_GET['ttos_classic'] ?? '') !== '1');
     }
 
     public static function hooks(): void {
@@ -106,7 +106,9 @@ final class TTOS_Manager_Preview {
                 data-menu-order="<?php echo esc_url(rest_url('ttos/v1' . TTOS_Manager_Menu::ROUTE . '/order')); ?>"
             <?php endif; ?>
             <?php if (self::website_permission()): ?>
-                data-today-pause-url="<?php echo esc_url(admin_url('admin.php?page=takeaway-os-production#safety')); ?>"
+                data-operations-url="<?php echo esc_url(admin_url('admin.php?page=takeaway-os-operations')); ?>"
+                data-payment-status-url="<?php echo esc_url(admin_url('admin.php?page=takeaway-os-payments')); ?>"
+                data-emails-url="<?php echo esc_url(admin_url('admin.php?page=takeaway-os-emails')); ?>"
                 data-content-endpoint="<?php echo esc_url(rest_url('ttos/v1' . TTOS_Content_Drafts::ROUTE)); ?>"
                 data-website-endpoint="<?php echo esc_url(rest_url('ttos/v1' . self::WEBSITE_ROUTE)); ?>"
                 data-website-branding-url="<?php echo esc_url(admin_url('admin.php?page=takeaway-os-settings')); ?>"
@@ -120,8 +122,10 @@ final class TTOS_Manager_Preview {
                 data-launch-fulfilment-url="<?php echo esc_url(admin_url('admin.php?page=takeaway-os-delivery')); ?>"
             <?php endif; ?>
             <?php if (self::setup_permission()): ?>
+                data-intake-url="<?php echo esc_url(admin_url('admin.php?page=takeaway-os-client-intake')); ?>"
+                data-go-live-url="<?php echo esc_url(admin_url('admin.php?page=takeaway-os-golive')); ?>"
+                data-production-url="<?php echo esc_url(admin_url('admin.php?page=takeaway-os-production')); ?>"
                 data-health-url="<?php echo esc_url(admin_url('admin.php?page=takeaway-os-setup-health')); ?>"
-                data-emails-url="<?php echo esc_url(admin_url('admin.php?page=takeaway-os-emails')); ?>"
                 data-launch-endpoint="<?php echo esc_url(rest_url('ttos/v1' . TTOS_Manager_Launch::ROUTE)); ?>"
                 data-launch-hours-url="<?php echo esc_url(admin_url('admin.php?page=takeaway-os-site-content&tab=opening_times')); ?>"
                 data-launch-payments-url="<?php echo esc_url(admin_url('admin.php?page=takeaway-os-payments')); ?>"

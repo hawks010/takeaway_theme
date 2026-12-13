@@ -26,6 +26,7 @@
 	if (!C.editing) {
 		const label = C.previewing ? 'Back to editing' : 'Edit site';
 		document.body.appendChild(el('<div class="tte-fab"><a href="' + esc(C.editUrl) + '">' + label + '</a>' +
+			(C.crmUrl && !C.previewing ? '<a href="' + esc(C.crmUrl) + '">Back to CRM</a>' : '') +
 			(C.setupUrl && !C.previewing ? '<a href="' + esc(C.setupUrl) + '">Inkfire builder</a>' : '') + '</div>'));
 		return;
 	}
