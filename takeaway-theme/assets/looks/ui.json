@@ -272,6 +272,7 @@
 	"chooseMeal": "Choose a meal deal",
 	"mealMainKept": "Your main and its choices are carried over.",
 	"customiseNamed": "Customise {name}",
+	"customiseItem": "Customise",
 	"quickAddNamed": "Add to order — {name}",
 	"quickAdd": "Add to order",
 	"itemAllergens": "Allergens",

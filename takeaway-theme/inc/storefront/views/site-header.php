@@ -49,7 +49,7 @@ ob_start();
 				<a class="icon-btn site-header__search-link" href="<?php echo esc_url($browse . '#menu-filters'); ?>" aria-label="<?php echo $h->a($h->ux('searchMenu')); ?>"><?php echo $h->icon('search'); ?></a>
 			<?php endif; ?>
 			<?php if ($ordering) : ?>
-				<button type="button" class="bag-btn site-header__order" data-action="open-bag" aria-haspopup="dialog" aria-controls="tt-basket" aria-label="<?php echo $h->a($h->ux('openBag', array('n' => 0))); ?>">
+				<button type="button" class="site-header__order" data-action="open-bag" aria-haspopup="dialog" aria-controls="tt-basket" aria-label="<?php echo $h->a($h->ux('openBag', array('n' => 0))); ?>">
 					<?php echo $h->icon('bag'); ?><span class="site-header__order-count" data-bag-count data-hide-empty hidden aria-hidden="true">0</span>
 				</button>
 			<?php endif; ?>

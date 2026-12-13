@@ -2061,8 +2061,10 @@ body.tt-storefront .nav__cta { font-size: .95rem; }
 .item__allergens { margin: 8px 0 0; padding-inline-start: .55rem; border-inline-start: 2px solid var(--text); color: var(--text); font-size: .875rem; }
 .item__actions { position: relative; z-index: 1; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .menu__grid .item__actions { margin-top: 10px; }
-.item-action { display: inline-flex; justify-content: center; align-items: center; min-width: 44px; min-height: 44px; padding: 0 14px; border: 1px solid var(--text); border-radius: var(--btn-r, 999px); font: inherit; font-size: .875rem; font-weight: 750; cursor: pointer; }
-.item-action--customise { padding: 0; color: var(--text); background: var(--surface); }
+.item-action { display: inline-flex; justify-content: center; align-items: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 0 14px; border: 1px solid var(--text); border-radius: var(--btn-r, 999px); font: inherit; font-size: .875rem; font-weight: 750; cursor: pointer; }
+.item-action:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.item-action--customise { color: var(--text); background: var(--surface-2); border-color: var(--s-line); }
+.item-action--customise:hover { border-color: var(--text); }
 .item-action--quick { color: var(--surface); background: var(--text); }
 .item-action--quick:disabled { color: var(--text-2); background: var(--surface-2); border-color: var(--s-line); cursor: default; }
 .item-action .i { width: 19px; height: 19px; }
@@ -2072,7 +2074,6 @@ body.tt-storefront .nav__cta { font-size: .95rem; }
 	.item-action__label { display: none; }
 	.item-action__bag { display: inline-flex; }
 }
-@media (max-width: 380px) { .iw { --item-thumb-size: 86px; } }
 .pc--catalogue { width: 100%; margin-block-start: 1.15rem; color: var(--text); background: var(--surface); border: 1px solid var(--s-line); }
 .pc--catalogue .pc__tabs > button { flex: 1; justify-content: center; min-height: 44px; padding-inline: 6px; }
 .pc--catalogue .pc__tabs > button[aria-pressed="true"] { color: var(--surface); background: var(--text); }

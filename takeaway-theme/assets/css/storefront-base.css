@@ -157,6 +157,7 @@ body[data-preset="curry"] .brand__mark::after { border-radius: 50% 0; border-rig
 .menu__sec h2 { margin-bottom: 6px; }
 .menu__sub { color: var(--ink-2); font-size: 15px; margin-bottom: 8px; }
 .menu__grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; }
+.iw { --item-thumb-size: clamp(148px, 12vw, 184px); }
 .item { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(14px, 2vw, 24px); align-items: center; padding: 18px 0; border-bottom: 1px solid var(--line); text-align: start; width: 100%; appearance: none; background: none; border-top: 0; border-left: 0; border-right: 0; color: inherit; }
 .item:hover .item__name { color: var(--accent); }
 .item__name { font-weight: 600; font-size: 17px; letter-spacing: -0.015em; transition: color 0.2s; }
@@ -166,7 +167,7 @@ body[data-preset="curry"] .brand__mark::after { border-radius: 50% 0; border-rig
 .tag { font-size: 12.5px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: var(--bg-2); color: var(--ink-2); letter-spacing: 0; }
 .tag--accent { background: var(--accent-soft); color: color-mix(in srgb, var(--accent) 85%, black); }
 .tag--warn { background: #fff4e5; color: var(--warn); }
-.item__thumb { position: relative; width: var(--item-thumb-size, 136px); aspect-ratio: 1; border-radius: var(--r-m); overflow: hidden; background: var(--bg-2); }
+.item__thumb { position: relative; width: var(--item-thumb-size); aspect-ratio: var(--item-thumb-ratio, 4 / 3); border-radius: var(--r-m); overflow: hidden; background: var(--bg-2); }
 .item__info { min-width: 0; overflow-wrap: anywhere; }
 .item__thumb img { width: 100%; height: 100%; object-fit: cover; }
 .item__add { position: absolute; right: 8px; bottom: 8px; width: 34px; height: 34px; border-radius: 50%; background: #fff; color: var(--ink); display: grid; place-items: center; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18); }
@@ -570,7 +571,7 @@ body[data-view="menu"] .search input:focus { background: var(--surface); }
 /* item + card wrappers with a heart */
 .iw, .cw { position: relative; }
 .cw { scroll-snap-align: start; }
-.iw .fav { inset-inline: calc(var(--item-thumb-size, 136px) - var(--fav-size, 36px) - 8px) auto; }
+.iw .fav { inset-inline: calc(var(--item-thumb-size) - var(--fav-size, 36px) - 8px) auto; }
 .fav { position: absolute; z-index: 2; top: 26px; right: 8px; width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .94); color: #1d1d1f; box-shadow: 0 2px 10px rgba(0, 0, 0, .16); cursor: pointer; transition: transform .2s var(--ease); }
 .fav:hover { transform: scale(1.08); }
 .fav .i { width: 19px; height: 19px; }

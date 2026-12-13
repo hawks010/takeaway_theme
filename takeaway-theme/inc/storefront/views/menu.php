@@ -20,6 +20,7 @@ $diets = array(
 );
 $allergens_on = $h->on('show.menu.allergens');
 $ordering_enabled = TT_Cart::enabled();
+$item_crop = str_replace('x', ' / ', TT_Layouts::choice('menuPage.itemCrop', $h->str('menuPage.itemCrop')));
 
 $heart = static function (array $it) use ($h): string {
 	return '<button type="button" class="fav" data-action="fav" data-id="' . $h->a($it['id']) . '" aria-pressed="false" aria-label="' . $h->a($h->ux('saveFav', array('name' => $it['name']))) . '">' . $h->icon('heart') . '</button>';
@@ -142,7 +143,7 @@ return '<section class="mhero menu-photo">' . ($hero_img !== '' ? '<img src="' .
 	. $h->feature('allergen_filters', 'allergens')
 	. $note
 	. '<nav class="cats" aria-label="' . $h->a($h->ux('menuSections')) . '"><div class="cats__inner"><div class="cats__list"><button type="button" class="pill" data-action="cat" data-cat="all" aria-current="true">' . $h->U('everything') . '</button>' . $pills . '</div></div></nav>'
-	. '<div class="menu">' . $sections . '</div></div>'
+	. '<div class="menu" style="--item-thumb-ratio: ' . $h->a($item_crop) . '">' . $sections . '</div></div>'
 	. ($ordering_enabled ? '<aside class="mside" aria-label="' . $h->a($h->ux('yourOrder')) . '"><div class="mside__in"><div class="mside__basket" id="sbag">' . $side . '</div>' . $guest . '</div></aside>' : '')
 	. '</div>'
 	. '<div class="site site--menu">' . $h->view_file('footer') . '</div>';

@@ -492,7 +492,8 @@ final class TT_Renderer {
 		};
 		$customise = $simple && !$groups ? '' : '<button type="button" class="item-action item-action--customise"' . $button(false)
 			. ' aria-label="' . $this->a($this->ux('customiseNamed', array('name' => $item['name']))) . '"'
-			. (empty($item['product_url']) ? ' aria-haspopup="dialog"' : '') . '>' . $this->icon('plus') . '</button>';
+			. (empty($item['product_url']) ? ' aria-haspopup="dialog"' : '') . '>'
+			. $this->icon('filters') . '<span>' . $this->U('customiseItem') . '</span></button>';
 		$add = $quick ? '<button type="button" class="item-action item-action--quick"' . $button(true)
 			. ' data-name="' . $this->a($item['name']) . '" aria-label="' . $this->a($this->ux('quickAddNamed', array('name' => $item['name']))) . '"'
 			. (!$this->can_add() || !empty($item['sold']) ? ' disabled' : '') . '><span class="item-action__label">'

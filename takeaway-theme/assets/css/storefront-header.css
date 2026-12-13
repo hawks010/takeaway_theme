@@ -23,12 +23,15 @@ body.is-hero .site-header { margin-bottom: calc(-1 * var(--nav-h)); }
 }
 .site-header.is-floating { border-color: transparent; background: transparent; }
 .site-header.is-floating .nav__inner {
+	height: auto;
+	padding-block: 10px;
 	padding-inline: clamp(8px, 1.4vw, 21px);
 	border: 1px solid var(--s-line);
 	border-radius: 999px;
 	background: var(--surface);
 	box-shadow: 0 8px 24px rgb(0 0 0 / .14);
 }
+.site-header.is-floating .site-header__brand img { max-height: calc(var(--nav-h) - 30px); }
 .site-header.is-hidden:not(:focus-within) { transform: translateY(calc(-100% - 12px)); pointer-events: none; }
 .tt-storefront .navp { z-index: 43; }
 .navp .navp__close { position: sticky; top: 12px; align-self: flex-end; justify-self: end; z-index: 2; width: 48px; height: 48px; color: var(--text); background: var(--surface); border: 2px solid var(--on-hero); }
@@ -87,9 +90,25 @@ body.is-hero .site-header { margin-bottom: calc(-1 * var(--nav-h)); }
 .site-header__links .i { width: 17px; height: 17px; }
 
 .site-header__actions { display: flex; align-items: center; gap: clamp(3px, .6vw, 10px); margin-inline-start: auto; }
-.site-header__actions :is(.icon-btn, .bag-btn) { display: inline-flex; min-width: 44px; height: 44px; color: var(--text); }
-.site-header__actions .site-header__order { background: var(--text); color: var(--surface); font-size: .95rem; font-weight: 700; }
-.site-header__actions .site-header__order:hover { background: var(--accent-text); color: var(--surface); }
+.site-header__actions .icon-btn { display: inline-flex; min-width: 44px; height: 44px; color: var(--text); }
+.site-header__order {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	min-width: 44px;
+	height: 44px;
+	padding-inline: 12px;
+	border: 0;
+	border-radius: 999px;
+	background: var(--text);
+	color: var(--surface);
+	font-size: .95rem;
+	font-weight: 700;
+	cursor: pointer;
+}
+.site-header__order:hover { background: var(--accent-text); }
+.site-header__order:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 .site-header__actions .site-header__search-link { display: none; }
 .site-header .nav__burger { border: 1px solid var(--s-line); }
 .site-header__order-count { font-size: .8rem; }
