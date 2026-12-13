@@ -43,6 +43,7 @@
 }
 .menu-hub-cta { color: var(--hero-bg); background: var(--hub-on-hero); }
 .menu-hub-method { border-color: currentColor; background: transparent; }
+.menu-hub-allergens { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 8px; font-size: .95rem; text-underline-offset: 3px; }
 .menu-hub-cta:hover, .menu-hub-method:hover { background: var(--surface-2); color: var(--text); }
 .menu-landing-hero :focus-visible { outline-color: var(--hub-on-hero); }
 .menu-landing-hero__stage { min-width: 0; }

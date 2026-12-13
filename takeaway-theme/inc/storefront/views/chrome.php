@@ -32,7 +32,7 @@ if (!empty($pr['on']) && !empty($pr['text']) && $view !== 'checkout' && $h->on('
 $header = $h->view_file('site-header');
 
 /* Site menu panel, opened by storefront.js at any width. */
-$all = array_merge(array(array('', 'home')), $links, array(array('browse', 'browseFullMenu'), array('account', 'yourAccount')));
+$all = array_merge($links, array(array('allergens', 'legalAllergens'), array('account', 'yourAccount')));
 if (TT_Features_Front::on('meal_deals')) {
 	$all[] = array('meal-deals', 'mealDeals');
 }
@@ -45,7 +45,9 @@ $label = static function (string $key, int $i) use ($h): string {
 };
 $items = '';
 foreach ($all as $i => $l) {
-	$items .= '<li style="--i:' . ($i + 2) . '"><a href="' . esc_url($h->url($l[0])) . '"' . ($view === ($l[0] === '' ? 'home' : $l[0]) ? ' aria-current="page"' : '') . '><span>' . $h->U($l[1]) . '</span>' . $h->icon('chev') . '</a></li>';
+	$url = $h->url($l[0]);
+	if ($l[0] === 'menu' && $review) $url = add_query_arg(array('tt_look' => $h->look['key']), $url);
+	$items .= '<li style="--i:' . ($i + 2) . '"><a href="' . esc_url($url) . '"' . ($view === $l[0] ? ' aria-current="page"' : '') . '><span>' . $h->U($l[1]) . '</span>' . $h->icon('chev') . '</a></li>';
 }
 $t = $h->today_hours();
 $soc = '';

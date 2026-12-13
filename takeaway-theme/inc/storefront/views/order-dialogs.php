@@ -20,11 +20,11 @@ ob_start();
 	<?php if ($ordering) : ?>
 		<?php if ($sign_in) : ?><p><?php echo $h->U('orderEntrySignIn'); ?></p><?php endif; ?>
 		<?php echo $h->part('pc_block', false, 'entry-postcode', false, 'order-entry'); ?>
-		<a class="order-entry__browse" href="<?php echo esc_url($h->url('browse')); ?>"><?php echo $h->U('browseFullMenu') . $h->arrow(); ?></a>
+		<a class="order-entry__browse" href="<?php echo esc_url($h->url('browse')); ?>"><?php echo $h->U('justBrowse') . $h->arrow(); ?></a>
 	<?php else : ?>
 		<p><?php echo $h->U('orderEntryBrowseOnly'); ?></p>
 		<p><?php echo $h->e($h->status_text()); ?></p>
-		<a class="sbtn sbtn--accent" href="<?php echo esc_url($h->url('browse')); ?>"><?php echo $h->U('browseFullMenu') . $h->arrow(); ?></a>
+		<a class="sbtn sbtn--accent" href="<?php echo esc_url($h->url('browse')); ?>"><?php echo $h->U('justBrowse') . $h->arrow(); ?></a>
 	<?php endif; ?>
 </dialog>
 <?php endif; ?>

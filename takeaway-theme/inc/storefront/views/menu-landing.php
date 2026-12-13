@@ -68,11 +68,12 @@ ob_start();
 				<?php echo $h->T('menuPage.lede', 'p', 'menu-landing-hero__lede'); ?>
 				<div class="menu-landing-hero__actions">
 					<a class="menu-hub-cta" href="<?php echo esc_url($browse); ?>">
-						<?php echo $h->U('browseFullMenu') . $h->arrow(); ?>
+						<?php echo $h->U('browseAllDishes') . $h->arrow(); ?>
 					</a>
 					<?php if ($can_order) : ?>
 						<button type="button" class="menu-hub-method" data-action="order-entry" aria-haspopup="dialog" aria-controls="tt-order-entry"><?php echo $h->U('orderEntryTitle'); ?></button>
 					<?php endif; ?>
+					<a class="menu-hub-allergens" href="<?php echo esc_url($h->url('allergens')); ?>"><?php echo $h->U('legalAllergens'); ?></a>
 				</div>
 				<?php if (count($slides) > 1) : ?>
 					<div class="menu-landing-hero__dots" role="group" aria-label="<?php echo $h->a(__('Featured images', 'takeaway-theme')); ?>" data-hub-dots hidden>

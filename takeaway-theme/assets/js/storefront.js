@@ -82,8 +82,27 @@
 	if (sessionStorage.getItem('tt-promo-x') === '1') { const p = $('#promo'); if (p) p.hidden = true; body.classList.remove('has-promo'); }
 
 	/* ---------- Header panels ---------- */
+	const disclosures = $$('.site-header__disclosure');
+	const closeDisclosures = (except, focus = false) => {
+		for (const disclosure of disclosures) {
+			if (!disclosure.open || disclosure === except) continue;
+			disclosure.open = false;
+			if (focus) $('summary', disclosure).focus({ preventScroll: true });
+		}
+	};
+	for (const disclosure of disclosures) {
+		disclosure.addEventListener('toggle', () => {
+			if (!disclosure.open) return;
+			closeDisclosures(disclosure);
+			$('input[type="search"], .site-header__account-panel a', disclosure)?.focus({ preventScroll: true });
+		});
+		disclosure.addEventListener('focusout', event => {
+			if (event.relatedTarget && !disclosure.contains(event.relatedTarget)) disclosure.open = false;
+		});
+	}
 	const panelBtn = id => $(id === 'socPanel' ? '[data-action="toggle-social"]' : '[data-action="open-nav"]');
 	const closePanels = focus => {
+		closeDisclosures(null, focus);
 		const sp = $('#socPanel'), np = $('#navPanel');
 		if (sp && !sp.hidden) { sp.hidden = true; const t = panelBtn('socPanel'); if (t) { t.setAttribute('aria-expanded', 'false'); if (focus) t.focus({ preventScroll: true }); } }
 		if (np && body.classList.contains('nav-open')) {
@@ -114,7 +133,11 @@
 			(e.shiftKey ? controls.at(-1) : controls[0]).focus();
 		}
 	});
-	document.addEventListener('click', e => { const sp = $('#socPanel'); if (sp && !sp.hidden && !e.target.closest('#socPanel, [data-action="toggle-social"]')) closePanels(); });
+	document.addEventListener('click', e => {
+		closeDisclosures(e.target.closest('.site-header__disclosure'));
+		const sp = $('#socPanel');
+		if (sp && !sp.hidden && !e.target.closest('#socPanel, [data-action="toggle-social"]')) closePanels();
+	});
 	const header = $('#nav[data-sticky]');
 	const banners = $('.storefront-banners');
 	let previousScroll = Math.max(0, scrollY);

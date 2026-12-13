@@ -101,6 +101,8 @@
 	"addToBagLabel": "{name}, {price}. Add to bag",
 	"addConfigured": "Add to basket",
 	"browseFullMenu": "Browse full menu",
+	"browseAllDishes": "Browse all dishes",
+	"justBrowse": "Just browse",
 	"kitchenNote": "Kitchen note",
 	"itemQuantity": "Quantity",
 	"pauseMotion": "Pause background motion",
