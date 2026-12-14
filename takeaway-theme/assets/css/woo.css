@@ -265,7 +265,31 @@
     color: var(--tt-primary);
     text-decoration: none;
 }
+@media (max-width: 768px) {
+    .woocommerce table.woocommerce-orders-table.shop_table_responsive tbody th.woocommerce-orders-table__cell-order-number {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+        min-height: 44px;
+        font: inherit;
+        font-weight: 700;
+        text-transform: none;
+        letter-spacing: normal;
+    }
+    .woocommerce table.woocommerce-orders-table tbody th.woocommerce-orders-table__cell-order-number::before {
+        content: attr(data-title);
+    }
+    .woocommerce-orders-table .woocommerce-orders-table__cell-order-number a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 30px;
+    }
+}
 /* Order status badges */
+#ttos-delivery-review p:empty,
+#ttos-delivery-review button[hidden] { display: none; }
 .woocommerce-orders-table .wc-bacs-awaiting-payment mark,
 .woocommerce-orders-table .order-status,
 mark.order-status {

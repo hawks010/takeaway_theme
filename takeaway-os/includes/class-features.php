@@ -9,6 +9,8 @@ defined('ABSPATH') || exit;
  * still making each feature testable in a normal WordPress/WooCommerce install.
  */
 final class TTOS_Features {
+    private const DELIVERY_QUOTE = 'ttos_reviewed_delivery_quote';
+
     public const MEAL_PARTS = array('main', 'side', 'drink');
     public static function hooks(): void {
         add_filter('woocommerce_coupon_is_valid', array(__CLASS__, 'valid_promotion'), 20, 2);
@@ -40,6 +42,9 @@ final class TTOS_Features {
         add_action('woocommerce_order_status_completed', array(__CLASS__, 'award_rewards'), 20, 1);
         add_action('woocommerce_cart_calculate_fees', array(__CLASS__, 'apply_advanced_zone_fee'), 30);
         add_filter('woocommerce_package_rates', array(__CLASS__, 'zone_replaces_shipping_rates'), 20, 2);
+        add_action('wp_enqueue_scripts', array(__CLASS__, 'enqueue_delivery_review'), 30);
+        add_action('woocommerce_checkout_before_order_review', array(__CLASS__, 'delivery_review_status'));
+        add_filter('woocommerce_update_order_review_fragments', array(__CLASS__, 'remember_delivery_quote'), 20);
         add_action('woocommerce_cart_calculate_fees', array(__CLASS__, 'redeem_points'), 40);
         add_action('woocommerce_checkout_update_order_review', array(__CLASS__, 'read_points_choice'));
         add_action('woocommerce_review_order_before_payment', array(__CLASS__, 'points_control'));
@@ -216,14 +221,12 @@ final class TTOS_Features {
         }
 
         if ($action === 'feature_send_test_hooks') {
-            self::send_test_hooks();
-            self::redirect('test-hooks-sent', 'integrations');
+            self::redirect(self::send_test_hooks() ? 'integration-test-accepted' : 'integration-test-failed', 'integrations');
         }
 
         if ($action === 'feature_send_test_sms') {
             if (!TTOS_Feature_Registry::enabled('sms_updates')) wp_die('SMS is switched off.', '', array('response' => 403));
-            self::send_test_sms();
-            self::redirect('test-sms-sent', 'integrations');
+            self::redirect(self::send_test_sms() ? 'integration-test-accepted' : 'integration-test-failed', 'integrations');
         }
 
         if ($action === 'feature_retry_integrations') {
@@ -347,7 +350,14 @@ final class TTOS_Features {
             'secondary_nav_label' => 'Sections',
             'secondary_nav_aria_label' => 'Feature Builder sections',
         ));
-        if (!empty($_GET['ttos_notice']) && !in_array($_GET['ttos_notice'], array('meal-saved', 'meal-invalid', 'meal-deleted', 'meal-busy'), true)) echo '<div class="ttos-notice">Saved. Feature systems updated.</div>';
+        $notice = is_string($_GET['ttos_notice'] ?? null) ? sanitize_key(wp_unslash($_GET['ttos_notice'])) : '';
+        if ($notice === 'integration-test-failed') {
+            echo '<div class="ttos-notice is-error" role="alert">' . esc_html__('The connection did not confirm the test. Check the integration log before retrying.', 'takeaway-os') . '</div>';
+        } elseif ($notice === 'integration-test-accepted') {
+            echo '<div class="ttos-notice" role="status">' . esc_html__('The connection accepted the test. Confirm it arrived on the receiving device or service.', 'takeaway-os') . '</div>';
+        } elseif ($notice !== '' && !in_array($notice, array('meal-saved', 'meal-invalid', 'meal-deleted', 'meal-busy'), true)) {
+            echo '<div class="ttos-notice">Saved. Feature systems updated.</div>';
+        }
     }
 
     private static function shell_end(): void { TTOS_Admin_Shell::render_end(); }
@@ -972,22 +982,87 @@ final class TTOS_Features {
         return TTOS_Operations::current_checkout_method();
     }
 
+    private static function delivery_zone_fee(array $zone, $cart): float {
+        if ($zone['free'] > 0 && (float) $cart->get_subtotal() >= $zone['free']) return 0.0;
+        return max(0.0, (float) $zone['fee']);
+    }
+
+    private static function delivery_zone_fee_name(array $zone): string {
+        return 'Delivery zone: ' . $zone['name'];
+    }
+
     public static function apply_advanced_zone_fee($cart): void {
         if (!TTOS_Feature_Registry::enabled('advanced_zones') || is_admin() && !defined('DOING_AJAX') || !$cart) return;
         if (self::current_fulfilment_method() !== 'delivery') return;
-        $postcode = WC()->customer ? WC()->customer->get_shipping_postcode() : ''; $zone = self::zone_for_postcode($postcode); if (!$zone) return;
-        $subtotal = (float) $cart->get_subtotal(); if ($zone['free'] > 0 && $subtotal >= $zone['free']) return;
-        // The owner typed what the customer pays; when VAT applies it is inside that amount.
-        if ($zone['fee'] > 0) $cart->add_fee('Delivery zone: ' . $zone['name'], class_exists('TTOS_Vat') ? TTOS_Vat::net_of_vat((float) $zone['fee']) : $zone['fee'], true, '');
+        $zone = self::zone_for_postcode(WC()->customer ? WC()->customer->get_shipping_postcode() : '');
+        if (!$zone) return;
+        $fee = self::delivery_zone_fee($zone, $cart);
+        // The shop enters the customer-facing fee including VAT.
+        if ($fee > 0) $cart->add_fee(self::delivery_zone_fee_name($zone), TTOS_Vat::net_of_vat($fee), true, '');
+    }
+
+    public static function enqueue_delivery_review(): void {
+        if (!TTOS_Feature_Registry::enabled('advanced_zones') || !is_checkout() || is_wc_endpoint_url()
+            || !wp_script_is('wc-checkout', 'enqueued')) return;
+        $file = 'assets/checkout-delivery.js';
+        wp_enqueue_script('ttos-checkout-delivery', TTOS_URL . $file, array('wc-checkout'), (string) filemtime(TTOS_DIR . $file), true);
+    }
+
+    public static function delivery_review_status(): void {
+        if (!TTOS_Feature_Registry::enabled('advanced_zones')) return;
+        echo '<div id="ttos-delivery-review" data-checking="' . esc_attr__('Checking order totals…', 'takeaway-os')
+            . '" data-failed="' . esc_attr__('Order totals could not be confirmed. Retry before placing the order.', 'takeaway-os')
+            . '"><p role="status" aria-atomic="true"></p><button type="button" class="button" hidden>'
+            . esc_html__('Retry totals', 'takeaway-os') . '</button></div>';
+    }
+
+    private static function delivery_quote(string $postcode, array $zone, $cart): string {
+        $destination = strtoupper(preg_replace('/\s+/', '', $postcode));
+        $fee = wc_format_decimal(self::delivery_zone_fee($zone, $cart), wc_get_price_decimals());
+        return hash('sha256', $destination . '|' . $fee . '|' . $zone['name']);
+    }
+
+    /** Persist prices from WooCommerce's nonce-checked checkout refresh. */
+    public static function remember_delivery_quote(array $fragments): array {
+        if (!TTOS_Feature_Registry::enabled('advanced_zones') || !WC()->session || !WC()->cart) return $fragments;
+        $postcode = WC()->customer ? WC()->customer->get_shipping_postcode() : '';
+        $zone = self::current_fulfilment_method() === 'delivery' ? self::zone_for_postcode($postcode) : null;
+        WC()->session->set(self::DELIVERY_QUOTE, $zone ? self::delivery_quote($postcode, $zone, WC()->cart) : '');
+        return $fragments;
+    }
+
+    /** Check WooCommerce's totals before order creation and payment. */
+    private static function zone_charge_matches(array $zone, $cart): bool {
+        $expected = self::delivery_zone_fee($zone, $cart);
+        $actual = 0.0;
+        foreach ($cart->get_fees() as $fee) {
+            if ($fee->name === self::delivery_zone_fee_name($zone)) {
+                $actual += (float) $fee->total + (float) $fee->tax;
+            }
+        }
+        $decimals = wc_get_price_decimals();
+        return round($actual, $decimals) === round($expected, $decimals)
+            && round((float) $cart->get_shipping_total() + (float) $cart->get_shipping_tax(), $decimals) === 0.0;
     }
 
     public static function validate_advanced_zone_checkout(array $data, $errors): void {
-        if (!TTOS_Feature_Registry::enabled('advanced_zones') || !function_exists('WC')) return;
-        if (self::current_fulfilment_method() !== 'delivery') return;
+        if (!TTOS_Feature_Registry::enabled('advanced_zones') || !function_exists('WC')
+            || self::current_fulfilment_method() !== 'delivery') return;
         $postcode = TTOS_Operations::checkout_delivery_postcode($data);
-        $zone = self::zone_for_postcode($postcode); if (!$zone) return;
-        $subtotal = WC()->cart ? (float) WC()->cart->get_subtotal() : 0;
-        if ($subtotal < (float) $zone['min']) $errors->add('ttos_zone_minimum', sprintf('Minimum delivery order for %s is %s.', $zone['name'], self::money($zone['min'])));
+        $zone = self::zone_for_postcode($postcode);
+        if (!$zone || !WC()->cart || !WC()->session) return;
+        $cart = WC()->cart;
+        if ((float) $cart->get_subtotal() < (float) $zone['min']) {
+            $errors->add('ttos_zone_minimum', sprintf('Minimum delivery order for %s is %s.', $zone['name'], self::money($zone['min'])));
+            return;
+        }
+        if (!self::zone_charge_matches($zone, $cart)) {
+            wc_get_logger()->error('Checkout blocked because the zone fee and shipping charges did not match the expected total.', array('source' => 'takeaway-os'));
+            $errors->add('ttos_delivery_charge', __('We could not confirm the delivery charge. Please try again or contact the shop.', 'takeaway-os'));
+        } elseif (!hash_equals(self::delivery_quote($postcode, $zone, $cart), (string) WC()->session->get(self::DELIVERY_QUOTE, ''))) {
+            WC()->session->set('refresh_totals', true);
+            $errors->add('ttos_delivery_quote_changed', __('Delivery totals changed. Review the updated total before placing the order.', 'takeaway-os'));
+        }
     }
 
     public static function award_rewards(int $order_id): void {
@@ -1255,8 +1330,8 @@ final class TTOS_Features {
     private static function redact_url(string $url): string {
         if (!$url) return '';
         $parts = wp_parse_url($url);
-        if (!$parts || empty($parts['host'])) return $url;
-        return ($parts['scheme'] ?? 'https') . '://' . $parts['host'] . (!empty($parts['path']) ? $parts['path'] : '');
+        if (!$parts || empty($parts['host'])) return '(invalid endpoint)';
+        return ($parts['scheme'] ?? 'https') . '://' . $parts['host'];
     }
 
     private static function mapped_epos_status(string $status): string {
@@ -1269,11 +1344,11 @@ final class TTOS_Features {
         return $map[$status] ?? $status;
     }
 
-    private static function send_test_sms(): void {
+    private static function send_test_sms(): bool {
         $settings = self::get('sms');
         $phone = trim((string) ($settings['test_phone'] ?? ''));
-        if (!$phone) { self::log('sms', 'No test phone number set.'); return; }
-        self::send_sms_message($phone, 'Takeaway OS test SMS. If this arrived, SMS delivery is working.', 'test');
+        if (!$phone) { self::log('sms', 'No test phone number set.'); return false; }
+        return self::send_sms_message($phone, 'Takeaway OS test SMS. If this arrived, SMS delivery is working.', 'test');
     }
 
     private static function order_payload($order, string $event): array {
@@ -1339,24 +1414,20 @@ final class TTOS_Features {
             self::log('manual', 'Order #' . $order_id . ' not found for resend.');
             return false;
         }
-        $payload = self::order_payload($order, $event);
-        $sent = false;
-        if (TTOS_Feature_Registry::enabled('printer')) {
-            self::post_webhook('printer', self::get('printer'), $payload, 'manual', true);
-            $sent = true;
-        }
-        if (TTOS_Feature_Registry::enabled('epos_connector')) {
-            self::post_webhook('epos', self::get('epos'), $payload, 'manual', true);
-            $sent = true;
+        $results = array();
+        $connectors = array_filter(array('printer' => 'printer', 'epos' => 'epos_connector'), array('TTOS_Feature_Registry', 'enabled'));
+        if ($connectors) {
+            $payload = self::order_payload($order, $event);
+            foreach (array_keys($connectors) as $type) {
+                $results[] = self::post_webhook($type, self::get($type), $payload, 'manual', true);
+            }
         }
         if (TTOS_Feature_Registry::enabled('sms_updates')) {
-            self::send_order_sms($order, TTOS_WooCommerce::kitchen_status($order));
-            $sent = true;
+            $sms = self::send_order_sms($order, TTOS_WooCommerce::kitchen_status($order));
+            if ($sms !== null) $results[] = $sms;
         }
-        if (!$sent) {
-            self::log('manual', 'No enabled printer, EPOS or SMS modules for order #' . $order_id . '.');
-        }
-        return $sent;
+        if (!$results) self::log('manual', 'No applicable integration for order #' . $order_id . '.');
+        return $results && !in_array(false, $results, true);
     }
 
     public static function order_created_integrations($order_id, $order = null): void {
@@ -1375,21 +1446,29 @@ final class TTOS_Features {
     private static function post_webhook(string $type, array $settings, array $payload, string $context = 'live', bool $queue_on_fail = true): bool {
         $endpoint = esc_url_raw($settings['endpoint'] ?? '');
         if (!$endpoint) { self::log($type, 'No endpoint set.'); return false; }
+        if (wp_parse_url($endpoint, PHP_URL_SCHEME) !== 'https') {
+            self::log($type, 'Delivery blocked. Configure an HTTPS endpoint for this connection.');
+            return false;
+        }
         $headers = array('Content-Type'=>'application/json', 'X-Takeaway-OS-Version' => TTOS_VERSION, 'X-Takeaway-OS-Event' => (string) ($payload['event'] ?? $context));
         if (!empty($settings['api_key'])) $headers['Authorization'] = 'Bearer ' . $settings['api_key'];
         $payload['connector'] = array('type' => $type, 'profile' => sanitize_key($settings['profile'] ?? 'generic_webhook'), 'context' => $context);
-        $res = wp_remote_post($endpoint, array('timeout'=>max(5, absint($settings['timeout'] ?? 15)), 'headers'=>$headers, 'body'=>wp_json_encode($payload)));
+        $res = wp_safe_remote_post($endpoint, array(
+            'timeout' => min(30, max(5, absint($settings['timeout'] ?? 15))),
+            'redirection' => 0,
+            'limit_response_size' => 4096,
+            'headers' => $headers,
+            'body' => wp_json_encode($payload),
+        ));
         if (is_wp_error($res)) {
-            $err = $res->get_error_message();
+            $err = 'Connection failed (' . sanitize_key($res->get_error_code()) . ')';
             self::log($type, strtoupper($context) . ' failed: ' . $err . ' → ' . self::redact_url($endpoint));
             if ($queue_on_fail) self::queue_webhook($type, $settings, $payload, $err);
             return false;
         }
         $code = (int) wp_remote_retrieve_response_code($res);
-        $body = trim((string) wp_remote_retrieve_body($res));
         $ok = $code >= 200 && $code < 300;
         $message = strtoupper($context) . ' HTTP ' . $code . ' → ' . self::redact_url($endpoint);
-        if ($body !== '') $message .= ' · ' . wp_trim_words(wp_strip_all_tags($body), 12, '…');
         self::log($type, $message);
         if (!$ok && $queue_on_fail) self::queue_webhook($type, $settings, $payload, 'HTTP ' . $code, $code);
         return $ok;
@@ -1416,27 +1495,29 @@ final class TTOS_Features {
         $order->update_meta_data('_ttos_sms_updates', $opted ? '1' : '0');
     }
 
-    private static function send_order_sms($order, string $status): void {
-        if ($order->get_meta('_ttos_sms_updates') !== '1' || !self::sms_available()) return;
-        $phone = $order->get_billing_phone(); if (!$phone) return; $settings = self::get('sms'); $template = '';
+    private static function send_order_sms($order, string $status): ?bool {
+        if ($order->get_meta('_ttos_sms_updates') !== '1' || !self::sms_available()) return null;
+        $phone = $order->get_billing_phone();
+        if (!$phone) return null;
+        $settings = self::get('sms');
+        $template = '';
         if ($status === 'ttos-accepted' && $settings['send_on_accepted'] === '1') $template = $settings['accepted_template'];
         if ($status === 'ttos-ready' && $settings['send_on_ready'] === '1') $template = $settings['ready_template'];
         if ($status === 'ttos-out' && $settings['send_on_out'] === '1') $template = $settings['out_template'];
         if (in_array($status, array('cancelled','failed'), true) && $settings['send_on_cancelled'] === '1') $template = $settings['cancelled_template'];
-        if (!$template) return;
+        if (!$template) return null;
         $message = str_replace(array('{order_id}','{total}','{status}','{name}'), array($order->get_id(), self::money($order->get_total()), wc_get_order_status_name($status), $order->get_billing_first_name()), $template);
-        self::send_sms_message($phone, $message, $status);
+        return self::send_sms_message($phone, $message, $status);
     }
 
     private static function send_sms_message(string $phone, string $message, string $context = 'sms'): bool {
         $settings = self::get('sms');
-        if (empty($settings['twilio_sid']) || empty($settings['twilio_token']) || empty($settings['twilio_from'])) { self::log('sms', 'Missing Twilio credentials. Would send to ' . $phone . ': ' . $message); return false; }
+        if (empty($settings['twilio_sid']) || empty($settings['twilio_token']) || empty($settings['twilio_from'])) { self::log('sms', 'Missing Twilio credentials. No text was sent.'); return false; }
         $url = 'https://api.twilio.com/2010-04-01/Accounts/' . rawurlencode($settings['twilio_sid']) . '/Messages.json';
-        $res = wp_remote_post($url, array('timeout'=>15, 'headers'=>array('Authorization'=>'Basic ' . base64_encode($settings['twilio_sid'] . ':' . $settings['twilio_token'])), 'body'=>array('From'=>$settings['twilio_from'], 'To'=>$phone, 'Body'=>$message)));
-        if (is_wp_error($res)) { self::log('sms', strtoupper($context) . ' failed: ' . $res->get_error_message()); return false; }
+        $res = wp_safe_remote_post($url, array('timeout'=>15, 'redirection'=>0, 'limit_response_size'=>4096, 'headers'=>array('Authorization'=>'Basic ' . base64_encode($settings['twilio_sid'] . ':' . $settings['twilio_token'])), 'body'=>array('From'=>$settings['twilio_from'], 'To'=>$phone, 'Body'=>$message)));
+        if (is_wp_error($res)) { self::log('sms', strtoupper($context) . ' failed (' . sanitize_key($res->get_error_code()) . ').'); return false; }
         $code = (int) wp_remote_retrieve_response_code($res);
-        $body = trim((string) wp_remote_retrieve_body($res));
-        self::log('sms', strtoupper($context) . ' HTTP ' . $code . ($body ? ' · ' . wp_trim_words(wp_strip_all_tags($body), 12, '…') : ''));
+        self::log('sms', strtoupper($context) . ' HTTP ' . $code);
         return $code >= 200 && $code < 300;
     }
 
@@ -1444,7 +1525,7 @@ final class TTOS_Features {
         $log = get_option('ttos_integration_log', array()); if (!is_array($log)) $log = array(); $log[] = array('type'=>$type,'message'=>$message,'time'=>time()); update_option('ttos_integration_log', array_slice($log, -200), false);
     }
 
-    private static function send_test_hooks(): void {
+    private static function send_test_hooks(): bool {
         $payload = array(
             'source' => 'Takeaway OS',
             'version' => TTOS_VERSION,
@@ -1458,9 +1539,11 @@ final class TTOS_Features {
             'customer' => array('name'=>'Test Customer','phone'=>'07123456789','email'=>'test@example.com'),
             'items' => array(array('name'=>'Test burger','qty'=>1,'total'=>'8.50','meta'=>array(array('key'=>'Sauce','value'=>'Garlic'))), array('name'=>'Chips','qty'=>1,'total'=>'4.00','meta'=>array())),
         );
-        if (($_GET['tool'] ?? '') === 'printer' && TTOS_Feature_Registry::enabled('printer')) self::post_webhook('printer', self::get('printer'), $payload, 'test', true);
-        if (($_GET['tool'] ?? '') === 'epos_connector' && TTOS_Feature_Registry::enabled('epos_connector')) self::post_webhook('epos', self::get('epos'), $payload, 'test', true);
-        if (!TTOS_Feature_Registry::enabled('printer') && !TTOS_Feature_Registry::enabled('epos_connector')) self::log('test', 'No printer or EPOS module enabled for test payload.');
+        $tool = $_GET['tool'] ?? '';
+        if ($tool === 'printer' && TTOS_Feature_Registry::enabled('printer')) return self::post_webhook('printer', self::get('printer'), $payload, 'test', true);
+        if ($tool === 'epos_connector' && TTOS_Feature_Registry::enabled('epos_connector')) return self::post_webhook('epos', self::get('epos'), $payload, 'test', true);
+        self::log('test', 'No enabled printer or EPOS connection selected.');
+        return false;
     }
 
     public static function shortcode_home_blocks(): string {

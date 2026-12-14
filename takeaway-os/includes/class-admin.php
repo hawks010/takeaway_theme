@@ -467,6 +467,7 @@ final class TTOS_Admin {
         if ($action === 'update_order_status' && current_user_can('ttos_update_orders')) {
             $result = self::submit_order_action($_POST);
             if (!$result['ok']) self::flash_notice('error', $result['message']);
+            elseif (!empty($result['warning'])) self::flash_notice('warning', $result['message']);
             $page = wp_unslash($_POST['context'] ?? '') === 'kitchen' ? 'takeaway-os-kitchen' : 'takeaway-os-orders';
             self::redirect_notice($result['ok'] ? 'order-updated' : 'order-update-failed', $page);
         }
@@ -1961,8 +1962,11 @@ final class TTOS_Admin {
             $order->save();
         }
         if ($resend && class_exists('TTOS_Features')) {
-            TTOS_Features::resend_order_integrations($order_id, 'manual_resend');
+            $accepted = TTOS_Features::resend_order_integrations($order_id, 'manual_resend');
             self::log_operation('integration', 'Manual resend requested for order #' . $order_id . '.');
+            return $accepted
+                ? array('ok' => true, 'message' => __('The enabled connections accepted the resend.', 'takeaway-os'))
+                : array('ok' => true, 'warning' => true, 'message' => __('The resend could not be confirmed. Check the integration log before retrying.', 'takeaway-os'));
         }
         return array('ok' => true, 'message' => 'Order #' . $order_id . ' updated.');
     }

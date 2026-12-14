@@ -37,7 +37,7 @@ function ttheme_enqueue(): void {
     }
 
     if ($load_woo) {
-        wp_enqueue_style('takeaway-theme-woo', TTHEME_URL . '/assets/css/woo.css', array('takeaway-theme'), TTHEME_VERSION);
+        wp_enqueue_style('takeaway-theme-woo', TTHEME_URL . '/assets/css/woo.css', array('takeaway-theme'), (string) filemtime(get_template_directory() . '/assets/css/woo.css'));
     }
 
     wp_enqueue_style('takeaway-theme-utility', TTHEME_URL . '/assets/css/utility.css', array('takeaway-theme'), TTHEME_VERSION);
