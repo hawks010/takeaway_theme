@@ -188,6 +188,7 @@ final class TTOS_Manager_Preview {
                 'args' => array(
                     'revision' => array('type' => 'string', 'pattern' => '^[0-9a-f]{64}$', 'required' => true),
                     'paused' => array('type' => 'boolean'),
+                    'busy' => array('type' => 'boolean'),
                     'override' => array('type' => 'string', 'maxLength' => 20),
                 ),
             ),
@@ -270,7 +271,7 @@ final class TTOS_Manager_Preview {
             'checked_at' => wp_date('H:i:s T', $now),
             'paused' => $paused,
             'services' => $services,
-            'prep_minutes' => (int) ($trading['prep_time'] ?? 0),
+            'prep_minutes' => (int) ($trading['prep_time'] ?? 0) + TTOS_Manager_Today::busy_minutes(),
             'zones' => TTOS_Feature_Registry::enabled('advanced_zones') ? count(TTOS_Features::delivery_rules()) : null,
         ) + TTOS_Manager_Today::controls();
         if (current_user_can('ttos_view_reports')) {
@@ -279,7 +280,7 @@ final class TTOS_Manager_Preview {
                 $range = TTOS_Analytics::range('today');
                 $report = TTOS_Analytics::report($range['start'], $range['end']);
                 $data['paid_web_orders'] = $report['summary']['orders'];
-                $data['gross'] = $report['summary']['gross'];
+                $data['gross'] = $report['summary']['gross'] - ($report['summary']['tips'] ?? 0);
                 $data['currency'] = get_woocommerce_currency();
             }
         }

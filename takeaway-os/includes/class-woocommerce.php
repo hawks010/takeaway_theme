@@ -87,10 +87,14 @@ final class TTOS_WooCommerce {
     public static function product_allergen_details(int $product_id): array {
         $terms = get_the_terms($product_id, 'ttos_allergen');
         $terms = is_array($terms) ? $terms : array();
+        $note = trim((string) get_post_meta($product_id, '_ttos_allergens', true));
+        // Older saves mirror taxonomy keys in the notes field. Preserve genuine free text.
+        $keys = array_map('trim', explode(',', $note));
+        if ($terms && !array_diff($keys, wp_list_pluck($terms, 'slug'))) $note = '';
         return array(
             'slugs' => wp_list_pluck($terms, 'slug'),
             'names' => implode(', ', array_map(array(__CLASS__, 'allergen_term_label'), $terms)),
-            'note'  => trim((string) get_post_meta($product_id, '_ttos_allergens', true)),
+            'note'  => $note,
         );
     }
 
@@ -119,7 +123,7 @@ final class TTOS_WooCommerce {
                 : __('Details have not been provided. Ask the shop before ordering.', 'takeaway-os'));
         }
         if ($has_options) {
-            $rows[] = array('key' => __('Options and extras', 'takeaway-os'), 'value' => __('Allergen details are unavailable for individual choices. Ask the shop about your options and extras.', 'takeaway-os'));
+            $rows[] = array('key' => __('Options and extras', 'takeaway-os'), 'value' => __('Check each choice below. If you have an allergy, ask the shop before ordering.', 'takeaway-os'));
         }
         if ($for_order) return $rows;
 
@@ -170,22 +174,57 @@ final class TTOS_WooCommerce {
             foreach ($cart_item['ttos_meal_parts'] as $part => $product_id) {
                 if (!$product_id) continue;
                 $configuration = $cart_item['ttos_meal_configuration'][$part] ?? array();
-                $has_options = $for_order ? !empty($configuration['ttos_options']) : (bool) self::get_option_groups((int) $product_id);
-                foreach (self::allergen_rows(self::product_allergen_details((int) $product_id), $has_options, $for_order) as $row) {
+                foreach (self::configured_allergen_rows((int) $product_id, $configuration, $for_order) as $row) {
                     $row['key'] = ucfirst($part) . ' · ' . $row['key'];
                     $rows[] = $row;
                 }
             }
             return $rows;
         }
-        $product_id = (int) ($cart_item['product_id'] ?? 0);
-        if (!$product_id) return array();
-        $has_options = $for_order ? !empty($cart_item['ttos_options']) : (bool) self::get_option_groups($product_id);
-        return self::allergen_rows(
-            self::product_allergen_details($product_id),
-            !empty($cart_item['variation_id']) || $has_options,
-            $for_order
-        );
+        $id = (int) ($cart_item['product_id'] ?? 0);
+        return $id ? self::configured_allergen_rows($id, $cart_item, $for_order) : array();
+    }
+
+    private static function choice_allergens(array $option): array {
+        $raw = is_array($option['allergens'] ?? null) ? $option['allergens'] : array();
+        return array_values(array_intersect(array_keys(self::allergen_list()), array_filter($raw, 'is_string')));
+    }
+
+    private static function choice_disclosure(array $option): string {
+        $known = self::allergen_list();
+        $slugs = self::choice_allergens($option);
+        return $slugs ? implode(', ', array_map(static fn($key) => $known[$key], $slugs))
+            : __('Details not supplied. Ask the shop about this choice.', 'takeaway-os');
+    }
+
+    /** Resolve against the catalogue, never a posted allergen list. Preserve unknowns on old carts. */
+    private static function configured_allergen_rows(int $id, array $config, bool $for_order): array {
+        $details = self::product_allergen_details($id);
+        $rows = self::allergen_rows($details, false, $for_order);
+        $selected = (array) ($config['ttos_options'] ?? array());
+        $groups = $selected ? self::get_option_groups($id) : array();
+        foreach ($selected as $choice) {
+            $matches = array();
+            foreach ($groups as $group) {
+                if (($group['name'] ?? '') !== ($choice['group'] ?? '')) continue;
+                foreach ($group['options'] ?? array() as $option) {
+                    if (($option['label'] ?? '') === ($choice['label'] ?? '')) $matches[] = $option;
+                }
+            }
+            $option = count($matches) === 1 ? $matches[0] : array();
+            $key = sprintf(__('Allergens · %s', 'takeaway-os'), sanitize_text_field($choice['label'] ?? 'Extra'));
+            $value = self::choice_disclosure($option);
+            $row = compact('key', 'value');
+            if (!$for_order) $row['display'] = esc_html($value) . (self::choice_allergens($option) ? '' : ' ' . self::allergen_contact_link());
+            $rows[] = $row;
+        }
+        if (!empty($config['variation_id'])) {
+            $value = __('Check the selected variation with the shop.', 'takeaway-os');
+            $row = array('key' => __('Variation allergens', 'takeaway-os'), 'value' => $value);
+            if (!$for_order) $row['display'] = esc_html($value);
+            $rows[] = $row;
+        }
+        return $rows;
     }
 
     public static function dietary_list(): array {
@@ -398,6 +437,7 @@ final class TTOS_WooCommerce {
                     'price'    => wc_format_decimal($option['price'] ?? 0),
                     'default'  => !empty($option['default']),
                     'sold_out' => !empty($option['sold_out']),
+                    'allergens' => self::choice_allergens($option),
                 );
             }
             $clean[] = array(
@@ -591,7 +631,7 @@ final class TTOS_WooCommerce {
                 $price = (float) ($option['price'] ?? 0);
                 $default = !$disabled && !empty($option['default']) && (!$max || $defaults < $max);
                 if ($default) $defaults++;
-                echo '<label class="ttos-config-option"><input type="' . esc_attr($type) . '" name="' . esc_attr($name) . '" value="' . esc_attr($option['label']) . '" data-price="' . esc_attr((string) $price) . '" ' . checked($default, true, false) . ' ' . disabled($disabled, true, false) . '> <span>' . esc_html($option['label']) . ($price != 0.0 ? ' ' . ($price > 0 ? '+' : '') . wp_strip_all_tags(wc_price($price)) : '') . ($disabled ? ' · ' . esc_html__('Sold out', 'takeaway-os') : '') . '</span></label>';
+                echo '<label class="ttos-config-option"><input type="' . esc_attr($type) . '" name="' . esc_attr($name) . '" value="' . esc_attr($option['label']) . '" data-price="' . esc_attr((string) $price) . '" ' . checked($default, true, false) . ' ' . disabled($disabled, true, false) . '> <span>' . esc_html($option['label']) . ($price != 0.0 ? ' ' . ($price > 0 ? '+' : '') . wp_strip_all_tags(wc_price($price)) : '') . ($disabled ? ' · ' . esc_html__('Sold out', 'takeaway-os') : '') . '<br><small>' . esc_html__('Allergens', 'takeaway-os') . ' · ' . esc_html(self::choice_disclosure($option)) . '</small></span></label>';
             }
             echo '</fieldset>';
         }

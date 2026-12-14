@@ -799,11 +799,11 @@ final class TTOS_Admin {
             for ($i = 6; $i >= 0; $i--) {
                 $date = $now->modify("-$i days");
                 $day = $snapshot['week']['days'][$date->format('Y-m-d')] ?? array();
-                $week[] = array('label' => $date->format('D'), 'date' => $date->format('j M'), 'gross' => (float) ($day['gross'] ?? 0));
+                $week[] = array('label' => $date->format('D'), 'date' => $date->format('j M'), 'gross' => (float) ($day['gross'] ?? 0) - (float) ($day['tips'] ?? 0));
             }
             $response = new WP_REST_Response(array(
                 'currency' => get_woocommerce_currency(),
-                'today' => array_intersect_key($snapshot['today']['summary'], array_flip(array('orders','gross','aov'))),
+                'today' => array_intersect_key($snapshot['today']['summary'], array_flip(array('orders','gross','aov','tips'))),
                 'week' => $week,
                 'audience' => $snapshot['segment_counts']['marketing'],
                 'insights' => TTOS_Feature_Registry::enabled('analytics_pro') ? array(
@@ -813,7 +813,7 @@ final class TTOS_Admin {
                 ) : null,
                 'payments' => $snapshot['week']['payment_methods'],
                 'tax' => $snapshot['week']['summary']['tax'],
-            'tips' => (float) ($snapshot['week']['summary']['tips'] ?? 0),
+                'tips' => (float) ($snapshot['week']['summary']['tips'] ?? 0),
                 'new' => $snapshot['new_customers_30'],
                 'repeat' => $snapshot['repeat_customers_30'],
                 'top' => array_map(static function ($item) {
@@ -1404,7 +1404,7 @@ final class TTOS_Admin {
         }
         echo '</div></section></div>';
 
-        echo '<section class="ttos-option-builder" data-initial="' . esc_attr($product['option_groups']) . '">';
+        echo '<section class="ttos-option-builder" data-allergens="' . esc_attr(wp_json_encode(TTOS_WooCommerce::allergen_list())) . '" data-initial="' . esc_attr($product['option_groups']) . '">';
         echo '<div class="ttos-option-head"><div><h3>Configurator</h3><p class="ttos-muted">Build kebab sauce/salad choices, pizza crust/toppings, burger upgrades, drink sizes and meal deals. Required/min/max rules are enforced at add-to-cart, not just shown on screen.</p></div><button type="button" class="ttos-mini ttos-add-group">Add option group</button></div>';
         echo '<input type="hidden" class="ttos-option-json" name="product[option_groups]" value="' . esc_attr($product['option_groups']) . '">';
         echo '<div class="ttos-option-groups"></div>';
@@ -1626,6 +1626,8 @@ final class TTOS_Admin {
         foreach (array('woocommerce','stripe') as $key) self::plugin_row(TTOS_Plugin_Checker::plugins()[$key], true);
         echo '<div class="ttos-callout"><strong>Recommended:</strong> use this screen for readiness checks and owner-safe status. Live gateway setup, keys, and advanced WooCommerce payment config should be handled by a full administrator.</div>';
         if (current_user_can('manage_options')) {
+            echo '<h3>Set up card payments</h3><ol><li>Connect the shop’s own Stripe account in test mode.</li><li>Test payment, cancellation and refund. Check the order board and receipt.</li><li>Switch to live only after the shop approves the test.</li></ol>';
+            echo '<p><a class="ttos-button" href="' . esc_url(admin_url('admin.php?page=wc-settings&tab=checkout&section=stripe')) . '">Set up Stripe</a></p>';
             echo '<p><a class="ttos-button" href="' . esc_url(admin_url('admin.php?page=wc-settings&tab=checkout')) . '">Open WooCommerce payment settings</a></p>';
         } else {
             echo '<p class="ttos-muted">Gateway configuration is administrator-only. Owners can monitor readiness here without leaving the Takeaway OS portal.</p>';
@@ -2662,9 +2664,11 @@ final class TTOS_Admin {
 
         echo '<div class="ttos-grid ttos-grid-4">';
         self::metric('Orders', $summary['orders']);
-        self::metric('Gross sales', self::money($summary['gross']));
+        self::metric('Sales excluding tips', self::money($summary['gross'] - $summary['tips']));
+        self::metric('Tips for staff', self::money($summary['tips']));
+        self::metric('Gross takings', self::money($summary['gross']));
         self::metric('Net after refunds', self::money($summary['net']));
-        self::metric('Average order', self::money($summary['aov']));
+        self::metric('Average sale', self::money(($summary['gross'] - $summary['tips']) / max(1, $summary['orders'])));
         echo '</div><div class="ttos-grid ttos-grid-4">';
         self::metric('Card / non-cash', self::money($summary['card']));
         self::metric('Cash', self::money($summary['cash']));

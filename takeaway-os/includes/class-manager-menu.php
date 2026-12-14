@@ -275,7 +275,12 @@ final class TTOS_Manager_Menu {
         }
         if (isset($changes['category_ids'])) $product->set_category_ids($changes['category_ids']);
         if (isset($changes['image_id'])) $product->set_image_id($changes['image_id']);
-        if (isset($changes['allergens'])) $product->update_meta_data('_ttos_allergens', implode(',', $changes['allergens']));
+        if (isset($changes['allergens'])) {
+            $note = trim((string) $product->get_meta('_ttos_allergens', true, 'edit'));
+            if ($note === '' || !array_diff(array_map('trim', explode(',', $note)), array_keys(TTOS_WooCommerce::allergen_list()))) {
+                $product->update_meta_data('_ttos_allergens', implode(',', $changes['allergens']));
+            }
+        }
         if (isset($changes['option_groups'])) $product->update_meta_data('_ttos_option_groups', $changes['option_groups']);
         if (isset($changes['sort_order'])) $product->set_menu_order($changes['sort_order']);
         if (isset($changes['hidden'])) $product->set_status($changes['hidden'] ? 'draft' : 'publish');
@@ -296,6 +301,10 @@ final class TTOS_Manager_Menu {
     private static function details($product): array {
         $image_id = (int) $product->get_image_id('edit');
         $allergens = array_values(array_filter(array_map('sanitize_key', explode(',', (string) $product->get_meta('_ttos_allergens', true, 'edit')))));
+        if (function_exists('get_the_terms')) {
+            $terms = get_the_terms($product->get_id(), 'ttos_allergen');
+            if (is_array($terms)) $allergens = wp_list_pluck($terms, 'slug');
+        }
         $groups = json_decode((string) $product->get_meta('_ttos_option_groups', true, 'edit'), true);
         return array(
             'description' => (string) $product->get_description('edit'),

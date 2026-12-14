@@ -212,9 +212,12 @@ test('A clean client can apply only the reviewed draft and finish once with orde
 	check(TT_Provisioning::pending());
 	check(is_wp_error(tt_wizard_post($apply)));
 	$finish = ['action'=>'finish','confirm'=>'shop.example','revision'=>$result->data['revision']];
+	update_option('woocommerce_enable_guest_checkout', 'no');
 	check(is_wp_error(tt_wizard_post($finish)), 'menu missing');
+	eq(get_option('woocommerce_enable_guest_checkout'), 'no');
 	tt_product(71);
 	$done = tt_wizard_post($finish);
+	eq(get_option('woocommerce_enable_guest_checkout'), 'yes');
 	check(!is_wp_error($done), is_wp_error($done) ? $done->get_error_message() : '');
 	eq(TT_Set_Wizard::allowed(), false);
 	check(!get_option(TT_Set_Wizard::OPTION));

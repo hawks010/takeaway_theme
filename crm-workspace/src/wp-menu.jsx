@@ -63,6 +63,20 @@ function OptionGroups({ groups, onChange, currency }) {
                 <label className="tm-check"><input type="checkbox" checked={!!option.sold_out} onChange={event => updateOption(index, optionIndex, { sold_out: event.target.checked })} /> Sold out</label>
                 <button type="button" className="tm-button tm-icon" aria-label={'Remove ' + (option.label || 'choice')}
                   onClick={() => update(index, { options: group.options.filter((_, i) => i !== optionIndex) })}><Trash2 size={16} aria-hidden="true" /></button>
+                <details style={{ flexBasis: '100%' }}>
+                  <summary>Allergens for {option.label || 'this choice'} · {option.allergens?.length || 'Not supplied'}</summary>
+                  <fieldset className="tm-menu-checks">
+                    <legend>Choose all that apply</legend>
+                    {allergens.map(([slug, name]) => {
+                      const tags = option.allergens || [];
+                      return <label key={slug} className="tm-check">
+                        <input type="checkbox" checked={tags.includes(slug)} onChange={event => updateOption(index, optionIndex, {
+                          allergens: event.target.checked ? [...tags, slug] : tags.filter(tag => tag !== slug),
+                        })} /> {name}
+                      </label>;
+                    })}
+                  </fieldset>
+                </details>
               </li>
             ))}
           </ul>

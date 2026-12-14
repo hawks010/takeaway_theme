@@ -258,6 +258,12 @@ final class TTOS_Page_Manager {
 
     public static function maybe_assign_woocommerce_pages(string $key, int $page_id): void {
         if (!$page_id) return;
+        if ($key === 'policy_privacy' && (int) get_option('wp_page_for_privacy_policy') <= 0 && get_post_status($page_id) === 'publish') {
+            update_option('wp_page_for_privacy_policy', $page_id);
+        }
+        if ($key === 'policy_terms' && (int) get_option('woocommerce_terms_page_id') <= 0 && get_post_status($page_id) === 'publish') {
+            update_option('woocommerce_terms_page_id', $page_id);
+        }
         if ($key === 'menu') update_option('woocommerce_shop_page_id', $page_id);
         if ($key === 'cart') update_option('woocommerce_cart_page_id', $page_id);
         if ($key === 'checkout') update_option('woocommerce_checkout_page_id', $page_id);
@@ -270,7 +276,7 @@ final class TTOS_Page_Manager {
     }
 
     public static function sync_woocommerce_page_options(): void {
-        foreach (array('menu', 'cart', 'checkout', 'account') as $key) {
+        foreach (array('menu', 'cart', 'checkout', 'account', 'policy_terms', 'policy_privacy') as $key) {
             $id = self::get_page_id($key);
             if ($id) self::maybe_assign_woocommerce_pages($key, $id);
         }

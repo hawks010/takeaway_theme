@@ -76,7 +76,7 @@ final class TTOS_Analytics {
     public static function report_scope(): string {
         $currency = function_exists('get_woocommerce_currency') ? get_woocommerce_currency() : get_option('woocommerce_currency', '');
         return sprintf(
-            __('Paid WooCommerce web checkout orders in %1$s, grouped by creation date in %2$s. Recorded refunds and refunded tax apply to the original order date, including refunds recorded later. Gross includes tax, delivery and order fees after discounts and before refunds. Discounts, delivery fees and order fees are shown before tax. The payment split shows gross totals by recorded payment method.', 'takeaway-os'),
+            __('Paid WooCommerce web checkout orders in %1$s, grouped by creation date in %2$s. Recorded refunds and refunded tax apply to the original order date, including refunds recorded later. Gross takings include tips, tax, delivery and order fees after discounts and before refunds. Discounts, delivery fees and order fees are shown before tax. The payment split shows gross totals by recorded payment method.', 'takeaway-os'),
             $currency ?: __('the shop currency', 'takeaway-os'),
             wp_timezone_string()
         );
@@ -285,7 +285,7 @@ final class TTOS_Analytics {
             array('Section', 'Metric', 'Value'),
             array('Range', 'Selected range', $label),
             array('Summary', 'Orders', $s['orders']),
-            array('Summary', 'Gross sales', self::decimal($s['gross'])),
+            array('Summary', 'Gross takings', self::decimal($s['gross'])),
             array('Summary', 'Net after refunds', self::decimal($s['net'])),
             array('Summary', 'Refunds', self::decimal($s['refunds'])),
             array('Summary', 'Discounts', self::decimal($s['discounts'])),
@@ -317,7 +317,7 @@ final class TTOS_Analytics {
         $rows = array(
             array('Metric', 'Value'),
             array('Orders today', $s['orders']),
-            array('Gross sales', self::decimal($s['gross'])),
+            array('Gross takings', self::decimal($s['gross'])),
             array('Net after refunds', self::decimal($s['net'])),
             array('Card/non-cash takings', self::decimal($s['card'])),
             array('Cash takings', self::decimal($s['cash'])),

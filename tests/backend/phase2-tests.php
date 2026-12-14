@@ -93,7 +93,7 @@ test('Next statuses come from the one transition table', function () {
 });
 test('Desk rows carry next actions, first name and postcode but never email', function () {
     desk_order(7, 'ttos-accepted');
-    $GLOBALS['caps'] = ['ttos_update_orders' => true];
+    $GLOBALS['caps'] = ['ttos_update_orders' => true, 'ttos_manage_settings' => false];
     $row = TTOS_Manager_Orders::listing(new WP_REST_Request(['page' => 1]))->data['orders'][0];
     eq($row['actions'], ['ttos-prepping', 'ttos-ready']);
     eq($row['customer'], 'Sam');
@@ -193,7 +193,7 @@ test('Menu save updates description, category, image, allergens and option group
     $GLOBALS['images'] = [71];
     $p = menu_product(6);
     $r = menu_save(['id' => 6, 'description' => 'Hand-cut', 'category_ids' => [4], 'image_id' => 71,
-        'allergens' => ['milk', 'nuts', 'made-up'], 'option_groups' => [['name' => 'Dips', 'type' => 'multiple', 'options' => [['label' => 'Garlic', 'price' => '0.5']]]],
+        'allergens' => ['milk', 'nuts', 'made-up'], 'option_groups' => [['name' => 'Dips', 'type' => 'multiple', 'options' => [['label' => 'Garlic', 'price' => '0.5', 'allergens' => ['eggs','unknown','eggs']]]]],
         'sort_order' => 30, 'spice' => '1', 'badges' => 'New']);
     eq(p2_status($r), 200);
     eq($p->data['description'], 'Hand-cut');
@@ -203,6 +203,7 @@ test('Menu save updates description, category, image, allergens and option group
     eq($p->data['meta']['_ttos_allergens'], 'milk,nuts', 'unknown allergen slugs are dropped');
     eq(json_decode($p->data['meta']['_ttos_option_groups'], true)[0]['options'][0]['price'], '0.50');
     eq($r->data['item']['details']['allergens'], ['milk', 'nuts']);
+    eq($r->data['item']['details']['option_groups'][0]['options'][0]['allergens'], ['eggs']);
 });
 test('Menu save rejects an unknown category and a non-image attachment', function () {
     $GLOBALS['terms']['product_cat'] = [(object) ['term_id' => 3, 'name' => 'Mains', 'count' => 1]];

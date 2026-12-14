@@ -224,7 +224,7 @@ jQuery(function($){
         const group = {name:$g.find('.ttos-group-name').val() || '', type:$g.find('.ttos-group-type').val() || 'multiple', required:$g.find('.ttos-group-required').is(':checked'), min:parseInt($g.find('.ttos-group-min').val() || '0', 10), max:parseInt($g.find('.ttos-group-max').val() || '0', 10), options:[]};
         $g.find('.ttos-option-row').each(function(){
           const $o = $(this);
-          group.options.push({label:$o.find('.ttos-option-label').val() || '', price:$o.find('.ttos-option-price').val() || '0', default:$o.find('.ttos-option-default').is(':checked'), sold_out:$o.find('.ttos-option-sold').is(':checked')});
+          group.options.push({label:$o.find('.ttos-option-label').val() || '', price:$o.find('.ttos-option-price').val() || '0', default:$o.find('.ttos-option-default').is(':checked'), sold_out:$o.find('.ttos-option-sold').is(':checked'), allergens:$o.find('.ttos-choice-allergen:checked').map(function(){return this.value;}).get()});
         });
         const max = group.type === 'single' ? 1 : group.max;
         const min = group.required ? Math.max(1, group.min) : group.min;
@@ -254,6 +254,11 @@ jQuery(function($){
           const $row = $('<div class="ttos-option-row"><span class="ttos-drag">↕</span><input class="ttos-option-label" placeholder="Extra cheese" value="' + esc(option.label || '') + '"><input class="ttos-option-price" placeholder="+£" value="' + esc(option.price || '0') + '"><label class="ttos-tiny-check"><input type="checkbox" class="ttos-option-default"> Default</label><label class="ttos-tiny-check"><input type="checkbox" class="ttos-option-sold"> Sold out</label><button type="button" class="ttos-mini ttos-remove-option">×</button></div>');
           $row.find('.ttos-option-default').prop('checked', !!option.default);
           $row.find('.ttos-option-sold').prop('checked', !!option.sold_out);
+          const choices = $('<details><summary>Choice allergens</summary></details>').css('grid-column','1/-1').appendTo($row);
+          Object.entries(JSON.parse($builder.attr('data-allergens') || '{}')).forEach(([key, label]) => {
+            const input = $('<input type="checkbox" class="ttos-choice-allergen">').val(key).prop('checked',(option.allergens || []).includes(key));
+            $('<label class="ttos-tiny-check">').append(input, document.createTextNode(' '+label)).appendTo(choices);
+          });
           $g.find('.ttos-option-rows').append($row);
         });
         $groups.append($g);

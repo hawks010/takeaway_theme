@@ -116,15 +116,18 @@ final class TTOS_Manager_Orders {
         return 'paid';
     }
 
-    /** Allergens of every dish on the order, from the menu's allergen tags. */
+    /** Use the checkout snapshot even when the dish has changed or been deleted. */
+    private static function disclosures($item): array {
+        $rows = TTOS_WooCommerce::order_item_allergen_rows($item);
+        return array_map(static function ($row) {
+            return $row['key'] === __('Recorded allergens', 'takeaway-os') ? $row['value'] : $row['key'] . ' · ' . $row['value'];
+        }, $rows ?: array(array('key' => 'Allergens', 'value' => 'No order record. Check with the kitchen.')));
+    }
+
     public static function order_allergens($order): array {
         $names = array();
         foreach ($order->get_items() as $item) {
-            $product_id = is_callable(array($item, 'get_product_id')) ? (int) $item->get_product_id() : 0;
-            if (!$product_id) continue;
-            $terms = get_the_terms($product_id, 'ttos_allergen');
-            if (!is_array($terms)) continue;
-            foreach ($terms as $term) $names[$term->slug] = TTOS_WooCommerce::allergen_term_label($term);
+            foreach (self::disclosures($item) as $text) $names[$text] = $text;
         }
         return array_values($names);
     }
@@ -158,15 +161,14 @@ final class TTOS_Manager_Orders {
         foreach ($order->get_items() as $item_id => $item) {
             $qty = (int) $item->get_quantity();
             $line = (float) $item->get_total() + (float) $item->get_total_tax();
-            $product_id = (int) $item->get_product_id();
-            $allergens = $product_id ? TTOS_WooCommerce::product_allergen_details($product_id) : array('names' => '', 'note' => '');
+
             $items[] = array(
                 'id' => $item_id, 'name' => $item->get_name(), 'quantity' => $qty,
                 'refunded_qty' => abs((int) $order->get_qty_refunded_for_item($item_id)),
                 'line_total' => self::money_round($line),
                 'unit' => $qty ? self::money_round($line / $qty) : 0,
                 'choices' => TTOS_WooCommerce::order_item_choices($item),
-                'allergens' => trim($allergens['names'] . ($allergens['note'] !== '' && strcasecmp($allergens['note'], $allergens['names']) !== 0 ? ' · ' . $allergens['note'] : ''), ' ·'),
+                'allergens' => implode(' / ', self::disclosures($item)),
             );
         }
         $notes = array();
@@ -356,7 +358,8 @@ final class TTOS_Manager_Orders {
             'method' => $method,
             'payment' => sanitize_text_field((string) $order->get_payment_method_title()),
             'pay' => self::pay_state($order),
-            'phone' => sanitize_text_field((string) ($order->get_shipping_phone() ?: $order->get_billing_phone())),
+            ...(current_user_can('ttos_manage_settings') ? array('phone' => sanitize_text_field((string) ($order->get_shipping_phone() ?: $order->get_billing_phone()))) : array()),
+            'requested_time' => sanitize_text_field((string) $order->get_meta('_ttos_requested_time')),
             'allergens' => self::order_allergens($order),
             'allergy_note' => self::mentions_allergy(is_callable(array($order, 'get_customer_note')) ? (string) $order->get_customer_note() : ''),
             'issues' => (int) $order->get_meta('_ttos_issue_count'),
@@ -436,7 +439,12 @@ final class TTOS_Manager_Orders {
             }
             $counts = array('all' => 0, 'new' => 0, 'cooking' => 0, 'ready' => 0);
             $matching = array();
+            $waiting = array();
             foreach ($active as $order) {
+                if (self::view_of(TTOS_WooCommerce::kitchen_status($order)) === 'new' && self::pay_state($order) !== 'awaiting') {
+                    $placed = $order->get_date_created();
+                    $waiting[] = array('id' => $order->get_id(), 'placed' => $placed ? $placed->getTimestamp() : 0);
+                }
                 $method = TTOS_WooCommerce::order_fulfilment_method($order);
                 if ($service !== 'all' && $method !== $service) continue;
                 $order_view = self::view_of(TTOS_WooCommerce::kitchen_status($order));
@@ -459,6 +467,7 @@ final class TTOS_Manager_Orders {
             'page' => $page,
             'has_more' => $page < min(400, (int) ceil(count($matching) / self::PAGE_SIZE)),
             'counts' => $counts,
+            'waiting' => $waiting,
             'drivers' => $drivers,
             'checked_at' => wp_date('H:i:s'),
             'server_ts' => time(),

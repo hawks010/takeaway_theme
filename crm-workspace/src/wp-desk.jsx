@@ -89,7 +89,7 @@ function OrderCard({ kitchen, order, drivers, config, money, onSaved, onConflict
       {order.earlier && <strong className="tm-ticket-note">Received before today</strong>}
       {(order.allergens?.length > 0 || order.allergy_note) && <p className="tm-allergy tm-allergy-card">
         <AlertTriangle size={16} aria-hidden="true"/>
-        <span>{order.allergens?.length > 0 && <><b>Contains:</b> {order.allergens.join(', ')}</>}{order.allergy_note && <>{order.allergens?.length ? '. ' : ''}<b>Allergy in note</b></>}</span>
+        <span>{order.allergens?.length > 0 && <><b>Allergy information</b> {order.allergens.join(' / ')}</>}{order.allergy_note && <>{order.allergens?.length ? '. ' : ''}<b>Allergy in note</b></>}</span>
       </p>}
       <div className="tm-ticket-meta"><strong>{order.customer}</strong> {order.received}</div>
       <p className="tm-pay" data-pay={order.pay || 'unknown'}><span className="tm-tag" data-tone={payTone}>{payText}</span></p>
@@ -163,7 +163,71 @@ function OrderCard({ kitchen, order, drivers, config, money, onSaved, onConflict
   );
 }
 
-export function OrderDesk({ config, money, service, kitchen=false }) {
+function BoardAlerts({ waiting, serverTime }) {
+  const audio = useRef(null);
+  const [enabled, setEnabled] = useState(false);
+  const [error, setError] = useState('');
+  const last = useRef({ ids: [], at: 0 });
+  const title = useRef(document.title);
+  const count = waiting?.length || 0;
+  useEffect(() => {
+    document.title = count ? '(' + count + ') ' + title.current : title.current;
+    return () => { document.title = title.current; };
+  }, [count]);
+  useEffect(() => () => { audio.current?.close(); }, []);
+  function ring(urgent) {
+    const ctx = audio.current;
+    if (!ctx || ctx.state !== 'running') return;
+    [740, 988].forEach((hz, i) => {
+      const tone = ctx.createOscillator(), volume = ctx.createGain(), at = ctx.currentTime + i * 0.21;
+      tone.frequency.value = hz;
+      volume.gain.setValueAtTime(0.001, at);
+      volume.gain.exponentialRampToValueAtTime(urgent ? 0.32 : 0.16, at + 0.02);
+      volume.gain.exponentialRampToValueAtTime(0.001, at + 0.32);
+      tone.connect(volume).connect(ctx.destination);
+      tone.start(at);
+      tone.stop(at + 0.34);
+    });
+  }
+  async function toggle() {
+    if (enabled) { setEnabled(false); return; }
+    try {
+      audio.current ??= new (window.AudioContext || window.webkitAudioContext)();
+      await audio.current.resume();
+      if (audio.current.state !== 'running') throw new Error();
+      setEnabled(true);
+      setError('');
+      if (!count) ring(false);
+      last.current = { ids: [], at: 0 };
+    } catch { setError('Sound unavailable. Check this browser’s audio permissions.'); }
+  }
+  useEffect(() => {
+    if (!enabled || !waiting) return;
+    const ids = waiting.map(row => row.id);
+    const urgent = waiting.some(row => row.placed && serverTime - row.placed >= 180);
+    if (ids.length && (ids.some(id => !last.current.ids.includes(id)) || serverTime - last.current.at >= (urgent ? 20 : 40))) {
+      ring(urgent);
+      last.current.at = serverTime;
+    }
+    last.current.ids = ids;
+  }, [enabled, waiting, serverTime]);
+  return <>
+    <button className="tm-button" type="button" aria-pressed={enabled} onClick={toggle}>Sound {enabled ? 'on' : 'off'}</button>
+    {error && <span role="alert">{error}</span>}
+  </>;
+}
+
+export function OrderDesk({ config, money, service, kitchen=false, onServiceChange }) {
+  const [savingBusy, setSavingBusy] = useState(false);
+  async function toggleBusy() {
+    setSavingBusy(true);
+    try {
+      const next = await managerRequest(config.todayEndpoint, config.nonce, { revision: service.revision, busy: !service.busy_minutes }, new AbortController());
+      onServiceChange(next);
+      setNotice(next.busy_minutes ? 'Busy mode adds 15 minutes for the next hour.' : 'Normal preparation times restored.');
+    } catch (error) { setNotice(error.message || 'Could not change busy mode. Refresh and try again.'); }
+    finally { setSavingBusy(false); }
+  }
   const [filters, setFilters] = useState({ page: 1, service: 'all', view: 'all' });
   const [data, setData] = useState(null);
   const [state, setState] = useState({ loading: true, error: '', online: typeof navigator === 'undefined' ? true : navigator.onLine });
@@ -198,7 +262,7 @@ export function OrderDesk({ config, money, service, kitchen=false }) {
   useEffect(() => {
     load();
     const refreshVisible = () => { if (!document.hidden) load(); };
-    const timer = setInterval(refreshVisible, REFRESH_MS);
+    const timer = setInterval(load, REFRESH_MS);
     const online = () => { setState(previous => ({ ...previous, online: true })); load(); };
     const offline = () => setState(previous => ({ ...previous, online: false }));
     addEventListener('online', online);
@@ -263,6 +327,9 @@ export function OrderDesk({ config, money, service, kitchen=false }) {
           <input id="tm-find-order" inputMode="numeric" placeholder="Find order #" value={lookup} onChange={event => setLookup(event.target.value)}/>
         </form>
         <div className="tm-board-tools">
+          <BoardAlerts waiting={data?.waiting} serverTime={data?.server_ts}/>
+          {onServiceChange && service?.can_override && <button type="button" className="tm-button" disabled={savingBusy}
+            aria-pressed={!!service.busy_minutes} onClick={toggleBusy}>{savingBusy ? 'Saving…' : service.busy_minutes ? 'End busy mode' : 'Busy +15 min (1 hour)'}</button>}
           <span className="tm-updated" aria-live="off">{data ? 'Updated ' + data.checked_at.slice(0,5) : 'Loading'}</span>
           <button type="button" className="tm-icon-button" onClick={load} disabled={state.loading} aria-label="Refresh orders" title="Refresh orders (also refreshes every 20 seconds)">
             <RefreshCw size={17} aria-hidden="true" className={state.loading ? 'tm-spin' : undefined}/>

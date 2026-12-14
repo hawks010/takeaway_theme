@@ -1286,6 +1286,9 @@ final class TTOS_Features {
                 if ($key === '' || strpos($key, '_') === 0) continue;
                 $meta[] = array('key' => $key, 'value' => wp_strip_all_tags(is_scalar($data['value'] ?? '') ? (string) $data['value'] : wp_json_encode($data['value'])));
             }
+            foreach (TTOS_WooCommerce::order_item_allergen_rows($item) as $row) {
+                $meta[] = array('key' => $row['key'], 'value' => $row['value']);
+            }
             $items[] = array(
                 'name' => $item->get_name(),
                 'qty' => $item->get_quantity(),

@@ -79,11 +79,11 @@ function Overview({config, go}) {
     {!data && busy && <div className="tm-loading" aria-busy="true" />}
     {data && <>
       <dl className="tm-metrics" aria-label="Paid website orders today">
-        {[[ChartColumn,'Gross sales',format(data.today.gross)],[ShoppingBag,'Paid orders',data.today.orders],[ClipboardList,'Average order',format(data.today.aov)]].map(([Icon,label,value]) =>
+        {[[ChartColumn,'Sales (excl. tips)',format(data.today.gross - (data.today.tips || 0))],[ChartColumn,'Tips',format(data.today.tips || 0)],[ShoppingBag,'Paid orders',data.today.orders],[ClipboardList,'Average order',format((data.today.gross - (data.today.tips || 0)) / Math.max(1, data.today.orders))]].map(([Icon,label,value]) =>
           <div key={label}><dt><Icon size={18}/>{label} today</dt><dd>{value}</dd></div>)}
       </dl>
       {data.insights && <section className="tm-widget"><div className="tm-widget-heading"><h2>Last 30 days</h2>{config.closeUrl && <a href={config.closeUrl}>Daily close CSV</a>}</div>
-        <div className="tm-stat"><span>Net after refunds</span><b>{format(data.insights.net)}</b></div>
+        <div className="tm-stat"><span>Takings after refunds</span><b>{format(data.insights.net)}</b></div>
         <div className="tm-stat"><span>Refunds</span><b>{format(data.insights.refunds)}</b></div>
         <div className="tm-stat"><span>Busiest hour</span><b>{data.insights.peak.hour==null?'No paid orders':String(data.insights.peak.hour).padStart(2,'0')+':00'}</b></div>
       </section>}
@@ -91,7 +91,7 @@ function Overview({config, go}) {
       <div className="tm-grid-home">
         <section className="tm-widget">
           <div className="tm-widget-heading"><h2>Web sales</h2><a href={config.todayReportsUrl}>Detailed reports <ArrowUpRight size={15}/></a></div>
-          <p>Last 7 days · Gross before refunds</p>
+          <p>Last 7 days · Before refunds, excluding tips</p>
           <strong className="tm-total">{format(data.week.reduce((sum, d) => sum + d.gross, 0))}</strong>
           {data.week.some(d => d.gross > 0) ?
             <ol className="tm-bars">{data.week.map(d => <li key={d.date} title={d.date + ' · ' + format(d.gross)}>
@@ -120,7 +120,7 @@ function Overview({config, go}) {
           <div className="tm-stat"><span>Returning customers</span><b>{data.repeat}</b></div>
         </section>
         <section className="tm-widget">
-          <h2>Payment split</h2><p>Paid web orders · Last 7 days</p>
+          <h2>Payment split</h2><p>Paid web orders · Last 7 days, including tips</p>
           {Object.entries(data.payments || {}).map(([label,method])=><div className="tm-stat" key={label}><span>{label} · {method.orders}</span><b>{format(method.gross)}</b></div>)}
           <div className="tm-stat"><span>Recorded tax after refunds</span><b>{format(data.tax)}</b></div>
           {data.tips > 0 && <div className="tm-stat"><span>Tips for staff (not sales)</span><b>{format(data.tips)}</b></div>}
@@ -280,7 +280,7 @@ function Manager({ config }) {
           {selected === 'settings' && view !== 'settings' && <button className="tm-button tm-back" onClick={()=>go('settings')}>← Settings</button>}
           {view === 'overview' && <Overview config={config} go={go}/>}
           {view === 'setup' && config.setupEndpoint && <Wizard config={config}/>}
-          {view === 'orders' && <OrderDesk service={service} config={config} money={money} />}
+          {view === 'orders' && <OrderDesk service={service} config={config} money={money} onServiceChange={setService} />}
           {view === 'content' && <Content config={config} />}
           {view === 'today' && <Today config={config} onServiceChange={setService} />}
           {view === 'customers' && <>

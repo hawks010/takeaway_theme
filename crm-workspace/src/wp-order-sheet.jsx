@@ -6,6 +6,31 @@ import { refundAmount } from './order-money.js';
 
 const call = phone => 'tel:' + String(phone).replace(/[^\d+]/g, '');
 
+// Isolate the print surface from the live order dialog and omit customer contact details.
+function printTicket(data) {
+  const frame = document.createElement('iframe');
+  frame.title = 'Kitchen ticket';
+  frame.style.cssText = 'position:fixed;left:-9999px;top:0;width:80mm;border:0';
+  document.body.append(frame);
+  const doc = frame.contentDocument;
+  const style = doc.createElement('style');
+  style.textContent = '@page{margin:0}body{margin:0;padding:4mm;width:72mm;overflow-wrap:anywhere;font:11pt/1.35 Arial,sans-serif;color:black}h1,h2,p{margin:0 0 2mm}h1{font-size:18pt}h2{font-size:13pt;border-top:1px dashed;padding-top:3mm;break-after:avoid}strong{display:block;margin:2mm 0}';
+  doc.head.append(style);
+  const line = (tag, text) => { const node = doc.createElement(tag); node.textContent = text; doc.body.append(node); };
+  line('h1', 'Order #' + data.id);
+  line('p', (data.method === 'collection' ? 'Collection' : 'Delivery') + ' · ' + data.received);
+  line('strong', 'Requested ' + (data.requested_time || 'ASAP').replace('T', ' '));
+  if (data.note) line('strong', 'Customer note · ' + data.note);
+  for (const item of data.detail_items) {
+    line('h2', item.quantity + ' × ' + item.name);
+    for (const choice of item.choices) line('p', choice.label + ' · ' + choice.value);
+    line('strong', 'Allergens · ' + (item.allergens || 'Check with the kitchen.'));
+  }
+  frame.contentWindow.onafterprint = () => frame.remove();
+  setTimeout(() => frame.remove(), 120000);
+  frame.contentWindow.print();
+}
+
 function Stepper({ label, value, max, onChange }) {
   return <span className="tm-stepper" role="group" aria-label={label}>
     <button type="button" aria-label={'Fewer ' + label} disabled={value <= 0} onClick={() => onChange(value - 1)}>−</button>
@@ -109,7 +134,7 @@ export function OrderSheet({ config, orderId, money, onClose, onChanged }) {
           {(data.allergens?.length > 0 || data.allergy_note) && <section className="tm-allergy" aria-label="Allergens">
             <AlertTriangle size={18} aria-hidden="true"/>
             <div>
-              {data.allergens?.length > 0 && <p><b>Contains:</b> {data.allergens.join(', ')}</p>}
+              {data.allergens?.length > 0 && <p><b>Allergy information</b> {data.allergens.join(' / ')}</p>}
               {data.allergy_note && <p><b>Customer mentions an allergy in their note.</b> Read it before cooking.</p>}
             </div>
           </section>}
@@ -145,11 +170,12 @@ export function OrderSheet({ config, orderId, money, onClose, onChanged }) {
 
           <section className="tm-sheet-block" aria-labelledby="tm-sheet-items">
             <h3 id="tm-sheet-items">Items</h3>
+            <button className="tm-button" type="button" onClick={() => printTicket(data)}>Print kitchen ticket · 80 mm</button>
             <ul className="tm-sheet-items">
               {items.map(item => <li key={item.id}>
                 <div><b>{item.quantity} × {item.name}</b>
                   {item.choices.map(({ label, value }, index) => <small key={index}>{label}: {value}</small>)}
-                  {item.allergens && <small className="tm-item-allergens">Allergens: {item.allergens}</small>}
+                  {item.allergens && <small className="tm-item-allergens">{item.allergens}</small>}
                   {item.refunded_qty > 0 && <small>{item.refunded_qty} refunded</small>}
                 </div>
                 <span>{fmt(item.line_total)}</span>

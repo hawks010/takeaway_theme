@@ -149,7 +149,8 @@ function as_driver($id) {
 test('A driver lists only deliveries assigned to them', function () {
     driver_fixture_order(1, 'ttos-ready', 30); driver_fixture_order(2, 'ttos-ready', 31); driver_fixture_order(3, 'ttos-out', 30);
     as_driver(30);
-    eq(array_column(TTOS_Drivers::orders_for(30), 'id'), [1, 3]);
+    // Already out for delivery comes before ready for collection.
+    eq(array_column(TTOS_Drivers::orders_for(30), 'id'), [3, 1]);
 });
 test('Driver card carries only what the run needs', function () {
     driver_fixture_order(1, 'ttos-ready', 30);

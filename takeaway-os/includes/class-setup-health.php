@@ -248,6 +248,14 @@ final class TTOS_Setup_Health {
         $checks[] = self::make_check('wp_cron', 'WP Cron appears available', !defined('DISABLE_WP_CRON') || !DISABLE_WP_CRON, 'WP Cron is enabled.', 'WP Cron is disabled or unknown. Server cron may still be required.');
         $checks[] = self::make_check('ssl', 'SSL detected on live URL', stripos(home_url('/'), 'https://') === 0, 'The site URL uses HTTPS.', 'The site URL is not using HTTPS yet.');
         $checks[] = self::status_from_tuple('payment_gateway_usable', 'Payment gateway usable for checkout', self::payment_gateway_status());
+        foreach (array('woocommerce_terms_page_id' => 'Terms', 'wp_page_for_privacy_policy' => 'Privacy') as $option => $label) {
+            $page = (int) get_option($option);
+            $valid = $page > 0 && get_post_status($page) === 'publish' && get_post_type($page) === 'page';
+            if ($valid && $option === 'woocommerce_terms_page_id' && function_exists('wc_terms_and_conditions_checkbox_enabled')) {
+                $valid = wc_terms_and_conditions_checkbox_enabled();
+            }
+            $checks[] = self::make_check($option, $label . ' at checkout', $valid, $label . ' page assigned and published.', 'Check the ' . $label . ' page and checkout settings.', true);
+        }
         $checks[] = self::status_from_tuple('stripe_plugin', 'Stripe gateway plugin status', self::stripe_plugin_status());
         $checks[] = self::status_from_tuple('stripe_mode', 'Stripe connection and mode status', self::stripe_mode_status());
         $checks[] = self::status_from_tuple('manual_gateway', 'Manual/test gateway available for staging', self::manual_gateway_status());

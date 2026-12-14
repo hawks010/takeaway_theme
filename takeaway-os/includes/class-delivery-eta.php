@@ -41,7 +41,7 @@ final class TTOS_Delivery_ETA {
     public static function settings(): array {
         $saved = (array) get_option('ttos_eta_settings', array());
         return array(
-            'shop_postcode' => (string) ($saved['shop_postcode'] ?? ''),
+            'shop_postcode' => trim((string) ($saved['shop_postcode'] ?? '')) ?: trim((string) TTOS_Settings::get('business', 'postcode')),
             'vehicle' => isset(self::SPEEDS[$saved['vehicle'] ?? '']) ? $saved['vehicle'] : 'car',
             'handover_minutes' => max(0, (int) ($saved['handover_minutes'] ?? 3)),
             'fixed_minutes' => max(5, (int) ($saved['fixed_minutes'] ?? 45)),
@@ -186,7 +186,10 @@ final class TTOS_Delivery_ETA {
     public static function stamp_order($order): void {
         if (!TTOS_Feature_Registry::surface_visible('checkout.eta')) return;
         if (TTOS_WooCommerce::order_fulfilment_method($order) !== 'delivery') return;
-        $e = self::estimate((string) ($order->get_shipping_postcode() ?: $order->get_billing_postcode()), 0, time());
+        $requested = (string) $order->get_meta('_ttos_requested_time');
+        $delay = (!$requested || $requested === 'asap') ? TTOS_Manager_Today::busy_minutes() : 0;
+        $e = self::estimate((string) ($order->get_shipping_postcode() ?: $order->get_billing_postcode()), $delay, time());
+        if ($delay && $e['source'] === 'fixed') $e['window'] = self::window(time(), $e['minutes'] + $delay);
         $order->update_meta_data('_ttos_eta_checkout', array('from' => $e['window']['from'], 'to' => $e['window']['to'], 'source' => $e['source']));
     }
 }

@@ -101,7 +101,7 @@ export function Wizard({config}) {
         {!!state.blockers.length && <div className="tm-message"><h3>Activation blocked</h3>{state.blockers.map(issue=><p key={issue}>{issue}</p>)}<p>No data will be removed.</p></div>}
         {step===3 && <>
           <h2>Prepare the shop for review</h2>
-          <p>{state.menu?'A published product was found. Check the full menu and allergens.':'Add at least one real dish before finishing.'} Review opening times, delivery, payment and emails before accepting orders.</p>
+          <p>{state.menu?'A published product was found. Check the full menu and allergens.':'Add at least one real dish before finishing.'} Finishing enables guest checkout. Orders stay paused. Review opening times, delivery, payment and emails before accepting orders.</p>
           <div className="tm-actions">{[['menuUrl','Menu'],['launchHoursUrl','Hours'],['launchFulfilmentUrl','Delivery'],['launchPaymentsUrl','Payments'],['emailsUrl','Emails'],['healthUrl','Setup Health']].map(([key,name])=><a className="tm-button" href={config[key]} key={key}>{name}</a>)}</div>
           <button className="tm-button" onClick={()=>send('load')}>Recheck shop</button>
           {confirm}

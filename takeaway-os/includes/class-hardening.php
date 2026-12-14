@@ -38,7 +38,7 @@ final class TTOS_Hardening {
                 $role->add_cap('upload_files');
             }
         }
-        foreach (array('takeaway_kitchen','takeaway_driver') as $role_name) {
+        foreach (array('takeaway_kitchen') as $role_name) {
             $role = get_role($role_name);
             if ($role) {
                 foreach (array('read','edit_posts','ttos_access','ttos_view_orders','ttos_update_orders') as $cap) {

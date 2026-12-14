@@ -45,6 +45,7 @@ final class TTOS_Operations {
                 'default_method' => 'delivery',
                 'time_mode' => 'asap_or_slot',
                 'slot_interval' => '15',
+                'slot_limit' => '0',
                 'lead_time_delivery' => '35',
                 'lead_time_collection' => '20',
                 'max_days_ahead' => '2',
@@ -105,6 +106,7 @@ final class TTOS_Operations {
                 'force_choice' => !empty($raw['force_choice']) ? '1' : '0',
                 'default_method' => in_array(($raw['default_method'] ?? 'delivery'), array('delivery','collection'), true) ? $raw['default_method'] : 'delivery',
                 'time_mode' => in_array(($raw['time_mode'] ?? 'asap_or_slot'), array('asap','slot','asap_or_slot'), true) ? $raw['time_mode'] : 'asap_or_slot',
+                'slot_limit' => (string) min(999, absint($raw['slot_limit'] ?? 0)),
                 'slot_interval' => (string) max(5, absint($raw['slot_interval'] ?? 15)),
                 'lead_time_delivery' => (string) max(0, absint($raw['lead_time_delivery'] ?? 35)),
                 'lead_time_collection' => (string) max(0, absint($raw['lead_time_collection'] ?? 20)),
@@ -190,6 +192,8 @@ final class TTOS_Operations {
         echo '<input type="hidden" name="ttos_action" value="operations_save_checkout"><div class="ttos-grid ttos-grid-3">';
         self::select('Default method', 'operations[checkout][default_method]', $s['default_method'], array('delivery'=>'Delivery','collection'=>'Collection'));
         self::select('Time mode', 'operations[checkout][time_mode]', $s['time_mode'], array('asap_or_slot'=>'ASAP or selected time','asap'=>'ASAP only','slot'=>'Selected time only'));
+        self::field('Orders per 15 minutes (0 for unlimited)', 'operations[checkout][slot_limit]', $s['slot_limit'], 'number');
+        echo '<p>With a limit, delivery and collection share timed slots. Customers must choose a time. ASAP and the interval below apply only without a limit.</p>';
         self::field('Slot interval minutes', 'operations[checkout][slot_interval]', $s['slot_interval'], 'number');
         self::field('Delivery lead time mins', 'operations[checkout][lead_time_delivery]', $s['lead_time_delivery'], 'number');
         self::field('Collection lead time mins', 'operations[checkout][lead_time_collection]', $s['lead_time_collection'], 'number');
@@ -280,12 +284,15 @@ final class TTOS_Operations {
 
         $state = self::ordering_state($method);
         $time_options = self::time_slot_options($checkout, $method, $state);
+        if (TTOS_Manager_Today::busy_minutes()) {
+            $fields['order']['ttos_fulfilment_method']['description'] = __('The kitchen is busy. Allow 15 extra minutes for ASAP orders. Scheduled times already include the delay.', 'takeaway-os');
+        }
         $requires_preorder = !empty($state['preorder_required']);
-        if ($checkout['time_mode'] !== 'asap' || $requires_preorder) {
+        if ($checkout['time_mode'] !== 'asap' || $requires_preorder || !empty($checkout['slot_limit'])) {
             $fields['order']['ttos_requested_time'] = array(
                 'type'     => 'select',
                 'label'    => $requires_preorder ? __('Preorder time', 'takeaway-os') : __('Requested time', 'takeaway-os'),
-                'required' => $requires_preorder || $checkout['time_mode'] === 'slot',
+                'required' => $requires_preorder || $checkout['time_mode'] === 'slot' || !empty($checkout['slot_limit']),
                 'options'  => $time_options,
                 'priority' => 6,
             );
@@ -322,19 +329,22 @@ final class TTOS_Operations {
 
     private static function time_slot_options(array $checkout, string $method, array $state, ?int $now = null): array {
         $now = $now ?? time();
-        $include_asap = $checkout['time_mode'] !== 'slot' && !empty($state['open']) && empty($state['preorder_required']);
-        $options = $include_asap ? array('asap' => 'ASAP') : array('' => __('Choose a time', 'takeaway-os'));
+        $limit = (int) ($checkout['slot_limit'] ?? 0);
+        $busy = TTOS_Manager_Today::busy_minutes();
+        $include_asap = !$limit && $checkout['time_mode'] !== 'slot' && !empty($state['open']) && empty($state['preorder_required']);
+        $options = $include_asap ? array('asap' => $busy ? 'ASAP · allow an extra 15 minutes' : 'ASAP') : array('' => __('Choose a time', 'takeaway-os'));
         if (empty($state['open']) && empty($state['preorder_enabled'])) {
             return $options;
         }
-        $interval = max(5, (int) $checkout['slot_interval']);
+        $interval = $limit ? 15 : max(5, (int) $checkout['slot_interval']);
         $days = max(0, (int) $checkout['max_days_ahead']);
         $lead_key = $method === 'collection' ? 'lead_time_collection' : 'lead_time_delivery';
-        $start = $now + (max(0, (int) $checkout[$lead_key]) * MINUTE_IN_SECONDS);
+        $start = $now + ((max(0, (int) $checkout[$lead_key]) + $busy) * MINUTE_IN_SECONDS);
         $start = (int) ceil($start / ($interval * 60)) * ($interval * 60);
         $today = (new DateTimeImmutable('@' . $now))->setTimezone(wp_timezone())->setTime(0, 0);
         $end = $today->modify('+' . ($days + 1) . ' days')->getTimestamp();
         $windows = self::service_windows($method, $days + 1, $now);
+        $loads = $limit ? self::slot_loads($start, $end) : array();
         for ($ts = $start; $ts < $end && count($options) < 160; $ts += $interval * 60) {
             $inside = false;
             foreach ($windows as $window) {
@@ -342,9 +352,33 @@ final class TTOS_Operations {
             }
             if (!$inside) { continue; }
             $key = wp_date('Y-m-d\TH:i', $ts, wp_timezone());
+            if ($limit && ($loads[$key] ?? 0) >= $limit) continue;
             $options[$key] = wp_date('D j M, H:i', $ts, wp_timezone());
         }
         return $options;
+    }
+
+    /** One query across both services. Include pending payments until WooCommerce releases them. */
+    private static function slot_loads(int $start, int $end): array {
+        $format = 'Y-m-d\TH:i';
+        $range = array(wp_date($format, $start, wp_timezone()), wp_date($format, $end, wp_timezone()));
+        $status = array_diff(array_keys(wc_get_order_statuses()), array('wc-cancelled','wc-failed','wc-refunded','wc-checkout-draft'));
+        $meta = array(array('key' => '_ttos_requested_time', 'value' => $range, 'compare' => 'BETWEEN'));
+        if (class_exists('Automattic\\WooCommerce\\Utilities\\OrderUtil') && \Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_enabled()) {
+            $ids = wc_get_orders(array('type' => 'shop_order', 'limit' => -1, 'return' => 'ids', 'status' => array_values($status), 'meta_query' => $meta));
+        } else {
+            $ids = get_posts(array('post_type' => 'shop_order', 'posts_per_page' => -1, 'fields' => 'ids', 'post_status' => array_values($status), 'meta_query' => $meta));
+        }
+        $loads = array();
+        foreach ($ids as $id) {
+            $order = wc_get_order($id);
+            if (!$order) continue;
+            $key = (string) $order->get_meta('_ttos_requested_time');
+            $minute = (int) substr($key, -2);
+            $key = substr($key, 0, -2) . sprintf('%02d', $minute - $minute % 15);
+            $loads[$key] = ($loads[$key] ?? 0) + 1;
+        }
+        return $loads;
     }
 
     public static function validate_checkout(): void {
@@ -379,7 +413,7 @@ final class TTOS_Operations {
         if (!empty($state['preorder_required']) && ($time === '' || $time === 'asap')) {
             wc_add_notice(__('Please choose a preorder time before placing this order.', 'takeaway-os'), 'error');
         }
-        if (self::get('checkout', 'time_mode') === 'slot' && ($time === '' || $time === 'asap')) {
+        if ((self::get('checkout', 'time_mode') === 'slot' || self::get('checkout', 'slot_limit')) && ($time === '' || $time === 'asap')) {
             wc_add_notice(__('Please choose a requested time.', 'takeaway-os'), 'error');
         }
         if ($time !== '' && $time !== 'asap') {
@@ -504,6 +538,24 @@ final class TTOS_Operations {
     public static function save_order_meta($order, array $data): void {
         $method = sanitize_key(wp_unslash($_POST['ttos_fulfilment_method'] ?? ''));
         $time = sanitize_text_field(wp_unslash($_POST['ttos_requested_time'] ?? 'asap'));
+        // Re-check under a lock through the first order save, so concurrent checkouts cannot take the last place.
+        $limit = (int) self::get('checkout', 'slot_limit');
+        if ($limit) {
+            $slot = DateTimeImmutable::createFromFormat('!Y-m-d\TH:i', $time, wp_timezone());
+            if (!$slot || $slot->format('Y-m-d\TH:i') !== $time || (int) $slot->format('i') % 15 !== 0) {
+                throw new Exception(__('Please choose a time slot.', 'takeaway-os'));
+            }
+            $lock = 'slot-' . $time;
+            if (!TTOS_Lock::acquire($lock)) throw new Exception(__('The slot is being booked. Please try again.', 'takeaway-os'));
+            $unlock = static function () use ($lock) { TTOS_Lock::release($lock); };
+            add_action('woocommerce_checkout_order_created', $unlock, 1, 0);
+            add_action('shutdown', $unlock, 1, 0);
+            $loads = self::slot_loads($slot->getTimestamp(), $slot->getTimestamp() + 899);
+            if (($loads[$time] ?? 0) >= $limit) {
+                $unlock();
+                throw new Exception(__('That slot just filled up. Please choose another time.', 'takeaway-os'));
+            }
+        }
         if ($method) $order->update_meta_data('_ttos_fulfilment_method', $method);
         if ($time) $order->update_meta_data('_ttos_requested_time', $time);
         if ($time !== '' && $time !== 'asap') {

@@ -181,6 +181,17 @@ final class TTOS_Emails {
         if (!$order instanceof WC_Order || !$email instanceof WC_Email) {
             return;
         }
+        if (!$admin && in_array($email->id, array('customer_processing_order','customer_on_hold_order','customer_completed_order','customer_invoice'), true)) {
+            $business = TTOS_Settings::business_profile();
+            $phone = trim((string) ($business['phone'] ?? ''));
+            $message = __('If you have a food allergy, check with the shop before eating.', 'takeaway-os');
+            $url = get_permalink(TTOS_Page_Manager::get_page_id('contact') ?: -1);
+            if ($plain) {
+                echo "\n" . wp_strip_all_tags($message . ' ' . ($phone ?: $url)) . "\n";
+            } else {
+                echo '<p>' . esc_html($message . ' ' . $phone) . ' ' . wp_kses_post(TTOS_WooCommerce::allergen_contact_link()) . '</p>';
+            }
+        }
         if ($admin && $email->id === 'new_order') {
             $url = admin_url('admin.php?page=takeaway-os-orders');
             $label = __('Open the order board', 'takeaway-os');

@@ -144,10 +144,20 @@ final class TT_Provisioning {
 			if (in_array(0, $pages, true)) {
 				return new WP_Error('tt_setup_pages', 'Some storefront pages could not be generated. Retry after checking Setup Health.');
 			}
+			// Only the guarded, one-time client finish step opts into guest checkout.
+			$guest_option = 'woocommerce_enable_guest_checkout';
+			$previous_guest = get_option($guest_option, 'no');
+			update_option($guest_option, 'yes');
+			if ('yes' !== get_option($guest_option)) {
+				return new WP_Error('tt_setup_guest', 'Guest checkout could not be enabled. Check WooCommerce settings.');
+			}
 			flush_rewrite_rules(false);
 			$state['completed'] = gmdate('c');
 			$state['pages'] = $pages;
-			if (!update_option(self::OPTION, $state, false)) return new WP_Error('tt_setup_save', 'Unable to mark setup complete. Check the site and retry.');
+			if (!update_option(self::OPTION, $state, false)) {
+				update_option($guest_option, $previous_guest);
+				return new WP_Error('tt_setup_save', 'Unable to mark setup complete. Check the database.');
+			}
 		} finally {
 			$wpdb->get_var($wpdb->prepare('SELECT RELEASE_LOCK(%s)', $lock));
 		}

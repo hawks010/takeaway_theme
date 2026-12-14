@@ -132,13 +132,13 @@ final class TTOS_Activator {
         add_role('takeaway_owner', __('Takeaway Owner', 'takeaway-os'), $owner_caps);
         add_role('takeaway_manager', __('Takeaway Manager', 'takeaway-os'), $manager_caps);
         add_role('takeaway_kitchen', __('Kitchen Staff', 'takeaway-os'), $kitchen_caps);
-        add_role('takeaway_driver', __('Delivery Driver', 'takeaway-os'), $kitchen_caps);
+        add_role('takeaway_driver', __('Delivery Driver', 'takeaway-os'), array('read' => true));
 
         $managed_caps = array('ttos_access','ttos_manage','ttos_view_orders','ttos_update_orders','ttos_manage_menu','ttos_manage_settings','ttos_view_reports','ttos_modules');
         self::sync_role_caps('takeaway_owner', $owner_caps, $managed_caps);
         self::sync_role_caps('takeaway_manager', $manager_caps, $managed_caps);
         self::sync_role_caps('takeaway_kitchen', $kitchen_caps, $managed_caps);
-        self::sync_role_caps('takeaway_driver', $kitchen_caps, $managed_caps);
+        self::sync_role_caps('takeaway_driver', array('read' => true), array_merge($managed_caps, array('edit_posts')));
 
         $admin = get_role('administrator');
         if ($admin) {

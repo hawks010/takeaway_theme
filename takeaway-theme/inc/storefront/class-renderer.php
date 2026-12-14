@@ -405,7 +405,16 @@ final class TT_Renderer {
 	/** "Open today 17:00–22:00" or "Closed today, order ahead". */
 	public function status_text(): string {
 		$t = $this->today_hours();
-		return $t[1] !== '' ? $this->ux('openToday') . ' ' . $this->hours_text($t) : $this->ux('closedToday');
+		if ($t[1] !== '') return $this->ux('openToday') . ' ' . $this->hours_text($t);
+		if (!empty($this->ordering['preorder'])) return $this->ux('closedToday');
+		$hours = $this->hours();
+		for ($offset = 1; $offset <= 7; $offset++) {
+			$day = $hours[($this->today + $offset) % 7] ?? array();
+			if (!empty($day[0]) && !empty($day[1])) {
+				return sprintf(__('Closed now, opens %1$s %2$s', 'takeaway-theme'), $day[0], $day[1]);
+			}
+		}
+		return __('Closed today', 'takeaway-theme');
 	}
 
 	public function zones(): array {

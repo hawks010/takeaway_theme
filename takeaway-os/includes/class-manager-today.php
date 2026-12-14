@@ -10,10 +10,15 @@ final class TTOS_Manager_Today {
             && (current_user_can('ttos_update_orders') || current_user_can('ttos_manage_settings'));
     }
 
+    public static function busy_minutes(): int {
+        return (int) get_option('ttos_busy_until', 0) > time() ? 15 : 0;
+    }
+
     private static function state(): array {
         $override = sanitize_key((string) TTOS_Site_Content::get('opening_times', 'override', 'normal'));
         return array(
             'paused' => TTOS_Production::is_paused(),
+            'busy_minutes' => self::busy_minutes(),
             'override' => in_array($override, self::OVERRIDES, true) ? $override : 'normal',
         );
     }
@@ -26,6 +31,7 @@ final class TTOS_Manager_Today {
         $state = self::state();
         return array(
             'override' => $state['override'],
+            'busy_minutes' => $state['busy_minutes'],
             'revision' => self::revision($state),
             'can_pause' => current_user_can('ttos_update_orders'),
             'can_override' => current_user_can('ttos_manage_settings'),
@@ -35,7 +41,11 @@ final class TTOS_Manager_Today {
     public static function update(WP_REST_Request $request) {
         $paused = $request->get_param('paused');
         $override = $request->get_param('override');
-        if ($paused === null && $override === null) {
+        $busy = $request->get_param('busy');
+        if ($busy !== null && !current_user_can('ttos_manage_settings')) {
+            return new WP_Error('ttos_busy_denied', 'Only a shop manager can change busy mode.', array('status' => 403));
+        }
+        if ($paused === null && $override === null && $busy === null) {
             return new WP_Error('ttos_today_invalid', __('Choose what to change.', 'takeaway-os'), array('status' => 400));
         }
         if ($override !== null && !in_array($override, self::OVERRIDES, true)) {
@@ -55,6 +65,7 @@ final class TTOS_Manager_Today {
             if (!hash_equals(self::revision(self::state()), $revision)) {
                 return new WP_Error('ttos_today_conflict', __('Trading status changed on another screen. Refresh and check it before trying again.', 'takeaway-os'), array('status' => 409));
             }
+            if ($busy !== null) update_option('ttos_busy_until', $busy ? time() + HOUR_IN_SECONDS : 0, false);
             if ($paused !== null) TTOS_Production::set_paused((bool) $paused);
             if ($override !== null) {
                 $hours = TTOS_Site_Content::get('opening_times');
