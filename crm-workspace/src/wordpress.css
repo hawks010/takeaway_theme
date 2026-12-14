@@ -234,7 +234,9 @@
 #ttos-manager-root .tm-today-override legend { margin-bottom: 6px; font-weight: 650; }
 #ttos-manager-root .tm-choice { display: flex; align-items: flex-start; gap: 10px; padding: 8px; border-radius: 6px; cursor: pointer; }
 #ttos-manager-root .tm-choice:has(input:checked) { background: var(--tm-base); }
-#ttos-manager-root .tm-choice input { margin-top: 3px; width: 18px; height: 18px; }
+#ttos-manager-root .tm-choice input { flex: 0 0 24px; margin: 0; width: 24px; height: 24px; }
+#ttos-manager-root .tm-choice input:checked::before { margin: 6px; width: 10px; height: 10px; }
+#ttos-manager-root #tm-slot-limit { width: 100%; min-height: 44px; padding: 6px 12px; border-radius: 8px; font-size: 16px; }
 #ttos-manager-root .tm-choice span { display: grid; }
 #ttos-manager-root .tm-choice small { color: var(--tm-muted); }
 

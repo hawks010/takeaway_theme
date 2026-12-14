@@ -189,6 +189,7 @@ final class TTOS_Manager_Preview {
                     'revision' => array('type' => 'string', 'pattern' => '^[0-9a-f]{64}$', 'required' => true),
                     'paused' => array('type' => 'boolean'),
                     'busy' => array('type' => 'boolean'),
+                    'slot_limit' => array('type' => 'integer', 'minimum' => 0, 'maximum' => 999),
                     'override' => array('type' => 'string', 'maxLength' => 20),
                 ),
             ),

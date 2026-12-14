@@ -45,6 +45,19 @@ test('Today pause saves through production settings and returns a new revision',
     check($r->get_data()['revision'] !== $before, 'revision changes');
     eq($r->headers['Cache-Control'], 'private, no-store, max-age=0');
 });
+test('Managers can cap a shared slot and restore unlimited orders without losing lead times', function () {
+    $rev = TTOS_Manager_Today::controls()['revision'];
+    $lead = TTOS_Operations::get('checkout', 'lead_time_collection');
+    foreach ([-1, 1000, 1.5] as $bad) {
+        eq(p2_status(TTOS_Manager_Today::update(new WP_REST_Request(['revision' => $rev, 'slot_limit' => $bad]))), 400);
+    }
+    $r = TTOS_Manager_Today::update(new WP_REST_Request(['revision' => $rev, 'slot_limit' => 4]));
+    eq($r->get_data()['slot_limit'], 4);
+    eq(p2_status(TTOS_Manager_Today::update(new WP_REST_Request(['revision' => $rev, 'slot_limit' => 0]))), 409);
+    $r = TTOS_Manager_Today::update(new WP_REST_Request(['revision' => $r->get_data()['revision'], 'slot_limit' => 0]));
+    eq($r->get_data()['slot_limit'], 0);
+    eq(TTOS_Operations::get('checkout', 'lead_time_collection'), $lead);
+});
 test('Today refuses a stale revision', function () {
     $r = TTOS_Manager_Today::update(new WP_REST_Request(['revision' => str_repeat('a', 64), 'paused' => true]));
     eq(p2_status($r), 409);
@@ -53,6 +66,7 @@ test('Today refuses a stale revision', function () {
 test('Kitchen staff can pause but cannot change the opening override', function () {
     $GLOBALS['caps'] = ['ttos_update_orders' => true, 'ttos_manage_settings' => false];
     $rev = TTOS_Manager_Today::controls()['revision'];
+    eq(p2_status(TTOS_Manager_Today::update(new WP_REST_Request(['revision' => $rev, 'slot_limit' => 2]))), 403);
     eq(p2_status(TTOS_Manager_Today::update(new WP_REST_Request(['revision' => $rev, 'override' => 'force_closed']))), 403);
     eq(TTOS_Site_Content::get('opening_times', 'override'), 'normal');
     $GLOBALS['caps'] = ['ttos_update_orders' => false, 'ttos_manage_settings' => true];

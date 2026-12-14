@@ -19,6 +19,7 @@ final class TTOS_Manager_Today {
         return array(
             'paused' => TTOS_Production::is_paused(),
             'busy_minutes' => self::busy_minutes(),
+            'slot_limit' => (int) TTOS_Operations::get('checkout', 'slot_limit'),
             'override' => in_array($override, self::OVERRIDES, true) ? $override : 'normal',
         );
     }
@@ -32,6 +33,7 @@ final class TTOS_Manager_Today {
         return array(
             'override' => $state['override'],
             'busy_minutes' => $state['busy_minutes'],
+            'slot_limit' => $state['slot_limit'],
             'revision' => self::revision($state),
             'can_pause' => current_user_can('ttos_update_orders'),
             'can_override' => current_user_can('ttos_manage_settings'),
@@ -45,7 +47,14 @@ final class TTOS_Manager_Today {
         if ($busy !== null && !current_user_can('ttos_manage_settings')) {
             return new WP_Error('ttos_busy_denied', 'Only a shop manager can change busy mode.', array('status' => 403));
         }
-        if ($paused === null && $override === null && $busy === null) {
+        $limit = $request->get_param('slot_limit');
+        if ($limit !== null && !current_user_can('ttos_manage_settings')) {
+            return new WP_Error('ttos_limit_denied', 'Only a shop manager can change order limits.', array('status' => 403));
+        }
+        if ($limit !== null && (!is_int($limit) || $limit < 0 || $limit > 999)) {
+            return new WP_Error('ttos_limit_invalid', 'Enter a whole number from 0 to 999.', array('status' => 400));
+        }
+        if ($paused === null && $override === null && $busy === null && $limit === null) {
             return new WP_Error('ttos_today_invalid', __('Choose what to change.', 'takeaway-os'), array('status' => 400));
         }
         if ($override !== null && !in_array($override, self::OVERRIDES, true)) {
@@ -64,6 +73,14 @@ final class TTOS_Manager_Today {
             $revision = (string) $request->get_param('revision');
             if (!hash_equals(self::revision(self::state()), $revision)) {
                 return new WP_Error('ttos_today_conflict', __('Trading status changed on another screen. Refresh and check it before trying again.', 'takeaway-os'), array('status' => 409));
+            }
+            if ($limit !== null) {
+                $checkout = TTOS_Operations::get('checkout');
+                $checkout['slot_limit'] = (string) $limit;
+                TTOS_Operations::update_section('checkout', $checkout);
+                if ((int) TTOS_Operations::get('checkout', 'slot_limit') !== $limit) {
+                    return new WP_Error('ttos_limit_save', 'Could not save the order limit. Please try again.', array('status' => 500));
+                }
             }
             if ($busy !== null) update_option('ttos_busy_until', $busy ? time() + HOUR_IN_SECONDS : 0, false);
             if ($paused !== null) TTOS_Production::set_paused((bool) $paused);

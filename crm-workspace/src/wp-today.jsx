@@ -14,6 +14,8 @@ function Controls({ data, config, onSaved }) {
   const [busy, setBusy] = useState('');
   const [message, setMessage] = useState(null);
   const [override, setOverride] = useState(data.override);
+  const [limit, setLimit] = useState(String(data.slot_limit));
+  useEffect(() => setLimit(String(data.slot_limit)), [data.slot_limit]);
   const controller = useRef(null);
   useEffect(() => setOverride(data.override), [data.override]);
   useEffect(() => () => controller.current?.abort(), []);
@@ -27,7 +29,9 @@ function Controls({ data, config, onSaved }) {
     try {
       const next = await managerRequest(config.todayEndpoint, config.nonce, { revision: data.revision, ...change }, current);
       onSaved(next);
-      setMessage({ text: 'Saved. The shop now shows this to customers.' });
+      setMessage({ text: change.slot_limit !== undefined
+        ? next.slot_limit ? 'Saved. Up to ' + next.slot_limit + (next.slot_limit === 1 ? ' order' : ' orders') + ' every 15 minutes.' : 'Saved. The order limit is off.'
+        : 'Saved. The shop now shows this to customers.' });
     } catch (error) {
       const kind = classifyFailure(error);
       setMessage({ error: true, text: kind === 'conflict' ? 'Trading status changed on another screen. It has been refreshed; check it and try again.'
@@ -64,6 +68,15 @@ function Controls({ data, config, onSaved }) {
               ))}
             </fieldset>
             <button className="tm-button tm-primary" disabled={!!busy || override === data.override}>Save opening</button>
+          </form>
+        )}
+        {data.can_override && (
+          <form className="tm-today-override" onSubmit={event => { event.preventDefault(); save({ slot_limit: Number(limit) }, 'Saving limit'); }}>
+            <label htmlFor="tm-slot-limit"><strong>Orders per 15 minutes</strong></label>
+            <p id="tm-slot-help">Delivery and collection share this limit. Customers must choose a time when a limit is set. Enter 0 for unlimited orders.</p>
+            <input id="tm-slot-limit" type="number" min="0" max="999" step="1" inputMode="numeric" required
+              aria-describedby="tm-slot-help" value={limit} onChange={event => setLimit(event.target.value)} disabled={!!busy} />
+            <button className="tm-button tm-primary" disabled={!!busy || !limit || Number(limit) === data.slot_limit}>Save limit</button>
           </form>
         )}
       </div>
