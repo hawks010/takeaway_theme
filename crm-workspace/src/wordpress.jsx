@@ -283,8 +283,7 @@ function Manager({ config }) {
           {view === 'content' && <Content config={config} />}
           {view === 'today' && <Today config={config} onServiceChange={setService} />}
           {view === 'customers' && <>
-            {config.growthDrafts && <button className="tm-button tm-back" onClick={()=>go('growth')}><Sprout size={17}/> Create an offer</button>}
-            <Customers config={config} money={money} />
+            <Customers config={config} money={money} onOffer={config.growthDrafts ? ()=>go('growth') : undefined} />
           </>}
           {view === 'menu' && <Menu config={config} money={money} />}
           {view === 'website' && <Website config={config.editUrl?{...config,websiteBrandingUrl:config.editUrl,websiteContentUrl:config.editUrl}:config} />}

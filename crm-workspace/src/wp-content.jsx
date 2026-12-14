@@ -64,6 +64,18 @@ function ListField({ field, value, onChange, images, setImage }) {
   );
 }
 
+// One line per section so owners know what each part of the site is before opening it.
+const sectionHelp = {
+  storefront: 'Your homepage look: words, photos and sections, changed on the page itself.',
+  opening_times: 'The weekly opening hours customers see.',
+  homepage: 'The main heading, photos and buttons on your homepage.',
+  banner: 'A strip across the top of the site for news, closures or a short offer.',
+  offers: 'Deals shown on your homepage.',
+  business_info: 'Address, phone number and email shown on the site.',
+  social_links: 'Links to your Instagram, Facebook and other pages.',
+  footer: 'Text and links at the bottom of every page.',
+};
+
 export function Content({ config }) {
   // '' asks the server for the first section offered: Homepage, or Storefront on look sites.
   const [section, setSection] = useState('');
@@ -128,17 +140,21 @@ export function Content({ config }) {
           <h2 id="tm-content-title">Website content</h2>
           <p>Change text and photos as a draft, preview it, then publish.</p>
         </div>
-        <label className="tm-inline-select">
-          Section
-          <select value={section} disabled={!!busy && busy !== 'Loading'} onChange={event => {
-            if (dirty && !window.confirm('You have unsaved changes. Leave this section without saving?')) return;
-            setSection(event.target.value);
-          }}>
-            {!data?.sections && <option value={section}>Loading…</option>}
-            {Object.entries(data?.sections ?? {}).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-          </select>
-        </label>
       </div>
+      {data?.sections && (
+        <div className="tm-content-picker">
+          <div className="tm-chips" role="group" aria-label="Part of the website">
+            {Object.entries(data.sections).map(([key, label]) => (
+              <button key={key} type="button" aria-pressed={key === section} disabled={!!busy && busy !== 'Loading'} onClick={() => {
+                if (key === section) return;
+                if (dirty && !window.confirm('You have unsaved changes. Leave this section without saving?')) return;
+                setSection(key);
+              }}>{label}</button>
+            ))}
+          </div>
+          {sectionHelp[section] && <p className="tm-help">{sectionHelp[section]}</p>}
+        </div>
+      )}
       {!data && !notice && <p className="tm-empty" role="status">Loading content…</p>}
       {notice?.error && !data && <p className="tm-message" role="alert">{notice.text} <button type="button" className="tm-button" onClick={() => call(null, 'Loading')}>Try again</button></p>}
       {mode === 'external' && data.editor_only && (
@@ -156,9 +172,13 @@ export function Content({ config }) {
         <div className="tm-content-form">
           <p className="tm-content-state">
             <span className="tm-tag" data-tone={status.tone}>{status.label}</span>
-            {status.detail && <span> {status.detail}</span>}
+            <span> {status.detail || (status.canPublish ? '' : 'No unpublished changes. Customers see what is on your site now.')}</span>
           </p>
-          <p className="tm-help">Words, photos, sections and branding for this look are changed on the page itself. Changes there are saved as a draft here, so you can publish or throw them away from either place.</p>
+          <ol className="tm-content-steps">
+            <li><b>Edit on the storefront</b> opens your website in a new tab with editing switched on. Click any words or photo to change them.</li>
+            <li>Your changes are kept as a draft. Customers cannot see them yet.</li>
+            <li>Come back here to <b>Preview draft</b>, then <b>Publish</b> it or throw it away.</li>
+          </ol>
           <div className="tm-actions tm-content-actions">
             <a className="tm-button tm-primary" href={status.editorUrl} target="_blank" rel="noopener">
               <ExternalLink size={16} aria-hidden="true" /> Edit on the storefront
@@ -185,6 +205,7 @@ export function Content({ config }) {
             {data.draft && <span> Draft saved {data.draft_saved_at}</span>}
             {dirty && <span> · Unsaved changes</span>}
           </p>
+          <p className="tm-help">Save draft keeps your changes private. Customers see them only after you press Publish.</p>
           <fieldset className="tm-content-fields" disabled={!!busy}>
             <legend className="tm-visually-hidden">{data.label}</legend>
             {data.fields.map(field => field.type === 'list' ? (

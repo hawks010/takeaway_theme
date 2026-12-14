@@ -17,7 +17,9 @@ final class TTOS_Manager_Menu {
                 'methods' => WP_REST_Server::READABLE,
                 'permission_callback' => $permission,
                 'callback' => array(__CLASS__, 'read'),
-                'args' => array('id' => $id, 'page' => array('type' => 'integer', 'minimum' => 1, 'default' => 1)),
+                'args' => array('id' => $id, 'page' => array('type' => 'integer', 'minimum' => 1, 'default' => 1),
+                    'search' => array('type' => 'string', 'maxLength' => 80, 'default' => ''),
+                    'show' => array('type' => 'string', 'enum' => array('', 'all', 'selling', 'soldout', 'hidden'), 'default' => '')),
             ),
             array(
                 'methods' => WP_REST_Server::CREATABLE,
@@ -110,7 +112,14 @@ final class TTOS_Manager_Menu {
                     : self::missing();
             }
             $page = (int) $request->get_param('page');
-            $catalogue = wc_get_products(array(
+            // Owner filters: find a dish by name, or show only what is selling, sold out or hidden.
+            $search = trim(sanitize_text_field((string) $request->get_param('search')));
+            $show = sanitize_key((string) $request->get_param('show'));
+            $query = array();
+            if ($search !== '') $query['s'] = $search;
+            if ($show === 'selling' || $show === 'soldout') { $query['status'] = array('publish'); $query['stock_status'] = $show === 'selling' ? 'instock' : 'outofstock'; }
+            if ($show === 'hidden') $query['status'] = array('draft');
+            $catalogue = wc_get_products($query + array(
                 'status' => array('publish', 'draft'),
                 'limit' => self::PAGE_SIZE,
                 'page' => $page,
@@ -122,6 +131,8 @@ final class TTOS_Manager_Menu {
                 'page' => $page,
                 'has_more' => $page < (int) $catalogue->max_num_pages,
                 'currency' => get_woocommerce_currency(),
+                'total' => (int) $catalogue->total,
+                'filtered' => $search !== '' || in_array($show, array('selling', 'soldout', 'hidden'), true),
             ));
         } catch (Throwable $error) {
             return self::unavailable();

@@ -118,7 +118,7 @@ function CustomerDetail({ email, config, money, close }) {
   );
 }
 
-export function Customers({ config, money, initialSegment = 'all' }) {
+export function Customers({ config, money, initialSegment = 'all', onOffer }) {
   const [target, setTarget] = useState({ page: 1, search: '', segment: initialSegment });
   const [selected, setSelected] = useState('');
   const search = useRef(null);
@@ -145,8 +145,8 @@ export function Customers({ config, money, initialSegment = 'all' }) {
   return (
     <section className="tm-panel" aria-labelledby="tm-customers-title">
       <div className="tm-heading-row">
-        <div><h2 id="tm-customers-title">Customers</h2><p>WooCommerce customer history and internal notes</p></div>
-        <a className="tm-button" href={config.customersUrl}>Open Customers / CRM</a>
+        <div><h2 id="tm-customers-title">Customers</h2><p>Everyone who has ordered from you. Click a customer to see their orders and keep private notes.</p></div>
+        {onOffer && <button type="button" className="tm-button" onClick={onOffer}>Create an offer</button>}
       </div>
       <div hidden={Boolean(selected)}>
         <form className="tm-customer-form" onSubmit={find}>
@@ -187,6 +187,15 @@ export function Customers({ config, money, initialSegment = 'all' }) {
         )}
       </div>
       {selected && <CustomerDetail key={selected} email={selected} config={config} money={money} close={close} />}
+      {!selected && config.customersUrl && (
+        <aside className="tm-more-tools" aria-labelledby="tm-more-customers">
+          <div>
+            <h3 id="tm-more-customers">More customer tools</h3>
+            <p>Import or export your customer list as a spreadsheet (CSV), adjust loyalty points, and make discount codes for a group of customers. These open in a separate screen.</p>
+          </div>
+          <a className="tm-button" href={config.customersUrl}>Open customer tools</a>
+        </aside>
+      )}
     </section>
   );
 }

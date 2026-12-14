@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ImagePlus, Plus, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronDown, ImagePlus, Plus, Search, Trash2 } from 'lucide-react';
 import { managerRequest, useManagerRead } from './wp-request.js';
 import { changedKeys, classifyFailure, withParams } from './desk.js';
 
@@ -128,24 +128,29 @@ function MenuItem({ initial, config, currency, money, categories, position, onMo
   return (
     <li>
       {item.published && item.editable && item.availability_editable && ['instock','outofstock'].includes(item.stock) &&
-        <button type="button" className="tm-stock" role="switch" aria-label={(item.name || 'Item') + ' available'} aria-checked={saved.available}
+        <button type="button" className="tm-stock" role="switch" aria-label={(item.name || 'Item') + ': selling today'} aria-checked={saved.available}
+          title={saved.available ? 'Selling. Switch off to mark it sold out for today.' : 'Sold out. Switch on to sell it again.'}
           disabled={!!pending || conflict || !!Object.keys(changes).length} onClick={()=>update(false,{available:!saved.available})}>
-          {saved.available?'Available':'Sold out'}<span/>
+          {saved.available?'Selling':'Sold out'}<span/>
         </button>}
+      {!item.published && item.editable &&
+        <button type="button" className="tm-button tm-stock tm-show-item" disabled={!!pending || conflict || !!Object.keys(changes).length}
+          onClick={()=>update(false,{hidden:false})}>Show on menu</button>}
       {notice?.error && <p className="tm-message tm-stock-error" role="alert">{notice.message}</p>}
       <details className="tm-menu-item">
         <summary>
           {image?.url ? <img className="tm-menu-thumb" src={image.url} alt="" width="40" height="40" /> : <span className="tm-menu-thumb" aria-hidden="true" />}
           <strong>{item.name || 'Untitled product'}</strong>
           <span>{item.current_price !== '' && money(item.current_price, currency)}</span>
-          <span className="tm-tag tm-stock-label">{item.published ? stock[item.stock] || 'Check stock' : 'Hidden'}</span>
+          <span className="tm-tag tm-stock-label">{item.published ? stock[item.stock] || 'Check stock' : 'Hidden from menu'}</span>
+          <span className="tm-menu-edit" aria-hidden="true">Edit <ChevronDown size={16}/></span>
         </summary>
         {item.editable ? (
           <form className="tm-menu-form" aria-label={'Edit ' + item.name} onSubmit={event => { event.preventDefault(); update(); }}>
-            <div className="tm-menu-move">
+            {position.canMove ? <div className="tm-menu-move">
               <button type="button" className="tm-button" disabled={!!pending || position.first} onClick={() => onMove(-1)}><ArrowUp size={16} aria-hidden="true" /> Move up</button>
               <button type="button" className="tm-button" disabled={!!pending || position.last} onClick={() => onMove(1)}><ArrowDown size={16} aria-hidden="true" /> Move down</button>
-            </div>
+            </div> : <p className="tm-help">Clear the search or filter to change the menu order.</p>}
             <fieldset className="tm-menu-fields" disabled={!!pending}>
               <legend>Item</legend>
               <label>Display name<input value={draft.name} required maxLength={200} {...invalid('name')} onChange={event => change('name', event.target.value)} /></label>
@@ -210,8 +215,12 @@ function MenuItem({ initial, config, currency, money, categories, position, onMo
 }
 
 export function Menu({ config, money }) {
-  const [target, setTarget] = useState({ page: 1 });
-  const result = useManagerRead(withParams(config.menuEndpoint, { page: target.page }), config.nonce, target, 'GET');
+  const [target, setTarget] = useState({ page: 1, search: '', show: 'all' });
+  const [typed, setTyped] = useState('');
+  const params = { page: target.page };
+  if (target.search) params.search = target.search;
+  if (target.show !== 'all') params.show = target.show;
+  const result = useManagerRead(withParams(config.menuEndpoint, params), config.nonce, target, 'GET');
   const categoriesResult = useManagerRead(config.menuCategories || config.menuEndpoint, config.nonce, 'categories', 'GET');
   const [order, setOrder] = useState(null);
   const [orderNotice, setOrderNotice] = useState('');
@@ -239,26 +248,41 @@ export function Menu({ config, money }) {
       <div className="tm-heading-row">
         <div>
           <h2 id="tm-menu-title">Menu</h2>
-          <p>Edit dishes, photos, prices, allergens and choices. Changes show on the menu straight away.</p>
+          <p>Click a dish to change its name, price, photo, allergens or choices. Use the switch to mark a dish sold out for today. Changes show on your menu straight away.</p>
         </div>
-        <a className="tm-button" href={config.menuUrl}>Add dishes & deals</a>
+        <a className="tm-button tm-primary" href={config.menuUrl}><Plus size={16} aria-hidden="true" /> Add a dish or deal</a>
+      </div>
+      <div className="tm-menu-tools">
+        <form className="tm-find" role="search" onSubmit={event => { event.preventDefault(); setTarget({ ...target, page: 1, search: typed.trim() }); }}>
+          <label className="tm-visually-hidden" htmlFor="tm-find-dish">Find a dish</label>
+          <Search size={16} aria-hidden="true" />
+          <input id="tm-find-dish" type="search" placeholder="Find a dish" maxLength={80} value={typed}
+            onChange={event => { setTyped(event.target.value); if (!event.target.value && target.search) setTarget({ ...target, page: 1, search: '' }); }} />
+        </form>
+        <div className="tm-chips" role="group" aria-label="Show">
+          {[['all', 'All dishes'], ['selling', 'Selling'], ['soldout', 'Sold out'], ['hidden', 'Hidden']].map(([key, label]) =>
+            <button key={key} type="button" aria-pressed={target.show === key} onClick={() => setTarget({ ...target, page: 1, show: key })}>{label}</button>)}
+        </div>
+        {data && <span className="tm-updated">{data.total} {data.total === 1 ? 'dish' : 'dishes'}{data.filtered ? ' found' : ''}</span>}
       </div>
       <p className="tm-visually-hidden" role="status">{orderNotice}</p>
       {!result && <p role="status" className="tm-empty">Loading menu…</p>}
       {result?.error && <p role="alert" className="tm-message">
         {result.error} <button type="button" className="tm-button" onClick={() => setTarget({ ...target })}>Try again</button>
       </p>}
-      {order && (
+      {order && data && (
         <>
           {order.length ? (
             <ul className="tm-menu-list" aria-label="Menu items">
               {order.map((item, index) => (
                 <MenuItem key={item.id} initial={item} config={config} currency={data.currency} money={money} categories={categories}
-                  position={{ first: index === 0 && data.page === 1, last: index === order.length - 1 && !data.has_more }}
+                  position={{ first: index === 0 && data.page === 1, last: index === order.length - 1 && !data.has_more, canMove: !data.filtered }}
                   onMove={step => { if (index + step >= 0 && index + step < order.length) move(index, step); }} />
               ))}
             </ul>
-          ) : <p className="tm-empty">No menu items yet. Add your first dish in the classic menu builder.</p>}
+          ) : data.filtered
+            ? <p className="tm-empty">No dishes match. <button type="button" className="tm-button" onClick={() => { setTyped(''); setTarget({ page: 1, search: '', show: 'all' }); }}>Show all dishes</button></p>
+            : <p className="tm-empty">No dishes yet. Use Add a dish or deal to start your menu.</p>}
           {(data.page > 1 || data.has_more) && (
             <nav className="tm-pages" aria-label="Menu pages">
               <button className="tm-button" disabled={data.page === 1} onClick={() => setTarget({ page: data.page - 1 })}><ArrowLeft size={16} aria-hidden="true" /> Previous</button>
