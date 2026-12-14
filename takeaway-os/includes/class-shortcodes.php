@@ -331,10 +331,8 @@ final class TTOS_Shortcodes {
             } elseif (!$prefixes) {
                 $result_html = '<div class="ttos-check-result is-unknown" role="status">' . esc_html__('We could not check that automatically. Delivery availability is confirmed at checkout, or call us to ask.', 'takeaway-os') . '</div>';
             } else {
-                $match = false;
-                foreach ($prefixes as $prefix) {
-                    if ($prefix !== '' && strpos($postcode, $prefix) === 0) { $match = true; break; }
-                }
+                // Same rule as checkout, so the checker never promises an area checkout refuses.
+                $match = TTOS_Operations::covers_delivery_postcode($postcode);
                 if ($match) {
                     $result_html = '<div class="ttos-check-result is-yes" role="status"><strong>' . esc_html(sprintf(__('Good news — we deliver to %s.', 'takeaway-os'), $postcode_raw)) . '</strong>'
                         . ($min_text !== '' ? ' ' . esc_html($min_text) . '.' : '')

@@ -480,6 +480,7 @@ final class TTOS_Manager_Orders {
         } else {
             $payload['status'] = (string) $request->get_param('status');
             $payload['expected_stage'] = (string) $request->get_param('expected_stage');
+            if ($request->get_param('paid_confirmed')) $payload['paid_confirmed'] = '1';
             if ($request->get_param('prep_minutes') !== null) $payload['prep_minutes'] = (int) $request->get_param('prep_minutes');
         }
         $result = TTOS_Admin::transition_order($payload);

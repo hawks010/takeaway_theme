@@ -69,6 +69,8 @@ function OrderCard({ kitchen, order, drivers, config, money, onSaved, onConflict
 
   function act(status) {
     const body = { status, expected_stage: order.stage };
+    // The server refuses to accept an unpaid order unless staff confirmed it was paid another way.
+    if (status === 'ttos-accepted' && (order.pay === 'awaiting' || order.pay === 'check')) body.paid_confirmed = true;
     if (status === 'ttos-prepping') body.prep_minutes = nextPrepMinutes(prep);
     send(body, actionLabel(status, method));
   }

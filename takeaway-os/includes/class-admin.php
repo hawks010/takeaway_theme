@@ -1873,7 +1873,21 @@ final class TTOS_Admin {
             return array('ok' => false, 'code' => 409, 'message' => __('Could not confirm the ticket state. Refresh the board before retrying.', 'takeaway-os'));
         }
         try {
-            return self::apply_order_action($order_id, $status, $prep, $note, $resend, $expected_stage);
+            $order = wc_get_order($order_id);
+            $unpaid = $order && $status === 'ttos-accepted' && class_exists('TTOS_Manager_Orders')
+                && in_array(TTOS_Manager_Orders::pay_state($order), array('awaiting', 'check'), true);
+            if ($unpaid && empty($request['paid_confirmed'])) {
+                return array('ok' => false, 'code' => 409, 'message' => sprintf(
+                    /* translators: %d: order number */
+                    __('Order #%d has not been paid online. Confirm the customer paid another way before accepting it.', 'takeaway-os'), $order_id));
+            }
+            $result = self::apply_order_action($order_id, $status, $prep, $note, $resend, $expected_stage);
+            if ($unpaid && !empty($result['ok']) && ($order = wc_get_order($order_id))) {
+                $who = wp_get_current_user();
+                $order->add_order_note(sprintf(__('Accepted before payment was confirmed online. %s confirmed the customer paid another way.', 'takeaway-os'),
+                    $who && $who->exists() ? $who->display_name : __('Staff', 'takeaway-os')));
+            }
+            return $result;
         } finally {
             TTOS_Lock::release($lock);
         }
@@ -2070,7 +2084,9 @@ final class TTOS_Admin {
         echo '<input type="hidden" name="ttos_action" value="update_order_status"><input type="hidden" name="order_id" value="' . esc_attr((string) $order_id) . '"><input type="hidden" name="context" value="' . esc_attr($context) . '">';
         echo '<input type="hidden" name="expected_stage" value="' . esc_attr($status) . '">';
         if (in_array($status, array('pending','processing','on-hold'), true)) {
-            echo '<button class="ttos-mini ttos-button-dark" name="status" value="ttos-accepted">Accept</button><button class="ttos-mini ttos-reject" name="status" value="cancelled">Reject</button>';
+            $unpaid = class_exists('TTOS_Manager_Orders') && in_array(TTOS_Manager_Orders::pay_state($order), array('awaiting', 'check'), true);
+            if ($unpaid) echo '<input type="hidden" name="paid_confirmed" value="1">';
+            echo '<button class="ttos-mini ttos-button-dark" name="status" value="ttos-accepted"' . ($unpaid ? ' onclick="return confirm(\'' . esc_js(sprintf(__('Order #%d has not been paid online. Only accept it if the customer has paid you another way.', 'takeaway-os'), $order_id)) . '\')"' : '') . '>' . ($unpaid ? 'Paid another way? Accept' : 'Accept') . '</button><button class="ttos-mini ttos-reject" name="status" value="cancelled">Reject</button>';
         } elseif ($status === 'ttos-accepted') {
             $previous_prep = (int) $order->get_meta('_ttos_prep_minutes');
             echo '<div class="ttos-prep-picks"><label><span>Prep minutes</span> <input type="number" name="prep_minutes" min="1" step="1" value="' . esc_attr($previous_prep > 0 ? (string) $previous_prep : '') . '"></label>';

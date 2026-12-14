@@ -416,11 +416,31 @@ final class TTOS_Operations {
     public static function covers_delivery_postcode(string $postcode): bool {
         $allowed = self::postcode_prefixes();
         if (!$allowed) return true;
-        $postcode = strtoupper(preg_replace('/\s+/', '', $postcode));
         foreach ($allowed as $prefix) {
-            if ($prefix !== '' && strpos($postcode, $prefix) === 0) return true;
+            if (self::postcode_matches($postcode, $prefix)) return true;
         }
         return false;
+    }
+
+    /**
+     * Does a UK postcode fall under an area the owner typed?
+     * "MK" covers every MK district, "MK18" covers MK18 only (not MK1 8AB or MK180),
+     * "MK18 1" covers that sector, and a full postcode matches itself.
+     */
+    public static function postcode_matches(string $postcode, string $prefix): bool {
+        $pc = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $postcode));
+        $raw = strtoupper(trim(preg_replace('/\s+/', ' ', $prefix)));
+        $compact = str_replace(' ', '', $raw);
+        if ($pc === '' || $compact === '' || strpos($pc, $compact) !== 0) return false;
+        $full = '/^([A-Z]{1,2}[0-9][A-Z0-9]?)([0-9][A-Z]{2})$/';
+        // Full postcodes end in digit + two letters; the outward code is the rest.
+        $outward = preg_match($full, $pc, $m) ? $m[1] : $pc;
+        if (preg_match($full, $compact)) return $pc === $compact;          // "MK18 1AB"
+        if (strpos($raw, ' ') !== false) {                                  // sector, "MK18 1"
+            return explode(' ', $raw, 2)[0] === $outward;
+        }
+        if (ctype_alpha($compact)) return preg_replace('/[0-9].*$/', '', $outward) === $compact; // area, "MK"
+        return $compact === $outward;                                       // district, "MK18"
     }
 
     public static function needs_delivery_shipping(bool $needs_shipping): bool {
@@ -457,7 +477,8 @@ final class TTOS_Operations {
     private static function basic_postcodes(string $raw): array {
         $out = array();
         foreach (preg_split('/[,\n\r]+/', $raw) as $part) {
-            $part = strtoupper(preg_replace('/\s+/', '', trim($part)));
+            // Keep one space: "MK18 1" is a sector of MK18, "MK181" would be read as a district.
+            $part = strtoupper(preg_replace('/\s+/', ' ', trim($part)));
             if ($part && preg_match('/^[A-Z]{1,2}[0-9]/', $part)) $out[] = $part;
         }
         return array_unique($out);

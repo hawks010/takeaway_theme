@@ -39,6 +39,7 @@ final class TTOS_Features {
         add_action('ttos_kitchen_status_changed', array(__CLASS__, 'order_status_integrations'), 20, 4);
         add_action('woocommerce_order_status_completed', array(__CLASS__, 'award_rewards'), 20, 1);
         add_action('woocommerce_cart_calculate_fees', array(__CLASS__, 'apply_advanced_zone_fee'), 30);
+        add_filter('woocommerce_package_rates', array(__CLASS__, 'zone_replaces_shipping_rates'), 20, 2);
         add_action('woocommerce_cart_calculate_fees', array(__CLASS__, 'redeem_points'), 40);
         add_action('woocommerce_checkout_update_order_review', array(__CLASS__, 'read_points_choice'));
         add_action('woocommerce_review_order_before_payment', array(__CLASS__, 'points_control'));
@@ -947,8 +948,24 @@ final class TTOS_Features {
 
     private static function zone_for_postcode(string $postcode): ?array {
         $pc = strtoupper(preg_replace('/\s+/', '', $postcode)); if ($pc === '') return null;
-        foreach (self::delivery_rules() as $rule) foreach ($rule['prefixes'] as $prefix) if ($prefix !== '' && strpos($pc, preg_replace('/\s+/', '', $prefix)) === 0) return $rule;
+        foreach (self::delivery_rules() as $rule) foreach ($rule['prefixes'] as $prefix) if (TTOS_Operations::postcode_matches($pc, $prefix)) return $rule;
         return null;
+    }
+
+    /**
+     * When a postcode zone prices the delivery, it is the only delivery charge.
+     * WooCommerce's own delivery rates drop to £0 so the customer is never charged twice.
+     */
+    public static function zone_replaces_shipping_rates(array $rates, array $package = array()): array {
+        if (!TTOS_Feature_Registry::enabled('advanced_zones') || self::current_fulfilment_method() !== 'delivery') return $rates;
+        $postcode = (string) ($package['destination']['postcode'] ?? (WC()->customer ? WC()->customer->get_shipping_postcode() : ''));
+        if (!self::zone_for_postcode($postcode)) return $rates;
+        foreach ($rates as $rate) {
+            if (in_array($rate->get_method_id(), array('local_pickup', 'pickup_location'), true)) continue;
+            $rate->set_cost('0');
+            $rate->set_taxes(array());
+        }
+        return $rates;
     }
 
     private static function current_fulfilment_method(): string {
