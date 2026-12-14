@@ -72,6 +72,7 @@ final class TTOS_Settings {
                 'delivery_enabled'    => '1',
                 'service_charge'      => '0',
                 'tips_enabled'        => '0',
+                'tips_policy'         => '',
             ),
 
             'service_links' => array(

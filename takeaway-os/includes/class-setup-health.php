@@ -214,6 +214,16 @@ final class TTOS_Setup_Health {
         }
 
         if ($wc_active && class_exists('TTOS_Vat')) $checks[] = self::status_from_tuple('vat_setup', __('VAT', 'takeaway-os'), TTOS_Vat::health());
+        $trading_now = TTOS_Settings::get('trading');
+        if ((float) ($trading_now['service_charge'] ?? 0) > 0) $checks[] = self::status_from_tuple('service_charge', __('Service charge', 'takeaway-os'), array('status' => 'warn',
+            'message' => __('A service charge percentage is saved, but it is no longer added at checkout. UK law requires compulsory charges to be in the prices shown first.', 'takeaway-os'),
+            'hint' => __('Include the charge in your menu prices. Saving Delivery settings clears the old percentage.', 'takeaway-os')));
+        if (($trading_now['tips_enabled'] ?? '0') === '1') {
+            $has_policy = trim((string) ($trading_now['tips_policy'] ?? '')) !== '';
+            $checks[] = self::status_from_tuple('tips_policy', __('Tips policy', 'takeaway-os'), array('status' => $has_policy ? 'pass' : 'warn',
+                'message' => $has_policy ? __('Tips are offered at checkout and a tips policy line is shown to customers.', 'takeaway-os') : __('Tips are offered at checkout but no tips policy is written.', 'takeaway-os'),
+                'hint' => $has_policy ? '' : __('UK law: all tips must go to staff, with a written tips policy staff can read. Add the line customers see in Delivery settings.', 'takeaway-os')));
+        }
         $checks[] = self::page_check('home', 'Homepage exists', 'The homepage record exists.', 'Create or repair the Takeaway homepage.');
         $checks[] = self::assignment_check('home_assigned', 'Homepage is assigned as the WordPress static front page', self::page_is_front_page('home'), 'The Home page is the static front page.', 'Assign Home as the static front page.', true);
         $checks[] = self::page_check('menu', 'Menu page exists', 'The menu page exists.', 'Create or repair the menu page.');

@@ -115,8 +115,11 @@ final class TTOS_Analytics {
             $delivery = method_exists($order, 'get_shipping_total') ? (float) $order->get_shipping_total() : 0.0;
             $tax = (float) $order->get_total_tax() - (float) $order->get_total_tax_refunded();
             $fees = 0.0;
+            $tips = 0.0;
             foreach ($order->get_items('fee') as $fee) {
-                $fees += method_exists($fee, 'get_total') ? (float) $fee->get_total() : 0.0;
+                $amount = method_exists($fee, 'get_total') ? (float) $fee->get_total() : 0.0;
+                // Tips belong to staff, so they are counted on their own and never as sales or fees.
+                if (class_exists('TTOS_Order_Experience') && TTOS_Order_Experience::is_tip($fee)) $tips += $amount; else $fees += $amount;
             }
 
             $summary['orders']++;
@@ -126,6 +129,7 @@ final class TTOS_Analytics {
             $summary['discounts'] += $discounts;
             $summary['delivery_fees'] += $delivery;
             $summary['fees'] += $fees;
+            $summary['tips'] += $tips;
             $summary['tax'] += $tax;
             $summary['items'] += (int) $order->get_item_count();
 
@@ -157,13 +161,14 @@ final class TTOS_Analytics {
             $hours[$hour]['orders']++;
             $hours[$hour]['gross'] += $gross;
 
-            if (!isset($days[$day_key])) $days[$day_key] = array('label' => $day_label, 'orders' => 0, 'gross' => 0.0, 'net' => 0.0, 'discounts' => 0.0, 'refunds' => 0.0, 'fees' => 0.0);
+            if (!isset($days[$day_key])) $days[$day_key] = array('label' => $day_label, 'orders' => 0, 'gross' => 0.0, 'net' => 0.0, 'discounts' => 0.0, 'refunds' => 0.0, 'fees' => 0.0, 'tips' => 0.0);
             $days[$day_key]['orders']++;
             $days[$day_key]['gross'] += $gross;
             $days[$day_key]['net'] += max(0, $gross - $refunds);
             $days[$day_key]['discounts'] += $discounts;
             $days[$day_key]['refunds'] += $refunds;
             $days[$day_key]['fees'] += $fees;
+            $days[$day_key]['tips'] += $tips;
 
             $email = strtolower((string) $order->get_billing_email());
             if ($email) $customers[$email] = true;
@@ -264,7 +269,7 @@ final class TTOS_Analytics {
             'end' => $end_ts,
             'summary' => array(
                 'orders' => 0, 'gross' => 0.0, 'net' => 0.0, 'refunds' => 0.0, 'discounts' => 0.0,
-                'delivery_fees' => 0.0, 'fees' => 0.0, 'tax' => 0.0, 'cash' => 0.0, 'card' => 0.0,
+                'delivery_fees' => 0.0, 'fees' => 0.0, 'tips' => 0.0, 'tax' => 0.0, 'cash' => 0.0, 'card' => 0.0,
                 'items' => 0, 'aov' => 0.0, 'items_per_order' => 0.0, 'unique_customers' => 0,
                 'vat_estimate' => 0.0, 'direct_savings_estimate' => null,
             ),
@@ -286,6 +291,8 @@ final class TTOS_Analytics {
             array('Summary', 'Discounts', self::decimal($s['discounts'])),
             array('Summary', 'Delivery fees', self::decimal($s['delivery_fees'])),
             array('Summary', 'Fees', self::decimal($s['fees'])),
+            array('Summary', 'Tips for staff (not sales)', self::decimal($s['tips'] ?? 0)),
+            array('Summary', 'Sales excluding tips', self::decimal($s['gross'] - ($s['tips'] ?? 0))),
             array('Summary', 'Recorded tax after refunds', self::decimal($s['vat_estimate'])),
             array('Summary', 'Card/non-cash', self::decimal($s['card'])),
             array('Summary', 'Cash', self::decimal($s['cash'])),
@@ -297,8 +304,8 @@ final class TTOS_Analytics {
         );
         foreach ($report['payment_methods'] as $method => $row) $rows[] = array('Payment methods', $method, $row['orders'], self::decimal($row['gross']));
         $rows[] = array('', '', '');
-        $rows[] = array('Daily takings', 'Day', 'Orders', 'Gross', 'Net', 'Discounts', 'Refunds', 'Fees');
-        foreach ($report['days'] as $row) $rows[] = array('Daily takings', $row['label'], $row['orders'], self::decimal($row['gross']), self::decimal($row['net']), self::decimal($row['discounts']), self::decimal($row['refunds']), self::decimal($row['fees']));
+        $rows[] = array('Daily takings', 'Day', 'Orders', 'Gross', 'Net', 'Discounts', 'Refunds', 'Fees', 'Tips for staff');
+        foreach ($report['days'] as $row) $rows[] = array('Daily takings', $row['label'], $row['orders'], self::decimal($row['gross']), self::decimal($row['net']), self::decimal($row['discounts']), self::decimal($row['refunds']), self::decimal($row['fees']), self::decimal($row['tips'] ?? 0));
         $rows[] = array('', '', '');
         $rows[] = array('Top items', 'Item', 'Qty', 'Gross', 'Estimated cost', 'Estimated margin');
         foreach ($report['top_items'] as $row) $rows[] = array('Top items', $row['name'], $row['qty'], self::decimal($row['gross']), self::decimal($row['estimated_cost']), self::decimal($row['estimated_margin']));
@@ -320,6 +327,8 @@ final class TTOS_Analytics {
             array('Recorded tax after refunds', self::decimal($s['vat_estimate'])),
             array('Average order value', self::decimal($s['aov'])),
             array('Fees', self::decimal($s['fees'])),
+            array('Tips for staff (not sales)', self::decimal($s['tips'] ?? 0)),
+            array('Sales excluding tips', self::decimal($s['gross'] - ($s['tips'] ?? 0))),
             array('Reporting date', wp_date('Y-m-d', $report['start'])),
             array('Web sales', self::report_scope()),
             array('', ''),

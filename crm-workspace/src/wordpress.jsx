@@ -123,6 +123,7 @@ function Overview({config, go}) {
           <h2>Payment split</h2><p>Paid web orders · Last 7 days</p>
           {Object.entries(data.payments || {}).map(([label,method])=><div className="tm-stat" key={label}><span>{label} · {method.orders}</span><b>{format(method.gross)}</b></div>)}
           <div className="tm-stat"><span>Recorded tax after refunds</span><b>{format(data.tax)}</b></div>
+          {data.tips > 0 && <div className="tm-stat"><span>Tips for staff (not sales)</span><b>{format(data.tips)}</b></div>}
         </section>
       </div>
     </>}

@@ -12,6 +12,7 @@ final class TTOS_Order_Experience {
         add_action('woocommerce_checkout_update_order_review', array(__CLASS__, 'update_tip'));
         add_action('woocommerce_before_checkout_process', array(__CLASS__, 'check_submitted_tip'));
         add_action('woocommerce_cart_calculate_fees', array(__CLASS__, 'apply_tip'), 25);
+        add_action('woocommerce_checkout_create_order_fee_item', array(__CLASS__, 'mark_tip_line'), 10, 4);
         add_action('woocommerce_checkout_order_processed', array(__CLASS__, 'clear_tip'));
         add_action('woocommerce_cart_emptied', array(__CLASS__, 'clear_tip'));
         add_action('admin_post_ttos_order_feedback', array(__CLASS__, 'save_feedback'));
@@ -34,7 +35,19 @@ final class TTOS_Order_Experience {
             echo '<label><input type="radio" name="' . self::TIP . '" value="' . (int) $amount . '" ' . checked($selected, $amount, false)
                 . '><span>' . esc_html(html_entity_decode($label, ENT_QUOTES, 'UTF-8')) . '</span></label>';
         }
-        echo '</div></fieldset>';
+        echo '</div>';
+        $policy = trim((string) TTOS_Settings::get('trading', 'tips_policy'));
+        echo '<p class="tt-order-tip-policy">' . esc_html($policy !== '' ? $policy : __('All tips go to the team who made and delivered your order.', 'takeaway-os')) . '</p>';
+        echo '</fieldset>';
+    }
+
+    /** Tips are staff money, not sales: tag the order line so reports can keep them apart. */
+    public static function mark_tip_line($item, $fee_key, $fee, $order): void {
+        if (($fee->id ?? '') === 'tip' || ($fee->name ?? '') === __('Tip', 'takeaway-os')) $item->add_meta_data('_ttos_tip', '1', true);
+    }
+
+    public static function is_tip($fee_item): bool {
+        return $fee_item->get_meta('_ttos_tip') === '1' || $fee_item->get_name() === __('Tip', 'takeaway-os') || $fee_item->get_name() === 'Tip';
     }
 
     public static function update_tip(string $serialized): void {

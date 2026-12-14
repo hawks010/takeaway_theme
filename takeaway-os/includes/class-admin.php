@@ -297,6 +297,7 @@ final class TTOS_Admin {
             $trading['collection_enabled'] = !empty($raw['collection_enabled']) ? '1' : '0';
             $trading['delivery_enabled'] = !empty($raw['delivery_enabled']) ? '1' : '0';
             $trading['tips_enabled'] = !empty($raw['tips_enabled']) ? '1' : '0';
+            $trading['service_charge'] = '0'; // Retired: compulsory charges must be inside menu prices (DMCC Act).
             TTOS_Settings::update_section('trading', $trading);
             self::redirect_notice('delivery-saved');
         }
@@ -812,6 +813,7 @@ final class TTOS_Admin {
                 ) : null,
                 'payments' => $snapshot['week']['payment_methods'],
                 'tax' => $snapshot['week']['summary']['tax'],
+            'tips' => (float) ($snapshot['week']['summary']['tips'] ?? 0),
                 'new' => $snapshot['new_customers_30'],
                 'repeat' => $snapshot['repeat_customers_30'],
                 'top' => array_map(static function ($item) {
@@ -1341,10 +1343,11 @@ final class TTOS_Admin {
         self::field('Delivery radius (miles)', 'trading[delivery_radius]', $trading['delivery_radius']);
         self::field('Prep time (mins)', 'trading[prep_time]', $trading['prep_time']);
         self::field('Delivery promise (mins)', 'trading[delivery_time]', $trading['delivery_time']);
-        self::field('Service charge (%)', 'trading[service_charge]', $trading['service_charge'] ?? '0', 'number');
+        if ((float) ($trading['service_charge'] ?? 0) > 0) echo '<div class="ttos-notice is-warning" role="status"><strong>Service charge is no longer added at checkout.</strong> UK law (the DMCC Act, from April 2025) says any compulsory charge must be included in the prices customers see first. Put it into your menu prices instead. The ' . esc_html($trading['service_charge']) . '% you saved before is not being charged, and saving this form clears it.</div>';
         echo '</div><label>Delivery postcode notes<textarea name="trading[delivery_postcodes]" rows="5">' . esc_textarea($trading['delivery_postcodes']) . '</textarea></label>';
         echo '<label class="ttos-check"><input type="checkbox" name="trading[delivery_enabled]" value="1" ' . checked($trading['delivery_enabled'], '1', false) . '> Delivery enabled</label>';
         echo '<label class="ttos-check"><input type="checkbox" name="trading[tips_enabled]" value="1" ' . checked($trading['tips_enabled'], '1', false) . '> Offer an optional tip at checkout</label>';
+        echo '<label>Tips policy (shown under the tip choice at checkout)<input type="text" name="trading[tips_policy]" maxlength="200" value="' . esc_attr($trading['tips_policy'] ?? '') . '" placeholder="Every penny of tips goes to our kitchen and delivery team."></label><p class="ttos-muted">If you collect tips, UK law says they must all go to your staff and you need a written tips policy your staff can read. Tips are shown apart from sales in your reports.</p>';
         echo '<label class="ttos-check"><input type="checkbox" name="trading[collection_enabled]" value="1" ' . checked($trading['collection_enabled'], '1', false) . '> Collection enabled</label>';
         echo '<button class="ttos-button">' . esc_html($button) . '</button></form></section>';
     }
@@ -1605,11 +1608,12 @@ final class TTOS_Admin {
         echo '</details>';
         self::field('Prep time (mins)', 'trading[prep_time]', $trading['prep_time']);
         self::field('Delivery promise (mins)', 'trading[delivery_time]', $trading['delivery_time']);
-        self::field('Service charge (%)', 'trading[service_charge]', $trading['service_charge'] ?? '0', 'number');
+        if ((float) ($trading['service_charge'] ?? 0) > 0) echo '<div class="ttos-notice is-warning" role="status"><strong>Service charge is no longer added at checkout.</strong> UK law (the DMCC Act, from April 2025) says any compulsory charge must be included in the prices customers see first. Put it into your menu prices instead. The ' . esc_html($trading['service_charge']) . '% you saved before is not being charged, and saving this form clears it.</div>';
         echo '</div>';
         echo '<label>Delivery postcode notes<textarea name="trading[delivery_postcodes]" rows="5">' . esc_textarea($trading['delivery_postcodes']) . '</textarea></label>';
         echo '<label class="ttos-check"><input type="checkbox" name="trading[delivery_enabled]" value="1" ' . checked($trading['delivery_enabled'], '1', false) . '> Delivery enabled</label>';
         echo '<label class="ttos-check"><input type="checkbox" name="trading[tips_enabled]" value="1" ' . checked($trading['tips_enabled'], '1', false) . '> Offer an optional tip at checkout</label>';
+        echo '<label>Tips policy (shown under the tip choice at checkout)<input type="text" name="trading[tips_policy]" maxlength="200" value="' . esc_attr($trading['tips_policy'] ?? '') . '" placeholder="Every penny of tips goes to our kitchen and delivery team."></label><p class="ttos-muted">If you collect tips, UK law says they must all go to your staff and you need a written tips policy your staff can read. Tips are shown apart from sales in your reports.</p>';
         echo '<label class="ttos-check"><input type="checkbox" name="trading[collection_enabled]" value="1" ' . checked($trading['collection_enabled'], '1', false) . '> Collection enabled</label>';
         echo '<button class="ttos-button">Save delivery rules</button></form></section>';
         self::zone_charges();

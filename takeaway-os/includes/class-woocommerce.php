@@ -25,8 +25,8 @@ final class TTOS_WooCommerce {
         add_action('woocommerce_thankyou', array(__CLASS__, 'thankyou_tracking_prompt'), 5);
         add_action('woocommerce_order_details_after_order_table', array(__CLASS__, 'account_tracking_link'));
 
-        // Service charge: percentage-based fee added to cart totals.
-        add_action('woocommerce_cart_calculate_fees', array(__CLASS__, 'apply_service_charge'));
+        // Service charge: retired. Since April 2025 (DMCC Act) a compulsory charge must be in the price
+        // shown up front, so it is never added at checkout. apply_service_charge() stays for reference only.
 
         // Order comments / special instructions: rename the built-in field and ensure it is visible.
         add_filter('woocommerce_checkout_fields', array(__CLASS__, 'relabel_order_comments'), 20);
