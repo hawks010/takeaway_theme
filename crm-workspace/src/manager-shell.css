@@ -437,3 +437,13 @@ body:has(.tm-drawer[open]) { overflow:hidden; }
 #ttos-manager-root .tm-content-steps { margin:4px 0 14px; padding-left:22px; display:grid; gap:6px; color:var(--tm-ink); font-size:14px; max-width:72ch; }
 @media (max-width:560px) { #ttos-manager-root .tm-content-picker .tm-chips button { flex:0 0 auto; } }
 #ttos-manager-root .tm-stock.tm-show-item { border:1px solid var(--tm-line); border-radius:9px; background:var(--tm-surface); padding:0 12px; }
+
+/* Add-ons: ready or needs setting up, and a way in */
+#ttos-manager-root .tm-addon p.tm-addon-state { display:flex; align-items:flex-start; gap:6px; margin:6px 0 0; font-size:13px; font-weight:650; color:#11744d; }
+#ttos-manager-root .tm-addon p.tm-addon-state[data-ready=false] { color:#8a5300; }
+#ttos-manager-root .tm-app[data-theme=dark] .tm-addon p.tm-addon-state { color:#8fe0b3; }
+#ttos-manager-root .tm-app[data-theme=dark] .tm-addon p.tm-addon-state[data-ready=false] { color:#ffd98a; }
+#ttos-manager-root .tm-addon-state svg { flex:none; margin-top:1px; }
+#ttos-manager-root .tm-addon-warn { display:flex; align-items:center; gap:6px; margin:6px 0 0; color:#8a5300; font-weight:650; font-size:14px; }
+#ttos-manager-root .tm-app[data-theme=dark] .tm-addon-warn { color:#ffd98a; }
+#ttos-manager-root .tm-addon .tm-actions a.tm-button { white-space:nowrap; text-decoration:none; }

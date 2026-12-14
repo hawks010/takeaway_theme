@@ -116,6 +116,27 @@ final class TTOS_Feature_Registry {
         return $selection;
     }
 
+    /** Included is not the same as working: connections need an account or device first. */
+    public static function setup_state(string $key): array {
+        if (!class_exists('TTOS_Features')) return array('ready' => true, 'note' => '');
+        $has = static fn($section, $field) => trim((string) TTOS_Features::get($section, $field)) !== '';
+        switch ($key) {
+            case 'sms_updates':
+                return $has('sms', 'twilio_sid') && $has('sms', 'twilio_token') && $has('sms', 'twilio_from')
+                    ? array('ready' => true, 'note' => '')
+                    : array('ready' => false, 'note' => 'Needs a text message account (Twilio) and sender number before customers get texts.');
+            case 'printer':
+                return $has('printer', 'endpoint')
+                    ? array('ready' => true, 'note' => '')
+                    : array('ready' => false, 'note' => 'Needs your kitchen printer connected before tickets print.');
+            case 'epos_connector':
+                return $has('epos', 'endpoint')
+                    ? array('ready' => true, 'note' => '')
+                    : array('ready' => false, 'note' => 'Needs your till connected before orders appear on it.');
+        }
+        return array('ready' => true, 'note' => '');
+    }
+
     public static function addons() {
         $catalog = TTOS_Admin::module_catalog();
         $selection = self::selection(TTOS_Settings::modules());
@@ -132,6 +153,7 @@ final class TTOS_Feature_Registry {
                 'selected' => $selection[$key] ?? false, 'active' => $active,
                 'switchable' => isset($selection[$key]) && !empty($catalog[$key]['toggleable']),
                 'requires' => array_map(static fn($dep) => self::get($dep)['label'], $blocked),
+                'setup' => self::setup_state($key),
             );
         }
         $response = new WP_REST_Response(array('items' => $items, 'editable' => self::can_switch(),

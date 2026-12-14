@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowUpRight, RefreshCw } from 'lucide-react';
+import { ArrowUpRight, CircleAlert, CircleCheck, RefreshCw } from 'lucide-react';
 import { managerRequest } from './wp-request.js';
 
 const groups = {ordering:'Ordering',growth:'Marketing & rewards',operations:'Operations',integration:'Connections'};
@@ -7,6 +7,23 @@ const panels = ['loyalty','stamp_cards','meal_deals','inventory_lite','accountin
 const links = {
   analytics_pro:['Reports','#overview'],crm_pro:['Marketing','#marketing'],promo_engine:['Marketing','#marketing'],
   kds_pro:['Open display','#kitchen'],allergen_filters:['Menu','#menu'],
+};
+// What the owner does to use each add-on, and where. Links resolve against the CRM's own config.
+const howTo = {
+  meal_deals:['Build a deal (main, side and drink) in the menu builder.','Make a deal',c=>c.menuUrl],
+  advanced_zones:['Set a fee, minimum order and free-delivery amount for each postcode area.','Delivery charges',c=>c.launchFulfilmentUrl],
+  allergen_filters:['Tick allergens on each dish. Customers can then hide dishes they cannot eat.','Menu',()=> '#menu'],
+  loyalty:['Customers earn points on every order and see them in their account. Balances show in Customers.','Customers',()=>'#customers'],
+  stamp_cards:['Customers get a stamp per order and a reward code when the card is full.','Customers',()=>'#customers'],
+  crm_pro:['See regulars, top spenders and customers who have stopped ordering, then send them an offer.','Marketing',()=>'#marketing'],
+  promo_engine:['Create discount codes and show offers on your homepage.','Marketing',()=>'#marketing'],
+  accounting:['Download each day\'s takings as a spreadsheet for your accountant.','Reports',()=>'#overview'],
+  inventory_lite:['Set "Number left" on a dish. It sells out by itself at zero.','Menu',()=>'#menu'],
+  analytics_pro:['See your busiest times, refunds and net sales.','Reports',()=>'#overview'],
+  sms_updates:['Customers who agree get a text when their order is accepted, ready or on its way.','',null],
+  printer:['New orders print as kitchen tickets.','',null],
+  epos_connector:['Orders are sent to your till as they arrive.','',null],
+  kds_pro:['A large kitchen screen with timers and filters, for a tablet or TV in the kitchen.','Open display',c=>c.kds?'#kitchen':c.kitchenUrl],
 };
 const notes = {
   stamp_cards:'Customers collect a stamp per qualifying order and earn a reward coupon.',
@@ -55,7 +72,10 @@ export function Addons({config}) {
   return <div className="tm-addons">
     <div className="tm-intro">
       <div><h2>{config.featuresUrl?'Manage add-ons':'Included with your shop'}</h2>
-        <p role="status">{busy==='read'?'Checking add-ons…':data ? active+' active · '+(data.editable?'Changes apply to this shop immediately.':'Inkfire manages access.') : ''}</p>
+        <p role="status">{busy==='read'?'Checking add-ons…':data ? (data.editable
+          ? active+' active. Changes apply to this shop immediately.'
+          : 'Everything below is switched on for your shop. Each one says how to use it. To add or remove one, contact Inkfire.') : ''}</p>
+        {data && data.items.some(i=>i.active && i.setup && !i.setup.ready) && <p className="tm-addon-warn"><CircleAlert size={16} aria-hidden="true"/> {(n=>n===1?'1 add-on needs setting up before it works.':n+' add-ons need setting up before they work.')(data.items.filter(i=>i.active && i.setup && !i.setup.ready).length)}</p>}
       </div>
       {config.featuresUrl && data && <label className="tm-inline-select">Show
         <select value={filter} onChange={event=>setFilter(event.target.value)}>
@@ -72,13 +92,20 @@ export function Addons({config}) {
       if (!items.length) return null;
       return <section key={group} className="tm-widget"><h2>{label}</h2>
         {items.map(item=>{
+          const how = howTo[item.key];
+          const useHref = how && how[2] ? how[2](config) : '';
           const action = config.featuresUrl && panels.includes(item.key) ? ['Configure',config.featuresUrl+'&tool='+item.key] : links[item.key];
           const reason = !item.switchable?'Planned':item.requires.length?'Requires '+item.requires.join(', '):item.selected!==item.active?'Overridden':'';
+          const ready = !item.setup || item.setup.ready;
           return <div className="tm-addon" key={item.key}>
-            <div><h3>{item.label}</h3><p>{notes[item.key]||item.description}</p>
+            <div><h3>{item.label}</h3><p>{how ? how[0] : notes[item.key]||item.description}</p>
+              {item.active && <p className="tm-addon-state" data-ready={ready}>{ready
+                ? <><CircleCheck size={15} aria-hidden="true"/> Ready to use</>
+                : <><CircleAlert size={15} aria-hidden="true"/> {item.setup.note}{!data.editable && ' Inkfire sets this up for you.'}</>}</p>}
               {reason && <strong>{reason}</strong>}</div>
             <div className="tm-actions">
-              {item.active && action && <a href={action[1]} aria-label={action[0]+' · '+item.label}>{action[0]} <ArrowUpRight size={14}/></a>}
+              {item.active && !data.editable && how && useHref && <a className="tm-button" href={useHref}>{how[1]} <ArrowUpRight size={14} aria-hidden="true"/></a>}
+              {item.active && data.editable && action && <a href={action[1]} aria-label={action[0]+' · '+item.label}>{action[0]} <ArrowUpRight size={14}/></a>}
               {data.editable && item.switchable ? <button className="tm-switch" role="switch" aria-label={item.label}
                 aria-checked={item.selected} disabled={!!busy||!!error||(!item.selected&&!!item.requires.length)} onClick={()=>toggle(item)}>
                 <i aria-hidden="true"/><span aria-hidden="true">{busy===item.key?'Saving…':item.selected?'On':'Off'}</span></button> : item.switchable && <span>{item.active?'On':'Off'}</span>}
