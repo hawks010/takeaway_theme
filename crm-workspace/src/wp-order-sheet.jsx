@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AlertTriangle, Mail, MapPin, Phone, RotateCcw, Send, X } from 'lucide-react';
 import { managerRequest } from './wp-request.js';
-import { restChild } from './desk.js';
+import { restChild, timeline, minutesText } from './desk.js';
 import { refundAmount } from './order-money.js';
 
 const call = phone => 'tel:' + String(phone).replace(/[^\d+]/g, '');
@@ -128,6 +128,20 @@ export function OrderSheet({ config, orderId, money, onClose, onChanged }) {
             {data.replacement_of && <p>This is a free replacement for order #{data.replacement_of}.</p>}
             {data.replacements?.length > 0 && <p>Replacement orders sent: {data.replacements.map(id => '#' + id).join(', ')}</p>}
           </section>
+
+          {(() => {
+            const rows = timeline(data.times);
+            if (rows.length < 2 && !data.promised_by) return null;
+            const clock = at => new Date(at * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const first = rows[0]?.at, last = rows[rows.length - 1];
+            const done = data.times?.done;
+            return <section className="tm-sheet-block" aria-labelledby="tm-sheet-time">
+              <h3 id="tm-sheet-time">Timings</h3>
+              <ol className="tm-timeline">{rows.map(row => <li key={row.key}><b>{row.label}</b> {clock(row.at)}{row.gap != null && <small> +{minutesText(row.gap)}</small>}</li>)}</ol>
+              {first && last && last.at > first && <p>{done ? 'Order to door' : 'So far'}: <b>{minutesText(Math.round((last.at - first) / 60))}</b></p>}
+              {data.promised_by && <p>Promised by {clock(data.promised_by)}{done ? (done > data.promised_by ? <b className="tm-late"> · arrived {minutesText(Math.round((done - data.promised_by) / 60))} late</b> : ' · on time') : ''}</p>}
+            </section>;
+          })()}
 
           <section className="tm-sheet-block" aria-labelledby="tm-sheet-items">
             <h3 id="tm-sheet-items">Items</h3>

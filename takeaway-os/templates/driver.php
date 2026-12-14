@@ -27,7 +27,12 @@ $ttos_ver = rawurlencode(TTOS_VERSION . '.' . max(filemtime(TTOS_DIR . 'assets/d
   <a class="drv-logout" href="<?php echo esc_url($config['logout']); ?>"><?php esc_html_e('Log out', 'takeaway-os'); ?></a>
 </header>
 <p class="drv-status" id="drv-status" role="status" aria-live="polite"><?php esc_html_e('Loading your deliveries…', 'takeaway-os'); ?></p>
+<div class="drv-run" id="drv-run" hidden>
+  <a class="drv-btn drv-route" id="drv-route" target="_blank" rel="noopener" hidden><?php esc_html_e('Route all stops', 'takeaway-os'); ?></a>
+  <button type="button" class="drv-btn drv-primary" id="drv-all" hidden></button>
+</div>
 <main id="drv-list" class="drv-list" aria-busy="true"></main>
+<p class="drv-cash" id="drv-cash" hidden></p>
 <template id="drv-card">
   <article class="drv-card">
     <header class="drv-card-head"><strong class="drv-id"></strong><span class="drv-stage"></span></header>
@@ -66,6 +71,9 @@ $ttos_ver = rawurlencode(TTOS_VERSION . '.' . max(filemtime(TTOS_DIR . 'assets/d
         'out' => __('On the way', 'takeaway-os'),
         'paid' => __('Paid', 'takeaway-os'),
         'cash' => __('Collect payment: %s', 'takeaway-os'),
+        'allOut' => __('On my way with all %s', 'takeaway-os'),
+        'cashToday' => __('Cash to hand in today: %s', 'takeaway-os'),
+        'stop' => __('Stop %s', 'takeaway-os'),
         'checkPay' => __('Payment not confirmed (%s). Call the shop before handing over.', 'takeaway-os'),
         'arriving' => __('Arriving %s', 'takeaway-os'),
         'failed' => __('That did not save. Refresh and check the order.', 'takeaway-os'),

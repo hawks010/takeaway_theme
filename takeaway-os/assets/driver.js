@@ -34,6 +34,29 @@
     return /iPhone|iPad|iPod/.test(navigator.userAgent) ? 'https://maps.apple.com/?daddr=' + q : 'https://www.google.com/maps/dir/?api=1&destination=' + q;
   }
 
+  function renderRun(body) {
+    var orders = body.orders || [];
+    var run = document.getElementById('drv-run');
+    var route = document.getElementById('drv-route');
+    var all = document.getElementById('drv-all');
+    var cash = document.getElementById('drv-cash');
+    var ready = orders.filter(function (o) { return o.stage === 'ttos-ready'; });
+    route.hidden = !body.route;
+    if (body.route) route.href = body.route;
+    all.hidden = ready.length < 2;
+    all.textContent = fmt(t.allOut, ready.length);
+    all.onclick = function () {
+      busy = true; all.disabled = true;
+      ready.reduce(function (chain, o) {
+        return chain.then(function () { return request(cfg.root + '/' + o.id, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'on_my_way' }) }); });
+      }, Promise.resolve()).catch(function (e) { status.textContent = e.message || t.failed; })
+        .then(function () { busy = false; all.disabled = false; load(); });
+    };
+    run.hidden = route.hidden && all.hidden;
+    cash.hidden = !body.cash;
+    cash.textContent = body.cash ? fmt(t.cashToday, body.cash) : '';
+  }
+
   function render(orders) {
     list.textContent = '';
     if (!orders.length) {
@@ -45,7 +68,7 @@
     }
     orders.forEach(function (o) {
       var node = tpl.content.firstElementChild.cloneNode(true);
-      node.querySelector('.drv-id').textContent = fmt(t.order, o.id);
+      node.querySelector('.drv-id').textContent = (orders.length > 1 ? fmt(t.stop, orders.indexOf(o) + 1) + ' · ' : '') + fmt(t.order, o.id);
       node.querySelector('.drv-stage').textContent = stageText(o.stage);
       node.querySelector('.drv-eta').textContent = o.eta && o.eta.window ? fmt(t.arriving, hhmm(o.eta.window.from) + '–' + hhmm(o.eta.window.to)) : '';
       node.querySelector('.drv-name').textContent = o.first_name || '';
@@ -79,6 +102,7 @@
     if (busy) return;
     request(cfg.root).then(function (body) {
       render(body.orders || []);
+      renderRun(body);
       status.textContent = fmt(t.updated, hhmm(body.time || Date.now() / 1000));
       list.setAttribute('aria-busy', 'false');
     }).catch(function (e) {

@@ -314,6 +314,24 @@ final class TTOS_Manager_Orders {
             'message' => sprintf(__('Replacement order #%d is on the board as a new order.', 'takeaway-os'), $new->get_id())));
     }
 
+    /** When each stage happened (unix seconds or null). Placed is when the order was created. */
+    public static function stage_times($order): array {
+        $created = $order->get_date_created();
+        $times = array('placed' => $created ? $created->getTimestamp() : null);
+        foreach (array('accepted', 'cooking', 'ready', 'out', 'done') as $key) {
+            $value = (int) $order->get_meta('_ttos_ts_' . $key);
+            $times[$key] = $value ?: null;
+        }
+        if (!$times['done'] && $order->get_status() === 'completed' && $order->get_date_completed()) $times['done'] = $order->get_date_completed()->getTimestamp();
+        return $times;
+    }
+
+    /** End of the arrival window the customer was shown at checkout, if any. */
+    public static function promised_by($order): ?int {
+        $saved = $order->get_meta('_ttos_eta_checkout');
+        return is_array($saved) && !empty($saved['to']) ? (int) $saved['to'] : null;
+    }
+
     public static function row($order): array {
         $date = $order->get_date_created();
         $stage = TTOS_WooCommerce::kitchen_status($order);
@@ -344,6 +362,8 @@ final class TTOS_Manager_Orders {
             'issues' => (int) $order->get_meta('_ttos_issue_count'),
             'refunded' => (float) $order->get_total_refunded(),
             'replacement_of' => (int) $order->get_meta('_ttos_replacement_of') ?: null,
+            'times' => self::stage_times($order),
+            'promised_by' => self::promised_by($order),
             'placed_ts' => $date ? $date->getTimestamp() : null,
             'note' => is_callable(array($order, 'get_customer_note')) ? sanitize_textarea_field((string) $order->get_customer_note()) : '',
             'service_preference' => in_array($preference, array('delivery', 'collection'), true) ? $preference : '',

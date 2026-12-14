@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertTriangle, ChefHat, Phone, RefreshCw, Search, WifiOff } from 'lucide-react';
 import { OrderSheet } from './wp-order-sheet.jsx';
 import { managerRequest } from './wp-request.js';
-import { orderLane, actionLabel, classifyFailure, nextPrepMinutes, restChild, withParams } from './desk.js';
+import { orderLane, actionLabel, classifyFailure, nextPrepMinutes, restChild, withParams, stageClock, minutesText } from './desk.js';
 
 const REFRESH_MS = 20000;
 const views = [['all', 'All'], ['new', 'New'], ['cooking', 'Cooking'], ['ready', 'Ready and out']];
@@ -34,7 +34,7 @@ const failureText = {
   denied: 'Access expired. Reload the page and sign in again.',
 };
 
-function OrderCard({ kitchen, order, drivers, config, money, onSaved, onConflict, onOpen }) {
+function OrderCard({ kitchen, order, drivers, config, money, onSaved, onConflict, onOpen, now }) {
   const [busy, setBusy] = useState('');
   const [failure, setFailure] = useState(null);
   const [prep, setPrep] = useState('15');
@@ -46,6 +46,7 @@ function OrderCard({ kitchen, order, drivers, config, money, onSaved, onConflict
   const [tag, tone] = stageTag[order.stage] ?? [order.woo_status, undefined];
   const [payText, payTone] = payLine(order, money, method);
   const awaiting = order.pay === 'awaiting';
+  const clock = stageClock(order, now);
 
   async function send(body, label) {
     if (controller.current) return;
@@ -78,7 +79,11 @@ function OrderCard({ kitchen, order, drivers, config, money, onSaved, onConflict
         <h3 id={'tm-desk-' + order.id}><button type="button" className="tm-card-open" onClick={() => onOpen(order.id)} aria-label={'Order #' + order.id + ', open details'}>#{order.id}</button></h3>
         <span className="tm-tag" data-tone={method==='collection'?'ready':'accepted'}>{method==='collection'?'Collection':'Delivery'}{order.postcode && ' · '+order.postcode}</span>
       </div>
-      {kitchen && order.age_minutes != null && <b className="tm-elapsed">{order.age_minutes} min since order</b>}
+      {clock && !order.earlier && <p className="tm-clock" data-late={clock.late || undefined}>
+        <b>{clock.label} {minutesText(clock.minutes)}</b>
+        {clock.total != null && clock.label !== 'Waiting' && <span> · {minutesText(clock.total)} since order</span>}
+        {clock.late && <span className="tm-late"> · Late</span>}
+      </p>}
       {order.earlier && <strong className="tm-ticket-note">Received before today</strong>}
       {(order.allergens?.length > 0 || order.allergy_note) && <p className="tm-allergy tm-allergy-card">
         <AlertTriangle size={16} aria-hidden="true"/>
@@ -163,6 +168,9 @@ export function OrderDesk({ config, money, service, kitchen=false }) {
   const [notice, setNotice] = useState('');
   const [open, setOpen] = useState(null);
   const [lookup, setLookup] = useState('');
+  const [tick, setTick] = useState(0);
+  useEffect(() => { const timer = setInterval(() => setTick(value => value + 1), 30000); return () => clearInterval(timer); }, []);
+  const offset = useRef(0);
   const inflight = useRef(null);
 
   const load = useCallback(async () => {
@@ -173,6 +181,7 @@ export function OrderDesk({ config, money, service, kitchen=false }) {
     try {
       const next = await managerRequest(withParams(config.ordersEndpoint, { board: true, ...filters }), config.nonce, null, controller);
       if (inflight.current !== controller) return;
+      if (next.server_ts) offset.current = next.server_ts - Date.now() / 1000;
       setData(next);
       setState(previous => ({ ...previous, loading: false, error: '', online: true }));
     } catch (error) {
@@ -219,7 +228,8 @@ export function OrderDesk({ config, money, service, kitchen=false }) {
   const awaitingPay = data ? data.orders.filter(order => isNew(order) && order.pay === 'awaiting') : [];
   const oldest = toAccept.reduce((min, order) => order.placed_ts && (!min || order.placed_ts < min) ? order.placed_ts : min, 0);
   const oldestMinutes = oldest && data?.server_ts ? Math.max(0, Math.floor((data.server_ts - oldest) / 60)) : oldest ? Math.max(0, Math.floor((Date.now() / 1000 - oldest) / 60)) : null;
-  const card = order => <OrderCard kitchen={kitchen} key={order.id} order={order} drivers={data.drivers} config={config} money={money} onSaved={saved} onConflict={load} onOpen={setOpen} />;
+  const now = data ? Math.floor(Date.now() / 1000 + offset.current) + tick * 0 : null;
+  const card = order => <OrderCard now={now} kitchen={kitchen} key={order.id} order={order} drivers={data.drivers} config={config} money={money} onSaved={saved} onConflict={load} onOpen={setOpen} />;
   const columns = filters.view === 'all' ? [...views.slice(1), ['done','Done']] : views.filter(([key])=>key===filters.view);
   const updateFilter = (name,value) => {
     setData(null);

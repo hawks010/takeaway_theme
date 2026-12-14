@@ -1906,6 +1906,11 @@ final class TTOS_Admin {
             $order->update_meta_data('_ttos_due_ts', $started + ($prep * MINUTE_IN_SECONDS));
         }
         if ($note !== '') $order->update_meta_data('_ttos_kitchen_note', $note);
+        // Time every stage once, whoever moves it, so owners can see where minutes go.
+        $stamps = array('ttos-accepted' => 'accepted', 'ttos-prepping' => 'cooking', 'ttos-ready' => 'ready', 'ttos-out' => 'out', 'completed' => 'done');
+        if (isset($stamps[$status]) && !$order->get_meta('_ttos_ts_' . $stamps[$status])) {
+            $order->update_meta_data('_ttos_ts_' . $stamps[$status], time());
+        }
         // Start and finish the delivery timer whoever taps it (kitchen, desk or driver), so arrival predictions learn from every trip.
         if ($status === 'ttos-out' && !(int) $order->get_meta('_ttos_departed_ts') && class_exists('TTOS_Delivery_ETA')) {
             $order->update_meta_data('_ttos_departed_ts', time());

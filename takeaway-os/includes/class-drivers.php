@@ -25,6 +25,83 @@ final class TTOS_Drivers {
         add_action('template_redirect', array(__CLASS__, 'render_page'));
         add_action('rest_api_init', array(__CLASS__, 'register_routes'));
         add_filter('login_redirect', array(__CLASS__, 'login_redirect'), 20, 3);
+        add_action('admin_init', array(__CLASS__, 'keep_out_of_admin'), 1);
+        add_filter('show_admin_bar', array(__CLASS__, 'hide_admin_bar'), 20);
+    }
+
+    private const LINK_DAYS = 7;
+
+    /** A login that only drives: no CRM, no WordPress. */
+    public static function driver_only(?WP_User $user = null): bool {
+        $user = $user ?: wp_get_current_user();
+        return $user && $user->exists() && in_array(self::ROLE, (array) $user->roles, true) && !$user->has_cap('ttos_access') && !$user->has_cap('edit_posts');
+    }
+
+    public static function keep_out_of_admin(): void {
+        if (wp_doing_ajax() || (defined('DOING_CRON') && DOING_CRON) || !self::driver_only()) return;
+        wp_safe_redirect(home_url('/driver/'));
+        exit;
+    }
+
+    public static function hide_admin_bar($show) {
+        return self::driver_only() ? false : $show;
+    }
+
+    /** One-tap sign-in link for a driver. Works once, for seven days; a new link replaces the old one. */
+    public static function issue_link(int $user_id): string {
+        $token = wp_generate_password(40, false, false);
+        update_user_meta($user_id, 'ttos_driver_link', array('hash' => hash_hmac('sha256', $token, wp_salt('auth')), 'expires' => time() + self::LINK_DAYS * DAY_IN_SECONDS));
+        return add_query_arg('k', $user_id . '.' . $token, home_url('/driver/'));
+    }
+
+    private static function link_user(string $key): ?WP_User {
+        if (!preg_match('/^(\d+)\.([A-Za-z0-9]{40})$/', $key, $m)) return null;
+        $user = get_userdata((int) $m[1]);
+        $saved = $user ? get_user_meta($user->ID, 'ttos_driver_link', true) : null;
+        if (!$user || !is_array($saved) || (int) ($saved['expires'] ?? 0) < time()) return null;
+        if (!hash_equals((string) ($saved['hash'] ?? ''), hash_hmac('sha256', $m[2], wp_salt('auth')))) return null;
+        return in_array(self::ROLE, (array) $user->roles, true) ? $user : null;
+    }
+
+    /** GET shows a Sign in button (link scanners only GET, so they cannot use up the link); POST signs in. */
+    private static function handle_link(string $key): void {
+        nocache_headers();
+        header('Referrer-Policy: no-referrer');
+        $user = self::link_user($key);
+        if ($user && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+            delete_user_meta($user->ID, 'ttos_driver_link');
+            wp_clear_auth_cookie();
+            wp_set_current_user($user->ID);
+            wp_set_auth_cookie($user->ID, true, is_ssl());
+            wp_safe_redirect(home_url('/driver/'));
+            exit;
+        }
+        $shop = get_bloginfo('name');
+        header('Content-Type: text/html; charset=utf-8');
+        echo '<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>' . esc_html($shop) . '</title>';
+        echo '<link rel="stylesheet" href="' . esc_url(TTOS_URL . 'assets/driver.css?ver=' . rawurlencode(TTOS_VERSION)) . '"></head><body><main class="drv-signin">';
+        echo '<p class="drv-shop">' . esc_html($shop) . '</p>';
+        if ($user) {
+            echo '<h1>' . esc_html(sprintf(__('Hi %s', 'takeaway-os'), $user->first_name ?: $user->display_name)) . '</h1>';
+            echo '<p>' . esc_html__('Sign in to see your deliveries on this phone. You stay signed in, so add the page to your home screen afterwards.', 'takeaway-os') . '</p>';
+            echo '<form method="post" action=""><button class="drv-btn drv-primary" type="submit">' . esc_html__('Sign in', 'takeaway-os') . '</button></form>';
+        } else {
+            echo '<h1>' . esc_html__('This link has expired', 'takeaway-os') . '</h1>';
+            echo '<p>' . esc_html__('Sign-in links work once and last seven days. Ask the shop to send you a new one.', 'takeaway-os') . '</p>';
+        }
+        echo '</main></body></html>';
+        exit;
+    }
+
+    private static function send_link_email(WP_User $user, string $link): bool {
+        if (!is_email($user->user_email)) return false;
+        $shop = get_bloginfo('name');
+        return (bool) wp_mail($user->user_email, sprintf(__('Your %s delivery login', 'takeaway-os'), $shop),
+            sprintf(__("Hi %1\$s,\n\nTap this link on your phone to see your deliveries for %2\$s:\n%3\$s\n\nIt works once and lasts 7 days. You stay signed in afterwards.", 'takeaway-os'), $user->first_name ?: $user->display_name, $shop, $link));
+    }
+
+    private static function share_text(WP_User $user, string $link): string {
+        return sprintf(__('Hi %1$s, here is your %2$s delivery login. Tap it on your phone: %3$s', 'takeaway-os'), $user->first_name ?: $user->display_name, get_bloginfo('name'), $link);
     }
 
     /** Drivers land on their deliveries, never in wp-admin. */
@@ -64,13 +141,67 @@ final class TTOS_Drivers {
         );
     }
 
+    /** Cash a driver took on delivery today, minus refunds: what they should hand in. */
+    public static function cash_today(int $driver_id = 0): array {
+        $start = (new DateTimeImmutable('today', wp_timezone()))->getTimestamp();
+        $out = array();
+        $orders = wc_get_orders(array('limit' => 500, 'type' => 'shop_order', 'status' => array('completed'), 'date_completed' => '>=' . $start, 'return' => 'objects'));
+        foreach ((array) $orders as $order) {
+            $id = (int) $order->get_meta('_ttos_driver_id');
+            if (!$id || ($driver_id && $id !== $driver_id)) continue;
+            if (!class_exists('TTOS_Manager_Orders') || TTOS_Manager_Orders::pay_state($order) !== 'cash') continue;
+            $out[$id]['amount'] = ($out[$id]['amount'] ?? 0) + (float) $order->get_total() - (float) $order->get_total_refunded();
+            $out[$id]['count'] = ($out[$id]['count'] ?? 0) + 1;
+        }
+        return $out;
+    }
+
+    /** Last seven days of finished deliveries: where the minutes went, and who was late. */
+    private static function delivery_stats(): array {
+        $since = time() - 7 * DAY_IN_SECONDS;
+        $orders = wc_get_orders(array('limit' => 1000, 'type' => 'shop_order', 'status' => array('completed'), 'date_completed' => '>=' . $since, 'return' => 'objects'));
+        $sum = array('total' => array(), 'kitchen' => array(), 'road' => array());
+        $late = 0; $promised = 0; $per = array();
+        foreach ((array) $orders as $order) {
+            if (TTOS_WooCommerce::order_fulfilment_method($order) !== 'delivery') continue;
+            $t = TTOS_Manager_Orders::stage_times($order);
+            if (!$t['placed'] || !$t['done']) continue;
+            $sum['total'][] = ($t['done'] - $t['placed']) / 60;
+            if ($t['ready'] && ($t['accepted'] ?: $t['placed'])) $sum['kitchen'][] = ($t['ready'] - ($t['accepted'] ?: $t['placed'])) / 60;
+            if ($t['out']) $sum['road'][] = ($t['done'] - $t['out']) / 60;
+            $by = TTOS_Manager_Orders::promised_by($order);
+            if ($by) { $promised++; if ($t['done'] > $by) $late++; }
+            $driver = (int) $order->get_meta('_ttos_driver_id');
+            if ($driver && $t['out']) $per[$driver][] = ($t['done'] - $t['out']) / 60;
+        }
+        $avg = static function (array $list): ?int { return $list ? (int) round(array_sum($list) / count($list)) : null; };
+        $drivers = array();
+        foreach ($per as $id => $list) $drivers[$id] = array('count' => count($list), 'road' => $avg($list));
+        return array(
+            'delivered' => count($sum['total']),
+            'total' => $avg($sum['total']), 'kitchen' => $avg($sum['kitchen']), 'road' => $avg($sum['road']),
+            'late' => $late, 'promised' => $promised, 'drivers' => $drivers,
+        );
+    }
+
     public static function accounts() {
         $counts = self::active_counts();
+        $cash = self::cash_today();
+        $stats = self::delivery_stats();
         $rows = array();
-        foreach (get_users(array('role' => self::ROLE, 'orderby' => 'display_name')) as $user) $rows[] = self::account_row($user, $counts);
+        foreach (get_users(array('role' => self::ROLE, 'orderby' => 'display_name')) as $user) {
+            $row = self::account_row($user, $counts);
+            $row['cash_today'] = round((float) ($cash[$user->ID]['amount'] ?? 0), 2);
+            $row['cash_orders'] = (int) ($cash[$user->ID]['count'] ?? 0);
+            $row['week'] = $stats['drivers'][$user->ID] ?? null;
+            $rows[] = $row;
+        }
+        unset($stats['drivers']);
         return rest_ensure_response(array(
             'enabled' => TTOS_Feature_Registry::enabled('drivers'),
             'page_url' => home_url('/driver/'),
+            'currency' => get_woocommerce_currency(),
+            'stats' => $stats,
             'drivers' => $rows,
         ));
     }
@@ -84,8 +215,10 @@ final class TTOS_Drivers {
         $email = sanitize_email((string) $request['email']);
         $phone = sanitize_text_field((string) $request['phone']);
         if ($name === '') return self::error('ttos_driver_name', __('Enter the driver\'s name.', 'takeaway-os'), 400, 'name');
-        if (!is_email($email)) return self::error('ttos_driver_email', __('Enter a working email address. The login link is sent there.', 'takeaway-os'), 400, 'email');
-        $existing = get_user_by('email', $email);
+        if ($email === '' && $phone === '') return self::error('ttos_driver_contact', __('Add a mobile number or an email so you can send the login link.', 'takeaway-os'), 400, 'phone');
+        if ($email !== '' && !is_email($email)) return self::error('ttos_driver_email', __('That email does not look right.', 'takeaway-os'), 400, 'email');
+        if ($phone !== '' && strlen(preg_replace('/\D/', '', $phone)) < 10) return self::error('ttos_driver_phone', __('Enter the full mobile number.', 'takeaway-os'), 400, 'phone');
+        $existing = $email !== '' ? get_user_by('email', $email) : false;
         if ($existing) {
             return in_array(self::ROLE, (array) $existing->roles, true)
                 ? self::error('ttos_driver_exists', __('This driver is already on your list.', 'takeaway-os'), 409, 'email')
@@ -101,9 +234,14 @@ final class TTOS_Drivers {
         if (is_wp_error($id)) return self::error('ttos_driver_failed', $id->get_error_message(), 400);
         if ($phone !== '') update_user_meta($id, 'ttos_driver_phone', $phone);
         update_user_meta($id, 'show_admin_bar_front', 'false');
-        wp_new_user_notification($id, null, 'user');
-        return rest_ensure_response(array('ok' => true, 'driver' => self::account_row(get_userdata($id), array()),
-            'message' => sprintf(__('%1$s added. We emailed %2$s a link to set a password, then they sign in at the driver page.', 'takeaway-os'), $name, $email)));
+        $user = get_userdata($id);
+        $link = self::issue_link($id);
+        $emailed = $email !== '' && self::send_link_email($user, $link);
+        return rest_ensure_response(array('ok' => true, 'driver' => self::account_row($user, array()), 'link' => $link,
+            'share' => self::share_text($user, $link), 'phone' => $phone,
+            'message' => $emailed
+                ? sprintf(__('%1$s added. We emailed the sign-in link to %2$s. You can also text it below.', 'takeaway-os'), $name, $email)
+                : sprintf(__('%s added. Send them the sign-in link below by text or WhatsApp.', 'takeaway-os'), $name)));
     }
 
     public static function update_account(WP_REST_Request $request) {
@@ -112,9 +250,12 @@ final class TTOS_Drivers {
         if (!$user || !in_array(self::ROLE, (array) $user->roles, true)) return self::error('ttos_driver_missing', __('That driver is not on your list.', 'takeaway-os'), 404);
         $action = (string) $request['action'];
         if ($action === 'resend') {
-            $sent = retrieve_password($user->user_login);
-            if (is_wp_error($sent)) return self::error('ttos_driver_mail', __('The email could not be sent. Check the site can send email, then try again.', 'takeaway-os'), 500);
-            return rest_ensure_response(array('ok' => true, 'message' => sprintf(__('New login link sent to %s.', 'takeaway-os'), $user->user_email)));
+            $link = self::issue_link($id);
+            $emailed = self::send_link_email($user, $link);
+            return rest_ensure_response(array('ok' => true, 'link' => $link, 'share' => self::share_text($user, $link),
+                'phone' => (string) get_user_meta($id, 'ttos_driver_phone', true),
+                'message' => $emailed ? sprintf(__('New sign-in link emailed to %s. The old link no longer works.', 'takeaway-os'), $user->user_email)
+                    : __('New sign-in link ready below. The old link no longer works.', 'takeaway-os')));
         }
         if ($action === 'remove') {
             $freed = 0;
@@ -126,6 +267,7 @@ final class TTOS_Drivers {
                 $freed++;
             }
             $user->remove_role(self::ROLE);
+            delete_user_meta($id, 'ttos_driver_link');
             WP_Session_Tokens::get_instance($id)->destroy_all();
             return rest_ensure_response(array('ok' => true, 'message' => $freed
                 ? sprintf(_n('%1$s removed. %2$d delivery needs a new driver.', '%1$s removed. %2$d deliveries need a new driver.', $freed, 'takeaway-os'), $user->display_name, $freed)
@@ -208,7 +350,45 @@ final class TTOS_Drivers {
             }
             if (count((array) $batch) < 100) break;
         }
-        return $cards;
+        return self::sort_run($cards);
+    }
+
+    /** Orders on the road first, then a nearest-next run from the shop, so the list is the drop order. */
+    private static function sort_run(array $cards): array {
+        $shop = TTOS_Delivery_ETA::settings()['shop_postcode'];
+        $here = $shop !== '' ? TTOS_Delivery_ETA::geocode($shop) : null;
+        $groups = array('ttos-out' => array(), 'ttos-ready' => array(), 'other' => array());
+        foreach ($cards as $card) $groups[isset($groups[$card['stage']]) ? $card['stage'] : 'other'][] = $card;
+        $sorted = array();
+        foreach ($groups as $group) {
+            $points = array();
+            foreach ($group as $index => $card) $points[$index] = $card['postcode'] !== '' ? TTOS_Delivery_ETA::geocode($card['postcode']) : null;
+            $from = $here;
+            while ($group) {
+                $best = null; $best_km = INF;
+                foreach ($group as $index => $card) {
+                    $p = $points[$index];
+                    // No shop postcode set: start from the first stop we can place, then chain.
+                    $km = $p ? ($from ? TTOS_Delivery_ETA::distance_km($from['lat'], $from['lng'], $p['lat'], $p['lng']) : 0) : 9999;
+                    if ($km < $best_km) { $best_km = $km; $best = $index; }
+                }
+                $sorted[] = $group[$best];
+                if ($points[$best]) $from = $points[$best];
+                unset($group[$best]);
+            }
+        }
+        return $sorted;
+    }
+
+    /** One satnav link for the whole run (Google Maps takes up to nine stops in between). */
+    public static function route_url(array $cards): string {
+        $stops = array_values(array_filter(array_map(static function ($card) {
+            return $card['stage'] === 'ttos-out' || $card['stage'] === 'ttos-ready' ? ($card['address'] ?: $card['postcode']) : '';
+        }, $cards)));
+        if (count($stops) < 2) return '';
+        $stops = array_slice($stops, 0, 10);
+        $last = array_pop($stops);
+        return 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' . rawurlencode($last) . '&waypoints=' . rawurlencode(implode('|', $stops));
     }
 
     /** Only what a driver needs for the run: no email, account or history. */
@@ -295,7 +475,10 @@ final class TTOS_Drivers {
             'permission_callback' => static function () { return current_user_can(self::CAP); },
             'callback' => static function () {
                 if (!TTOS_Feature_Registry::enabled('drivers')) return new WP_REST_Response(array('message' => 'Drivers are switched off.'), 404);
-                $response = new WP_REST_Response(array('orders' => self::orders_for(get_current_user_id()), 'time' => time()), 200);
+                $orders = self::orders_for(get_current_user_id());
+                $cash = self::cash_today(get_current_user_id())[get_current_user_id()] ?? array('amount' => 0, 'count' => 0);
+                $response = new WP_REST_Response(array('orders' => $orders, 'time' => time(), 'route' => self::route_url($orders),
+                    'cash' => $cash['count'] ? html_entity_decode(wp_strip_all_tags(wc_price($cash['amount']))) : '', 'cash_count' => (int) $cash['count']), 200);
                 $response->header('Cache-Control', 'no-store, private');
                 return $response;
             },
@@ -358,8 +541,18 @@ final class TTOS_Drivers {
             ));
             exit;
         }
+        if (isset($_GET['k'])) self::handle_link(sanitize_text_field(wp_unslash($_GET['k'])));
         if (!is_user_logged_in()) {
-            wp_safe_redirect(wp_login_url(home_url('/driver/')));
+            // Drivers sign in with the link the shop sends, not a password.
+            nocache_headers();
+            $shop = get_bloginfo('name');
+            header('Content-Type: text/html; charset=utf-8');
+            echo '<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>' . esc_html($shop) . '</title>';
+            echo '<link rel="stylesheet" href="' . esc_url(TTOS_URL . 'assets/driver.css?ver=' . rawurlencode(TTOS_VERSION)) . '"></head><body><main class="drv-signin">';
+            echo '<p class="drv-shop">' . esc_html($shop) . '</p><h1>' . esc_html__('Deliveries', 'takeaway-os') . '</h1>';
+            echo '<p>' . esc_html__('You are signed out on this phone. Ask the shop to send you a new sign-in link, then tap it here.', 'takeaway-os') . '</p>';
+            echo '<p><a href="' . esc_url(wp_login_url(home_url('/driver/'))) . '">' . esc_html__('I have a password', 'takeaway-os') . '</a></p>';
+            echo '</main></body></html>';
             exit;
         }
         if (!current_user_can(self::CAP)) {

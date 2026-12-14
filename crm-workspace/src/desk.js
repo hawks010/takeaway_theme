@@ -60,3 +60,36 @@ export function orderLane(stage) {
   if (stage === 'ttos-out' || stage === 'ttos-ready') return 'ready';
   return 'new';
 }
+
+// How long an order has sat at its current stage, and whether it is past the time promised.
+const clockStages = {
+  'ttos-prepping': ['Cooking', 'cooking'], 'ttos-ready': ['Ready', 'ready'], 'ttos-out': ['Out', 'out'], 'ttos-accepted': ['Accepted', 'accepted'],
+};
+export function stageClock(order, now) {
+  const times = order.times || {};
+  const [label, key] = clockStages[order.stage] || ['Waiting', 'placed'];
+  const since = times[key] || times.placed;
+  if (!since || !now) return null;
+  const minutes = Math.max(0, Math.floor((now - since) / 60));
+  const total = times.placed ? Math.max(0, Math.floor((now - times.placed) / 60)) : null;
+  return { label, minutes, total, late: !!(order.promised_by && now > order.promised_by) };
+}
+
+export function minutesText(minutes) {
+  if (minutes == null) return '';
+  return minutes >= 60 ? Math.floor(minutes / 60) + ' h ' + (minutes % 60) + ' min' : minutes + ' min';
+}
+
+// Each stage with the minutes since the one before, for the order sheet.
+export function timeline(times) {
+  const steps = [['placed', 'Ordered'], ['accepted', 'Accepted'], ['cooking', 'Cooking'], ['ready', 'Ready'], ['out', 'Out'], ['done', 'Done']];
+  const rows = [];
+  let previous = null;
+  for (const [key, label] of steps) {
+    const at = times?.[key];
+    if (at == null) continue;
+    rows.push({ key, label, at, gap: previous != null ? Math.max(0, Math.round((at - previous) / 60)) : null });
+    previous = at;
+  }
+  return rows;
+}
