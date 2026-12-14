@@ -394,6 +394,17 @@ final class TTOS_Operations {
         if (!TTOS_Feature_Registry::enabled('online_ordering')) {
             throw new \Automattic\WooCommerce\StoreApi\Exceptions\RouteException('ttos_ordering_disabled', self::online_ordering_unavailable(), 403);
         }
+        // Delivery area, minimums, opening hours, requested time and the kitchen ticket details are all
+        // checked and saved by the checkout page. A direct API order would skip them, so it is refused
+        // unless this shop has deliberately switched to the block checkout.
+        if (!self::store_api_checkout_allowed()) {
+            throw new \Automattic\WooCommerce\StoreApi\Exceptions\RouteException('ttos_use_checkout_page', __('Please place your order on the checkout page.', 'takeaway-os'), 403);
+        }
+    }
+
+    public static function store_api_checkout_allowed(): bool {
+        $page = function_exists('wc_get_page_id') ? (int) wc_get_page_id('checkout') : 0;
+        return (bool) apply_filters('ttos_allow_store_api_checkout', $page > 0 && has_block('woocommerce/checkout', $page));
     }
 
     public static function maybe_hide_product_purchase(): void {
