@@ -977,7 +977,8 @@ final class TTOS_Features {
         if (self::current_fulfilment_method() !== 'delivery') return;
         $postcode = WC()->customer ? WC()->customer->get_shipping_postcode() : ''; $zone = self::zone_for_postcode($postcode); if (!$zone) return;
         $subtotal = (float) $cart->get_subtotal(); if ($zone['free'] > 0 && $subtotal >= $zone['free']) return;
-        if ($zone['fee'] > 0) $cart->add_fee('Delivery zone: ' . $zone['name'], $zone['fee']);
+        // The owner typed what the customer pays; when VAT applies it is inside that amount.
+        if ($zone['fee'] > 0) $cart->add_fee('Delivery zone: ' . $zone['name'], class_exists('TTOS_Vat') ? TTOS_Vat::net_of_vat((float) $zone['fee']) : $zone['fee'], true, '');
     }
 
     public static function validate_advanced_zone_checkout(array $data, $errors): void {

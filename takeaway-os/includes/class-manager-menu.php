@@ -42,6 +42,7 @@ final class TTOS_Manager_Menu {
                     'limited_qty' => array('type' => 'string', 'maxLength' => 6),
                     'spice' => array('type' => 'string', 'maxLength' => 2),
                     'badges' => array('type' => 'string', 'maxLength' => 120),
+                    'cold' => array('type' => 'boolean'),
                 ),
             ),
         ));
@@ -259,6 +260,8 @@ final class TTOS_Manager_Menu {
             $value = substr(sanitize_text_field($value), 0, $max);
             if ($value !== $details[$field]) $changes[$field] = $value;
         }
+        $cold = $request->get_param('cold');
+        if ($cold !== null && (bool) $cold !== $details['cold']) $changes['cold'] = (bool) $cold;
         return $changes;
     }
 
@@ -286,6 +289,7 @@ final class TTOS_Manager_Menu {
         foreach (array('spice', 'badges') as $field) {
             if (isset($changes[$field])) $product->update_meta_data('_ttos_' . $field, $changes[$field]);
         }
+        if (isset($changes['cold'])) $product->set_tax_class($changes['cold'] ? TTOS_Vat::ZERO_CLASS : '');
         if ($changes) $product->update_meta_data('_ttos_menu_item', '1');
     }
 
@@ -304,6 +308,7 @@ final class TTOS_Manager_Menu {
             'limited_qty' => $product->get_manage_stock('edit') ? (string) (int) $product->get_stock_quantity('edit') : '',
             'spice' => (string) $product->get_meta('_ttos_spice', true, 'edit'),
             'badges' => (string) $product->get_meta('_ttos_badges', true, 'edit'),
+            'cold' => class_exists('TTOS_Vat') && TTOS_Vat::is_cold($product),
         );
     }
 

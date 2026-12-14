@@ -22,6 +22,7 @@ final class TTOS_Settings {
                 'postcode'        => '',
                 'company_number'  => '',
                 'vat_number'      => '',
+                'vat_registered'  => '0',
                 'fsa_rating'      => '',
                 'cuisine'         => 'Takeaway',
             ),

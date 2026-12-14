@@ -16,7 +16,7 @@ function itemDraft(item) {
     name: item.name, price: item.price, sale_price: d.sale_price ?? '', available: item.stock === 'instock',
     hidden: !item.published, description: d.description ?? '', category_ids: d.category_ids ?? [],
     image_id: d.image?.id ?? 0, allergens: d.allergens ?? [], option_groups: d.option_groups ?? [],
-    limited_qty: d.limited_qty ?? '', spice: d.spice ?? '', badges: d.badges ?? '',
+    limited_qty: d.limited_qty ?? '', spice: d.spice ?? '', badges: d.badges ?? '', cold: !!d.cold,
   };
 }
 
@@ -170,6 +170,9 @@ function MenuItem({ initial, config, currency, money, categories, position, onMo
               )}
               <label>Number left<input value={draft.limited_qty} inputMode="numeric" maxLength={6} placeholder="No limit" {...invalid('limited_qty')} onChange={event => change('limited_qty', event.target.value.replace(/\D/g, ''))} /></label>
               <label>Spice<select value={draft.spice} onChange={event => change('spice', event.target.value)}>{spice.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
+              {config.vatRegistered === '1' && <label>VAT<select value={draft.cold ? 'cold' : 'hot'} onChange={event => change('cold', event.target.value === 'cold')} aria-describedby={'tm-vat-help-' + initial.id}>
+                <option value="hot">Hot food or any drink (20%)</option><option value="cold">Served cold (0%)</option></select>
+                <small id={'tm-vat-help-' + initial.id} className="tm-help">Cold means sold cold, like a cold sandwich, salad or cheesecake. Ice cream, sweets, crisps and all drinks are 20%.</small></label>}
               <label>Badge<input value={draft.badges} maxLength={120} placeholder="For example: New" onChange={event => change('badges', event.target.value)} /></label>
               <label className="tm-check"><input type="checkbox" checked={draft.hidden} onChange={event => change('hidden', event.target.checked)} /> Hide from the menu</label>
               <label className="tm-span">Description<textarea rows={3} maxLength={4000} value={draft.description} onChange={event => change('description', event.target.value)} /></label>

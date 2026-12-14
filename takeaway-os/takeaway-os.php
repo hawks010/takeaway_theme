@@ -45,6 +45,7 @@ $ttos_files = array(
     'includes/class-onboarding.php',
     'includes/class-woocommerce.php',
     'includes/class-order-experience.php',
+    'includes/class-vat.php',
     'includes/class-reorder.php',
     'includes/class-analytics.php',
     'includes/class-features.php',
@@ -109,6 +110,7 @@ add_action('plugins_loaded', function () {
     TTOS_Emails::hooks();
     TTOS_WooCommerce::hooks();
     TTOS_Order_Experience::hooks();
+    TTOS_Vat::hooks();
     TTOS_Reorder::hooks();
     TTOS_Analytics::hooks();
     TTOS_Features::hooks();

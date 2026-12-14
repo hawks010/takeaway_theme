@@ -104,6 +104,7 @@ final class TTOS_Manager_Preview {
             data-orders-url="<?php echo esc_url($orders); ?>"
             <?php if (TTOS_Manager_Menu::permission()): ?>
                 data-menu-endpoint="<?php echo esc_url(rest_url('ttos/v1' . TTOS_Manager_Menu::ROUTE)); ?>"
+                data-vat-registered="<?php echo class_exists('TTOS_Vat') && TTOS_Vat::registered() ? '1' : '0'; ?>"
                 data-menu-url="<?php echo esc_url(admin_url('admin.php?page=takeaway-os-menu')); ?>"
                 data-menu-categories="<?php echo esc_url(rest_url('ttos/v1' . TTOS_Manager_Menu::ROUTE . '/categories')); ?>"
                 data-menu-order="<?php echo esc_url(rest_url('ttos/v1' . TTOS_Manager_Menu::ROUTE . '/order')); ?>"

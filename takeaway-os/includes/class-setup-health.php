@@ -213,6 +213,7 @@ final class TTOS_Setup_Health {
             ));
         }
 
+        if ($wc_active && class_exists('TTOS_Vat')) $checks[] = self::status_from_tuple('vat_setup', __('VAT', 'takeaway-os'), TTOS_Vat::health());
         $checks[] = self::page_check('home', 'Homepage exists', 'The homepage record exists.', 'Create or repair the Takeaway homepage.');
         $checks[] = self::assignment_check('home_assigned', 'Homepage is assigned as the WordPress static front page', self::page_is_front_page('home'), 'The Home page is the static front page.', 'Assign Home as the static front page.', true);
         $checks[] = self::page_check('menu', 'Menu page exists', 'The menu page exists.', 'Create or repair the menu page.');

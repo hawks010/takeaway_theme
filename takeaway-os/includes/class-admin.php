@@ -205,7 +205,9 @@ final class TTOS_Admin {
 
         if ($action === 'save_business' && current_user_can('ttos_manage_settings')) {
             $business = array_map('sanitize_text_field', wp_unslash($_POST['business'] ?? array()));
+            if (isset($business['vat_registered'])) $business['vat_registered'] = $business['vat_registered'] === '1' ? '1' : '0';
             TTOS_Settings::update_section('business', $business);
+            if (class_exists('TTOS_Vat')) TTOS_Vat::sync();
             TTOS_Settings::sync_business_runtime($business);
             TTOS_Settings::sync_business_to_site_content($business);
             self::redirect_notice('settings-saved');
@@ -1198,6 +1200,7 @@ final class TTOS_Admin {
         self::field('Cuisine type', 'business[cuisine]', $business['cuisine']);
         self::field('Food hygiene rating', 'business[fsa_rating]', $business['fsa_rating']);
         self::field('VAT number', 'business[vat_number]', $business['vat_number']);
+        echo '<input type="hidden" name="business[vat_registered]" value="0"><label class="ttos-check"><input type="checkbox" name="business[vat_registered]" value="1" ' . checked(($business['vat_registered'] ?? '0'), '1', false) . '> VAT registered</label><p class="ttos-muted">Tick this if the business is registered for VAT. Menu prices stay as typed and include VAT: hot food and drinks at 20%, dishes marked "served cold" at 0%. Leave it unticked below the VAT threshold.</p>';
         self::field('Company number', 'business[company_number]', $business['company_number'] ?? '');
         echo '</div><button class="ttos-button">' . esc_html($button) . '</button></form></section>';
     }
@@ -1521,6 +1524,7 @@ final class TTOS_Admin {
         self::field('Cuisine type', 'business[cuisine]', $business['cuisine']);
         self::field('Food hygiene rating', 'business[fsa_rating]', $business['fsa_rating']);
         self::field('VAT number', 'business[vat_number]', $business['vat_number']);
+        echo '<input type="hidden" name="business[vat_registered]" value="0"><label class="ttos-check"><input type="checkbox" name="business[vat_registered]" value="1" ' . checked(($business['vat_registered'] ?? '0'), '1', false) . '> VAT registered</label><p class="ttos-muted">Tick this if the business is registered for VAT. Menu prices stay as typed and include VAT: hot food and drinks at 20%, dishes marked "served cold" at 0%. Leave it unticked below the VAT threshold.</p>';
         echo '<button class="ttos-button">Save business</button></form></section></div>';
 
         // Branding uses the shared token-aware form (also used by Launchpad)
