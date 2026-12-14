@@ -650,7 +650,7 @@ final class TTOS_Admin {
             'customer-consent-save-failed' => __('The profile was saved, but the marketing preference could not be updated. Try saving that preference again.', 'takeaway-os'),
         );
         if (isset($customer_errors[$notice])) {
-            echo '<div class="notice notice-error"><p>' . esc_html($customer_errors[$notice]) . '</p></div>';
+            echo '<div class="ttos-notice is-error" role="alert">' . esc_html($customer_errors[$notice]) . '</div>';
             return;
         }
         $messages = array(

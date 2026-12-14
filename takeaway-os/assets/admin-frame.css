@@ -1,0 +1,193 @@
+/* Takeaway OS: older tool screens drawn in the same frame as the owner CRM.
+   Loaded only when TTOS_Admin_Shell::framed() is true. Matches crm-workspace/src/manager-shell.css. */
+
+html:has(.ttos-frame) { margin-top: 0 !important; }
+body:has(.ttos-frame) :is(#adminmenumain, #adminmenuback, #adminmenuwrap, #wpadminbar, #wpfooter, #screen-meta-links, #screen-meta) { display: none !important; }
+body:has(.ttos-frame) #wpcontent { margin: 0 !important; padding: 0 !important; }
+body:has(.ttos-frame) :is(#wpbody, #wpbody-content) { padding: 0 !important; }
+body:has(.ttos-frame) { background: var(--f-base, #f5f4f1); }
+body:has(.ttos-frame) .wrap { margin: 0; }
+
+.ttos-frame {
+  --rail: 234px;
+  --f-ink: #19191e; --f-muted: #595961; --f-line: #dfdfdc; --f-base: #f5f4f1; --f-surface: #fff;
+  --f-solid: color-mix(in srgb, var(--shop, #253f33) 48%, #121217); --f-on-solid: #fff;
+  --f-tint: color-mix(in srgb, var(--shop, #253f33) 9%, white);
+  --f-good-bg: #e7f5ec; --f-good: #13603a; --f-bad-bg: #fbe9e7; --f-bad: #9f2a20; --f-warn-bg: #fdf3dc; --f-warn: #7a4f00;
+  --f-focus: #1f6feb;
+  min-height: 100vh; background: var(--f-base); color: var(--f-ink);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 15px; line-height: 1.5;
+}
+.ttos-frame[data-theme=dark] {
+  --f-ink: #f1f1f3; --f-muted: #a9a9b1; --f-line: #36363c; --f-base: #141417; --f-surface: #1f1f23;
+  --f-solid: #f1f1f3; --f-on-solid: #17171b; --f-tint: #2a2a30;
+  --f-good-bg: #12301f; --f-good: #9fe0b8; --f-bad-bg: #3a1a17; --f-bad: #ffb4ab; --f-warn-bg: #33280f; --f-warn: #ffd98a;
+  --f-focus: #7ec7ff;
+}
+.ttos-frame *, .ttos-frame *::before, .ttos-frame *::after { box-sizing: border-box; }
+.ttos-frame :focus-visible { outline: 3px solid var(--f-focus) !important; outline-offset: 2px; border-radius: 6px; }
+
+/* Sidebar: same as the CRM */
+.ttos-frame-side {
+  position: fixed; inset: 0 auto 0 0; width: var(--rail); height: 100dvh; overflow: auto; z-index: 30;
+  padding: 0 14px 24px; background: #19191d; color: #fff;
+}
+.ttos-frame-brand { display: flex; flex-direction: column; gap: 3px; padding: 24px 12px 18px; margin-bottom: 16px; border-bottom: 1px solid #414145; overflow-wrap: anywhere; }
+.ttos-frame-brand img { width: auto; max-width: 150px; height: 54px; object-fit: contain; border-radius: 9px; background: #fff; padding: 5px; margin-bottom: 6px; }
+.ttos-frame-brand > span { width: 38px; height: 38px; border-radius: 12px; margin-bottom: 8px; background: color-mix(in srgb, var(--shop, #253f33) 55%, black); }
+.ttos-frame-brand b { font-size: 18px; font-weight: 760; }
+.ttos-frame-brand small { font-size: 13px; color: #cccbd3; }
+.ttos-frame-side nav p { margin: 22px 12px 7px; font-size: 12px; font-weight: 700; color: #a9a9b1; }
+.ttos-frame-side nav a, .ttos-frame-staff summary {
+  display: flex; align-items: center; min-height: 42px; padding: 9px 12px; margin: 5px 0; border-radius: 9px;
+  color: #fff !important; text-decoration: none; font-size: 15px; font-weight: 550; cursor: pointer;
+}
+.ttos-frame-side nav a:hover, .ttos-frame-staff summary:hover { background: #36363c; }
+.ttos-frame-side nav a[aria-current] { background: #fff; color: #17171b !important; font-weight: 700; }
+.ttos-frame-side :focus-visible { outline-color: #7ec7ff !important; }
+.ttos-frame-staff { margin-top: 22px; border-top: 1px solid #414145; padding-top: 10px; }
+.ttos-frame-staff summary { color: #cccbd3 !important; font-size: 14px; list-style: none; }
+.ttos-frame-staff summary::after { content: "+"; margin-left: auto; }
+.ttos-frame-staff[open] summary::after { content: "−"; }
+.ttos-frame-staff a { font-size: 14px !important; min-height: 36px !important; margin: 2px 0 !important; }
+
+/* Top bar */
+.ttos-frame-work { margin-left: var(--rail); min-width: 0; }
+.ttos-frame-top {
+  position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 14px; min-height: 82px;
+  padding: 10px clamp(18px, 3vw, 42px); background: var(--f-surface); border-bottom: 1px solid var(--f-line);
+}
+.ttos-frame-title { min-width: 0; margin-right: auto; }
+.ttos-frame-title h1 { margin: 0; padding: 0; font-size: 22px; line-height: 1.3; font-weight: 750; color: var(--f-ink); }
+.ttos-frame-title span { display: block; font-size: 14px; color: var(--f-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ttos-frame-back, .ttos-frame-site {
+  display: inline-flex; align-items: center; gap: 7px; min-height: 42px; padding: 0 14px; border-radius: 30px;
+  border: 1px solid var(--f-line); background: var(--f-surface); color: var(--f-ink) !important;
+  text-decoration: none; font-size: 14px; font-weight: 600; white-space: nowrap;
+}
+.ttos-frame-back:hover, .ttos-frame-site:hover { background: var(--f-base); }
+.ttos-frame-menu { display: none; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--f-line); background: var(--f-surface); cursor: pointer; padding: 0; }
+.ttos-frame-menu span, .ttos-frame-menu span::before, .ttos-frame-menu span::after { display: block; width: 18px; height: 2px; margin: auto; background: var(--f-ink); position: relative; content: ""; }
+.ttos-frame-menu span::before { position: absolute; top: -6px; }
+.ttos-frame-menu span::after { position: absolute; top: 6px; }
+
+/* Work area */
+.ttos-frame-main { display: block; padding: 24px clamp(18px, 3vw, 42px) 120px; max-width: 1180px; outline: none; }
+.ttos-frame-intro { margin: 0 0 18px; max-width: 70ch; color: var(--f-muted); }
+.ttos-frame-alerts:empty { display: none; }
+.ttos-frame-alerts { display: grid; gap: 10px; margin-bottom: 18px; }
+.ttos-frame .ttos-wrap { margin: 0 !important; padding: 0 !important; background: none !important; min-height: 0 !important; font-family: inherit !important; color: var(--f-ink) !important; max-width: none !important; }
+.ttos-frame .ttos-shell { max-width: none !important; margin: 0 !important; padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; min-height: 0 !important; }
+.ttos-frame :is(.ttos-compact-nav, .ttos-admin-header, .ttos-top) { display: none !important; }
+
+.ttos-frame :is(.ttos-card, .ttos-metric, .ttos-step, .ttos-module, .ttos-callout) {
+  background: var(--f-surface) !important; border: 1px solid var(--f-line) !important; border-radius: 16px !important;
+  box-shadow: none !important; color: var(--f-ink); min-width: 0;
+}
+.ttos-frame .ttos-card { padding: 22px !important; margin-bottom: 18px; overflow-x: auto; }
+.ttos-frame .ttos-callout { padding: 14px 16px !important; background: var(--f-tint) !important; }
+.ttos-frame :is(h2, h3, h4) { color: var(--f-ink); }
+.ttos-frame .ttos-card h2 { margin: 0 0 14px; font-size: 18px; line-height: 1.35; font-weight: 700; }
+.ttos-frame .ttos-card h3 { font-size: 16px; font-weight: 700; }
+.ttos-frame :is(p, li, td, small, .description, .ttos-muted) { overflow-wrap: anywhere; }
+.ttos-frame :is(.ttos-muted, .description, .ttos-card p small) { color: var(--f-muted) !important; }
+.ttos-frame .ttos-metric span { color: var(--f-muted); text-transform: none; font-size: 13px; font-weight: 600; letter-spacing: 0; }
+.ttos-frame .ttos-step b { background: var(--f-solid); color: var(--f-on-solid); }
+.ttos-frame .ttos-step a, .ttos-frame .ttos-card a:not([class]) { color: var(--f-ink); font-weight: 650; }
+.ttos-frame .ttos-eyebrow { color: var(--f-muted); letter-spacing: 0; text-transform: none; }
+.ttos-frame :is(.ttos-good) { color: var(--f-good); }
+.ttos-frame :is(.ttos-bad) { color: var(--f-bad); }
+.ttos-frame :is(.ttos-warn) { color: var(--f-warn); }
+
+/* Fields */
+.ttos-frame label { font-size: 14px; font-weight: 600; color: var(--f-ink); }
+.ttos-frame :is(input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]):not([type=hidden]):not([type=color]), select, textarea) {
+  min-height: 44px; border: 1px solid var(--f-line) !important; border-radius: 10px !important; padding: 10px 12px !important;
+  background: var(--f-surface) !important; color: var(--f-ink) !important; font-size: 15px; box-shadow: none !important; line-height: 1.4;
+}
+.ttos-frame textarea { min-height: 96px; }
+.ttos-frame :is(input, select, textarea):focus { border-color: var(--f-ink) !important; outline: none; }
+.ttos-frame :is(input, select, textarea):focus-visible { outline: 3px solid var(--f-focus) !important; outline-offset: 1px; }
+.ttos-frame input[type=checkbox], .ttos-frame input[type=radio] { accent-color: var(--f-solid); width: 18px !important; height: 18px; }
+.ttos-frame .ttos-check { font-weight: 550; min-height: 32px; }
+.ttos-frame details > summary { cursor: pointer; font-weight: 600; min-height: 32px; }
+
+/* Buttons: one primary style, one secondary */
+.ttos-frame .ttos-frame-main :is(.ttos-mini, .button, button) {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: 0 14px !important;
+  border: 1px solid var(--f-line) !important; border-radius: 10px !important; background: var(--f-surface) !important;
+  color: var(--f-ink) !important; font-size: 14px; font-weight: 600; text-decoration: none; box-shadow: none !important; cursor: pointer;
+}
+.ttos-frame .ttos-frame-main :is(.ttos-button, .ttos-pill, .button-primary, input[type=submit], button[type=submit], form button:not([type])):not(.ttos-mini) {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px !important;
+  border: 1px solid var(--f-solid) !important; border-radius: 10px !important; background: var(--f-solid) !important;
+  color: var(--f-on-solid) !important; font-size: 15px; font-weight: 650; text-decoration: none; box-shadow: none !important; cursor: pointer; text-shadow: none;
+}
+.ttos-frame :is(.ttos-button, .ttos-mini, .button, button, input[type=submit]):hover { filter: brightness(.94); }
+.ttos-frame [disabled], .ttos-frame [aria-disabled=true] { opacity: .55; cursor: not-allowed; }
+
+/* Tables and lists */
+.ttos-frame :is(.ttos-table, .widefat) { width: 100%; border-collapse: collapse; background: transparent; border: 0; }
+.ttos-frame :is(.ttos-table, .widefat) th { color: var(--f-muted); font-size: 13px; font-weight: 600; text-transform: none; letter-spacing: 0; text-align: left; }
+.ttos-frame :is(.ttos-table, .widefat) :is(th, td) { border-bottom: 1px solid var(--f-line); padding: 12px 8px; color: var(--f-ink); }
+.ttos-frame :is(.ttos-list li, .ttos-plugin-row) { border-color: var(--f-line); }
+
+/* Section tabs on longer screens */
+.ttos-frame .ttos-secondary-nav { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 18px; }
+.ttos-frame .ttos-secondary-nav-label { font-size: 13px; color: var(--f-muted); font-weight: 600; }
+.ttos-frame .ttos-secondary-nav-list { display: flex; gap: 6px; flex-wrap: wrap; }
+.ttos-frame .ttos-secondary-nav-item { min-height: 38px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 30px; border: 1px solid var(--f-line); background: var(--f-surface); color: var(--f-ink) !important; text-decoration: none; font-size: 14px; font-weight: 600; }
+.ttos-frame .ttos-secondary-nav-item[aria-current] { background: var(--f-solid); border-color: var(--f-solid); color: var(--f-on-solid) !important; }
+
+/* Messages: shown, never hidden */
+.ttos-frame .ttos-notice { display: block !important; margin: 0 0 12px; padding: 13px 16px; border-radius: 12px; border: 1px solid transparent; background: var(--f-good-bg); color: var(--f-good); font-weight: 600; }
+.ttos-frame .ttos-notice :is(p) { margin: 0; color: inherit; }
+.ttos-frame .ttos-notice:is(.is-error, .ttos-notice-error, .is-err, .error) { background: var(--f-bad-bg); color: var(--f-bad); }
+.ttos-frame .ttos-notice:is(.is-warning, .is-warn, .warning) { background: var(--f-warn-bg); color: var(--f-warn); }
+.ttos-frame .ttos-notice:is(.is-info) { background: var(--f-tint); color: var(--f-ink); }
+
+/* Sticky save bar */
+.ttos-savebar {
+  position: fixed; left: calc(var(--rail) + 24px); right: 24px; bottom: 18px; z-index: 25;
+  display: flex; align-items: center; gap: 10px; padding: 12px 12px 12px 20px; border-radius: 14px;
+  background: #19191d; color: #fff; box-shadow: 0 10px 30px rgba(0, 0, 0, .25); max-width: 1100px;
+}
+.ttos-savebar[hidden] { display: none; }
+.ttos-savebar p { margin: 0 auto 0 0; color: #fff; font-size: 15px; min-width: 0; }
+.ttos-savebar p span { color: #cccbd3; }
+.ttos-savebar button { min-height: 44px; padding: 0 18px; border-radius: 10px; font: inherit; font-weight: 650; cursor: pointer; }
+.ttos-savebar-discard { background: transparent; color: #fff; border: 1px solid #55555c; }
+.ttos-savebar-save { background: #fff; color: #17171b; border: 1px solid #fff; }
+.ttos-savebar :focus-visible { outline: 3px solid #7ec7ff !important; outline-offset: 2px; }
+.ttos-frame-flash { animation: ttos-frame-flash 1.6s ease-out; }
+@keyframes ttos-frame-flash { from { box-shadow: 0 0 0 3px var(--f-focus); } to { box-shadow: 0 0 0 3px transparent; } }
+
+/* Phones and small tablets: sidebar becomes a drawer */
+@media (max-width: 900px) {
+  .ttos-frame-side { transform: translateX(-100%); transition: transform .2s ease; width: min(288px, 86vw); }
+  .ttos-frame.is-open .ttos-frame-side { transform: none; box-shadow: 0 0 40px rgba(0, 0, 0, .35); }
+  .ttos-frame.is-open::after { content: ""; position: fixed; inset: 0; background: rgba(0, 0, 0, .4); z-index: 25; }
+  .ttos-frame-work { margin-left: 0; }
+  .ttos-frame-menu { display: inline-grid; place-items: center; flex: none; }
+  .ttos-frame-top { flex-wrap: wrap; min-height: 0; gap: 10px; padding-block: 12px; }
+  .ttos-frame-title { order: 3; flex: 1 0 100%; }
+  .ttos-frame-title h1 { font-size: 20px; }
+  .ttos-frame-site { margin-left: auto; }
+  .ttos-frame-main { padding: 18px 16px 120px; }
+  .ttos-frame .ttos-card { padding: 16px !important; }
+  .ttos-savebar { left: 12px; right: 12px; bottom: 12px; flex-wrap: wrap; }
+  .ttos-savebar p { flex: 1 0 100%; }
+  .ttos-savebar button { flex: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ttos-frame-side { transition: none; }
+  .ttos-frame-flash { animation: none; }
+}
+
+/* WordPress pads the page for its toolbar, which the frame hides. */
+html.wp-toolbar:has(.ttos-frame) { padding-top: 0 !important; }
+/* Plain, native checkboxes: the older screens drew their own and lost the tick when unchecked. */
+.ttos-frame .ttos-frame-main input[type=checkbox] { appearance: auto !important; -webkit-appearance: checkbox !important; background: none !important; border: 0 !important; width: 18px !important; height: 18px !important; min-height: 0 !important; padding: 0 !important; margin: 0 !important; flex: none; }
+.ttos-frame .ttos-frame-main input[type=checkbox]::before { display: none !important; }
+/* Order boards need the full width. */
+body:is(.takeaway-os_page_takeaway-os-orders, .takeaway-os_page_takeaway-os-kitchen) .ttos-frame-main { max-width: none; }
