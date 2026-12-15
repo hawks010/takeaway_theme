@@ -192,7 +192,9 @@ test('Cinema film is optional and bento tiles collapse without features', functi
 	tt_home('chicken');
 	eq(TT_Store::set('show.site.promo',false),true);
 	eq(TT_Store::set('show.features.stamps',false),true);
-	check(strpos(TT_Renderer::page('home'),'opening__tiles')===false, 'no blank tiles');
+	$html = TT_Renderer::page('home');
+	check(strpos($html,'opening__tiles')===false, 'no blank tiles');
+	check(str_contains($html, 'class="opening__copy">') && str_contains($html, 'class="opening__order"'), 'ordering remains available without a promotion');
 });
 
 test('Chicken bento keeps the dish options and shows loyalty in one place', function () {
@@ -204,8 +206,12 @@ test('Chicken bento keeps the dish options and shows loyalty in one place', func
 	$classes = tt_classes($html);
 	check(isset($classes['grill-picks__label'], $classes['grill-picks__price']), 'independent name and price layout');
 	eq(substr_count($html, 'data-pick='), 4, 'four dish options');
+	$offer = strstr($html, '<section class="opening__offer">');
+	check($offer !== false && str_contains(strstr($offer, '</section>', true), 'class="opening__order"'), 'order form is inside the offer');
+	eq(substr_count($html, 'id="pcIn"'), 1, 'only one postcode form');
 	check(strpos($html, 'grill-picks__switch') < strpos($html, 'opening__order'), 'dish switcher precedes the order form in reading order');
 	check(isset($classes['opening__club'], $classes['opening__club-progress']), 'bento shows reward terms and progress');
+	check(str_contains($html, 'order placed through your account is completed') && str_contains($html, 'enter the code at checkout'), 'the Club explains earning and redeeming');
 	check(!isset($classes['fx-stamps']), 'standalone reward card is suppressed');
 	eq(TT_Store::set('show.home.hero', false), true);
 	$classes = tt_classes(TT_Renderer::page('home'));

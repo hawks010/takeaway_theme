@@ -45,14 +45,14 @@ body.has-opening { --opening-gap: clamp(1rem, 2.8vw, 4rem); --opening-radius: cl
 .opening__copy p, .opening__eyebrow, .opening__tiles p { margin: 0; }
 .opening__lede { max-width: 49ch; line-height: 1.55; font-size: clamp(1rem, 1.22vw, 1.3rem); text-wrap: pretty; }
 .opening__eyebrow { font-size: .875rem; font-weight: 750; letter-spacing: .07em; text-transform: uppercase; }
-.opening__hours, .opening__links, .opening__links a, .opening__tiles :is(button,a), .opening__play {
+.opening__hours, .opening__links, .opening__links a, .opening__club > a, .opening__offer-head > button, .opening__play {
 	display: flex; gap: .5rem; align-items: center; font-weight: 650;
 }
 .opening__hours { font-size: .925rem; }
 .opening__hours svg { flex: 0 0 1.15rem; }
 .opening__links { flex-wrap: wrap; column-gap: 1.6rem; }
-.opening__links a, .opening__tiles :is(a,button) { color: inherit; min-height: 44px; text-underline-offset: .23em; width: fit-content; max-width: 100%; }
-.opening__links a:hover, .opening__tiles a:hover { text-decoration-thickness: 2px; }
+.opening__links a, .opening__club > a, .opening__offer-head > button { color: inherit; min-height: 44px; text-underline-offset: .23em; width: fit-content; max-width: 100%; }
+.opening__links a:hover, .opening__club > a:hover { text-decoration-thickness: 2px; }
 .opening__order { container: order-slot / inline-size; width: min(100%, 34rem); }
 .opening__order:has(.pc) { background: var(--surface); color: var(--text); border-radius: 1.15rem; padding: .85rem; }
 .opening__label { font-size: 1.2rem; margin-block: 0 .75rem; }
@@ -105,7 +105,8 @@ body.has-opening { --opening-gap: clamp(1rem, 2.8vw, 4rem); --opening-radius: cl
 
 /* Bento */
 .opening--grill-grid .opening__grid { gap: 1rem; grid-template-columns: minmax(0,1fr); padding-top: .5rem; }
-.opening--grill-grid .opening__grid:has(.opening__tiles) { grid-template-columns: minmax(0, 2fr) minmax(0,1fr); }
+.opening--grill-grid .opening__grid:has(.opening__tiles) { grid-template-columns: minmax(0, 2fr) minmax(var(--opening-rail-min, 0px), 1fr); }
+.opening--grill-grid .opening__grid:has(.opening__offer) { --opening-rail-min: 24rem; }
 .opening--grill-grid :is(.opening__intro,.opening__copy,.opening__media) { grid-column: 1; background: var(--accent); color: var(--on-accent); }
 .opening--grill-grid .opening__intro { grid-row: 1; justify-items: center; text-align: center; margin: 0; padding: 2rem 5% 1.35rem; border-radius: var(--opening-radius) var(--opening-radius) 0 0; }
 .opening--grill-grid .opening__title { font-size: clamp(2rem, 3.35vw, 4.7rem); max-width: 25ch; }
@@ -114,11 +115,33 @@ body.has-opening { --opening-gap: clamp(1rem, 2.8vw, 4rem); --opening-radius: cl
 .opening--grill-grid .opening__lede { max-width: 62ch; }
 .opening--grill-grid .opening__links { display: none; }
 .opening--grill-grid .opening__order { inline-size: 100%; }
-.opening__tiles { grid-area: 1/2/4/3; display: grid; gap: 1rem; grid-auto-rows: 1fr; }
-.opening__tiles section { display: flex; flex-direction: column; align-items: start; gap: 1rem; border-radius: var(--opening-radius); padding: clamp(1.3rem,2vw,2.5rem); }
+.opening__tiles { grid-area: 1/2/4/3; display: grid; gap: 1rem; }
+.opening__tiles section { display: flex; flex-direction: column; align-items: start; gap: .65rem; border-radius: var(--opening-radius); padding: clamp(1rem,1.65vw,1.5rem); }
 .opening__tiles h2 { font-size: clamp(1.85rem,3.1vw,4rem); }
-.opening__tiles :is(button,a) { margin-top: auto; }
-.opening__tiles button { border: 2px dashed currentColor; padding: .5rem 1rem; border-radius: 2rem; background: transparent; }
+.opening__club > a { margin-block-start: auto; }
+.opening__offer-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: .35rem .75rem;
+	inline-size: 100%;
+}
+.opening__offer-head > button {
+	border: 2px dashed currentColor;
+	padding: .45rem .7rem;
+	border-radius: 2rem;
+	background: transparent;
+	overflow-wrap: anywhere;
+}
+.opening__offer > .opening__order { margin-block-start: auto; }
+.opening__offer > .opening__order:has(.pc) { border: 1px solid var(--s-line); }
+.opening__offer .opening__label { font-size: 1.2rem; }
+.opening__offer .pc__row > .sbtn { inline-size: 100%; }
+.opening__offer .pc__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+@container order-slot (max-width: 19rem) {
+	.opening__offer .pc__row { grid-template-columns: minmax(0, 1fr); }
+}
 .opening__club { background: var(--pop); color: var(--on-pop); }
 .opening__club progress { width: 100%; accent-color: currentColor; }
 .opening__offer { background: var(--surface-2); color: var(--text); border: 1px solid var(--s-line); }
@@ -229,6 +252,7 @@ body.tt-storefront #app .opening--grill-grid .wrap.opening__grid { width:100%; m
  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 0Q56 25 31 35L24 19C24 39 8 42 9 65Q9 96 47 100Q25 79 49 60Q47 76 65 81Q70 95 57 100Q99 94 91 50L81 60Q82 34 50 0'/%3E%3C/svg%3E") center/contain no-repeat;
 }
 .opening__club-progress { display: grid; gap: .2rem; }
+.opening__club-guide { display: grid; gap: .25rem; line-height: 1.45; }
 .opening--grill-grid .opening__club a { text-decoration: underline; }
 .opening--grill-grid .opening__offer { background-image:repeating-radial-gradient(circle at 105% -5%,transparent 0 19px,color-mix(in srgb,currentColor 8%,transparent) 20px 27px); }
 .opening--grill-grid .opening__offer > p { max-width: 28ch; font-size: clamp(1rem,1.3vw,1.25rem); line-height: 1.5; text-wrap: pretty; }
@@ -295,6 +319,8 @@ body.tt-storefront #app .opening--grill-grid .wrap.opening__grid { width:100%; m
 #app .opening--grill-grid .opening__media:has(.grill-picks) { display:grid; align-items:center; min-height:0; padding:.3rem 0; }
 #app .opening--grill-grid .opening__copy { justify-items:center; text-align:center; }
 #app .opening--grill-grid .opening__copy .pc { text-align:start; }
+/* The bento has individual rounded cards. The following section starts below their controls. */
+#app .site > .opening--grill-grid + :is(section, footer) { margin-block-start: 0; }
 
 /* Tamarind House carries both of its brand colours into the opening. */
 #app .site--curry .opening--split-photo {

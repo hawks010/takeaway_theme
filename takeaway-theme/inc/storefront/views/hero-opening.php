@@ -39,15 +39,16 @@ if ($preview) {
 	$menu = add_query_arg(array('tt_look' => $h->look['key']), $menu);
 }
 $available = $h->can_add() || $preview;
+$order = '<div class="opening__order">'
+	. ($available && $h->str('home.orderHeading') !== '' ? $h->T('home.orderHeading', 'h2', 'opening__label') : '')
+	. $h->part('pc_block', $times)
+	. '</div>';
 ob_start();
 ?>
 			<div class="opening__copy">
 				<?php if ($h->str('home.lede') !== '') echo $h->T('home.lede', 'p', 'opening__lede'); ?>
 				<p class="opening__hours"><?php echo $h->icon('clock') . $h->e($h->status_text()); ?></p>
-				<div class="opening__order">
-					<?php if ($available && $h->str('home.orderHeading') !== '') echo $h->T('home.orderHeading', 'h2', 'opening__label'); ?>
-					<?php echo $h->part('pc_block', $times); ?>
-				</div>
+				<?php if (!$offer) echo $order; ?>
 				<?php if ($available || $h->str('home.visitLink') !== '') : ?>
 					<div class="opening__links">
 						<?php if ($available) : ?><a href="<?php echo esc_url($menu); ?>"><?php echo $h->U('seeFullMenu') . $h->arrow(); ?></a><?php endif; ?>
@@ -126,6 +127,10 @@ ob_start();
 					<section class="opening__club">
 						<h2><?php echo $h->str('home.clubTitle') !== '' ? $h->T('home.clubTitle') : $h->e($h->ux('clubName', array('name' => $h->brand['name']))); ?></h2>
 						<p><?php echo $h->e($h->stamp_offer($card)); ?></p>
+						<div class="opening__club-guide">
+							<p><?php echo $h->U('stampEarnText'); ?></p>
+							<?php if ($card['coupon_pence']) : ?><p><?php echo $h->U('stampRedeemText'); ?></p><?php endif; ?>
+						</div>
 						<?php if ($card['target'] <= 12) : ?>
 							<div class="opening__stamps" aria-hidden="true">
 								<?php for ($stamp = 0; $stamp < $card['target']; ++$stamp) : ?>
@@ -144,12 +149,15 @@ ob_start();
 				<?php endif; ?>
 				<?php if ($offer) : ?>
 					<section class="opening__offer">
-						<h2><?php echo $h->str('home.offerTitle') !== '' ? $h->T('home.offerTitle') : $h->U('thisWeek'); ?></h2>
+						<div class="opening__offer-head">
+							<h2><?php echo $h->str('home.offerTitle') !== '' ? $h->T('home.offerTitle') : $h->U('thisWeek'); ?></h2>
+							<?php if ($h->str('promo.code') !== '') : ?>
+								<button type="button" data-action="promo-copy"><?php echo $h->e($h->str('promo.code')) . ' ' . $h->icon('link') . ' ' . $h->U('copy'); ?></button>
+							<?php endif; ?>
+						</div>
 						<?php echo $h->T('promo.text', 'p'); ?>
 						<?php echo $h->PH('home.offerPhoto', 'opening__offer-photo'); ?>
-						<?php if ($h->str('promo.code') !== '') : ?>
-							<button type="button" data-action="promo-copy"><?php echo $h->e($h->str('promo.code')) . ' ' . $h->icon('link') . ' ' . $h->U('copy'); ?></button>
-						<?php endif; ?>
+						<?php echo $order; ?>
 					</section>
 				<?php endif; ?>
 			</div>
