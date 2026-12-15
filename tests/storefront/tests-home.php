@@ -69,6 +69,26 @@ test('Every show toggle removes its markup', function () {
 	}
 });
 
+test('Pub visit uses saved opening hours and the footer uses the matching light logo', function () {
+	tt_home('pub');
+	$days = TTOS_Site_Content::get('opening_times');
+	$days['days']['monday'] = array_merge($days['days']['monday'], ['closed' => '0', 'open' => '11:15', 'close' => '21:45']);
+	TTOS_Site_Content::update_section('opening_times', $days);
+	TT_Store::flush();
+	$page = TT_Renderer::page('home');
+	$visit = substr($page, strpos($page, 'class="sec marketing-feature marketing-feature--arrival pub-arrival"'));
+	$visit = strstr($visit, '</div></section>', true);
+	check(str_contains($visit, 'id="pub-opening-hours"'), 'visit includes opening hours');
+	check(str_contains($visit, '11:15–21:45'), 'visit uses the saved schedule');
+	$footer = strstr($page, '<footer class="sfoot');
+	check(str_contains($footer, 'openings/pub-light.webp'), 'footer uses the inverse pub wordmark');
+	$GLOBALS['images'] = [321];
+	eq(TT_Store::set('brand.logo', 321), true);
+	$footer = strstr(TT_Renderer::page('home'), '<footer class="sfoot');
+	check(!str_contains($footer, 'pub-light.webp'), 'a rebranded pub does not inherit the demo inverse mark');
+	check(str_contains($footer, 'sfoot__name'), 'the footer brand remains present');
+});
+
 test('No hard-coded copy', function () {
 	foreach (['burger', 'curry', 'neon', 'van'] as $key) {
 		tt_test_reset();

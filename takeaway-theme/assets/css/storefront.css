@@ -2233,6 +2233,100 @@ button.customiser__meal { width: 100%; text-align: start; font: inherit; font-we
 }
 @media (max-width: 440px) { .site :is(.sfoot--compact, .sfoot--locations, .sfoot--social) .sfoot__grid { grid-template-columns: 1fr; } }
 
+/* Country pub sections */
+.site.site--pub .sec--reels {
+	background: var(--pop);
+	color: var(--on-pop);
+	border-start-start-radius: 0;
+	border-start-end-radius: 0;
+}
+.site--pub .sec--reels .sec__head :is(.sh2, .slede) { color: inherit; }
+.site--pub .sec--reels .review {
+	background: var(--surface);
+	color: var(--text);
+	border: 1px solid var(--s-line);
+}
+
+.site--pub .pub-arrival { padding-block: clamp(32px, 5vw, 72px); }
+.site--pub .pub-arrival__inner {
+	grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
+	grid-template-areas: "copy hours" "art hours";
+	align-items: start;
+	column-gap: clamp(24px, 6vw, 86px);
+	row-gap: 20px;
+}
+.pub-arrival__copy { grid-area: copy; }
+.pub-arrival__address { margin: 12px 0 16px; }
+.pub-arrival__copy .sbtn { white-space: normal; }
+.site--pub .pub-arrival .marketing-feature__photo {
+	grid-area: art;
+	align-self: end;
+	margin: 0;
+	border-radius: 0;
+	background: transparent;
+}
+.pub-arrival__schedule {
+	grid-area: hours;
+	min-width: 0;
+	padding: clamp(16px, 2.6vw, 32px);
+	border: 1px solid var(--s-line);
+	border-radius: 20px;
+	background: var(--surface);
+}
+.pub-arrival__schedule h3 {
+	font-family: var(--display);
+	font-size: clamp(1.45rem, 2.3vw, 2rem);
+	line-height: 1.15;
+	margin: 0 0 10px;
+}
+.pub-arrival__schedule .hours { margin: 0; }
+.pub-arrival__schedule .hours div { gap: 8px 12px; flex-wrap: wrap; }
+.pub-arrival__schedule .hours div:last-child { border-bottom: 0; padding-bottom: 0; }
+.pub-arrival__schedule .hours dd { margin-inline-start: auto; text-align: end; }
+.site--pub .pub-arrival__inner--without-hours { grid-template-areas: "copy art"; align-items: center; }
+
+.site.site--pub .cta {
+	background: var(--pop);
+	color: var(--on-pop);
+	overflow: hidden;
+}
+.site.site--pub .cta::before {
+	--pub-wallpaper: url("../looks/img/approved/pub-hop-wallpaper.webp");
+	--pub-wallpaper-step: clamp(156px, 19vw, 238px);
+	content: "";
+	background-color: transparent;
+	background-image: var(--pub-wallpaper), var(--pub-wallpaper);
+	background-size: var(--pub-wallpaper-step) var(--pub-wallpaper-step);
+	background-position: 0 0, calc(var(--pub-wallpaper-step) / 2) calc(var(--pub-wallpaper-step) / 2);
+	mask: radial-gradient(ellipse at center, rgb(0 0 0 / 65%), #000 77%);
+	opacity: .23;
+}
+@media (prefers-reduced-transparency: reduce) {
+	.site.site--pub .cta::before { display: none; }
+}
+
+.site.site--pub .sfoot {
+	--surface: var(--accent);
+	--surface-2: color-mix(in srgb, var(--accent) 88%, var(--on-accent));
+	--text: var(--on-accent);
+	--text-2: color-mix(in srgb, var(--on-accent) 88%, var(--accent));
+	--accent-text: var(--on-accent);
+	--s-line: color-mix(in srgb, var(--on-accent) 27%, transparent);
+}
+.site.site--pub .sfoot .sbtn--accent { background: var(--pop); color: var(--on-pop); }
+.site.site--pub .sfoot :is(a, button, input):focus-visible {
+	outline: 2px solid var(--on-accent);
+	outline-offset: 4px;
+}
+
+@media (max-width: 700px) {
+	.site--pub .pub-arrival__inner {
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-areas: "copy" "hours" "art";
+	}
+	.site--pub .pub-arrival__inner--without-hours { grid-template-areas: "copy" "art"; }
+}
+
 .order-entry { width: min(100% - 24px, 460px); }
 .order-entry p { margin-block: .7rem; }
 .order-entry .pc { margin-block: .9rem 0; border: 1px solid var(--s-line); }

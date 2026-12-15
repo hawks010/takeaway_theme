@@ -93,7 +93,7 @@ $newsletter = $h->view_file('footer-offers', $view_args);
 $show_order = $preview ? !empty($view_args['order_cta']) : $h->view !== 'woo' && $h->on('show.footer.orderCta');
 $order_cta = $show_order ? $h->view_file('order-callout') : '';
 
-$logo = $h->logo_for_surface();
+$logo = $h->logo_for_surface($h->look['skin'] === 'pub');
 $brand = $layout === 'wordmark' || $logo === '' ? $h->e($name) : $h->img($logo, $name);
 $top = '<div class="sfoot__top"><a class="sfoot__name" href="' . esc_url($h->url('')) . '">' . $brand . '</a>'
 	. ($show_order ? '' : '<a class="sbtn sbtn--accent" href="' . esc_url($h->url('menu')) . '">' . $h->U($h->cta_key()) . ' ' . $h->arrow() . '</a>') . '</div>';

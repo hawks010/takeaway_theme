@@ -36,6 +36,25 @@ $feature = static function (string $key) use ($h): string {
 	}
 
 	if ($key === 'arrival') {
+		if ($h->look['skin'] === 'pub') {
+			$hours = '';
+			foreach ($h->hours() as $i => $row) {
+				if (empty($row[0])) continue;
+				$today = $i === $h->today;
+				$hours .= '<div' . ($today ? ' class="is-today"' : '') . '><dt>' . $h->e($row[0])
+					. ($today ? ' <em>' . $h->U('today') . '</em>' : '') . '</dt><dd>'
+					. $h->e($h->hours_text($row)) . '</dd></div>';
+			}
+			$schedule = $hours !== '' ? '<section class="pub-arrival__schedule" aria-labelledby="pub-opening-hours">'
+				. '<h3 id="pub-opening-hours">' . $h->U('openingHours') . '</h3><dl class="hours">' . $hours . '</dl></section>' : '';
+			$copy = $h->T($path . '.title', 'h2', 'sh2') . $h->T($path . '.text', 'p', 'slede')
+				. '<p class="pub-arrival__address">' . $h->e($h->address()) . '</p>'
+				. '<a class="sbtn sbtn--ghost" href="' . esc_url($h->directions()) . '">' . $h->U('directions') . ' ' . $h->arrow() . '</a>';
+			$photo = $h->PH($path . '.img', 'marketing-feature__photo');
+			return '<section class="sec marketing-feature marketing-feature--arrival pub-arrival"><div class="wrap marketing-feature__inner pub-arrival__inner'
+				. ($schedule === '' ? ' pub-arrival__inner--without-hours' : '') . '"><div class="pub-arrival__copy">' . $copy . '</div>'
+				. $schedule . $photo . '</div></section>';
+		}
 		$link = '<p>' . $h->e($h->address()) . '</p><a class="slink" href="' . esc_url($h->directions()) . '">' . $h->U('directions') . ' ' . $h->arrow() . '</a>';
 	} elseif (!empty($section['linkLabel'])) {
 		$route = ($section['target'] ?? '') === 'about' ? 'about' : 'browse';
