@@ -75,9 +75,8 @@ if (TT_Features_Front::on('stamp_cards')) {
 	for ($i = 0; $i < $target; $i++) {
 		$dots .= '<i' . ($i < $st ? ' class="on"' : '') . '></i>';
 	}
-	$reward = $h->str('order.stamp') !== '' ? $h->str('order.stamp') : $h->ux('order');
 	$loyalty = '<div class="mloy">' . $h->motif('motif--card') . '<p class="mloy__k">' . $h->icon('gift') . $h->U('loyaltyCard') . '</p><div class="mloy__dots" aria-hidden="true">' . $dots . '</div>'
-		. '<p class="mloy__t"><b>' . $h->e($h->ux('stampsLabel', array('n' => $st, 'target' => $target))) . '.</b> ' . $h->e($st >= $target ? $h->ux('cardFull') : $h->ux('stampsLeft', array('n' => $target - $st, 'reward' => $reward))) . '</p></div>';
+		. '<p class="mloy__t"><b>' . $h->e($h->ux('stampsLabel', array('n' => $st, 'target' => $target))) . '.</b> ' . $h->e($h->stamp_progress($st, $target)) . '</p></div>';
 }
 
 /* Popular shelf. */

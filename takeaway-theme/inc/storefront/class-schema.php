@@ -29,7 +29,7 @@ final class TT_Schema {
 			'brand' => 'name logo brand pop mood font button',
 			'home' => 'title heroKicker lede hero heroBg heroSeal bentoSticker orderHeading orderButton visitLink posterLabel posterTagline openingPhoto openingAlt filmLabel clubTitle offerTitle offerPhoto marquee tasterTitle tasterLede aboutTitle aboutText aboutImg aboutImg2 reelsTitle reelsLede locTitle bookHeading bookIntro paperAction paperCaption paperKicker paperTitle sticker display.title',
 			'about' => 'title lede introCta img imgAlt storyLede story story2 storyImg storyImgAlt valuesLede quote quoteBy peopleText peopleBody peopleCta peopleImg peopleImgAlt galleryLede visitLede',
-			'ui' => 'aboutStoryTitle valuesTitle aboutPeopleTitle aboutGalleryTitle aboutVisitTitle aboutTimelineTitle faqTitle ourStory contactMessageTitle findUs openingHours fromKitchen fromKitchenLede visitOrOrder readOurStory seeFullMenu',
+			'ui' => 'aboutStoryTitle valuesTitle aboutPeopleTitle aboutGalleryTitle aboutVisitTitle aboutTimelineTitle faqTitle ourStory contactMessageTitle findUs openingHours fromKitchen fromKitchenLede visitOrOrder readOurStory seeFullMenu stampEarnText',
 			'biz' => 'street town postcode phone email shopImg van.look van.spot',
 			'contact' => 'title lede',
 			'menuPage' => 'hubHero lede',

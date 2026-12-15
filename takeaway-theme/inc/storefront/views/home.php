@@ -18,7 +18,7 @@ $hero = $h->section('show.home.hero', static function () use ($h, $style) {
 
 $placement = TT_Layouts::choice('home.marqueePosition', $h->str('home.marqueePosition'));
 if ($placement === 'preset') {
-	$placement = $style === 'poster' ? 'reviews' : 'after-hero';
+	$placement = 'reviews';
 }
 $marquee = $placement === 'hidden' ? '' : $h->section('show.home.marquee', static function () use ($h) {
 	$m = $h->e($h->str('home.marquee'));
@@ -43,7 +43,7 @@ $sections = array(
 	'reels'      => $h->part('reels', $placement === 'reviews' ? $marquee : ''),
 	'booking'    => $optional['booking'] ?: $h->legacy_home_section('booking'),
 	'story'      => $h->section('show.home.story', static function () use ($h) { return $h->part('story'); }),
-	'stamps'     => $h->feature('stamp_cards', 'stamps'),
+	'stamps'     => $hero !== '' && in_array($style, array('grill-grid', 'bento'), true) ? '' : $h->feature('stamp_cards', 'stamps'),
 	'history'    => $h->section('show.home.history', static function () use ($h) { return $h->part('history'); }),
 	'location'   => $h->section('show.home.location', static function () use ($h) { return $h->part('location'); }),
 	'zones'      => $h->feature('advanced_zones', 'zones'),

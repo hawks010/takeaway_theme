@@ -22,6 +22,11 @@
     "italian-carbonara": "https://unsplash.com/photos/a-plate-of-food-on-a-table-next-to-a-book-Xyrol-KLWHk",
     "italian-burrata": "https://unsplash.com/photos/burrata-cheese-with-cherry-tomatoes-and-basil-Yw6fO5vewuw",
     "italian-tiramisu": "https://unsplash.com/photos/tiramisu-dessert-with-orange-slices-and-mint-QaoRPt4VPNE",
-    "chicken-offer": "https://unsplash.com/photos/grilled-chicken-with-vegetables-and-flatbread-on-a-plate-Xfq9nVqVl7Y"
+    "chicken-offer": "https://unsplash.com/photos/grilled-chicken-with-vegetables-and-flatbread-on-a-plate-Xfq9nVqVl7Y",
+    "chicken-burger": "https://unsplash.com/photos/fried-chicken-sandwich-with-coleslaw-and-fries-RjmgHpZPY9w"
+  },
+  "pexels": {
+    "license": "https://www.pexels.com/license/",
+    "chicken-rice": "https://www.pexels.com/photo/a-bowl-of-rice-meal-with-vegetables-12984978/"
   }
 }

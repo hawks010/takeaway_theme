@@ -11,6 +11,7 @@ if (in_array($layout, array('inn', 'colour-split'), true) && $h->str('home.table
 	}
 }
 $tiles = $layout === 'grill-grid';
+$group_lead = !$tiles && ($layout !== 'split-photo' || $h->look['skin'] !== 'curry');
 $picks = $tiles && $h->on('show.home.rotator') ? array_slice(array_filter($h->items((array) $h->get('home.popular')), static function ($item) use ($h) {
 	return $h->cut($item) !== '';
 }), 0, 4) : array();
@@ -33,19 +34,13 @@ $delivery = $h->range('delivery');
 $pickup = $h->range('pickup');
 $times = (int) $delivery > 0 && (int) $pickup > 0;
 $menu = $h->url('menu');
-if (TT_Store::reviewing_recipe()) {
+$preview = TT_Store::reviewing_recipe();
+if ($preview) {
 	$menu = add_query_arg(array('tt_look' => $h->look['key']), $menu);
 }
-$available = $h->can_add() || TT_Store::reviewing_recipe();
+$available = $h->can_add() || $preview;
 ob_start();
 ?>
-<section class="opening opening--<?php echo $h->a($layout); ?>">
-	<div class="wrap opening__grid">
-		<div class="opening__lead">
-			<div class="opening__intro">
-				<?php if ($h->str('home.heroKicker') !== '') echo $h->T('home.heroKicker', 'p', 'opening__eyebrow'); ?>
-				<?php echo $h->T('home.title', 'h1', 'opening__title'); ?>
-			</div>
 			<div class="opening__copy">
 				<?php if ($h->str('home.lede') !== '') echo $h->T('home.lede', 'p', 'opening__lede'); ?>
 				<p class="opening__hours"><?php echo $h->icon('clock') . $h->e($h->status_text()); ?></p>
@@ -60,7 +55,21 @@ ob_start();
 					</div>
 				<?php endif; ?>
 			</div>
+<?php
+$copy = (string) ob_get_clean();
+ob_start();
+?>
+<section class="opening opening--<?php echo $h->a($layout); ?>">
+	<div class="wrap opening__grid">
+		<?php if ($group_lead) : ?><div class="opening__lead"><?php endif; ?>
+			<div class="opening__intro">
+				<?php if ($h->str('home.heroKicker') !== '') echo $h->T('home.heroKicker', 'p', 'opening__eyebrow'); ?>
+				<?php echo $h->T('home.title', 'h1', 'opening__title'); ?>
+			</div>
+		<?php if ($group_lead) : ?>
+			<?php echo $copy; ?>
 		</div>
+		<?php endif; ?>
 		<?php if ($plates) : ?>
 			<div class="table-stage"<?php echo $h->edit ? '' : ' aria-hidden="true"'; ?>>
 				<div class="table-spread">
@@ -75,10 +84,18 @@ ob_start();
 				<div class="grill-picks">
 					<div class="grill-picks__stage" aria-live="polite">
 						<?php foreach ($picks as $i => $item) : ?>
-							<button type="button" class="grill-picks__dish" data-action="item" data-id="<?php echo $h->a($item['id']); ?>"<?php echo $i ? ' hidden' : ''; echo $available ? '' : ' disabled'; ?>>
-								<img src="<?php echo esc_url($h->cut($item)); ?>" alt="" decoding="async">
-								<span><?php echo $h->e($item['name']) . ' · ' . $h->money((int) $item['price']) . ($available ? $h->arrow() : ''); ?></span>
-							</button>
+							<?php if ($preview) : ?>
+								<a class="grill-picks__dish" href="<?php echo esc_url($h->url('browse') . '#cat-' . rawurlencode($item['cat'])); ?>"<?php if ($i) echo ' hidden'; ?>>
+							<?php else : ?>
+								<button type="button" class="grill-picks__dish" data-action="item" data-id="<?php echo $h->a($item['id']); ?>"<?php if ($i) echo ' hidden'; if (!$available) echo ' disabled'; ?>>
+							<?php endif; ?>
+								<img<?php if ($item['cut'] !== '' && $item['cut'] !== $item['img']) echo ' class="grill-picks__cut"'; ?> src="<?php echo esc_url($h->cut($item)); ?>" alt="" decoding="async"<?php echo $i === 0 ? ' fetchpriority="high"' : ' loading="lazy"'; ?>>
+								<span class="grill-picks__label">
+									<span><?php echo $h->e($item['name']); ?></span>
+									<span class="grill-picks__price"><?php echo $h->money((int) $item['price']); ?></span>
+									<?php if ($available) echo $h->icon('chev'); ?>
+								</span>
+							<?php if ($preview) : ?></a><?php else : ?></button><?php endif; ?>
 						<?php endforeach; ?>
 					</div>
 					<?php if (count($picks) > 1) : ?>
@@ -99,16 +116,17 @@ ob_start();
 			<?php endif; ?>
 		</div>
 		<?php endif; ?>
+		<?php if (!$group_lead) echo $copy; ?>
 		<?php if ($club || $offer) : ?>
 			<div class="opening__tiles">
 				<?php if ($club) :
 					$card = TT_Features_Front::stamps();
-					$earned = min($card['count'], $card['target']);
+					$earned = max(0, min((int) ($h->args['stamps'] ?? $card['count']), $card['target']));
 					?>
 					<section class="opening__club">
 						<h2><?php echo $h->str('home.clubTitle') !== '' ? $h->T('home.clubTitle') : $h->e($h->ux('clubName', array('name' => $h->brand['name']))); ?></h2>
-						<p><?php echo $h->e($h->ux('stampsLabel', array('n' => $earned, 'target' => $card['target']))); ?></p>
-						<?php if ($card['target'] > 0 && $card['target'] <= 12) : ?>
+						<p><?php echo $h->e($h->stamp_offer($card)); ?></p>
+						<?php if ($card['target'] <= 12) : ?>
 							<div class="opening__stamps" aria-hidden="true">
 								<?php for ($stamp = 0; $stamp < $card['target']; ++$stamp) : ?>
 									<span><?php if ($stamp < $earned) echo $h->icon('check'); ?></span>
@@ -117,7 +135,11 @@ ob_start();
 						<?php else : ?>
 						<progress aria-label="<?php echo $h->a($h->ux('rewardsTitle')); ?>" max="<?php echo (int) $card['target']; ?>" value="<?php echo (int) $earned; ?>"></progress>
 						<?php endif; ?>
-						<a href="<?php echo esc_url($h->url('account')); ?>"><?php echo $h->U('yourAccount') . $h->arrow(); ?></a>
+						<p class="opening__club-progress">
+							<strong><?php echo $h->e($h->ux('stampsLabel', array('n' => $earned, 'target' => $card['target']))); ?></strong>
+							<span><?php echo $h->e($h->stamp_progress($earned, $card['target'])); ?></span>
+						</p>
+						<a href="<?php echo esc_url($h->url('rewards')); ?>"><?php echo $h->U('viewRewards') . $h->arrow(); ?></a>
 					</section>
 				<?php endif; ?>
 				<?php if ($offer) : ?>
@@ -126,7 +148,7 @@ ob_start();
 						<?php echo $h->T('promo.text', 'p'); ?>
 						<?php echo $h->PH('home.offerPhoto', 'opening__offer-photo'); ?>
 						<?php if ($h->str('promo.code') !== '') : ?>
-							<button type="button" data-action="promo-copy"><?php echo $h->e($h->str('promo.code')) . $h->icon('link') . $h->U('copy'); ?></button>
+							<button type="button" data-action="promo-copy"><?php echo $h->e($h->str('promo.code')) . ' ' . $h->icon('link') . ' ' . $h->U('copy'); ?></button>
 						<?php endif; ?>
 					</section>
 				<?php endif; ?>

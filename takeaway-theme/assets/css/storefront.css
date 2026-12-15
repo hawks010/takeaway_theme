@@ -1749,10 +1749,22 @@ body[data-skin="van"] .hhp__bg img { object-position: 30% 50%; }
 .fx-stamps { background: var(--hero-bg); color: var(--on-hero); position: relative; overflow: hidden; }
 .fx-stamps__in { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(24px, 4vw, 56px); align-items: center; }
 .fx-stamps .sh2, .fx-stamps .slede, .fx-stamps .eyebrow { color: inherit; }
+.fx-stamps__copy { display: grid; gap: .7rem; }
+.fx-stamps__copy :is(h2, p) { margin: 0; }
+.fx-stamps__copy p { max-width: 49ch; }
+.fx-stamps__copy .slede { font-size: clamp(1rem,1.35vw,1.2rem); }
 .fx-stamps__card { display: grid; gap: 14px; padding: clamp(18px, 3vw, 28px); border-radius: 24px; background: var(--surface); color: var(--text); }
+.fx-stamps__card h3 { display: flex; align-items: center; gap: .55rem; margin: 0; font-size: 1.1rem; }
+.fx-stamps__card h3 .i { flex: 0 0 1.2rem; }
+.fx-stamps__count { margin: 0; font-weight: 700; }
+.fx-stamps__card progress { width: 100%; accent-color: var(--accent); }
+.fx-stamps__card .sbtn { min-height: 44px; text-align: center; white-space: normal; }
 .fx-stamps__card .mloy__dots, .fx-rewards .mloy__dots { display: flex; flex-wrap: wrap; gap: 8px; }
 .fx-stamps__card .mloy__dots i, .fx-rewards .mloy__dots i { width: 34px; height: 34px; border-radius: 50%; border: 2px dashed var(--s-line); }
 .fx-stamps__card .mloy__dots i.on, .fx-rewards .mloy__dots i.on { border: 0; background: var(--accent); box-shadow: inset 0 0 0 6px color-mix(in srgb, var(--on-accent) 30%, transparent); }
+.fx-stamps__card .mloy__dots { margin: 0; }
+.fx-stamps__card .mloy__dots i:not(.on) { border-color: var(--text-2); }
+.fx-stamps__card .mloy__t { margin: 0; }
 .fx-deals { margin: 0 0 28px; }
 .fx-deals__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); align-items: start; gap: 16px; }
 .fx-deal { overflow: hidden; border: 1px solid var(--s-line); border-radius: 20px; background: var(--surface-2); color: var(--text); }
@@ -1881,15 +1893,28 @@ body.tt-storefront .nav__cta { font-size: .95rem; }
 	.hh--order-poster .hh__slide .sticker { inset: auto; rotate: none; }
 }
 
-.site .sec--order-poster-reviews {
+.site .sec--reels {
 	--reviews-space: clamp(40px, 5vw, 76px);
-	background: var(--accent);
-	color: var(--on-accent);
-	border-radius: 0;
-	padding-block: 0 var(--reviews-space);
+	padding-block: var(--reviews-space);
 }
-.site .sec--order-poster-reviews .marquee { margin: 0 0 var(--reviews-space); background: inherit; color: inherit; border-bottom: 1px solid currentColor; }
-.site .sec--order-poster-reviews .slede { color: inherit; }
+/* The next rounded section overlaps the seam. Keep the visible padding even. */
+.site > .sec--reels:has(+ :is(section, footer)) {
+	padding-block-end: calc(var(--reviews-space) + var(--seam, 0px));
+}
+.site .sec--order-poster-reviews {
+	background: var(--pop);
+	color: var(--on-pop);
+	border-radius: 0;
+	padding-block-start: 0;
+}
+.site .sec--order-poster-reviews .marquee {
+	margin: 0 0 var(--reviews-space);
+	background: inherit;
+	color: inherit;
+	border-bottom: 1px solid currentColor;
+	transform: none;
+}
+.site .sec--order-poster-reviews .sec__head :is(.sh2, .slede) { color: inherit; }
 .site .sec--order-poster-reviews .review { background: var(--surface-2); color: var(--text); }
 .site .sec--reels .reels { padding-inline: 0; width: var(--wrap); margin-inline: auto; }
 .site .sec--reels .reel { flex: 1 0 240px; }
@@ -1923,7 +1948,6 @@ body.tt-storefront .nav__cta { font-size: .95rem; }
 		radial-gradient(ellipse at 51% 63%, var(--poster-centre, color-mix(in srgb, var(--hero-bg) 72%, var(--pop))) 0%, var(--poster-mid, transparent) 35%, transparent 68%),
 		linear-gradient(154deg, var(--hero-bg) 0%, var(--hero-bg) 56%, var(--poster-edge, var(--hero-bg)) 100%);
 }
-.site .sec--order-poster-reviews { background: var(--poster-reviews, var(--accent)); }
 .hh__title:has(.hh__title-label) { font-family: var(--font); font-weight: 850; }
 .hh__title-label { display: block; font: var(--display-weight) .72em / 1.15 var(--display); }
 .nav .brand--wordmark .brand__mark { width: clamp(78px, 10vw, 140px); height: 48px; }

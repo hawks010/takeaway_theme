@@ -208,7 +208,7 @@
 				"double",
 				"cheesy"
 			],
-			"marqueePosition": "after-favourites",
+			"marqueePosition": "reviews",
 			"favouritesStyle": "photo-grid",
 			"orderHeading": "Delivery or collection?",
 			"visitLink": "Get directions"

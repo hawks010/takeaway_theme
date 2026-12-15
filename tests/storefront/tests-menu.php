@@ -45,6 +45,16 @@ test('No image gives an empty img', function () {
 	eq(TT_Menu_Source::item('fries')['allergens'], []);
 });
 
+test('Bundled dish photos can use transparent companions in subfolders', function () {
+	foreach (['chicken-offer', 'wings-detail', 'chicken-burger', 'chicken-rice'] as $photo) {
+		$source = 'openings/' . $photo;
+		eq(TT_Menu_Source::bundled_cut($source . '.webp'), $source . '-cut.webp');
+	}
+	eq(TT_Menu_Source::bundled_cut('chicken-a'), 'chicken-a-cut.webp');
+	eq(TT_Menu_Source::bundled_cut('https://example.test/chicken-a.webp'), '');
+	eq(TT_Menu_Source::bundled_cut('../img/chicken-a.webp'), '');
+});
+
 test('Stage hero falls back when a dish has no cut-out', function () {
 	tt_menu_fixture();
 	check(TT_Menu_Source::hero_ready([['id' => 'double', 'word' => 'Double']]), 'double has a cut-out');

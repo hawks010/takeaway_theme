@@ -50,9 +50,9 @@ final class TT_Menu_Source {
 			$renderer = new TT_Renderer();
 			foreach (TT_Store::look()['menu']['items'] as $item) {
 				$image = (string) ($item['img'] ?? '');
-				$cut = preg_match('/^[a-z0-9-]+$/', $image) && is_file(TT_Looks::dir() . 'img/' . $image . '-cut.webp') ? $image . '-cut' : $image;
+				$cut = self::bundled_cut($image);
 				$item['img'] = $renderer->src($image);
-				$item['cut'] = $renderer->src($cut);
+				$item['cut'] = $renderer->src($cut ?: $image);
 				$item['taster'] = $renderer->src($item['taster'] ?? '');
 				$item['badge'] = $item['tag'] ?? '';
 				$item['allergens'] = (array) ($item['allergens'] ?? array());
@@ -120,6 +120,15 @@ final class TT_Menu_Source {
 
 	public static function item(string $id): ?array {
 		return self::items()[$id] ?? null;
+	}
+
+	/** Each bundled photo can have a transparent companion with the same basename. */
+	public static function bundled_cut(string $image): string {
+		if (!preg_match('#^([a-z0-9-]+(?:/[a-z0-9-]+)*)(?:\.(?:webp|jpe?g|png))?$#D', $image, $name)) {
+			return '';
+		}
+		$cut = $name[1] . '-cut.webp';
+		return is_file(TT_Looks::dir() . 'img/' . $cut) ? $cut : '';
 	}
 
 	/** Category images uploaded in WooCommerce, keyed by slug. */

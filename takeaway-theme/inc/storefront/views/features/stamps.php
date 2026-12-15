@@ -7,15 +7,34 @@
 
 defined('ABSPATH') || exit;
 
-$s = TT_Features_Front::stamps();
-$st = isset($h->args['stamps']) ? min((int) $h->args['stamps'], $s['target']) : $s['count'];
-$reward = $h->str('order.stamp') !== '' ? $h->str('order.stamp') : $h->ux('order');
-$dots = '';
-for ($i = 0; $i < $s['target']; $i++) {
-	$dots .= '<i' . ($i < $st ? ' class="on"' : '') . '></i>';
-}
-return '<section class="sec fx-stamps"><div class="wrap fx-stamps__in">' . $h->motif('motif--card')
-	. '<div class="fx-stamps__copy"><p class="eyebrow">' . $h->U('stampCard') . '</p><h2 class="sh2">' . $h->e($h->ux('clubName', array('name' => $h->brand['name']))) . '</h2><p class="slede">' . $h->e($h->ux('clubText', array('reward' => $reward, 'target' => $s['target']))) . '</p></div>'
-	. '<div class="fx-stamps__card"><div class="mloy__dots" role="img" aria-label="' . $h->a($h->ux('stampsLabel', array('n' => $st, 'target' => $s['target']))) . '">' . $dots . '</div>'
-	. '<p class="mloy__t">' . $h->e($st >= $s['target'] ? $h->ux('cardFull') : $h->ux('stampsLeft', array('n' => $s['target'] - $st, 'reward' => $reward))) . '</p>'
-	. '<a class="sbtn sbtn--accent" href="' . esc_url($h->url('rewards')) . '">' . $h->U('viewRewards') . ' ' . $h->arrow() . '</a></div></div></section>';
+$card = TT_Features_Front::stamps();
+$target = $card['target'];
+$earned = max(0, min((int) ($h->args['stamps'] ?? $card['count']), $target));
+$title = $h->str('home.clubTitle') ?: $h->ux('clubName', array('name' => $h->brand['name']));
+ob_start();
+?>
+<section class="sec fx-stamps">
+	<div class="wrap fx-stamps__in">
+		<?php echo $h->motif('motif--card'); ?>
+		<div class="fx-stamps__copy">
+			<h2 class="sh2"<?php echo $h->de('home.clubTitle'); ?>><?php echo $h->e($title); ?></h2>
+			<p class="slede"><?php echo $h->U('stampEarnText'); ?></p>
+			<p><?php echo $h->e($h->stamp_offer($card)); ?></p>
+			<?php if ($card['coupon_pence']) : ?><p><?php echo $h->U('stampRedeemText'); ?></p><?php endif; ?>
+		</div>
+		<div class="fx-stamps__card">
+			<h3><?php echo $h->icon('gift') . $h->U('stampCardTitle'); ?></h3>
+			<p class="fx-stamps__count"><?php echo $h->e($h->ux('stampsLabel', array('n' => $earned, 'target' => $target))); ?></p>
+			<?php if ($target <= 12) : ?>
+				<div class="mloy__dots" aria-hidden="true">
+					<?php for ($i = 0; $i < $target; $i++) : ?><i<?php if ($i < $earned) echo ' class="on"'; ?>></i><?php endfor; ?>
+				</div>
+			<?php else : ?>
+				<progress aria-label="<?php echo $h->a($h->ux('stampCardTitle')); ?>" max="<?php echo (int) $target; ?>" value="<?php echo (int) $earned; ?>"></progress>
+			<?php endif; ?>
+			<p class="mloy__t"><?php echo $h->e($h->stamp_progress($earned, $target)); ?></p>
+			<a class="sbtn sbtn--accent" href="<?php echo esc_url($h->url('rewards')); ?>"><?php echo $h->U('viewRewards') . ' ' . $h->arrow(); ?></a>
+		</div>
+	</div>
+</section>
+<?php return (string) ob_get_clean();

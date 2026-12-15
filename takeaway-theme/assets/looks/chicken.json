@@ -148,9 +148,8 @@
 			"heroStyle": "grill-grid",
 			"inverseLogo": "openings/chicken-light.webp",
 			"offerTitle": "This week",
-			"offerPhoto": "openings/chicken-offer.webp",
-			"openingPhoto": "openings/chicken.webp",
-			"openingAlt": "Chicken grilled over charcoal",
+			"openingPhoto": "openings/chicken-offer.webp",
+			"openingAlt": "Grilled chicken with vegetables and flatbread",
 			"heroBg": "chicken-bg.jpg",
 			"marquee": "Marinated 24 hours ✦ Charcoal-grilled ✦ Halal ✦ Four heat levels ✦ Order direct, no app fees",
 			"favouritesStyle": "price-list",
@@ -309,7 +308,7 @@
 				"price": 995,
 				"desc": "Half a chicken marinated for 24 hours and flame-grilled. Pick your heat.",
 				"allergens": [],
-				"img": "chicken-a",
+				"img": "openings/chicken-offer.webp",
 				"tag": "Best seller",
 				"choice": [
 					"Pick your heat",
@@ -366,7 +365,7 @@
 					"Egg",
 					"Mustard"
 				],
-				"img": "chicken-c",
+				"img": "openings/chicken-burger.webp",
 				"extras": [
 					[
 						"Add a side",
@@ -388,7 +387,7 @@
 				"allergens": [
 					"Milk"
 				],
-				"img": "chicken-d",
+				"img": "openings/chicken-rice.webp",
 				"tag": "Vegetarian",
 				"extras": []
 			},

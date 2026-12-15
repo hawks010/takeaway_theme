@@ -345,7 +345,22 @@ final class TT_Renderer {
 		return '£' . number_format($pence / 100, 2, '.', ',');
 	}
 
+	public function stamp_offer(array $card): string {
+		return $this->ux($card['coupon_pence'] ? 'stampCouponText' : 'stampTargetText', array(
+			'target' => $card['target'],
+			'amount' => $this->money($card['coupon_pence']),
+		));
+	}
+
+	public function stamp_progress(int $earned, int $target): string {
+		return $earned >= $target ? $this->ux('stampReached') : $this->ux('stampProgress', array('n' => $target - $earned));
+	}
+
 	public function url(string $page = ''): string {
+		if ($page === 'rewards' && is_user_logged_in() && function_exists('wc_get_account_endpoint_url')
+			&& class_exists('TTOS_Feature_Registry') && TTOS_Feature_Registry::surface_visible('account.rewards')) {
+			return wc_get_account_endpoint_url('takeaway-rewards');
+		}
 		if ($page === 'browse') {
 			$menu = $this->url('menu');
 			$browse = get_option('permalink_structure')

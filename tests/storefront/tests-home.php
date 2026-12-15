@@ -195,6 +195,41 @@ test('Cinema film is optional and bento tiles collapse without features', functi
 	check(strpos(TT_Renderer::page('home'),'opening__tiles')===false, 'no blank tiles');
 });
 
+test('Chicken bento keeps the dish options and shows loyalty in one place', function () {
+	tt_seed_menu('chicken');
+	tt_home('chicken');
+	tt_module('stamp_cards', true);
+	$GLOBALS['logged_in'] = true;
+	$html = TT_Renderer::page('home', ['stamps' => 2]);
+	$classes = tt_classes($html);
+	check(isset($classes['grill-picks__label'], $classes['grill-picks__price']), 'independent name and price layout');
+	eq(substr_count($html, 'data-pick='), 4, 'four dish options');
+	check(strpos($html, 'grill-picks__switch') < strpos($html, 'opening__order'), 'dish switcher precedes the order form in reading order');
+	check(isset($classes['opening__club'], $classes['opening__club-progress']), 'bento shows reward terms and progress');
+	check(!isset($classes['fx-stamps']), 'standalone reward card is suppressed');
+	eq(TT_Store::set('show.home.hero', false), true);
+	$classes = tt_classes(TT_Renderer::page('home'));
+	check(!isset($classes['opening__club']) && isset($classes['fx-stamps']), 'standalone reward card returns with the hero hidden');
+	tt_module('stamp_cards', false);
+	check(!isset(tt_classes(TT_Renderer::page('home'))['fx-stamps']), 'the module still controls visibility');
+});
+
+test('Preset marquees sit above feedback and saved positions take precedence', function () {
+	foreach (['chicken', 'curry', 'pub', 'van'] as $key) {
+		tt_test_reset();
+		$html = tt_home($key);
+		check(preg_match('/<section\b[^>]*class="[^"]*sec--order-poster-reviews[^"]*"[^>]*><div class="marquee">/', $html) === 1, $key);
+		eq(substr_count($html, '<div class="marquee">'), 1, $key);
+	}
+	eq(TT_Store::set('home.marqueePosition', 'after-hero'), true);
+	$html = TT_Renderer::page('home');
+	check(!str_contains($html, 'sec--order-poster-reviews'), 'explicit placement is respected');
+	eq(substr_count($html, '<div class="marquee">'), 1, 'standalone marquee remains available');
+	$html = tt_home('parlour');
+	check(!str_contains($html, 'sec--order-poster-reviews'), 'no empty feedback section');
+	eq(substr_count($html, '<div class="marquee">'), 1, 'a preset without feedback keeps its marquee');
+});
+
 test('Featured dish layouts keep Woo details when switching off photography', function () {
 	tt_seed_menu('pub', 'Shop special');
 	tt_home('pub');

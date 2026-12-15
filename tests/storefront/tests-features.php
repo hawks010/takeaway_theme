@@ -79,6 +79,22 @@ test('Stamp data with stamp_cards off renders nothing and does not error', funct
 	check(preg_match('/class="mloy__dots"[^>]*>(?:<i[^>]*><\/i>){6}<\/div>/', $html) === 1, 'card has the target of 6');
 });
 
+test('The shared stamp card explains the configured coupon and the customer’s progress', function () {
+	tt_home('pub');
+	tt_module('stamp_cards', true);
+	$GLOBALS['logged_in'] = true;
+	$GLOBALS['options']['ttos_feature_settings']['loyalty'] = ['stamp_target' => '6', 'reward_coupon_amount' => '7.50'];
+	$html = TT_Renderer::page('home', ['stamps' => 4]);
+	check(str_contains($html, 'Collect 6 stamps to unlock a £7.50 coupon'), 'reads the actual coupon amount');
+	check(str_contains($html, '4 of 6 stamps'), 'shows progress in text');
+	check(str_contains($html, '2 more to complete your card.'), 'shows the remaining count');
+	check(str_contains($html, 'an order placed through your account is completed'), 'explains when an order earns a stamp');
+	$GLOBALS['options']['ttos_feature_settings']['loyalty']['stamp_target'] = '20';
+	$html = TT_Renderer::page('home', ['stamps' => 20]);
+	check(str_contains($html, 'max="20" value="20"'), 'a large stamp target uses a progress indicator');
+	check(str_contains($html, 'Card complete.'), 'the finished card has a distinct message');
+});
+
 test('Imported meal recipes keep priced choices and notes per component', function () {
 	tt_seed_menu('burger');
 	tt_feature_data();

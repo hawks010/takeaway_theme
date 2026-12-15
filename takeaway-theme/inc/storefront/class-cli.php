@@ -470,8 +470,9 @@ if (defined('WP_CLI') && WP_CLI && class_exists('WP_CLI_Command')) {
 				update_post_meta($pid, '_tt_starter', '1');
 				update_post_meta($pid, '_ttos_badges', (string) ($it['tag'] ?? ''));
 				update_post_meta($pid, '_ttos_allergens', implode(',', (array) ($it['allergens'] ?? array())));
-				if ($img !== '' && preg_match('/^[\w-]+$/', $img)) {
-					$cut = self::bundled($img . '-cut');
+				$cut_image = TT_Menu_Source::bundled_cut($img);
+				if ($cut_image !== '') {
+					$cut = self::bundled($cut_image);
 					if ($cut) {
 						update_post_meta($pid, '_tt_cut_id', $cut);
 					}

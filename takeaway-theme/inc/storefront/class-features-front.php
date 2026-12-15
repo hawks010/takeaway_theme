@@ -89,7 +89,8 @@ final class TT_Features_Front {
 		$all = get_option('ttos_stamp_cards', array());
 		$email = self::email();
 		$count = $email !== '' && is_array($all) ? (int) ($all[$email]['count'] ?? 0) : 0;
-		return array('count' => min($count, $target), 'target' => $target);
+		$coupon_pence = (int) round(100 * (float) self::feature('loyalty', 'reward_coupon_amount', 0));
+		return array('count' => max(0, min($count, $target)), 'target' => $target, 'coupon_pence' => max(0, $coupon_pence));
 	}
 
 	/** Points per £1 and the signed-in customer's balance (null for guests). */

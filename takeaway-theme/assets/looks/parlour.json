@@ -166,7 +166,7 @@
 				"linkLabel": "See the menu",
 				"target": "menu"
 			},
-			"marqueePosition": "after-feature",
+			"marqueePosition": "reviews",
 			"favouritesStyle": "photo-grid",
 			"filmLabel": "Play the parlour film"
 		},

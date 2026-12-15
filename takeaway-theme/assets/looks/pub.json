@@ -204,7 +204,7 @@
 				"title": "Visit the pub",
 				"img": "approved/pub-market-town.webp"
 			},
-			"marqueePosition": "after-favourites",
+			"marqueePosition": "reviews",
 			"favouritesStyle": "photo-grid",
 			"orderHeading": "Order from the kitchen",
 			"visitLink": "Find the pub"
