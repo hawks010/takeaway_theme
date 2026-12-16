@@ -8,13 +8,14 @@
 defined('ABSPATH') || exit;
 
 $style = TT_Layouts::choice('home.heroStyle', $h->str('home.heroStyle'));
+$bom = $style === 'restaurant' && $h->look['skin'] === 'korean' && TT_Store::reviewing_recipe();
 $grill_reviews = $style === 'grill-grid' && TT_Store::reviewing_recipe() && $h->look['key'] === 'chicken' ? $h->part('hero_reviews') : '';
-$hero = $h->section('show.home.hero', static function () use ($h, $style, $grill_reviews) {
+$hero = $h->section('show.home.hero', static function () use ($h, $style, $grill_reviews, $bom) {
 	$view = TT_Layouts::HERO_VIEWS[$style];
 	if (($style === 'stage' || ($style === 'poster' && !$h->get('home.hero'))) && $h->on('show.home.rotator') && !TT_Menu_Source::hero_ready((array) $h->get('home.rotator'))) {
 		$view = 'hero-photo';
 	}
-	return $h->view_file($view, array('grill_reviews' => $grill_reviews));
+	return $h->view_file($view, array('grill_reviews' => $grill_reviews, 'bom' => $bom));
 });
 
 $placement = TT_Layouts::choice('home.marqueePosition', $h->str('home.marqueePosition'));
@@ -36,7 +37,7 @@ $sections = array(
 	'van'        => $h->section('show.home.van', static function () use ($h) { return $h->part('van'); }),
 	'arrival'    => $optional['arrival'],
 	'postcard'   => $h->section('show.home.postcard', static function () use ($h) { return $h->view_file('postcard'); }),
-	'taster'     => $h->section('show.home.taster', static function () use ($h) { return $h->part('taster'); }),
+	'taster'     => $h->section('show.home.taster', static function () use ($h, $bom) { return $h->part('taster', $bom); }),
 	'display'    => $optional['display'],
 	'feature'    => $optional['feature'],
 	'people'     => $optional['people'],
@@ -63,4 +64,4 @@ foreach (TT_Store::order('home', $section_order) as $key) {
 	}
 }
 
-return $h->wrap($hero . ($placement === 'after-hero' || ($placement === 'reviews' && $sections['reels'] === '') ? $marquee : '') . $body);
+return $h->wrap($hero . ($placement === 'after-hero' || ($placement === 'reviews' && $sections['reels'] === '') ? $marquee : '') . $body, $bom ? 'site--bom-home' : '');

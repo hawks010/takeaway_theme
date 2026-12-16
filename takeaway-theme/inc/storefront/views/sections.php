@@ -164,7 +164,7 @@ $parts['van'] = static function () use ($h): string {
 };
 
 /* Tonight's favourites. */
-$parts['taster'] = static function () use ($h): string {
+$parts['taster'] = static function (bool $bom = false) use ($h): string {
 	$layout = TT_Layouts::choice('home.favouritesStyle', $h->str('home.favouritesStyle'));
 	$cards = '';
 	$ids = (array) $h->get('home.popular');
@@ -186,7 +186,18 @@ $parts['taster'] = static function () use ($h): string {
 			$filters = '<div class="home-filters"><button type="button" data-home-filter="" aria-pressed="true">' . $h->U('everything') . '</button>' . $filters . '</div>';
 		}
 	}
+	if ($bom) {
+		$items = array_slice($items, 0, 4);
+	}
 	foreach ($items as $i => $it) {
+		if ($bom) {
+			$url = add_query_arg('category', $it['cat'], $h->url('browse'));
+			$cards .= '<a class="tcard bom-dish" href="' . esc_url($url) . '">'
+				. '<span class="tcard__img">' . $h->img($h->cut($it)) . '</span><span class="tcard__body">'
+				. '<span class="tcard__name">' . $h->e($it['name']) . '</span><span class="tcard__meta">' . $h->money((int) $it['price']) . '</span>'
+				. $h->icon('chev') . '</span></a>';
+			continue;
+		}
 		$photo = !empty($it['taster']) ? $it['taster'] : ($layout === 'taster' ? $h->cut($it) : ($it['img'] ?: $h->cut($it)));
 		$cards .= '<button type="button" data-category="' . $h->a($it['cat']) . '" class="tcard' . ($i === 0 ? ' tcard--big' : '') . '" data-action="item" data-id="' . $h->a($it['id']) . '"' . ($h->can_add() ? '' : ' disabled aria-disabled="true"') . '>'
 			. ($i < 3 ? '<span class="tcard__rank">' . $h->e($h->ux('rank', array('n' => $i + 1))) . '</span>' : '')
@@ -196,7 +207,7 @@ $parts['taster'] = static function () use ($h): string {
 	if ($cards === '') {
 		return '';
 	}
-	return '<section class="sec sec--taster sec--favourites-' . $h->a($layout) . '"><div class="wrap"><div class="sec__head"><div>' . $h->T('home.tasterTitle', 'h2', 'sh2') . $h->T('home.tasterLede', 'p', 'slede') . '</div><a class="slink" href="' . esc_url($h->url('menu')) . '">' . $h->U('seeFullMenu') . ' ' . $h->arrow() . '</a></div>'
+	return '<section class="sec sec--taster sec--favourites-' . $h->a($layout) . '"><div class="wrap"><div class="sec__head"><div>' . $h->T('home.tasterTitle', 'h2', 'sh2') . $h->T('home.tasterLede', 'p', 'slede') . '</div><a class="slink" href="' . esc_url($h->url($bom ? 'browse' : 'menu')) . '">' . $h->U('seeFullMenu') . ' ' . $h->arrow() . '</a></div>'
 		. $filters . '<div class="taster">' . $cards . '</div></div></section>';
 };
 

@@ -28,7 +28,7 @@ $display = static function () use ($h): string {
 		. $h->e($section['linkLabel'] ?? $h->ux('seeFullMenu')) . ' ' . $h->arrow() . '</a>' . $credit . '</div></section>';
 };
 
-$feature = static function (string $key) use ($h): string {
+$feature = static function (string $key) use ($h, $bom): string {
 	$path = 'home.' . $key;
 	$section = (array) $h->get($path);
 	if (empty($section['title'])) {
@@ -58,19 +58,40 @@ $feature = static function (string $key) use ($h): string {
 		$link = '<p>' . $h->e($h->address()) . '</p><a class="slink" href="' . esc_url($h->directions()) . '">' . $h->U('directions') . ' ' . $h->arrow() . '</a>';
 	} elseif (!empty($section['linkLabel'])) {
 		$route = ($section['target'] ?? '') === 'about' ? 'about' : 'browse';
-		$link = '<a class="sbtn sbtn--ghost" href="' . esc_url($h->url($route)) . '">' . $h->T($path . '.linkLabel') . ' ' . $h->arrow() . '</a>';
+		$url = $h->url($route);
+		if ($bom && $route === 'about') {
+			$url = add_query_arg('tt_look', $h->look['key'], $url);
+		}
+		$link = '<a class="sbtn sbtn--ghost" href="' . esc_url($url) . '">' . $h->T($path . '.linkLabel') . ' ' . $h->arrow() . '</a>';
 	} else {
 		$link = '';
 	}
+	$alt = $bom && $key === 'feature' ? __('The Bom Kitchen dining room with red lanterns and blossom', 'takeaway-theme') : '';
+	$photo = $h->PH($path . '.img', 'marketing-feature__photo', false, $alt);
+	$extra = '';
+	if ($bom && $key === 'people') {
+		$dish = $h->items(array_slice((array) $h->get('home.popular'), 4, 1))[0] ?? null;
+		if ($dish && $h->cut($dish) !== '') {
+			$extra = '<a class="bom-chef__dish" href="' . esc_url(add_query_arg('category', $dish['cat'], $h->url('browse'))) . '">'
+				. $h->img($h->cut($dish)) . '<span>' . $h->e($dish['name']) . ' · ' . $h->money((int) $dish['price']) . '</span>' . $h->arrow() . '</a>';
+		}
+	}
 	return '<section class="sec marketing-feature marketing-feature--' . $h->a($key) . '"><div class="wrap marketing-feature__inner"><div>'
 		. $h->T($path . '.title', 'h2', 'sh2') . $h->T($path . '.text', 'p', 'slede') . $link . '</div>'
-		. $h->PH($path . '.img', 'marketing-feature__photo') . '</div></section>';
+		. $photo . $extra . '</div></section>';
 };
 
 $booking = '';
 if ($h->str('home.bookHeading') !== '') {
 	$target = $h->url('contact');
-	$contact = '<a class="sbtn sbtn--accent" href="' . esc_url($target) . '">' . $h->U('navContact') . ' ' . $h->arrow() . '</a>';
+	if ($bom) {
+		$target = add_query_arg('tt_look', $h->look['key'], $target);
+		if ($h->has_contact_form()) {
+			$target .= '#contact-form';
+		}
+	}
+	$label = $bom ? esc_html__('Request a table', 'takeaway-theme') : $h->U('navContact');
+	$contact = '<a class="sbtn sbtn--accent" href="' . esc_url($target) . '">' . $label . ' ' . $h->arrow() . '</a>';
 	if ($h->look['skin'] === 'korean') {
 		$phone = $h->str('biz.phone');
 		$contact = '<div class="marketing-booking__details"><p>' . $h->icon('pin') . $h->e($h->address()) . '</p>'

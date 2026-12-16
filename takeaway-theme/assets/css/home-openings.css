@@ -672,3 +672,272 @@ body[data-preset="diner"] .site-header:not(.is-floating) .site-header__links { b
 @media(min-width:52.01rem) and (max-width:60rem) {
  #app .opening:has(.table-stage) .opening__title { font-size:clamp(2.35rem,4.6vw,3rem); }
 }
+
+/* Bom Kitchen's showroom composition, using the native storefront sections and links. */
+.site--bom-home {
+	--bom-paper: #f4ecdf;
+	--bom-ink: #151313;
+	--bom-red-text: #a51a24;
+	--bom-tilt: clamp(22px, 3.35vw, 50px);
+}
+.site.site--bom-home > :is(section, footer) + :is(section, footer) {
+	margin-block-start: 0;
+	border-radius: 0;
+}
+.site--bom-home .plate-hero {
+	background: radial-gradient(80% 100% at 75% 0%, #241519, var(--bom-ink) 68%);
+	padding-block: clamp(3.75rem, 6vw, 6rem) calc(clamp(3rem, 5vw, 5.5rem) + var(--bom-tilt));
+}
+#app .site--bom-home .plate-hero__title { font-size: clamp(3.8rem, 8.6vw, 9rem); line-height: .92; }
+#app .site--bom-home .plate-hero__seal { color: #ff676c; font-size: clamp(1rem, 1.7vw, 1.6rem); margin-inline-start: .45rem; }
+.site--bom-home .plate-hero__lede { margin-block-start: 1.25rem; text-wrap: pretty; }
+.site--bom-home .plate-hero__status { display: flex; align-items: center; gap: .55rem; }
+.site--bom-home .plate-hero__status::before {
+	content: "";
+	width: .48rem;
+	aspect-ratio: 1;
+	border-radius: 50%;
+	background: var(--pop);
+}
+#app .site--bom-home .plate-hero__highlights {
+	display: flex;
+	gap: 0;
+	margin-block-start: 1.5rem;
+}
+#app .site--bom-home .plate-hero__highlights li {
+	display: grid;
+	justify-items: center;
+	gap: .5rem;
+	flex: 1;
+	max-width: 8rem;
+	min-width: 0;
+	padding: 0 clamp(.35rem, 1.2vw, 1rem);
+	border: 0;
+	font-size: .82rem;
+	text-align: center;
+}
+#app .site--bom-home .plate-hero__highlights li:first-child { padding-inline-start: 0; }
+#app .site--bom-home .plate-hero__highlights li + li { border-inline-start: 1px solid #ffffff36; }
+.site--bom-home .plate-hero__highlights .i { width: 1.65rem; height: 1.65rem; color: var(--pop); }
+.site--bom-home .plate-hero__art::before {
+	width: auto;
+	inset: 5% 2% auto 13%;
+	translate: none;
+}
+.site--bom-home .plate-hero__dish.ph { position: relative; width: 91%; margin-inline: 0 auto; translate: 0 6%; }
+.site--bom-home .plate-hero::after { height: 30%; clip-path: polygon(100% 0, 100% 100%, 48% 100%); }
+.bom-hero__brush {
+	position: absolute;
+	inset: auto auto 13% 0;
+	width: 55%;
+	height: 10%;
+	rotate: -28deg;
+	border-radius: 80% 6% 90% 10%;
+	background: var(--plate-accent);
+}
+.bom-hero__blossom {
+	position: absolute;
+	inset: 0 -3% auto auto;
+	z-index: 1;
+	width: 44%;
+	pointer-events: none;
+}
+
+#app .site--bom-home > .sec--favourites-signature {
+	margin-block-start: calc(-1 * var(--bom-tilt));
+	padding-block: calc(clamp(2.6rem, 5vw, 5.25rem) + var(--bom-tilt));
+	background: var(--bom-paper);
+	color: var(--bom-ink);
+	clip-path: polygon(0 var(--bom-tilt), 100% 0, 100% 100%, 0 100%);
+}
+.site--bom-home .sec--favourites-signature > .wrap {
+	display: grid;
+	align-items: center;
+	gap: clamp(1.25rem, 3vw, 3rem);
+}
+.site--bom-home .sec--favourites-signature .sec__head {
+	display: grid;
+	gap: 1rem;
+	margin: 0;
+}
+.site--bom-home .sec--favourites-signature :is(.sh2, .slede) { color: inherit; }
+.site--bom-home .sec--favourites-signature .slink { color: var(--bom-red-text); }
+#app .site--bom-home .sec--favourites-signature .taster {
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: clamp(.7rem, 1.5vw, 1.4rem);
+}
+#app .site--bom-home .taster .bom-dish {
+	grid-area: auto;
+	min-height: 0;
+	aspect-ratio: auto;
+	border: 0;
+	border-radius: 1rem;
+	background: var(--bom-ink);
+	color: #fff;
+	text-decoration: none;
+	transition: translate .2s ease;
+}
+.site--bom-home .bom-dish:hover { translate: 0 -4px; }
+#app .site--bom-home .bom-dish .tcard__img {
+	inset: auto;
+	height: auto;
+	aspect-ratio: 4 / 3;
+	border-radius: .65rem;
+	background: #292124;
+}
+#app .site--bom-home .bom-dish .tcard__img img { padding: 4%; }
+#app .site--bom-home .bom-dish .tcard__body {
+	position: relative;
+	inset: auto;
+	display: grid;
+	align-content: end;
+	padding: .85rem 2rem .95rem .85rem;
+	color: inherit;
+}
+.site--bom-home .bom-dish .tcard__name { font: 750 clamp(.92rem, 1.18vw, 1.16rem)/1.2 var(--font); }
+.site--bom-home .bom-dish .tcard__meta { color: var(--pop); font-size: .84rem; }
+.site--bom-home .bom-dish .tcard__body .i { position: absolute; right: .65rem; bottom: 1rem; width: 1rem; }
+
+#app .site--bom-home > .marketing-feature--feature {
+	margin-block-start: calc(-1 * var(--bom-tilt));
+	padding: 0;
+	background: #a91c26;
+	color: #fff;
+	clip-path: polygon(0 var(--bom-tilt), 100% 0, 100% 100%, 0 100%);
+}
+#app .site--bom-home .marketing-feature--feature .marketing-feature__inner { width: 100%; max-width: none; gap: 0; }
+.site--bom-home .marketing-feature--feature .marketing-feature__inner > div {
+	padding: calc(clamp(2.75rem, 6vw, 6rem) + var(--bom-tilt)) clamp(1.5rem, 6vw, 6.5rem);
+}
+.site--bom-home .marketing-feature--feature .marketing-feature__photo {
+	position: relative;
+	min-height: clamp(16rem, 33vw, 34rem);
+	height: 100%;
+	aspect-ratio: auto;
+	margin: 0;
+	border-radius: 0;
+}
+.site--bom-home .marketing-feature--feature .marketing-feature__photo img {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+#app .site--bom-home > .marketing-feature--people {
+	margin-block-start: calc(-1 * var(--bom-tilt));
+	padding-block: calc(clamp(2.6rem, 5vw, 5rem) + var(--bom-tilt)) 0;
+	clip-path: polygon(0 0, 100% var(--bom-tilt), 100% 100%, 0 100%);
+}
+.site--bom-home .marketing-feature--people .marketing-feature__inner { align-items: end; gap: clamp(1rem, 3vw, 3rem); }
+.site--bom-home .marketing-feature--people .marketing-feature__inner > div { align-self: center; padding-block-end: 2rem; }
+#app .site--bom-home .marketing-feature--people .sbtn--ghost { margin-block-start: 1.4rem; background: var(--bom-red-text); color: #fff; border-color: transparent; }
+.site--bom-home .marketing-feature--people .marketing-feature__photo {
+	position: relative;
+	isolation: isolate;
+	align-self: end;
+	aspect-ratio: 4 / 5;
+	width: min(100%, 25rem);
+	margin: 0 auto;
+	border-radius: 0;
+	background: transparent;
+}
+.site--bom-home .marketing-feature--people .marketing-feature__photo::before {
+	content: "";
+	position: absolute;
+	z-index: -1;
+	inset: auto 5% 10%;
+	aspect-ratio: 1;
+	border-radius: 50%;
+	background: var(--accent);
+}
+.site--bom-home .marketing-feature--people .marketing-feature__photo img { width: 100%; height: 100%; object-position: center bottom; }
+.bom-chef__dish {
+	position: relative;
+	align-self: center;
+	display: grid;
+	grid-template-columns: 1fr auto;
+	align-items: center;
+	gap: .75rem;
+	max-width: 22rem;
+	padding: 1.25rem;
+	border-radius: 1.05rem;
+	rotate: -3deg;
+	background: var(--bom-ink);
+	color: #fff;
+	font-weight: 750;
+	text-decoration: none;
+}
+.bom-chef__dish:hover { color: var(--pop); }
+.bom-chef__dish img { grid-column: 1 / -1; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; }
+
+#app .site--bom-home > .marketing-booking {
+	position: relative;
+	isolation: isolate;
+	overflow: hidden;
+	background: var(--bom-ink);
+	color: #fff;
+}
+.site--bom-home > .marketing-booking::after {
+	content: "";
+	position: absolute;
+	z-index: -1;
+	inset: 1rem -1rem auto auto;
+	width: min(22%, 18rem);
+	height: 9rem;
+	opacity: .25;
+	background: repeating-radial-gradient(circle at 50% 100%, transparent 0 9px, var(--pop) 10px 11px, transparent 12px 17px) 0 0 / 64px 36px;
+}
+.site--bom-home .marketing-booking .slede { max-width: 45ch; }
+.site--bom-home .marketing-booking__details { background: #2a2123; color: #fff; }
+.site--bom-home .marketing-booking__details .i { color: var(--pop); }
+.site--bom-home .marketing-booking__details .sbtn { background: var(--pop); color: var(--on-pop); }
+.site--bom-home > .fx-stamps { background: var(--bom-paper); color: var(--bom-ink); }
+.site--bom-home .fx-stamps__copy p { text-wrap: pretty; }
+.site--bom-home .fx-stamps__card { border-radius: 1rem; }
+.site--bom-home .sfoot { background: #101011; }
+.site--bom-home .sfoot::before { display: none; }
+.site--bom-home .sfoot__h { color: var(--pop); }
+.site--bom-home .sfoot__top .sbtn { background: var(--pop); color: var(--on-pop); }
+
+@media (min-width: 60rem) {
+	.site--bom-home .sec--favourites-signature > .wrap { grid-template-columns: minmax(12rem, .8fr) minmax(0, 2.6fr); }
+	.site--bom-home .marketing-feature--feature .marketing-feature__photo { grid-area: 1 / 1; }
+	.site--bom-home .marketing-feature--feature .marketing-feature__inner > div {
+		grid-area: 1 / 2;
+		z-index: 1;
+		align-self: stretch;
+		display: grid;
+		align-content: center;
+		margin-inline-start: -9%;
+		padding-inline-start: clamp(3.75rem, 9vw, 8rem);
+		background: #a91c26;
+		clip-path: polygon(13% 0, 100% 0, 100% 100%, 0 100%);
+	}
+	.site--bom-home .marketing-feature--people .marketing-feature__inner { grid-template-columns: minmax(0, 1fr) minmax(0, .92fr) minmax(0, .86fr); }
+}
+@media (max-width: 59.99rem) {
+	.site--bom-home .marketing-feature--feature .marketing-feature__inner { grid-template-columns: 1fr; }
+	.site--bom-home .marketing-feature--feature .marketing-feature__inner > div { padding-block-end: 2.6rem; }
+	.site--bom-home .marketing-feature--feature .marketing-feature__photo { min-height: clamp(18rem, 55vw, 27rem); }
+	.site--bom-home .bom-chef__dish { grid-row: 2; margin-block-end: 2.3rem; }
+	.site--bom-home .marketing-feature--people .marketing-feature__photo { grid-area: 1 / 2 / 3; }
+}
+@media (max-width: 43.75rem) {
+	#app .site--bom-home .plate-hero__inner { grid-template-columns: 1fr; gap: 0; }
+	.site--bom-home .plate-hero__copy { display: contents; }
+	.site--bom-home .plate-hero__art { margin-block-start: 1.25rem; }
+	#app .site--bom-home .plate-hero__highlights { order: 1; justify-content: center; margin-block-start: 2.35rem; }
+	.site--bom-home .plate-hero__actions { gap: .45rem; }
+	.site--bom-home .plate-hero__actions .sbtn { min-height: 44px; padding: .65rem .85rem; font-size: .85rem; }
+	#app .site--bom-home .plate-hero__title { font-size: clamp(3.25rem, 13vw, 5.5rem); }
+	#app .site--bom-home .sec--favourites-signature .taster { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.site--bom-home .marketing-feature--people .marketing-feature__inner { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.site--bom-home .marketing-feature--people .marketing-feature__inner > div { grid-column: 1 / -1; padding-block-end: 0; }
+	.site--bom-home .marketing-feature--people .marketing-feature__photo { grid-area: 2 / 1; width: 100%; }
+	.site--bom-home .bom-chef__dish { grid-area: 2 / 2; margin-block-end: 1rem; padding: .75rem; font-size: .82rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.site--bom-home .bom-dish { transition: none; }
+}

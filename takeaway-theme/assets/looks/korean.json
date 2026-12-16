@@ -30,6 +30,7 @@
 	"site": {
 		"biz": {
 			"street": "41 Call Lane",
+			"shopImg": "korean-shop.webp",
 			"town": "Leeds",
 			"postcode": "LS1 7BT",
 			"phone": "0113 000 0000",
@@ -144,7 +145,7 @@
 			"heroBg": "",
 			"marquee": "Hot stone bowls ✦ Charcoal-grilled galbi ✦ Kimchi made in house ✦ Order direct, no app fees",
 			"tasterTitle": "Korean favourites",
-			"tasterLede": "The ones people order again and again.",
+			"tasterLede": "A short list of Korea’s most loved dishes, cooked the traditional way with a modern twist.",
 			"reelsTitle": "What people are saying",
 			"reelsLede": "Real reviews from real regulars.",
 			"reels": [],
@@ -256,6 +257,9 @@
 			"by": "Min-jun",
 			"dish": "galbi",
 			"cap": "Galbi, straight off the charcoal"
+		},
+		"footer": {
+			"layout": "directory"
 		},
 		"menuPage": {
 			"lede": "Traditional flavours, a modern room. Stone-bowl bibimbap, charcoal galbi and street food from Seoul on Call Lane, Leeds.",
@@ -519,6 +523,7 @@
 	"show": {
 		"show.home.story": false,
 		"show.home.reviews": false,
+		"show.home.reels": false,
 		"show.home.location": false,
 		"show.home.faq": false,
 		"show.home.cta": false
