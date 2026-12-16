@@ -164,7 +164,7 @@ body.is-hero[data-preset="curry"]:not(.is-scrolled) .brand__mark:not(.has-logo):
 .reel { flex: 0 0 clamp(220px, 21vw, 270px); aspect-ratio: 9 / 16; border-radius: 24px; overflow: hidden; position: relative; background: #111; color: #fff; scroll-snap-align: start; isolation: isolate; }
 .reel .ph { position: absolute; inset: 0; z-index: -1; }
 .reel .ph img { transform-origin: 50% 60%; }
-.reel.is-live .ph img { animation: kenburns 9s ease-in-out var(--d, 0s) infinite alternate; }
+.reel.is-live:not(.reel--dish) .ph img { animation: kenburns 9s ease-in-out var(--d, 0s) infinite alternate; }
 .reel::before, .reel::after { content: ""; position: absolute; left: 0; right: 0; z-index: 0; pointer-events: none; }
 .reel::before { top: 0; height: 30%; background: linear-gradient(rgba(0,0,0,.5), transparent); }
 .reel::after { bottom: 0; height: 50%; background: linear-gradient(to top, rgba(0,0,0,.8), transparent); }
@@ -1918,6 +1918,11 @@ body.tt-storefront .nav__cta { font-size: .95rem; }
 .site .sec--order-poster-reviews .review { background: var(--surface-2); color: var(--text); }
 .site .sec--reels .reels { padding-inline: 0; width: var(--wrap); margin-inline: auto; }
 .site .sec--reels .reel { flex: 1 0 240px; }
+.reel--dish::before { content: none; }
+.reel--dish .reel__foot p { margin-block-end: 0; }
+.reels__review-heading { margin-block-start: clamp(2.25rem, 5vw, 4rem); }
+.site .sec--order-poster-reviews .reels__review-heading :is(.sh2, .slede) { color: inherit; }
+.reels__review-heading + .reviews { margin-block-start: 1.5rem; }
 .site .cta { background: linear-gradient(115deg, var(--surface-2), color-mix(in srgb, var(--pop) 65%, var(--surface))); color: var(--text); }
 .site .cta::before, .site .cta::after { content: none; }
 

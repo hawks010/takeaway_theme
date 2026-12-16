@@ -68,7 +68,7 @@ final class TT_Layouts {
 	const HOME_CONTROLS = array(
 		'Headline and ordering' => array('show.home.hero', 'home.heroKicker', 'home.title', 'home.lede', 'home.orderHeading', 'home.orderButton', 'home.visitLink'),
 		'Poster and bento' => array('home.posterLabel', 'home.posterTagline', 'home.heroSeal', 'home.hero', 'home.bentoSticker'),
-		'Inn and colour split · tabletop' => array('home.tableStyle', 'home.plate1', 'home.plate2', 'home.plate3', 'home.plate4', 'home.plate5', 'home.plate6', 'home.plate7', 'home.plate8', 'home.plate9'),
+		'Tabletop artwork' => array('home.tableStyle', 'home.plate1', 'home.plate2', 'home.plate3', 'home.plate4', 'home.plate5', 'home.plate6', 'home.plate7', 'home.plate8', 'home.plate9'),
 		'Photo and cinema film' => array('home.openingPhoto', 'home.openingAlt', 'home.openingFilm', 'home.filmLabel'),
 		'Header and offer banner' => array('home.inverseLogo', 'header.sticky', 'show.home.phone', 'show.site.promo', 'promo.text', 'promo.code', 'promo.cta'),
 		'Bento tiles' => array('home.offerTitle', 'home.offerPhoto'),

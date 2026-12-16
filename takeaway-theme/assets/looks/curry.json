@@ -141,6 +141,15 @@
 			],
 			"sticker": "House favourite · £11.50",
 			"heroStyle": "split-photo",
+			"tableStyle": "table-spread",
+			"plate1": "openings/tamarind-butter.webp",
+			"plate2": "openings/tamarind-saag.webp",
+			"plate3": "openings/tamarind-samosas.webp",
+			"plate4": "openings/tamarind-naan.webp",
+			"plate5": "openings/tamarind-rice.webp",
+			"plate6": "openings/tamarind-mint.webp",
+			"plate7": "openings/tamarind-rogan.webp",
+			"plate8": "openings/tamarind-onions.webp",
 			"openingPhoto": "openings/curry.webp",
 			"openingAlt": "Chicken curry with naan",
 			"heroBg": "curry-herobg.jpg",
@@ -176,7 +185,7 @@
 					"caption": "Crunch level: maximum."
 				},
 				{
-					"img": "spread.jpg",
+					"img": "curry-feast.webp",
 					"handle": "@feedthefamily",
 					"views": "72K",
 					"caption": "Friday feast for six, under £60."

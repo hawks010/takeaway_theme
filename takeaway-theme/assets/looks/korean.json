@@ -517,7 +517,6 @@
 	"recipeVersion": "2026-12-11",
 	"show": {
 		"show.home.story": false,
-		"show.home.reels": false,
 		"show.home.reviews": false,
 		"show.home.location": false,
 		"show.home.faq": false,

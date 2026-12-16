@@ -191,9 +191,17 @@ $parts['taster'] = static function () use ($h): string {
 
 /* Reels shelf and the reviews grid share one section. */
 $parts['reels'] = static function (string $marquee = '') use ($h): string {
-	$reels = $h->on('show.home.reels') ? array_values(array_filter((array) $h->get('home.reels'), 'is_array')) : array();
+	$show_reels = $h->on('show.home.reels');
+	$reels = $show_reels ? array_values(array_filter((array) $h->get('home.reels'), 'is_array')) : array();
 	$reviews = $h->on('show.home.reviews') ? array_values(array_filter((array) $h->get('home.reviews'), 'is_array')) : array();
-	if (!$reels && !$reviews) {
+	$dishes = array();
+	if ($show_reels && !$reels && TT_Store::reviewing_recipe()) {
+		$featured = $h->items((array) $h->get('home.popular'));
+		$dishes = array_slice(array_filter($featured ?: TT_Menu_Source::items(), static function (array $item): bool {
+			return !empty($item['taster']) || !empty($item['img']);
+		}), 0, 5);
+	}
+	if (!$reels && !$reviews && !$dishes) {
 		return '';
 	}
 	$r_html = '';
@@ -203,14 +211,22 @@ $parts['reels'] = static function (string $marquee = '') use ($h): string {
 			. '<div class="reel__bar"><i></i></div><div class="reel__top"><span class="reel__av">' . $h->e(mb_strtoupper(mb_substr($handle, 1, 1))) . '</span>' . $h->T('home.reels.' . $i . '.handle') . '</div>'
 			. '<div class="reel__foot">' . $h->T('home.reels.' . $i . '.caption', 'p') . '<span class="reel__views">' . $h->icon('play') . $h->T('home.reels.' . $i . '.views') . ' ' . $h->U('views') . '</span></div></article>';
 	}
+	foreach ($dishes as $dish) {
+		$image = !empty($dish['taster']) ? $dish['taster'] : $dish['img'];
+		$r_html .= '<article class="reel reel--dish"><figure class="ph reel__img">' . $h->img($image) . '</figure>'
+			. '<div class="reel__foot"><p>' . $h->e($dish['name']) . '</p></div></article>';
+	}
 	$v_html = '';
 	foreach ($reviews as $i => $r) {
 		$v_html .= '<figure class="review">' . $h->stars(5) . $h->T('home.reviews.' . $i . '.text', 'blockquote') . '<figcaption>' . $h->T('home.reviews.' . $i . '.name', 'b') . ' · ' . $h->e($r['src'] ?? '') . '</figcaption></figure>';
 	}
-	$has = (bool) $reels;
-	return '<section class="sec sec--reels' . ($marquee !== '' ? ' sec--order-poster-reviews' : '') . ($has ? '' : ' sec--noreels') . '">' . $marquee . '<div class="wrap"><div class="sec__head"><div>' . $h->T('home.reelsTitle', 'h2', 'sh2') . $h->T('home.reelsLede', 'p', 'slede') . '</div><div class="shelf__nav"' . ($has ? '' : ' hidden') . '><button type="button" data-action="reels" data-dir="-1" aria-label="' . $h->a($h->ux('scrollBack')) . '">' . $h->icon('back') . '</button><button type="button" data-action="reels" data-dir="1" aria-label="' . $h->a($h->ux('scrollForward')) . '">' . $h->icon('chev') . '</button></div></div></div>'
-		. ($has ? '<div class="reels" id="reels" tabindex="0" role="region" aria-label="' . $h->a($h->str('home.reelsTitle')) . '">' . $r_html . '</div>' : '')
-		. ($v_html !== '' ? '<div class="wrap"><div class="reviews" id="reviews">' . $v_html . '</div></div>' : '')
+	$has_shelf = $r_html !== '';
+	$shelf_title = $dishes ? $h->ux('fromKitchen') : $h->str('home.reelsTitle');
+	$review_heading = $h->T('home.reelsTitle', 'h2', 'sh2') . $h->T('home.reelsLede', 'p', 'slede');
+	$heading = $dishes ? '<h2 class="sh2">' . $h->U('fromKitchen') . '</h2>' : $review_heading;
+	return '<section class="sec sec--reels' . ($marquee !== '' ? ' sec--order-poster-reviews' : '') . ($has_shelf ? '' : ' sec--noreels') . '">' . $marquee . '<div class="wrap"><div class="sec__head"><div>' . $heading . '</div><div class="shelf__nav"' . ($has_shelf ? '' : ' hidden') . '><button type="button" data-action="reels" data-dir="-1" aria-label="' . $h->a($h->ux('scrollBack')) . '">' . $h->icon('back') . '</button><button type="button" data-action="reels" data-dir="1" aria-label="' . $h->a($h->ux('scrollForward')) . '">' . $h->icon('chev') . '</button></div></div></div>'
+		. ($has_shelf ? '<div class="reels" id="reels" tabindex="0" role="region" aria-label="' . $h->a($shelf_title) . '">' . $r_html . '</div>' : '')
+		. ($v_html !== '' ? '<div class="wrap">' . ($dishes ? '<div class="reels__review-heading">' . $review_heading . '</div>' : '') . '<div class="reviews" id="reviews">' . $v_html . '</div></div>' : '')
 		. '</section>';
 };
 

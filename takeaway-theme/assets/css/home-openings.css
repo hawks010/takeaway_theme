@@ -50,7 +50,7 @@ body.has-opening { --opening-gap: clamp(1rem, 2.8vw, 4rem); --opening-radius: cl
 }
 .opening__hours { font-size: .925rem; }
 .opening__hours svg { flex: 0 0 1.15rem; }
-.opening__links { flex-wrap: wrap; column-gap: 1.6rem; }
+.opening__links { flex-wrap: wrap; column-gap: 1.6rem; margin-block-end: 50px; }
 .opening__links a, .opening__club > a, .opening__offer-head > button { color: inherit; min-height: 44px; text-underline-offset: .23em; width: fit-content; max-width: 100%; }
 .opening__links a:hover, .opening__club > a:hover { text-decoration-thickness: 2px; }
 .opening__order { container: order-slot / inline-size; width: min(100%, 34rem); }
@@ -194,9 +194,6 @@ body.has-opening { --opening-gap: clamp(1rem, 2.8vw, 4rem); --opening-radius: cl
 .opening--inn .pc__row .sbtn { color: var(--on-pop); background: var(--pop); }
 .opening--inn .opening__lead { justify-self: start; max-width: 100%; }
 .opening--inn .opening__links a { text-decoration: underline; text-underline-offset: .3em; }
-@media (min-width: 52.01rem) {
-	.site--pub .opening--inn .opening__links { margin-block-end: 50px; }
-}
 /* A tabletop with a fixed coordinate system. Recompose across the bottom on narrow screens. */
 #app .table-spread { position:relative; aspect-ratio:100/118; width:100%; flex:none; pointer-events:none; container-type:inline-size; }
 #app .table-spread > img {
@@ -220,16 +217,16 @@ body.has-opening { --opening-gap: clamp(1rem, 2.8vw, 4rem); --opening-radius: cl
  16cqw 41cqw 0 .1cqw #cf9a51,18cqw 40cqw 0 -.15cqw #f0cd96,16.8cqw 42.5cqw 0 -.19cqw currentColor;
 }
 .table-spread::after { left:67%; top:51%; transform:rotate(-26deg); }
-#app :is(.opening--colour-split,.opening--inn):has(.table-spread) { overflow:clip; }
-#app :is(.opening--colour-split .opening__grid,.opening--inn .opening__grid):has(.table-spread) {
+#app :is(.opening--colour-split,.opening--inn,.opening--split-photo):has(.table-spread) { overflow:clip; }
+#app :is(.opening--colour-split, .opening--inn, .opening--split-photo) .opening__grid:has(.table-spread) {
  display:grid; grid-template-columns:minmax(0,49fr) minmax(0,51fr); gap:2vw; align-items:center; padding-block:0; position:relative;
 }
-#app :is(.opening--colour-split .opening__grid,.opening--inn .opening__grid):has(.table-spread) > .opening__lead { padding-block:clamp(1.7rem,4vw,5rem); position:relative; z-index:1; }
-#app :is(.opening--colour-split .opening__grid,.opening--inn .opening__grid) > .table-stage { position:relative; width:calc(100% + 4vw); align-self:stretch; min-height:min(48vw,58rem); }
+#app :is(.opening--colour-split, .opening--inn, .opening--split-photo) .opening__grid:has(.table-spread) > .opening__lead { padding-block:clamp(1.7rem,4vw,5rem); position:relative; z-index:1; }
+#app :is(.opening--colour-split, .opening--inn, .opening--split-photo) .opening__grid > .table-stage { position:relative; width:calc(100% + 4vw); align-self:stretch; min-height:min(48vw,58rem); }
 #app .table-stage .table-spread { position:absolute; top:50%; transform:translateY(-50%); }
 @media (max-width:52rem) {
- #app :is(.opening--colour-split .opening__grid,.opening--inn .opening__grid):has(.table-spread) { grid-template-columns:minmax(0,1fr); gap:0; }
- #app :is(.opening--colour-split .opening__grid,.opening--inn .opening__grid) > .table-stage { min-height:0; width:100vw; margin-inline:-4vw; aspect-ratio:100/46; overflow:clip; }
+ #app :is(.opening--colour-split, .opening--inn, .opening--split-photo) .opening__grid:has(.table-spread) { grid-template-columns:minmax(0,1fr); gap:0; }
+ #app :is(.opening--colour-split, .opening--inn, .opening--split-photo) .opening__grid > .table-stage { min-height:0; width:100vw; margin-inline:-4vw; aspect-ratio:100/46; overflow:clip; }
  #app .table-stage .table-spread { top:0; transform:none; }
  .table-spread [data-plate="1"] { --d:43%; --x:73%; --y:25; }
  .table-spread [data-plate="2"] { --d:33%; --x:19%; --y:21; }
@@ -333,6 +330,28 @@ body.tt-storefront #app .opening--grill-grid .wrap.opening__grid { width:100%; m
 }
 .site--curry .opening--split-photo .opening__intro { grid-area: intro; align-self: end; margin-bottom: 0; }
 .site--curry .opening--split-photo .opening__copy { grid-area: copy; align-self: start; }
+.site--curry .opening--split-photo .table-stage { grid-area: media; }
+#app .site--curry .opening--split-photo .table-spread > img {
+	border-radius: 0;
+	box-shadow: none;
+	object-fit: contain;
+	filter: drop-shadow(0 .7cqw 1.1cqw #0005);
+}
+@media (min-width: 52.01rem) {
+	.site--curry .opening--split-photo .table-spread [data-plate="3"] { --d:32%; --x:23%; --y:87; }
+	.site--curry .opening--split-photo .table-spread [data-plate="4"] { --d:31%; --x:78%; --y:101; }
+}
+#app .site--curry .opening--split-photo .opening__grid:has(.table-stage) { padding-block-start: clamp(1.35rem, 4vw, 3.5rem); }
+.site--curry .opening--split-photo:has(.table-stage) .opening__copy { z-index: 1; }
+#app .site--curry > .opening--curry-demo-table + .sec--favourites-price-list {
+	background: var(--accent);
+	color: var(--on-accent);
+	margin-block-start: 0;
+	border-radius: 0;
+	padding-block-start: clamp(1.75rem, 4vw, 3.5rem);
+}
+#app .site--curry > .opening--curry-demo-table + .sec--favourites-price-list :is(.sh2, .slede, .slink, .tcard, .tcard__description) { color: inherit; }
+#app .site--curry > .opening--curry-demo-table + .sec--favourites-price-list .tcard { border-color: color-mix(in srgb, currentColor 40%, transparent); }
 .site--curry .opening--split-photo .opening__title { color: inherit; }
 .site--curry .opening--split-photo .opening__links a { text-decoration: underline; }
 .site--curry .opening--split-photo .opening__order:has(.pc) { border-color: transparent; }
@@ -370,6 +389,10 @@ body.tt-storefront #app .opening--grill-grid .wrap.opening__grid { width:100%; m
 @media (max-width: 47.99rem) {
 	.site--curry .opening--split-photo .opening__grid { grid-template-areas: "intro" "media" "copy"; }
 	.site--curry .opening--split-photo .opening__media { width: min(100%, 38rem); justify-self: center; aspect-ratio: 1.35; }
+}
+@media (max-width: 52rem) {
+	.site--curry .opening--split-photo .opening__grid:has(.table-stage) { grid-template-areas: "intro" "media" "copy"; }
+	.site--curry .opening--split-photo:has(.table-stage) .opening__copy { padding-block-start: 1rem; }
 }
 @media(min-width:47rem) and (max-width:60rem) {
  #app .site--greek .opening--featured-dish { background:linear-gradient(115deg,color-mix(in srgb,var(--surface),var(--pop) 16%) 0 60%,var(--accent) 60%); }

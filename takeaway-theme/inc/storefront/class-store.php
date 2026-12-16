@@ -252,6 +252,9 @@ final class TT_Store {
 		if (in_array($key, array('show.about.history', 'show.about.values'), true) && ($site['about']['layout'] ?? '') === 'short-story') {
 			return false;
 		}
+		if ($key === 'show.home.reels' && !isset($look['show'][$key]) && self::reviewing_recipe()) {
+			return true;
+		}
 		return (bool) ($look['show'][$key] ?? TT_Schema::section_default($site, TT_Schema::SECTIONS[$key]));
 	}
 

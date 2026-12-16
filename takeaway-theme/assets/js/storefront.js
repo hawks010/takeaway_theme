@@ -141,6 +141,16 @@
 	}
 	if (reduce || localStorage.getItem('tt-still') === '1') { body.classList.add('is-still'); const b = $('[data-action="still"]'); if (b) b.setAttribute('aria-pressed', 'true'); }
 	const reels = $('#reels');
+	const reelControls = reels && $('.shelf__nav', reels.closest('.sec--reels'));
+	if (reelControls) {
+		const updateReelControls = () => { reelControls.hidden = reels.scrollWidth <= reels.clientWidth; };
+		updateReelControls();
+		if ('ResizeObserver' in window) {
+			new ResizeObserver(updateReelControls).observe(reels);
+		} else {
+			window.addEventListener('resize', updateReelControls);
+		}
+	}
 	if (reels && !reduce && 'IntersectionObserver' in window) {
 		const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('is-live', e.isIntersecting)), { threshold: 0.6 });
 		$$('.reel', reels).forEach(x => io.observe(x));

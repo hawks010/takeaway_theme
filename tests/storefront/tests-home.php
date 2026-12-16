@@ -236,6 +236,35 @@ test('Preset marquees sit above feedback and saved positions take precedence', f
 	eq(substr_count($html, '<div class="marquee">'), 1, 'a preset without feedback keeps its marquee');
 });
 
+test('Private demos share the photo shelf while the Curry transition stays in its own preview', function () {
+	tt_host('takeaway.inkfire.dev', 'takeaway.inkfire.dev');
+	$GLOBALS['caps']['manage_options'] = true;
+	foreach (TT_Looks::all() as $key => $look) {
+		$_GET['tt_look'] = $key;
+		TT_Store::flush();
+		TT_Menu_Source::flush();
+		$html = TT_Renderer::page('home');
+		check(str_contains($html, 'id="reels"'), $key . ' has a photo shelf');
+		eq(str_contains($html, 'opening--curry-demo-table'), $key === 'curry', $key);
+		if ($key === 'curry') {
+			eq(substr_count($html, 'data-plate='), 8, 'the Curry tabletop contains eight plates and sides');
+		}
+		if (empty($look['site']['home']['reels'])) {
+			check(str_contains($html, 'reel--dish'), $key . ' uses its menu photos');
+			check(!str_contains($html, 'reel__views'), $key . ' menu photos have no social metrics');
+		}
+	}
+	$_GET['tt_look'] = 'pub';
+	eq(TT_Store::set('show.home.reels', false), true);
+	check(!str_contains(TT_Renderer::page('home'), 'id="reels"'), 'a saved visibility preference still wins');
+	unset($_GET['tt_look']);
+	tt_host('shop.example', 'shop.example');
+	tt_seed_menu('pub');
+	check(!str_contains(tt_home('pub'), 'reel--dish'), 'a merchant does not acquire demo photos');
+	tt_seed_menu('curry');
+	check(!str_contains(tt_home('curry'), 'opening--curry-demo-table'), 'the green section blend is confined to the demo');
+});
+
 test('Featured dish layouts keep Woo details when switching off photography', function () {
 	tt_seed_menu('pub', 'Shop special');
 	tt_home('pub');

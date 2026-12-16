@@ -4,7 +4,7 @@ defined('ABSPATH') || exit;
 
 $layout = TT_Layouts::choice('home.heroStyle', $h->str('home.heroStyle'));
 $plates = array();
-if (in_array($layout, array('inn', 'colour-split'), true) && $h->str('home.tableStyle') === 'table-spread') {
+if (in_array($layout, array('inn', 'colour-split', 'split-photo'), true) && $h->str('home.tableStyle') === 'table-spread') {
 	for ($slot = 1; $slot <= 9; $slot++) {
 		$src = $h->src($h->get('home.plate' . $slot));
 		if ($src) $plates[$slot] = $src;
@@ -35,6 +35,7 @@ $pickup = $h->range('pickup');
 $times = (int) $delivery > 0 && (int) $pickup > 0;
 $menu = $h->url('menu');
 $preview = TT_Store::reviewing_recipe();
+$curry_demo_table = $preview && $h->look['key'] === 'curry' && $layout === 'split-photo' && $plates;
 if ($preview) {
 	$menu = add_query_arg(array('tt_look' => $h->look['key']), $menu);
 }
@@ -60,7 +61,7 @@ ob_start();
 $copy = (string) ob_get_clean();
 ob_start();
 ?>
-<section class="opening opening--<?php echo $h->a($layout); ?>">
+<section class="opening opening--<?php echo $h->a($layout); ?><?php if ($curry_demo_table) echo ' opening--curry-demo-table'; ?>">
 	<div class="wrap opening__grid">
 		<?php if ($group_lead) : ?><div class="opening__lead"><?php endif; ?>
 			<div class="opening__intro">
@@ -75,7 +76,7 @@ ob_start();
 			<div class="table-stage"<?php echo $h->edit ? '' : ' aria-hidden="true"'; ?>>
 				<div class="table-spread">
 					<?php foreach ($plates as $slot => $src) : ?>
-						<img <?php if ($h->edit) : ?>data-edit-img="home.plate<?php echo (int) $slot; ?>"<?php endif; ?> data-plate="<?php echo (int) $slot; ?>" src="<?php echo esc_url($src); ?>" alt="" decoding="async">
+						<img <?php if ($h->edit) : ?>data-edit-img="home.plate<?php echo (int) $slot; ?>"<?php endif; ?> data-plate="<?php echo (int) $slot; ?>" src="<?php echo esc_url($src); ?>" alt=""<?php echo $slot === 1 ? ' fetchpriority="high"' : ' decoding="async"'; ?>>
 					<?php endforeach; ?>
 				</div>
 			</div>
