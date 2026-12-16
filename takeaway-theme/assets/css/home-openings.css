@@ -883,10 +883,8 @@ body[data-preset="diner"] .site-header:not(.is-floating) .site-header__links { b
 	content: "";
 	position: absolute;
 	z-index: -1;
-	inset: 1rem -1rem auto auto;
-	width: min(22%, 18rem);
-	height: 9rem;
-	opacity: .25;
+	inset: 0;
+	opacity: .18;
 	background: repeating-radial-gradient(circle at 50% 100%, transparent 0 9px, var(--pop) 10px 11px, transparent 12px 17px) 0 0 / 64px 36px;
 }
 .site--bom-home .marketing-booking .slede { max-width: 45ch; }
@@ -896,6 +894,7 @@ body[data-preset="diner"] .site-header:not(.is-floating) .site-header__links { b
 .site--bom-home > .fx-stamps { background: var(--bom-paper); color: var(--bom-ink); }
 .site--bom-home .fx-stamps__copy p { text-wrap: pretty; }
 .site--bom-home .fx-stamps__card { border-radius: 1rem; }
+#app .site--bom-home > .fx-zones { background: var(--pop); }
 .site--bom-home .sfoot { background: #101011; }
 .site--bom-home .sfoot::before { display: none; }
 .site--bom-home .sfoot__h { color: var(--pop); }
