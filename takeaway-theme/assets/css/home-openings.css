@@ -150,6 +150,7 @@ body.has-opening { --opening-gap: clamp(1rem, 2.8vw, 4rem); --opening-radius: cl
 .opening--split-photo .opening__title, .opening--featured-dish .opening__title { color: var(--accent-text); }
 .opening--split-photo .opening__order:has(.pc), .opening--featured-dish .opening__order:has(.pc) { background: var(--surface); border: 1px solid var(--s-line); }
 .opening--colour-split .opening__title { color: var(--on-hero); max-width: 15ch; }
+.site--italian .opening--colour-split .opening__title { max-width: 20ch; }
 .opening--colour-split .opening__media { border-radius: 48% 48% 1rem 1rem / 32% 32% 1rem 1rem; }
 .opening--colour-split .opening__photo img { object-position: 50% 70%; }
 @media (max-width: 60rem) {
@@ -338,6 +339,7 @@ body.tt-storefront #app .opening--grill-grid .wrap.opening__grid { width:100%; m
 	filter: drop-shadow(0 .7cqw 1.1cqw #0005);
 }
 #app .site--curry .opening--split-photo .opening__grid:has(.table-stage) { padding-block-start: clamp(1.35rem, 4vw, 3.5rem); }
+#app .site--curry .opening--curry-demo-table .opening__grid:has(.table-stage) { padding-block-start: clamp(2rem, 9vw, 100px); }
 .site--curry .opening--split-photo:has(.table-stage) .opening__copy { z-index: 1; }
 #app .site--curry > .opening--curry-demo-table + .sec--favourites-price-list {
 	background: var(--accent);
@@ -349,6 +351,16 @@ body.tt-storefront #app .opening--grill-grid .wrap.opening__grid { width:100%; m
 #app .site--curry > .opening--curry-demo-table + .sec--favourites-price-list :is(.sh2, .slede, .slink, .tcard, .tcard__description) { color: inherit; }
 #app .site--curry > .opening--curry-demo-table + .sec--favourites-price-list .tcard { border-color: color-mix(in srgb, currentColor 40%, transparent); }
 .site--curry > .fx-stamps { background: var(--pop); color: var(--on-pop); }
+.site--curry .fx-stamps__copy { gap: .85rem; }
+.site--curry .fx-stamps__copy .sh2 { text-wrap: balance; }
+.site--curry .fx-stamps__copy .slede { max-width: 42ch; text-wrap: pretty; }
+.site--curry .fx-stamps__copy .slede + p {
+	border-block-start: 1px solid color-mix(in srgb, currentColor 34%, transparent);
+	padding-block-start: .85rem;
+	font-weight: 750;
+	text-wrap: pretty;
+}
+.site--curry .fx-stamps__copy .slede + p + p { font-size: .95rem; text-wrap: pretty; }
 
 /* Let the tabletop spill onto favourites while reserving space for the menu link. */
 @media (width > 52rem) {
