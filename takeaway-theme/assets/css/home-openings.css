@@ -1,5 +1,13 @@
 /* The same header becomes the standard pill when floating. Leave its height and offsets intact. */
 body.tt-storefront.has-opening.is-site:not(.is-hero) #app { padding-block-start: 0; }
+/* The Glaze Bird header sits in normal flow, so its bento needs only the tile gutter. */
+body.tt-storefront #app:has(> .site--neon > .hb--intro) { padding-block-start: 0; }
+body.tt-storefront.tt-recipe-preview:not(.is-scrolled):has(#app > .site--neon > .hb--intro) .site-header {
+	top: 0;
+}
+#app .site--neon > .hb--intro { padding-block-start: 10px; }
+#app .site--neon > .hb--intro .hb__t { animation: none; }
+#app .site--neon > .hb--intro + .sec--taster { margin-block-start: 0; }
 .has-opening .opening__grid, .has-opening .site-header .nav__inner { width: 92%; margin-inline: auto; }
 .has-opening .promo__code { background: transparent; }
 .has-opening .promo__code:hover { text-decoration: underline; }

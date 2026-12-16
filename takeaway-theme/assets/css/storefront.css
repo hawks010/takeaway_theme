@@ -2168,6 +2168,7 @@ button.customiser__meal { width: 100%; text-align: start; font: inherit; font-we
 /* Shared footer layouts follow the page surface and the selected branding. */
 .site .sfoot { padding: clamp(30px, 4vw, 64px) 0 28px; background: var(--surface); color: var(--text); border-top: 1px solid var(--s-line); }
 .site .sfoot::before { display: none; }
+.site--neon .sfoot::after { background: var(--accent); }
 .site .sfoot a:hover { color: var(--text); }
 .site .sfoot .sbtn--accent { background: var(--text); color: var(--surface); }
 .site .sfoot .sfoot__top { align-items: center; }
