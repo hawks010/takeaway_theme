@@ -350,6 +350,7 @@ body[data-preset="diner"] .site-header:not(.is-floating) .site-header__links { b
 #app .site--diner .hh--order-poster .hh__text .happs { grid-area: apps; margin: 0; }
 #app .site--diner .hh--order-poster .hh__order { align-self: start; margin: 0; }
 #app .site--diner .hh--order-poster .hh__order .hrev { width: 100%; max-width: none; rotate: none; border: 1px solid var(--s-line); box-shadow: none; }
+.site--diner .hrev__q cite { color: var(--text-2); }
 .site--diner .hh__dock .pc { border: 1px solid var(--accent); border-radius: 10px; box-shadow: 0 10px 24px rgb(67 28 17 / .1); }
 #app .site--diner .hh--order-poster .hh__dock { margin: 0; }
 #app .site--diner > .sec--taster .sec__head { border-block-end: 3px double var(--accent); padding-block-end: 1.2rem; }
@@ -387,6 +388,7 @@ body[data-preset="diner"] .site-header:not(.is-floating) .site-header__links { b
 		grid-template-areas: "word word" "stage copy" "stage order" "dock dock";
 	}
 	#app .site:is(.site--bubble, .site--mixed) .hh--order-poster .hh__stage { margin-block-start: 6px; }
+	#app .site--bubble .hh--order-poster .hh__copy { padding-block-start: 36px; }
 	#app .site:is(.site--bubble, .site--mixed) .hh--order-poster .hh__text {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) auto;
@@ -446,6 +448,7 @@ body[data-preset="diner"] .site-header:not(.is-floating) .site-header__links { b
 }
 #app .site:is(.site--kebab, .site--burger) > .cta :is(h2, p) { color: inherit; }
 .site--burger > .fx-stamps { background: #173938; color: #fff8e9; }
+.site--van .van__status { background: var(--surface); color: var(--text); }
 
 /* Show the complete cutout in the kitchen shelf, with a separate caption area. */
 .site--african { --kitchen-card: #1c382b; }
