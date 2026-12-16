@@ -127,7 +127,7 @@
 			"word": "Pizza",
 			"title": "Pizza, burgers and wings. One order, one driver.",
 			"lede": "Can’t agree what to eat? Don’t. Pizza for one, a burger for another, wings for the table, all in one bag in 25 minutes.",
-			"hero": "mixed-a-cut.webp",
+			"hero": "late-plate/pepperoni.webp",
 			"rotator": [
 				{
 					"id": "pepperoni",
@@ -175,7 +175,7 @@
 			"aboutTitle": "One kitchen, every craving.",
 			"aboutText": "Ali and Kev opened Late Plate in 2015 so their mates would stop arguing about takeaway. Pizza oven, burger grill and wing fryer, all in one kitchen.",
 			"aboutImg": "mixed-bg.jpg",
-			"aboutImg2": "",
+			"aboutImg2": "late-plate/bacon-burger.webp",
 			"locTitle": "Come and see us.",
 			"popular": [
 				"pepperoni",
@@ -253,7 +253,7 @@
 		"menuPage": {
 			"lede": "Can’t agree what to eat? Don’t. Pizza for one, a burger for another, wings for the table, all in one bag in 25 minutes.",
 			"area": "LU1",
-			"hero": "mixed-a"
+			"hero": "late-plate/pepperoni"
 		},
 		"order": {
 			"fee": 200,
@@ -306,7 +306,7 @@
 					"Gluten",
 					"Milk"
 				],
-				"img": "mixed-a",
+				"img": "late-plate/pepperoni",
 				"tag": "Best seller",
 				"extras": [
 					[
@@ -332,7 +332,7 @@
 					"Egg",
 					"Sesame"
 				],
-				"img": "mixed-b",
+				"img": "late-plate/bacon-burger",
 				"extras": [
 					[
 						"Add a side",
@@ -355,7 +355,7 @@
 					"Milk",
 					"Celery"
 				],
-				"img": "mixed-c",
+				"img": "late-plate/buffalo-wings",
 				"tag": "Spicy",
 				"extras": [
 					[
@@ -379,7 +379,7 @@
 					"Milk",
 					"Gluten"
 				],
-				"img": "mixed-d",
+				"img": "late-plate/loaded-fries",
 				"extras": []
 			},
 			{

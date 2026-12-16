@@ -253,7 +253,7 @@ $parts['story'] = static function () use ($h, $name): string {
 	}
 	$detail = $h->src($h->get('home.aboutImg2'));
 	$photo = $detail ?: $h->src($h->get('home.aboutImg'));
-	$pol = $photo ? '<figure class="story__pol' . ($detail ? '' : ' story__pol--crop') . '"' . ($h->edit ? ' data-edit-img="home.aboutImg2"' : '') . '>'
+	$pol = $photo ? '<figure class="story__pol"' . ($h->edit ? ' data-edit-img="home.aboutImg2"' : '') . '>'
 		. $h->img($photo, '') . $h->T('story.cap', 'figcaption') . '</figure>' : '';
 	$stamp = $h->str('biz.since') !== '' ? '<span class="story__stamp" aria-hidden="true"><small>' . $h->U('since') . '</small><b>' . $h->e($h->str('biz.since')) . '</b></span>' : '';
 	$quote = !empty($st['quote']) ? '<blockquote class="story__quote"><p>“' . $h->T('story.quote') . '”</p><footer' . $h->de('story.by') . '>' . $h->e($st['by'] ?? '') . '</footer></blockquote>' : '';

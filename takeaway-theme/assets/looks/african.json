@@ -125,7 +125,7 @@
 			"word": "Jollof",
 			"title": "Smoky party jollof, cooked over real fire.",
 			"lede": "Jollof with the smoky bottom-of-the-pot flavour, suya straight off the grill and dodo caramelised just right. Mama’s cooking, Rye Lane since 2011.",
-			"hero": "african-a-cut.webp",
+			"hero": "mama-jollof/jollof.webp",
 			"rotator": [
 				{
 					"id": "jollof",
@@ -146,7 +146,7 @@
 			],
 			"sticker": "House favourite · £12.95",
 			"heroStyle": "photo",
-			"heroBg": "african-bg.jpg",
+			"heroBg": "mama-jollof/feast.webp",
 			"marquee": "Wood-fire party jollof ✦ Suya spice ground in house ✦ Halal meat ✦ Order direct, no app fees",
 			"tasterTitle": "Tonight’s favourites",
 			"tasterLede": "The ones people order again and again.",
@@ -172,8 +172,8 @@
 			],
 			"aboutTitle": "Mama’s kitchen, Rye Lane since 2011.",
 			"aboutText": "Mama Funmi started selling jollof from her kitchen window in 2011. Now her daughter Ada runs the shop, and the pot still sits over a wood fire.",
-			"aboutImg": "african-bg.jpg",
-			"aboutImg2": "",
+			"aboutImg": "mama-jollof/feast.webp",
+			"aboutImg2": "mama-jollof/suya.webp",
 			"locTitle": "Come and see us.",
 			"popular": [
 				"jollof",
@@ -185,7 +185,7 @@
 		"about": {
 			"title": "The smoke is the secret.",
 			"lede": "Mama Funmi started selling jollof from her kitchen window on Rye Lane in 2011.",
-			"img": "african-bg.jpg",
+			"img": "mama-jollof/feast.webp",
 			"story": "Her daughter Ada runs the shop now. The jollof still cooks over a wood fire, and the yaji spice is still ground by hand every week.",
 			"story2": "Food is how we look after people. Come and be looked after.",
 			"values": [
@@ -250,7 +250,7 @@
 		"menuPage": {
 			"lede": "Jollof with the smoky bottom-of-the-pot flavour, suya straight off the grill and dodo caramelised just right. Mama’s cooking, Rye Lane since 2011.",
 			"area": "SE15",
-			"hero": "african-a"
+			"hero": "mama-jollof/jollof"
 		},
 		"order": {
 			"fee": 295,
@@ -300,7 +300,7 @@
 				"price": 1295,
 				"desc": "Smoky party jollof with grilled chicken, plantain and coleslaw.",
 				"allergens": [],
-				"img": "african-a",
+				"img": "mama-jollof/jollof",
 				"tag": "House favourite",
 				"extras": [
 					[
@@ -323,7 +323,7 @@
 				"allergens": [
 					"Peanuts"
 				],
-				"img": "african-b",
+				"img": "mama-jollof/suya",
 				"tag": "Spicy",
 				"extras": [
 					[
@@ -344,7 +344,7 @@
 				"price": 450,
 				"desc": "Sweet ripe plantain fried until caramelised.",
 				"allergens": [],
-				"img": "african-c",
+				"img": "mama-jollof/dodo",
 				"tag": "Vegan",
 				"extras": []
 			},
@@ -357,7 +357,7 @@
 				"allergens": [
 					"Fish"
 				],
-				"img": "african-d",
+				"img": "mama-jollof/egusi",
 				"extras": [
 					[
 						"Add a side",
@@ -376,6 +376,7 @@
 				"cat": "sides",
 				"price": 395,
 				"desc": "Sweet fried dough balls, dusted with sugar.",
+				"img": "mama-jollof/puffpuff",
 				"allergens": [
 					"Gluten"
 				],
@@ -388,6 +389,7 @@
 				"cat": "sides",
 				"price": 450,
 				"desc": "Steamed bean pudding with peppers.",
+				"img": "mama-jollof/moimoi",
 				"allergens": [
 					"Egg"
 				],
@@ -400,6 +402,7 @@
 				"cat": "sides",
 				"price": 300,
 				"desc": "Hibiscus, ginger and pineapple.",
+				"img": "mama-jollof/zobo",
 				"allergens": [],
 				"tag": "Vegan",
 				"extras": []

@@ -368,6 +368,97 @@ body[data-preset="diner"] .site-header:not(.is-floating) .site-header__links { b
 	#app .site--diner .hh--order-poster .hh__food { height: clamp(14rem, 70vw, 30rem); }
 	#app .site--diner .hh--order-poster .hh__slide .sticker { position: relative; inset: auto; align-self: flex-end; rotate: none; }
 }
+
+/* Sip Society and Late Plate use a wide counter beneath the featured food. */
+#app .site:is(.site--bubble, .site--mixed) .hh--order-poster .hh__in { padding-block-end: 50px; }
+#app .site:is(.site--bubble, .site--mixed) .hh--order-poster .hh__dock { margin-block-end: 0; }
+#app .site:is(.site--bubble, .site--mixed) > .hh--order-poster + section { margin-block-start: 0; }
+#app .site:is(.site--bubble, .site--mixed) .hh--order-poster .hh__food {
+	width: 100%;
+	height: clamp(19rem, 43vw, 38rem);
+	aspect-ratio: auto;
+}
+#app .site:is(.site--bubble, .site--mixed) .hh--order-poster .proof b { color: inherit; }
+#app .site:is(.site--bubble, .site--mixed) .hh--order-poster .pc__row input { min-height: 48px; }
+@media (width > 980px) {
+	#app .site:is(.site--bubble, .site--mixed) .hh--order-poster .hh__in {
+		grid-template-columns: minmax(0, 1.52fr) minmax(0, 1fr);
+		grid-template-rows: auto auto 1fr auto;
+		grid-template-areas: "word word" "stage copy" "stage order" "dock dock";
+	}
+	#app .site:is(.site--bubble, .site--mixed) .hh--order-poster .hh__stage { margin-block-start: 6px; }
+	#app .site:is(.site--bubble, .site--mixed) .hh--order-poster .hh__text {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		grid-template-areas: "title action" "intro intro" "apps apps";
+		align-items: center;
+		column-gap: 16px;
+	}
+	#app .site:is(.site--bubble, .site--mixed) .hh--order-poster .hh__title { grid-area: title; }
+	#app .site:is(.site--bubble, .site--mixed) .hh--order-poster .hh__lede { grid-area: intro; }
+	#app .site:is(.site--bubble, .site--mixed) .hh--order-poster .hh__text .spin { grid-area: action; margin: 0; width: 70px; height: 70px; }
+	#app .site:is(.site--bubble, .site--mixed) .hh--order-poster .hh__text .happs { grid-area: apps; }
+	#app .site:is(.site--bubble, .site--mixed) .hh--order-poster .hh__order { align-self: start; margin: 0; }
+	#app .site:is(.site--bubble, .site--mixed) .hh--order-poster .hh__order .hrev { width: 100%; max-width: none; rotate: none; }
+}
+
+.site--bubble .sec--favourites-taster { --dish-card: color-mix(in srgb, var(--pop) 81%, white); }
+.site--bubble .sec--favourites-taster .tcard:nth-child(2) { --dish-card: #ffe7bd; }
+.site--bubble .sec--favourites-taster .tcard:nth-child(3) { --dish-card: #eae0f6; }
+.site--bubble .sec--favourites-taster .tcard:nth-child(4) { --dish-card: color-mix(in srgb, var(--accent) 24%, white); }
+.site--burger .sec--favourites-taster { --dish-card: #f5e0c8; }
+.site--burger .sec--favourites-taster .tcard:nth-child(even) { --dish-card: #f9ebd9; }
+.site--african .sec--favourites-taster { --dish-card: #fff2db; }
+.site--african .sec--favourites-taster .tcard:nth-child(even) { --dish-card: #f8e5cd; }
+.site--kebab .sec--favourites-taster { --dish-card: #302923; --dish-card-ink: #fff3dc; }
+.site--kebab .sec--favourites-taster .tcard:nth-child(even) { --dish-card: #342b26; }
+#app .site:is(.site--bubble, .site--burger, .site--african, .site--kebab) .sec--favourites-taster .tcard {
+	display: grid;
+	grid-template-rows: minmax(0, 1fr) auto;
+	grid-template-columns: minmax(0, 1fr);
+	gap: .7rem;
+	padding: clamp(14px, 1.8vw, 22px);
+	background: var(--dish-card);
+	color: var(--dish-card-ink, var(--text));
+}
+#app .site:is(.site--bubble, .site--burger, .site--african, .site--kebab) .sec--favourites-taster .tcard :is(.tcard__img, .tcard__body) {
+	position: relative;
+	inset: auto;
+	min-height: 0;
+}
+#app .site:is(.site--bubble, .site--burger, .site--african, .site--kebab) .sec--favourites-taster .tcard:has(.tcard__add) .tcard__body { padding-inline-end: 54px; }
+@media (width > 1080px) {
+	#app .site:is(.site--bubble, .site--burger, .site--african, .site--kebab) .sec--favourites-taster .tcard:nth-child(4) {
+		grid-template: minmax(0, 1fr) / minmax(0, .84fr) minmax(0, 1.16fr);
+	}
+	#app .site:is(.site--bubble, .site--burger, .site--african, .site--kebab) .sec--favourites-taster .tcard:nth-child(4) .tcard__img { grid-area: 1 / 2; }
+	#app .site:is(.site--bubble, .site--burger, .site--african, .site--kebab) .sec--favourites-taster .tcard:nth-child(4) .tcard__body { grid-area: 1 / 1; align-self: end; padding-inline-end: 0; }
+}
+#app .site:is(.site--bubble, .site--burger, .site--african, .site--kebab) .sec--favourites-taster .tcard::after { content: none; }
+#app .site:is(.site--bubble, .site--burger, .site--african, .site--kebab) .sec--favourites-taster .tcard__img img {
+	filter: drop-shadow(0 12px 12px rgb(36 18 10 / .18));
+}
+.site--bubble .sfoot::after { background: var(--accent-text); }
+
+#app .site:is(.site--kebab, .site--burger) > .cta {
+	background: var(--accent);
+	color: var(--on-accent);
+}
+#app .site:is(.site--kebab, .site--burger) > .cta :is(h2, p) { color: inherit; }
+.site--burger > .fx-stamps { background: #173938; color: #fff8e9; }
+
+/* Show the complete cutout in the kitchen shelf, with a separate caption area. */
+.site--african { --kitchen-card: #1c382b; }
+.site--mixed { --kitchen-card: #1f2f69; }
+#app .site:is(.site--african, .site--kebab, .site--mixed) .reel--dish { background: var(--kitchen-card, #292522); }
+#app .site:is(.site--african, .site--kebab, .site--mixed) .reel--dish::after { content: none; }
+#app .site:is(.site--african, .site--kebab, .site--mixed) .reel--dish .reel__img {
+	inset: 5% 5% 15%;
+	background: transparent;
+}
+#app .site:is(.site--african, .site--kebab, .site--mixed) .reel--dish .reel__img img {
+	object-fit: contain;
+}
 .opening__club-progress { display: grid; gap: .2rem; }
 .opening__club-guide { display: grid; gap: .25rem; line-height: 1.45; }
 .opening--grill-grid .opening__club a { text-decoration: underline; }
@@ -444,6 +535,19 @@ body[data-preset="diner"] .site-header:not(.is-floating) .site-header__links { b
 	background: var(--accent);
 	color: var(--on-accent);
 }
+#app .site--curry .opening--curry-demo-table {
+	background: radial-gradient(ellipse at 74% 19%, #357859, transparent 60%), linear-gradient(180deg, #174f3d, #103e31 55%, var(--accent));
+}
+#app .site--curry .opening--curry-demo-table::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	background: var(--on-accent);
+	mask: var(--motif) 0 0 / var(--motif-size) repeat, linear-gradient(black 64%, transparent);
+	mask-composite: intersect;
+	opacity: .087;
+}
 .site--curry .opening--split-photo .opening__grid {
 	grid-template-areas: "intro media" "copy media";
 	row-gap: clamp(1rem, 1.7vw, 2rem);
@@ -492,16 +596,16 @@ body[data-preset="diner"] .site-header:not(.is-floating) .site-header__links { b
 		overflow: clip visible;
 	}
 	#app .opening--curry-demo-table .table-spread { inset-block: 0; aspect-ratio: auto; transform: none; }
-	.opening--curry-demo-table .table-spread [data-plate="1"] { --d:62%; --x:81%; --y:27; }
-	.opening--curry-demo-table .table-spread [data-plate="2"] { --d:46%; --x:48%; --y:73; }
-	.opening--curry-demo-table .table-spread [data-plate="3"] { --d:37%; --x:23%; --y:104; }
-	.opening--curry-demo-table .table-spread [data-plate="4"] { --d:40%; --x:80%; --y:106; }
-	.opening--curry-demo-table .table-spread [data-plate="5"] { --d:38%; --x:96%; --y:75; }
-	.opening--curry-demo-table .table-spread [data-plate="6"] { --d:19%; --x:38%; --y:38; }
-	.opening--curry-demo-table .table-spread [data-plate="7"] { --d:27%; --x:45%; --y:9; }
-	.opening--curry-demo-table .table-spread [data-plate="8"] { --d:12%; --x:21%; --y:22; }
+	.opening--curry-demo-table .table-spread [data-plate="1"] { --d:69%; --x:80%; --y:27; }
+	.opening--curry-demo-table .table-spread [data-plate="2"] { --d:51%; --x:44%; --y:72; }
+	.opening--curry-demo-table .table-spread [data-plate="3"] { --d:39%; --x:18%; --y:101; }
+	.opening--curry-demo-table .table-spread [data-plate="4"] { --d:44%; --x:78%; --y:106; }
+	.opening--curry-demo-table .table-spread [data-plate="5"] { --d:40%; --x:98%; --y:76; }
+	.opening--curry-demo-table .table-spread [data-plate="6"] { --d:21%; --x:26%; --y:41; }
+	.opening--curry-demo-table .table-spread [data-plate="7"] { --d:30%; --x:36%; --y:11; }
+	.opening--curry-demo-table .table-spread [data-plate="8"] { --d:11%; --x:15%; --y:24; }
 	#app .opening--curry-demo-table:has(+ .sec--favourites-price-list) [data-plate="4"] {
-		top: calc(100% - 18cqw + var(--tabletop-overhang));
+		top: calc(100% - 22cqw + var(--tabletop-overhang));
 	}
 	#app .site--curry > .opening--curry-demo-table + .sec--favourites-price-list {
 		padding-block-start: calc(var(--tabletop-overhang) + 1.5rem);
@@ -549,8 +653,8 @@ body[data-preset="diner"] .site-header:not(.is-floating) .site-header__links { b
 	.site--curry .opening--split-photo .opening__grid:has(.table-stage) { grid-template-areas: "intro" "media" "copy"; }
 	.site--curry .opening--split-photo:has(.table-stage) .opening__copy { padding-block-start: 1rem; }
 	#app .opening--curry-demo-table .opening__grid > .table-stage { aspect-ratio: 100 / 64; }
-	.opening--curry-demo-table .table-spread [data-plate="1"] { --d:46%; --x:76%; --y:31; }
-	.opening--curry-demo-table .table-spread [data-plate="2"] { --d:37%; --x:17%; --y:25; }
+	.opening--curry-demo-table .table-spread [data-plate="1"] { --d:51%; --x:73%; --y:30; }
+	.opening--curry-demo-table .table-spread [data-plate="2"] { --d:40%; --x:18%; --y:24; }
 	.opening--curry-demo-table .table-spread [data-plate="3"] { --d:28%; --x:39%; --y:45; }
 	.opening--curry-demo-table .table-spread [data-plate="4"] { --d:24%; --x:99%; --y:51; }
 	.opening--curry-demo-table .table-spread [data-plate="5"] { --d:21%; --x:9%; --y:50; }

@@ -731,14 +731,7 @@ body #app .site .hb .wrap.hb__grid { box-sizing:border-box; width:100%; max-widt
 #app .reviews:not(.reviews--slider) .review blockquote { margin:0; font-size:clamp(1rem,1.42vw,1.22rem); line-height:1.46; }
 #app .reviews:not(.reviews--slider) .review figcaption { margin-top:auto; }
 @media(max-width:46rem) { #app .reviews:not(.reviews--slider) .review { flex-basis:100%; } }
-#app .story__media .story__pol { overflow:hidden; padding:clamp(5px,.7vw,10px) clamp(5px,.7vw,10px) 0; }
-#app .story__media .story__pol img { display:block; width:100%; height:auto; aspect-ratio:1.08; object-fit:cover; }
-#app .story__pol figcaption { line-height:1.16; text-align:center; overflow-wrap:anywhere; }
-@media(max-width:35rem) {
-	#app .story__media:has(.story__pol) { padding:0 4% 22% 0; }
-	#app .story__media .story__pol { width:47%; right:1%; }
-	#app .story__pol figcaption { font-size:.95rem; padding:.45rem .1rem; }
-}
+.story__media:has(.story__pol) { padding: 0; }
 /* Compact favourites share the item button and ordering behaviour. */
 #app .site :is(.sec--favourites-compact,.sec--favourites-categories) .taster { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-rows:auto; gap:clamp(10px,1.4vw,22px); margin:0; padding:0; overflow:visible; }
 #app .site :is(.sec--favourites-compact,.sec--favourites-categories) .taster button.tcard {
@@ -769,7 +762,6 @@ body #app .site .hb .wrap.hb__grid { box-sizing:border-box; width:100%; max-widt
 	#app .site :is(.sec--favourites-compact,.sec--favourites-categories) .taster button.tcard .tcard__name { font-size:1.12rem; }
 	#app .site :is(.sec--favourites-compact,.sec--favourites-categories) .taster .tcard .tcard__rank { font-size:.68rem; padding:.2rem .45rem; }
 }
-#app .story__pol--crop img { scale:1.65; clip-path:inset(19.65%); }
 #app .sec--favourites-signature .taster button.tcard { aspect-ratio:auto; height:auto; min-height:0; grid-area:auto; }
 #app .sec--favourites-signature .taster button.tcard :is(.tcard__img,.tcard__body) { inset:auto; grid-area:auto; }
 #app .sec--favourites-signature .taster button.tcard .tcard__img { flex:none; width:100%; height:auto; aspect-ratio:1.95; }

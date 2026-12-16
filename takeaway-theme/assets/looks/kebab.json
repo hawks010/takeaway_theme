@@ -126,7 +126,8 @@
 			"word": "Doner",
 			"title": "Charcoal-grilled, spit-roasted, open till three.",
 			"lede": "Doner carved from the spit, shish grilled over real charcoal and bread from our stone oven. Coventry’s late-night favourite since 2009.",
-			"hero": "kebab-a-cut.webp",
+			"hero": "ember/doner.webp",
+			"inverseLogo": "openings/ember-inverse.webp",
 			"rotator": [
 				{
 					"id": "doner",
@@ -174,7 +175,7 @@
 			"aboutTitle": "Charcoal, a stone oven and a lot of late nights.",
 			"aboutText": "Mehmet opened Ember in 2009 with a charcoal grill from Adana and a stone oven he built himself. The spit has been turning ever since.",
 			"aboutImg": "kebab-bg.jpg",
-			"aboutImg2": "",
+			"aboutImg2": "ember/grill-story.webp",
 			"locTitle": "Come and see us.",
 			"popular": [
 				"doner",
@@ -251,7 +252,7 @@
 		"menuPage": {
 			"lede": "Doner carved from the spit, shish grilled over real charcoal and bread from our stone oven. Coventry’s late-night favourite since 2009.",
 			"area": "CV1",
-			"hero": "kebab-a"
+			"hero": "ember/doner"
 		},
 		"order": {
 			"fee": 200,
@@ -304,7 +305,7 @@
 					"Gluten",
 					"Milk"
 				],
-				"img": "kebab-a",
+				"img": "ember/doner",
 				"tag": "Best seller",
 				"extras": [
 					[
@@ -328,7 +329,7 @@
 					"Gluten",
 					"Milk"
 				],
-				"img": "kebab-b",
+				"img": "ember/mixed-grill",
 				"tag": "For sharing",
 				"extras": [
 					[
@@ -351,7 +352,7 @@
 				"allergens": [
 					"Milk"
 				],
-				"img": "kebab-c",
+				"img": "ember/shish",
 				"tag": "Halal",
 				"extras": [
 					[
@@ -374,7 +375,7 @@
 				"allergens": [
 					"Milk"
 				],
-				"img": "kebab-d",
+				"img": "ember/chilli-chips",
 				"tag": "Vegetarian",
 				"extras": []
 			},
