@@ -337,10 +337,6 @@ body.tt-storefront #app .opening--grill-grid .wrap.opening__grid { width:100%; m
 	object-fit: contain;
 	filter: drop-shadow(0 .7cqw 1.1cqw #0005);
 }
-@media (min-width: 52.01rem) {
-	.site--curry .opening--split-photo .table-spread [data-plate="3"] { --d:32%; --x:23%; --y:87; }
-	.site--curry .opening--split-photo .table-spread [data-plate="4"] { --d:31%; --x:78%; --y:101; }
-}
 #app .site--curry .opening--split-photo .opening__grid:has(.table-stage) { padding-block-start: clamp(1.35rem, 4vw, 3.5rem); }
 .site--curry .opening--split-photo:has(.table-stage) .opening__copy { z-index: 1; }
 #app .site--curry > .opening--curry-demo-table + .sec--favourites-price-list {
@@ -352,6 +348,34 @@ body.tt-storefront #app .opening--grill-grid .wrap.opening__grid { width:100%; m
 }
 #app .site--curry > .opening--curry-demo-table + .sec--favourites-price-list :is(.sh2, .slede, .slink, .tcard, .tcard__description) { color: inherit; }
 #app .site--curry > .opening--curry-demo-table + .sec--favourites-price-list .tcard { border-color: color-mix(in srgb, currentColor 40%, transparent); }
+.site--curry > .fx-stamps { background: var(--pop); color: var(--on-pop); }
+
+/* Let the tabletop spill onto favourites while reserving space for the menu link. */
+@media (width > 52rem) {
+	.site--curry .opening--split-photo:not(.opening--curry-demo-table) .table-spread [data-plate="3"] { --d:32%; --x:23%; --y:87; }
+	.site--curry .opening--split-photo:not(.opening--curry-demo-table) .table-spread [data-plate="4"] { --d:31%; --x:78%; --y:101; }
+	.site--curry { --tabletop-overhang: clamp(28px, 4vw, 56px); }
+	#app .opening--curry-demo-table:has(+ .sec--favourites-price-list) {
+		position: relative;
+		z-index: 1;
+		overflow: clip visible;
+	}
+	#app .opening--curry-demo-table .table-spread { inset-block: 0; aspect-ratio: auto; transform: none; }
+	.opening--curry-demo-table .table-spread [data-plate="1"] { --d:62%; --x:81%; --y:27; }
+	.opening--curry-demo-table .table-spread [data-plate="2"] { --d:46%; --x:48%; --y:73; }
+	.opening--curry-demo-table .table-spread [data-plate="3"] { --d:37%; --x:23%; --y:104; }
+	.opening--curry-demo-table .table-spread [data-plate="4"] { --d:40%; --x:80%; --y:106; }
+	.opening--curry-demo-table .table-spread [data-plate="5"] { --d:38%; --x:96%; --y:75; }
+	.opening--curry-demo-table .table-spread [data-plate="6"] { --d:19%; --x:38%; --y:38; }
+	.opening--curry-demo-table .table-spread [data-plate="7"] { --d:27%; --x:45%; --y:9; }
+	.opening--curry-demo-table .table-spread [data-plate="8"] { --d:12%; --x:21%; --y:22; }
+	#app .opening--curry-demo-table:has(+ .sec--favourites-price-list) [data-plate="4"] {
+		top: calc(100% - 18cqw + var(--tabletop-overhang));
+	}
+	#app .site--curry > .opening--curry-demo-table + .sec--favourites-price-list {
+		padding-block-start: calc(var(--tabletop-overhang) + 1.5rem);
+	}
+}
 .site--curry .opening--split-photo .opening__title { color: inherit; }
 .site--curry .opening--split-photo .opening__links a { text-decoration: underline; }
 .site--curry .opening--split-photo .opening__order:has(.pc) { border-color: transparent; }
@@ -393,6 +417,13 @@ body.tt-storefront #app .opening--grill-grid .wrap.opening__grid { width:100%; m
 @media (max-width: 52rem) {
 	.site--curry .opening--split-photo .opening__grid:has(.table-stage) { grid-template-areas: "intro" "media" "copy"; }
 	.site--curry .opening--split-photo:has(.table-stage) .opening__copy { padding-block-start: 1rem; }
+	#app .opening--curry-demo-table .opening__grid > .table-stage { aspect-ratio: 100 / 64; }
+	.opening--curry-demo-table .table-spread [data-plate="1"] { --d:46%; --x:76%; --y:31; }
+	.opening--curry-demo-table .table-spread [data-plate="2"] { --d:37%; --x:17%; --y:25; }
+	.opening--curry-demo-table .table-spread [data-plate="3"] { --d:28%; --x:39%; --y:45; }
+	.opening--curry-demo-table .table-spread [data-plate="4"] { --d:24%; --x:99%; --y:51; }
+	.opening--curry-demo-table .table-spread [data-plate="5"] { --d:21%; --x:9%; --y:50; }
+	.opening--curry-demo-table .table-spread [data-plate="8"] { --d:10%; --x:44%; --y:27; }
 }
 @media(min-width:47rem) and (max-width:60rem) {
  #app .site--greek .opening--featured-dish { background:linear-gradient(115deg,color-mix(in srgb,var(--surface),var(--pop) 16%) 0 60%,var(--accent) 60%); }
