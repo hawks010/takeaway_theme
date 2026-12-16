@@ -6,6 +6,8 @@
 }
 
 .tt-menu-hub .menu-landing { width: var(--wrap); }
+/* Demo previews suppress the WordPress admin bar. Its offset would overlap the menu hero. */
+.tt-menu-hub.tt-recipe-preview:not(.admin-bar) .site-header { top: 0; }
 
 .menu-landing { padding-bottom: var(--hub-space); }
 .menu-landing-hero {
@@ -20,10 +22,36 @@
 	color: var(--hub-on-hero);
 	box-shadow: var(--hub-shadow);
 }
-.tt-menu-hub.tt-recipe-preview[data-preset="diner"] .menu-landing-hero {
-	--diner-menu-shade: linear-gradient(100deg, #601820 0%, rgb(96 24 32 / .96) 36%, rgb(96 24 32 / .77) 57%, rgb(57 16 23 / .50) 100%);
-	background: var(--diner-menu-shade), url("../looks/img/diner-shop.webp") center 56% / cover no-repeat, var(--hero-bg);
+/* Each demo supplies a photo and a dark shade sampled from its brand palette. */
+.tt-recipe-preview[data-preset="african"] { --hub-shop-photo: url("../looks/img/african-shop.webp"); --hub-shop-shade: #58240c; }
+.tt-recipe-preview[data-preset="bubble"] { --hub-shop-photo: url("../looks/img/bubble-shop.webp"); --hub-shop-shade: #622f2b; }
+.tt-recipe-preview[data-preset="burger"] { --hub-shop-photo: url("../looks/img/burger-shop.webp"); --hub-shop-shade: #5e2609; }
+.tt-recipe-preview[data-preset="cafe"] { --hub-shop-photo: url("../looks/img/cafe-shop.webp"); --hub-shop-shade: #293b2b; }
+.tt-recipe-preview[data-preset="chicken"] { --hub-shop-photo: url("../looks/img/chicken-shop.webp"); --hub-shop-shade: #473a10; }
+.tt-recipe-preview[data-preset="chippy"] { --hub-shop-photo: url("../looks/img/chippy-shop.webp"); --hub-shop-shade: #233453; }
+.tt-recipe-preview[data-preset="crispy-wok"] { --hub-shop-photo: url("../looks/img/approved/wok.webp"); --hub-shop-shade: #560a14; }
+.tt-recipe-preview[data-preset="curry"] { --hub-shop-photo: url("../looks/img/curry-shop.webp"); --hub-shop-shade: #103d30; }
+.tt-recipe-preview[data-preset="diner"] { --hub-shop-photo: url("../looks/img/diner-shop.webp"); --hub-shop-shade: #601820; }
+.tt-recipe-preview[data-preset="greek"] { --hub-shop-photo: url("../looks/img/greek-shop.webp"); --hub-shop-shade: #142f65; }
+.tt-recipe-preview[data-preset="hot-fold"] { --hub-shop-photo: url("../looks/img/approved/folding.webp"); --hub-shop-shade: #661a14; }
+.tt-recipe-preview[data-preset="italian"] { --hub-shop-photo: url("../looks/img/italian-shop.webp"); --hub-shop-shade: #48121e; }
+.tt-recipe-preview[data-preset="kebab"] { --hub-shop-photo: url("../looks/img/kebab-shop.webp"); --hub-shop-shade: #56250e; }
+.tt-recipe-preview[data-preset="korean"] { --hub-shop-photo: url("../looks/img/korean-shop.webp"); --hub-shop-shade: #49191e; }
+.tt-recipe-preview[data-preset="mixed"] { --hub-shop-photo: url("../looks/img/mixed-shop.webp"); --hub-shop-shade: #17296d; }
+.tt-recipe-preview[data-preset="neon"] { --hub-shop-photo: url("../looks/img/neon-bg.jpg"); --hub-shop-shade: #591536; }
+.tt-recipe-preview[data-preset="parlour"] { --hub-shop-photo: url("../looks/img/parlour-shop.webp"); --hub-shop-shade: #601a21; }
+.tt-recipe-preview[data-preset="pizza"] { --hub-shop-photo: url("../looks/img/pizza-shop.webp"); --hub-shop-shade: #622619; }
+.tt-recipe-preview[data-preset="pub"] { --hub-shop-photo: url("../looks/img/pub-shop.webp"); --hub-shop-shade: #1a3428; }
+.tt-recipe-preview[data-preset="van"] { --hub-shop-photo: url("../looks/img/van-shop.webp"); --hub-shop-shade: #591f34; }
+.tt-recipe-preview[data-preset="diner"] { --hub-shop-position: center 56%; --hub-shop-position-mobile: 62% center; }
+.tt-menu-hub.tt-recipe-preview:not([data-preset="chinese"]) .menu-landing-hero {
+	--hub-on-hero: #fff;
+	--hub-shop-soft: color-mix(in srgb, var(--hub-shop-shade) 50%, transparent);
+	--hub-shop-gradient: linear-gradient(100deg, var(--hub-shop-shade) 0%, color-mix(in srgb, var(--hub-shop-shade) 96%, transparent) 38%, color-mix(in srgb, var(--hub-shop-shade) 77%, transparent) 57%, var(--hub-shop-soft) 100%);
+	background: var(--hub-shop-gradient), var(--hub-shop-photo) var(--hub-shop-position, center) / cover no-repeat, var(--hero-bg);
 }
+.tt-menu-hub.tt-recipe-preview:not([data-preset="chinese"]) .menu-hub-cta { color: var(--hub-shop-shade); }
+.tt-menu-hub.tt-recipe-preview:not([data-preset="chinese"]) .menu-hub-allergens { color: inherit; }
 .menu-landing-hero__kicker { margin-bottom: 10px; font-size: .875rem; font-weight: 750; text-transform: uppercase; }
 .menu-landing-hero h1 {
 	font: var(--display-weight, 700) clamp(2.15rem, 4.2vw, 5.25rem)/1.04 var(--display);
@@ -198,9 +226,9 @@
 @media (max-width: 700px) {
 	.menu-landing-hero { grid-template-columns: minmax(0, 1fr); }
 	.menu-landing-hero__art { max-height: 370px; }
-	.tt-menu-hub.tt-recipe-preview[data-preset="diner"] .menu-landing-hero {
-		--diner-menu-shade: linear-gradient(180deg, #601820 0%, rgb(96 24 32 / .95) 46%, rgb(57 16 23 / .52) 100%);
-		background-position: center, 62% center;
+	.tt-menu-hub.tt-recipe-preview:not([data-preset="chinese"]) .menu-landing-hero {
+		--hub-shop-gradient: linear-gradient(180deg, var(--hub-shop-shade) 0%, color-mix(in srgb, var(--hub-shop-shade) 96%, transparent) 49%, var(--hub-shop-soft) 100%);
+		background-position: center, var(--hub-shop-position-mobile, center);
 	}
 }
 @media (max-width: 440px) {
