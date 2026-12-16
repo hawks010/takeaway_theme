@@ -61,14 +61,16 @@ if ($it) {
 		. $badge . '</button>';
 }
 $club = class_exists('TT_Features_Front') && TT_Features_Front::on('stamp_cards');
+$review_card = in_array($h->look['skin'], array('chinese', 'crispy-wok'), true) ? $h->part('hero_reviews', true) : '';
 
 return '<section class="hb hb--intro' . ($banner ? ' hb--banner' : '') . '"><div class="wrap hb__grid">'
 	. '<div class="hb__t hb__t--main"><p class="hb__status"><i></i>' . $h->e($h->status_text()) . '</p>' . $title
 	. $hero_dish
 	. ($h->on('show.home.sticker') && $h->str('home.bentoSticker') !== '' ? '<span class="hb__sticker" aria-hidden="true"' . $h->de('home.bentoSticker') . '>' . $h->e($h->str('home.bentoSticker')) . '</span>' : '')
 	. '<div class="hb__foot"><div>' . $h->T('home.lede', 'p', 'hb__lede') . '<a class="hb__cta" href="' . esc_url($h->url('menu')) . '">' . $h->U($h->cta_key()) . ' ' . $h->arrow() . '</a></div>'
-	. ($h->on('show.home.hero_reviews') ? '<button type="button" class="hb__rate" data-action="jump" data-to="reviews"><span aria-hidden="true">(</span><b>' . $h->e($h->str('biz.google.rating')) . '</b><small>' . $h->e($h->ux('reviewsCount', array('count' => $h->str('biz.google.count')))) . '</small><span aria-hidden="true">)</span></button>' : '')
-	. '<div class="hb__thumbs">' . $thumbs . '</div></div></div>'
+	. ($review_card === '' && $h->on('show.home.hero_reviews') && $h->on('show.home.reviews') ? '<button type="button" class="hb__rate" data-action="jump" data-to="reviews"><span aria-hidden="true">(</span><b>' . $h->e($h->str('biz.google.rating')) . '</b><small>' . $h->e($h->ux('reviewsCount', array('count' => $h->str('biz.google.count')))) . '</small><span aria-hidden="true">)</span></button>' : '')
+	. '<div class="hb__thumbs">' . $thumbs . '</div></div>'
+	. ($review_card !== '' ? '<div class="hb__review-card">' . $review_card . '</div>' : '') . '</div>'
 	. ($club ? '<div class="hb__t hb__t--club"><h2 class="hb__h">' . $h->e($h->ux('clubName', array('name' => $h->brand['name']))) . '</h2><p class="hb__p">' . $h->e($h->stamp_offer($card)) . '</p><div class="hb__stamps" role="img" aria-label="' . $h->a($h->ux('stampsLabel', array('n' => $st, 'target' => $target))) . '">' . $stamps . '</div><p class="hb__prog">' . $h->e($h->stamp_progress($st, $target)) . '</p><a class="hb__btn" href="' . esc_url($h->url('rewards')) . '">' . $h->U('viewRewards') . '</a>' . $bolt('hb__glyph') . '</div>' : '')
 	. ($h->on('show.site.promo') ? '<div class="hb__t hb__t--drop"><h2 class="hb__h">' . $h->e($drop_h) . '</h2><p class="hb__p">' . $h->e($drop_t) . '</p>' . (!empty($pr['code']) ? '<button type="button" class="hb__code" data-action="promo-copy">' . $h->e($pr['code']) . '<span>' . $h->U('copy') . '</span></button>' : '')
 		. ($second ? '<button type="button" class="hb__drop" data-action="item" data-id="' . $h->a($second['id']) . '"' . ($h->can_add() ? '' : ' disabled aria-disabled="true"') . ' aria-label="' . $h->a($second['name']) . '"><img src="' . $cut($second) . '" alt=""><span class="hb__oval hb__oval--sm" aria-hidden="true">' . $h->money((int) $second['price']) . '</span></button>' : '') . '</div>' : '')

@@ -184,7 +184,8 @@
 				"Modern ambience"
 			],
 			"bookHeading": "Book your table",
-			"bookIntro": "Reserve your spot and taste the real flavours of Korea.",
+			"bookIntro": "Come to Call Lane for sizzling stone bowls, charcoal-grilled galbi and plates made for sharing. To request a table, tell us your preferred date, time and how many people are coming.",
+			"inverseLogo": "openings/korean-inverse.webp",
 			"marqueePosition": "hidden"
 		},
 		"about": {

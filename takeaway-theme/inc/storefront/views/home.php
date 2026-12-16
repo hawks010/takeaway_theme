@@ -8,12 +8,13 @@
 defined('ABSPATH') || exit;
 
 $style = TT_Layouts::choice('home.heroStyle', $h->str('home.heroStyle'));
-$hero = $h->section('show.home.hero', static function () use ($h, $style) {
+$grill_reviews = $style === 'grill-grid' && TT_Store::reviewing_recipe() && $h->look['key'] === 'chicken' ? $h->part('hero_reviews') : '';
+$hero = $h->section('show.home.hero', static function () use ($h, $style, $grill_reviews) {
 	$view = TT_Layouts::HERO_VIEWS[$style];
 	if (($style === 'stage' || ($style === 'poster' && !$h->get('home.hero'))) && $h->on('show.home.rotator') && !TT_Menu_Source::hero_ready((array) $h->get('home.rotator'))) {
 		$view = 'hero-photo';
 	}
-	return $h->view_file($view);
+	return $h->view_file($view, array('grill_reviews' => $grill_reviews));
 });
 
 $placement = TT_Layouts::choice('home.marqueePosition', $h->str('home.marqueePosition'));
@@ -43,7 +44,7 @@ $sections = array(
 	'reels'      => $h->part('reels', $placement === 'reviews' ? $marquee : ''),
 	'booking'    => $optional['booking'] ?: $h->legacy_home_section('booking'),
 	'story'      => $h->section('show.home.story', static function () use ($h) { return $h->part('story'); }),
-	'stamps'     => $hero !== '' && in_array($style, array('grill-grid', 'bento'), true) ? '' : $h->feature('stamp_cards', 'stamps'),
+	'stamps'     => $hero !== '' && in_array($style, array('grill-grid', 'bento'), true) && $grill_reviews === '' ? '' : $h->feature('stamp_cards', 'stamps'),
 	'history'    => $h->section('show.home.history', static function () use ($h) { return $h->part('history'); }),
 	'location'   => $h->section('show.home.location', static function () use ($h) { return $h->part('location'); }),
 	'zones'      => $h->feature('advanced_zones', 'zones'),

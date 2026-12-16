@@ -236,6 +236,31 @@ test('Preset marquees sit above feedback and saved positions take precedence', f
 	eq(substr_count($html, '<div class="marquee">'), 1, 'a preset without feedback keeps its marquee');
 });
 
+test('Coal & Cluck preview shows reviews in the bento and keeps one separate loyalty card', function () {
+	tt_host('takeaway.inkfire.dev', 'takeaway.inkfire.dev');
+	$GLOBALS['caps']['manage_options'] = true;
+	$GLOBALS['logged_in'] = true;
+	$_GET['tt_look'] = 'chicken';
+	tt_module('stamp_cards', true);
+	TT_Store::flush();
+	TT_Menu_Source::flush();
+	$html = TT_Renderer::page('home');
+	check(str_contains($html, 'opening__club--reviews') && str_contains($html, 'Jordan B.'), 'the preview shows Chicken’s reviews');
+	eq(substr_count($html, 'class="sec fx-stamps"'), 1, 'loyalty moves out of the hero');
+	check(!str_contains($html, 'opening__club-progress'), 'loyalty progress does not repeat in the hero');
+});
+
+test('Crispy Wok shows configured hygiene proof without claiming unconfigured reviews', function () {
+	tt_host('takeaway.inkfire.dev', 'takeaway.inkfire.dev');
+	$GLOBALS['caps']['manage_options'] = true;
+	$_GET['tt_look'] = 'crispy-wok';
+	TT_Store::flush();
+	TT_Menu_Source::flush();
+	$html = TT_Renderer::page('home');
+	check(str_contains($html, 'hrev--hygiene'), 'configured food hygiene replaces the missing rating');
+	check(!str_contains($html, 'data-to="reviews"'), 'there is no action targeting missing reviews');
+});
+
 test('Private demos share the photo shelf while the Curry transition stays in its own preview', function () {
 	tt_host('takeaway.inkfire.dev', 'takeaway.inkfire.dev');
 	$GLOBALS['caps']['manage_options'] = true;

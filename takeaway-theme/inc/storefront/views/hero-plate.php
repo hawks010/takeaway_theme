@@ -50,6 +50,7 @@ ob_start();
 					<?php echo $h->part('pc_block', true, 'plate-postcode'); ?>
 				</div>
 			<?php endif; ?>
+			<?php if (in_array($h->look['skin'], array('chinese', 'crispy-wok'), true)) echo $h->part('hero_reviews', true); ?>
 		</div>
 		<?php if ($photo) : ?>
 			<div class="plate-hero__art">

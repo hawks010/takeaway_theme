@@ -64,11 +64,19 @@ $parts['proof'] = static function () use ($h): string {
 };
 
 /* Google rating card with rotating reviews. */
-$parts['hero_reviews'] = static function () use ($h): string {
-	if (!$h->on('show.home.hero_reviews') || !$h->get('home.reviews')) {
+$parts['hero_reviews'] = static function (bool $hygiene_fallback = false) use ($h): string {
+	if (!$h->on('show.home.hero_reviews')) {
 		return '';
 	}
-	$rv = array_values(array_filter((array) $h->get('home.reviews'), 'is_array'));
+	$rv = array_values(array_filter((array) $h->get('home.reviews'), static function ($review): bool {
+		return is_array($review) && trim((string) ($review['text'] ?? '')) !== '';
+	}));
+	if (!$rv) {
+		$hygiene = $h->str('biz.hygiene');
+		return $hygiene_fallback && $h->on('show.site.hygiene') && preg_match('/^[0-5]$/D', $hygiene)
+			? '<div class="hrev hrev--hygiene"><span class="hrev__score"><b>' . $h->e($hygiene) . '</b><span>' . $h->U('foodHygiene') . '</span></span></div>'
+			: '';
+	}
 	$faces = '';
 	foreach (array_slice($rv, 0, 3) as $r) {
 		$faces .= '<i>' . $h->e(mb_substr((string) ($r['name'] ?? ''), 0, 1)) . '</i>';
@@ -79,10 +87,13 @@ $parts['hero_reviews'] = static function () use ($h): string {
 	}
 	$rating = $h->str('biz.google.rating');
 	$count = $h->str('biz.google.count');
-	return '<button type="button" class="hrev" data-action="jump" data-to="reviews">'
-		. '<span class="hrev__top"><span class="hrev__faces" aria-hidden="true">' . $faces . '<i>+</i></span>'
-		. '<span class="hrev__score"><b>' . $h->e($rating) . '</b>' . $h->stars(5) . '<small>' . $h->e($h->ux('googleCount', array('count' => $count))) . '</small></span></span>'
-		. '<span class="hrev__quotes">' . $quotes . '</span></button>';
+	$score = $h->on('show.site.ratings') && is_numeric($rating) && (float) $rating > 0 && (float) $rating <= 5 && preg_match('/[1-9]/', $count)
+		? '<span class="hrev__score"><b>' . $h->e($rating) . '</b>' . $h->stars(5) . '<small>' . $h->e($h->ux('googleCount', array('count' => $count))) . '</small></span>'
+		: '';
+	$jump = $h->on('show.home.reviews');
+	return ($jump ? '<button type="button" class="hrev" data-action="jump" data-to="reviews">' : '<div class="hrev">')
+		. '<span class="hrev__top"><span class="hrev__faces" aria-hidden="true">' . $faces . '<i>+</i></span>' . $score . '</span>'
+		. '<span class="hrev__quotes">' . $quotes . '</span>' . ($jump ? '</button>' : '</div>');
 };
 
 $apps = static function () use ($h): string {

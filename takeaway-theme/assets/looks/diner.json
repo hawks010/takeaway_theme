@@ -5,18 +5,15 @@
 	"brand": {
 		"name": "Red Line Burgers",
 		"logo": "wordmarks/diner.webp",
-		"brand": "#ddd92a",
-		"pop": "#2d2a32",
-		"mood": "light",
+		"brand": "#a5252c",
+		"pop": "#811e27",
+		"mood": "cream",
 		"font": "snackback",
 		"overrides": {
-			"--surface": "#fafdf6",
-			"--text": "#2d2a32"
-		},
-		"posterColours": {
-			"centre": "#fafdf6",
-			"mid": "#eae151",
-			"edge": "#ddd92a"
+			"--surface": "#fff6e7",
+			"--surface-2": "#f5e6cf",
+			"--text": "#261a17",
+			"--text-2": "#5d4b41"
 		}
 	},
 	"heroStyle": "poster",
@@ -134,23 +131,27 @@
 			"word": "Cheeseburger",
 			"title": "Fresh beef. Free toppings. Big bags of fries.",
 			"lede": "Two hand-pressed patties, any of fifteen toppings at no extra cost, and fries cooked twice in peanut oil. Wrapped in foil, packed in a paper bag, always too many fries.",
-			"hero": "diner-a-cut.webp",
+			"hero": "redline/cheeseburger.webp",
 			"rotator": [
 				{
 					"id": "cheese",
-					"word": "Cheeseburger"
+					"word": "Cheeseburger",
+					"img": "redline/cheeseburger.webp"
 				},
 				{
 					"id": "cajun",
-					"word": "Cajun Fries"
+					"word": "Cajun Fries",
+					"img": "redline/cajun-fries.webp"
 				},
 				{
 					"id": "dog",
-					"word": "Hot Dog"
+					"word": "Hot Dog",
+					"img": "redline/bacon-cheese-dog.webp"
 				},
 				{
 					"id": "shake",
-					"word": "Shake"
+					"word": "Shake",
+					"img": "redline/vanilla-shake.webp"
 				}
 			],
 			"sticker": "Best seller · £9.95",
@@ -316,6 +317,7 @@
 					"Sesame"
 				],
 				"img": "diner-a",
+				"taster": "redline/cheeseburger.webp",
 				"tag": "Best seller",
 				"extras": [
 					[
@@ -339,6 +341,7 @@
 					"Peanuts"
 				],
 				"img": "diner-b",
+				"taster": "redline/cajun-fries.webp",
 				"tag": "Vegan",
 				"extras": []
 			},
@@ -354,6 +357,7 @@
 					"Mustard"
 				],
 				"img": "diner-c",
+				"taster": "redline/bacon-cheese-dog.webp",
 				"extras": [
 					[
 						"Add a side",
@@ -376,6 +380,7 @@
 					"Milk"
 				],
 				"img": "diner-d",
+				"taster": "redline/vanilla-shake.webp",
 				"extras": []
 			},
 			{

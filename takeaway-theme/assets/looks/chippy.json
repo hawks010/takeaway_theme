@@ -128,7 +128,7 @@
 			"word": "Haddock",
 			"title": "Proper fish. Golden chips.",
 			"lede": "Hot, golden and wrapped up with a little character. Your favourite chippy tea, just the way it should be.",
-			"hero": "approved/golden-haddock-haddock.webp",
+			"hero": "golden-haddock/haddock.webp",
 			"rotator": [
 				{
 					"id": "haddock",
@@ -329,7 +329,7 @@
 					"Gluten",
 					"Fish"
 				],
-				"img": "approved/golden-haddock-haddock.webp",
+				"img": "golden-haddock/haddock.webp",
 				"tag": "House favourite",
 				"extras": [
 					[
@@ -352,7 +352,7 @@
 				"allergens": [
 					"Gluten"
 				],
-				"img": "approved/golden-haddock-sausage.webp",
+				"img": "golden-haddock/sausage.webp",
 				"extras": []
 			},
 			{
@@ -364,7 +364,7 @@
 				"allergens": [
 					"Milk"
 				],
-				"img": "approved/golden-haddock-peas.webp",
+				"img": "golden-haddock/peas.webp",
 				"tag": "Vegetarian",
 				"extras": []
 			},
@@ -378,7 +378,7 @@
 					"Gluten",
 					"Crustaceans"
 				],
-				"img": "approved/golden-haddock-scampi.webp",
+				"img": "golden-haddock/scampi.webp",
 				"extras": [
 					[
 						"Add a side",

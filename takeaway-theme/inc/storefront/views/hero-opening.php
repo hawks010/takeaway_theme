@@ -15,7 +15,8 @@ $group_lead = !$tiles && ($layout !== 'split-photo' || $h->look['skin'] !== 'cur
 $picks = $tiles && $h->on('show.home.rotator') ? array_slice(array_filter($h->items((array) $h->get('home.popular')), static function ($item) use ($h) {
 	return $h->cut($item) !== '';
 }), 0, 4) : array();
-$club = $tiles && TT_Features_Front::on('stamp_cards');
+$reviews = $tiles ? (string) ($view_args['grill_reviews'] ?? '') : '';
+$club = $tiles && $reviews === '' && TT_Features_Front::on('stamp_cards');
 $offer = $tiles && $h->on('show.site.promo') && $h->get('promo.on') && $h->str('promo.text') !== '';
 $film = '';
 if ($layout === 'cinema') {
@@ -119,8 +120,14 @@ ob_start();
 		</div>
 		<?php endif; ?>
 		<?php if (!$group_lead) echo $copy; ?>
-		<?php if ($club || $offer) : ?>
+		<?php if ($club || $offer || $reviews !== '') : ?>
 			<div class="opening__tiles">
+				<?php if ($reviews !== '') : ?>
+					<section class="opening__club opening__club--reviews">
+						<?php echo $h->T('home.reelsTitle', 'h2'); ?>
+						<?php echo $reviews; ?>
+					</section>
+				<?php endif; ?>
 				<?php if ($club) :
 					$card = TT_Features_Front::stamps();
 					$earned = max(0, min((int) ($h->args['stamps'] ?? $card['count']), $card['target']));

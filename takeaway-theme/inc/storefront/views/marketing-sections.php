@@ -70,9 +70,16 @@ $feature = static function (string $key) use ($h): string {
 $booking = '';
 if ($h->str('home.bookHeading') !== '') {
 	$target = $h->url('contact');
+	$contact = '<a class="sbtn sbtn--accent" href="' . esc_url($target) . '">' . $h->U('navContact') . ' ' . $h->arrow() . '</a>';
+	if ($h->look['skin'] === 'korean') {
+		$phone = $h->str('biz.phone');
+		$contact = '<div class="marketing-booking__details"><p>' . $h->icon('pin') . $h->e($h->address()) . '</p>'
+			. ($phone !== '' ? '<a href="' . esc_url($h->tel_href()) . '">' . $h->icon('phone') . $h->e($phone) . '</a>' : '')
+			. $contact . '</div>';
+	}
 	$booking = '<section class="sec marketing-booking"><div class="wrap marketing-booking__inner"><div>'
 		. $h->T('home.bookHeading', 'h2', 'sh2') . $h->T('home.bookIntro', 'p', 'slede')
-		. '</div><a class="sbtn sbtn--accent" href="' . esc_url($target) . '">' . $h->U('navContact') . ' ' . $h->arrow() . '</a></div></section>';
+		. '</div>' . $contact . '</div></section>';
 }
 
 return array(
