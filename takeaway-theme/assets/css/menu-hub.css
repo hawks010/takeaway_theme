@@ -20,6 +20,10 @@
 	color: var(--hub-on-hero);
 	box-shadow: var(--hub-shadow);
 }
+.tt-menu-hub.tt-recipe-preview[data-preset="diner"] .menu-landing-hero {
+	--diner-menu-shade: linear-gradient(100deg, #601820 0%, rgb(96 24 32 / .96) 36%, rgb(96 24 32 / .77) 57%, rgb(57 16 23 / .50) 100%);
+	background: var(--diner-menu-shade), url("../looks/img/diner-shop.webp") center 56% / cover no-repeat, var(--hero-bg);
+}
 .menu-landing-hero__kicker { margin-bottom: 10px; font-size: .875rem; font-weight: 750; text-transform: uppercase; }
 .menu-landing-hero h1 {
 	font: var(--display-weight, 700) clamp(2.15rem, 4.2vw, 5.25rem)/1.04 var(--display);
@@ -194,6 +198,10 @@
 @media (max-width: 700px) {
 	.menu-landing-hero { grid-template-columns: minmax(0, 1fr); }
 	.menu-landing-hero__art { max-height: 370px; }
+	.tt-menu-hub.tt-recipe-preview[data-preset="diner"] .menu-landing-hero {
+		--diner-menu-shade: linear-gradient(180deg, #601820 0%, rgb(96 24 32 / .95) 46%, rgb(57 16 23 / .52) 100%);
+		background-position: center, 62% center;
+	}
 }
 @media (max-width: 440px) {
 	.menu-landing__grid { grid-template-columns: minmax(0, 1fr); }
