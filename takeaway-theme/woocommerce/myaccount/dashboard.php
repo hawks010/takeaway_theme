@@ -1,6 +1,6 @@
 <?php
 /**
- * Branded My Account dashboard.
+ * WooCommerce account overview with a server-rendered fallback.
  *
  * @version 4.4.0
  */
@@ -8,6 +8,11 @@
 defined('ABSPATH') || exit;
 
 $user = wp_get_current_user();
+$section = ttheme_account_section();
+if ($section !== '') {
+    require TTHEME_DIR . '/inc/account-sections.php';
+    return;
+}
 $first_name = trim((string) $user->first_name);
 $display_name = $first_name !== '' ? $first_name : (string) $user->display_name;
 $email = strtolower((string) $user->user_email);
@@ -16,6 +21,7 @@ $order_count = function_exists('wc_get_customer_order_count') ? (int) wc_get_cus
 $total_spent = function_exists('wc_get_customer_total_spent') ? (float) wc_get_customer_total_spent($user->ID) : 0.0;
 $recent_orders = function_exists('wc_get_orders') ? wc_get_orders(array(
     'customer_id' => $user->ID,
+    'status'      => array_keys(wc_get_order_statuses()),
     'limit'       => 3,
     'orderby'     => 'date',
     'order'       => 'DESC',
@@ -56,16 +62,35 @@ $upsells = function_exists('wc_get_products') ? wc_get_products(array(
     'return' => 'objects',
 )) : array();
 
-$allergens = ttheme_account_allergen_options();
-$saved_allergens = get_user_meta($user->ID, 'ttheme_allergen_preferences', true);
-$saved_allergens = is_array($saved_allergens) ? array_map('sanitize_key', $saved_allergens) : array();
 $booking_enabled = ttheme_account_booking_enabled();
 $booking = $booking_enabled ? ttheme_account_booking_details() : array();
-$is_protected_account = array_intersect(array('administrator', 'shop_manager'), (array) $user->roles);
+$plain = static function (string $markup): string {
+    return html_entity_decode(wp_strip_all_tags($markup), ENT_QUOTES, 'UTF-8');
+};
+$account = array(
+    'name' => $display_name,
+    'menu' => tt_menu_url(),
+    'ordersUrl' => wc_get_account_endpoint_url('orders'),
+    'orders' => array_map(static function (WC_Order $order) use ($plain): array {
+        return array(
+            'number' => (string) $order->get_order_number(),
+            'date' => $order->get_date_created() ? wc_format_datetime($order->get_date_created()) : '',
+            'status' => wc_get_order_status_name($order->get_status()),
+            'total' => $plain($order->get_formatted_order_total()),
+            'url' => $order->get_view_order_url(),
+            'receipt' => ttheme_account_receipt_url($order),
+        );
+    }, $recent_orders),
+    'stats' => array(
+        array('label' => __('Orders', 'takeaway-theme'), 'value' => (string) $order_count),
+        array('label' => __('Total spent', 'takeaway-theme'), 'value' => $plain(wc_price($total_spent))),
+        array('label' => __('Reward points', 'takeaway-theme'), 'value' => (string) $points),
+    ),
+);
 ?>
-
+<div data-tt-account-overview data-account="<?php echo esc_attr(wp_json_encode($account)); ?>"></div>
 <section class="tt-account-premium" aria-label="<?php esc_attr_e('Account dashboard', 'takeaway-theme'); ?>">
-    <div class="tt-account-hero">
+    <div class="tt-account-hero" data-tt-account-fallback>
         <div>
             <p class="tt-account-kicker"><?php esc_html_e('Direct account', 'takeaway-theme'); ?></p>
             <h2><?php echo esc_html(sprintf(__('Good to see you, %s', 'takeaway-theme'), $display_name)); ?></h2>
@@ -98,7 +123,7 @@ $is_protected_account = array_intersect(array('administrator', 'shop_manager'), 
 
     <?php endif; ?>
     <div class="tt-account-grid">
-        <section class="tt-account-panel tt-account-overview">
+        <section class="tt-account-panel tt-account-overview" data-tt-account-fallback>
             <div class="tt-account-panel-head">
                 <p class="tt-account-kicker"><?php esc_html_e('Today', 'takeaway-theme'); ?></p>
                 <h3><?php esc_html_e('Account snapshot', 'takeaway-theme'); ?></h3>
@@ -168,26 +193,6 @@ $is_protected_account = array_intersect(array('administrator', 'shop_manager'), 
             </div>
         </section>
 
-        <section class="tt-account-panel tt-account-preferences">
-            <div class="tt-account-panel-head">
-                <p class="tt-account-kicker"><?php esc_html_e('Food preferences', 'takeaway-theme'); ?></p>
-                <h3><span aria-hidden="true">🥗</span> <?php esc_html_e('Allergy notes', 'takeaway-theme'); ?></h3>
-            </div>
-            <form method="post" class="tt-account-preference-form">
-                <?php wp_nonce_field('ttheme_account_preferences', 'ttheme_account_preferences_nonce'); ?>
-                <div class="tt-account-allergen-grid">
-                    <?php foreach ($allergens as $key => $label) : ?>
-                        <label>
-                            <input type="checkbox" name="ttheme_allergens[]" value="<?php echo esc_attr($key); ?>" <?php checked(in_array($key, $saved_allergens, true)); ?>>
-                            <span><?php echo esc_html($label); ?></span>
-                        </label>
-                    <?php endforeach; ?>
-                </div>
-                <p><?php esc_html_e('Saved notes help you reorder carefully. Always tell us about severe allergies before ordering.', 'takeaway-theme'); ?></p>
-                <button type="submit" class="tt-account-secondary"><?php esc_html_e('Save preferences', 'takeaway-theme'); ?></button>
-            </form>
-        </section>
-
         <?php if ($booking_enabled) : ?>
             <section class="tt-account-panel tt-account-bookings">
                 <div class="tt-account-panel-head">
@@ -202,22 +207,6 @@ $is_protected_account = array_intersect(array('administrator', 'shop_manager'), 
             </section>
         <?php endif; ?>
 
-        <section class="tt-account-panel tt-account-danger">
-            <div class="tt-account-panel-head">
-                <p class="tt-account-kicker"><?php esc_html_e('Privacy', 'takeaway-theme'); ?></p>
-                <h3><?php esc_html_e('Account controls', 'takeaway-theme'); ?></h3>
-            </div>
-            <?php if ($is_protected_account) : ?>
-                <p><?php esc_html_e('This owner or manager account is protected from self-deletion.', 'takeaway-theme'); ?></p>
-            <?php else : ?>
-                <form method="post" class="tt-account-delete-form">
-                    <?php wp_nonce_field('ttheme_account_delete', 'ttheme_account_delete_nonce'); ?>
-                    <label for="ttheme-delete-email"><?php esc_html_e('Type your email to delete this account', 'takeaway-theme'); ?></label>
-                    <input id="ttheme-delete-email" name="ttheme_delete_email" type="email" autocomplete="email" placeholder="<?php echo esc_attr($email); ?>">
-                    <button type="submit"><?php esc_html_e('Delete account', 'takeaway-theme'); ?></button>
-                </form>
-            <?php endif; ?>
-        </section>
     </div>
 </section>
 

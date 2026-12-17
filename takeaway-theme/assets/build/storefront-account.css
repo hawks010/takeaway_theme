@@ -1,0 +1,103 @@
+@layer theme, utilities;
+@import "tailwindcss/theme.css" layer(theme) prefix(tt);
+@import "tailwindcss/utilities.css" layer(utilities) prefix(tt) source(none);
+@source "../js/storefront-account.js";
+
+.woocommerce-account.logged-in, .woocommerce-account.logged-in .site--woo {
+    --account-panel: var(--surface, var(--tt-card, #fff));
+    --account-tint: var(--surface-2, var(--tt-surface, #f5f2eb));
+    --account-ink: var(--text, var(--tt-ink, #191919));
+    --account-line: var(--s-line, var(--tt-border, #dedbd5));
+}
+.woocommerce-account.logged-in .tt-account-nav-enhanced > ul[hidden],
+.woocommerce-account.logged-in [data-tt-account-fallback][hidden] { display: none !important; }
+.woocommerce-account.logged-in .woocommerce-MyAccount-navigation .tt-account-tabs {
+    @apply tt:m-0 tt:flex tt:list-none tt:flex-wrap tt:gap-2 tt:p-0;
+}
+.woocommerce-account.logged-in .woocommerce-MyAccount-navigation .tt-account-tabs a {
+    @apply tt:inline-flex tt:min-h-11 tt:items-center tt:rounded-xl tt:px-3 tt:py-2 tt:font-semibold tt:no-underline;
+    color: var(--account-ink);
+    background: var(--account-tint);
+    border: 1px solid var(--account-line);
+}
+.woocommerce-account.logged-in .woocommerce-MyAccount-navigation .tt-account-tabs a[aria-current="page"] {
+    color: var(--account-panel);
+    background: var(--account-ink);
+}
+.woocommerce-account.logged-in .woocommerce-MyAccount-content { min-width: 0; }
+.tt-account-stack { @apply tt:grid tt:min-w-0 tt:gap-4 tt:sm:gap-5; }
+.tt-account-stack h2, .tt-account-stack h3, .tt-account-stack p, .tt-account-stack dl { margin: 0; }
+.tt-account-stack h2 { font-size: clamp(1.6rem, 4vw, 2.6rem); line-height: 1.12; }
+.tt-account-stack h3 { font-size: 1.25rem; line-height: 1.25; }
+.tt-account-surface, .tt-account-welcome, .tt-account-stats-new > div {
+    @apply tt:min-w-0 tt:rounded-2xl tt:p-4 tt:sm:p-6;
+    background: var(--account-panel);
+    color: var(--account-ink);
+    border: 1px solid var(--account-line);
+}
+.tt-account-surface, .tt-account-welcome { @apply tt:grid tt:gap-3; }
+.tt-account-welcome {
+    @apply tt:items-center tt:gap-4 tt:sm:grid-cols-[minmax(0,1fr)_auto];
+    background: var(--account-tint);
+}
+.tt-account-welcome p { margin-top: .5rem; }
+.tt-account-stats-new { @apply tt:grid tt:grid-cols-3 tt:gap-2 tt:sm:gap-4; }
+.tt-account-stats-new > div { @apply tt:p-3 tt:sm:p-5; overflow-wrap: anywhere; }
+.tt-account-stats-new dt { @apply tt:text-sm tt:font-semibold; }
+.tt-account-stats-new dd { @apply tt:m-0 tt:mt-1 tt:text-lg tt:font-bold tt:sm:text-2xl; }
+.tt-account-section-head, .tt-account-actions { @apply tt:flex tt:flex-wrap tt:items-center tt:gap-x-4 tt:gap-y-2; }
+.tt-account-section-head { @apply tt:justify-between; }
+.tt-account-stack .tt-account-order-list, .tt-account-stack .tt-account-reward-list { @apply tt:m-0 tt:list-none tt:p-0; }
+.tt-account-order-row {
+    @apply tt:grid tt:grid-cols-2 tt:items-center tt:gap-2 tt:py-3 tt:md:grid-cols-[minmax(0,1fr)_minmax(5rem,.72fr)_minmax(4rem,.45fr)_minmax(4.5rem,auto)];
+    border-top: 1px solid var(--account-line);
+}
+.tt-account-badge { @apply tt:w-fit tt:rounded-lg tt:px-2 tt:py-1 tt:text-sm tt:font-semibold; background: var(--account-tint); }
+.tt-account-muted { @apply tt:text-sm; }
+.site--woo a.tt-account-button, a.tt-account-button, .tt-account-button {
+    @apply tt:inline-flex tt:min-h-11 tt:w-fit tt:max-w-full tt:cursor-pointer tt:items-center tt:justify-center tt:rounded-xl tt:px-4 tt:py-2 tt:font-semibold tt:no-underline;
+    color: var(--account-panel);
+    background: var(--account-ink);
+    border: 1px solid var(--account-ink);
+}
+.tt-account-button--danger { color: #a51e23; background: #fff; border-color: #a51e23; }
+.site--woo .tt-account-text-link, .tt-account-text-link {
+    @apply tt:inline-flex tt:min-h-11 tt:w-fit tt:cursor-pointer tt:items-center tt:font-semibold tt:underline tt:underline-offset-4;
+    color: inherit;
+    border: 0;
+    background: transparent;
+    padding: 0;
+}
+.tt-account-text-link:focus-visible, .tt-account-button:focus-visible, .tt-account-tabs a:focus-visible {
+    outline: 2px solid var(--account-ink);
+    outline-offset: 3px;
+}
+.tt-account-form, .tt-account-fields { @apply tt:grid tt:gap-3; }
+.tt-account-fields, .tt-account-addresses { @apply tt:grid tt:gap-4 tt:sm:grid-cols-2; }
+.tt-account-field { @apply tt:grid tt:min-w-0 tt:gap-1 tt:font-semibold; }
+.tt-account-field :is(input,select) {
+    @apply tt:min-h-11 tt:w-full tt:min-w-0 tt:rounded-lg tt:px-3 tt:py-2 tt:font-normal;
+    background: var(--account-panel);
+    color: var(--account-ink);
+    border: 1px solid var(--account-line);
+}
+.tt-account-field input[type="password"] { max-width: 24rem; }
+.tt-account-check { @apply tt:flex tt:min-h-11 tt:items-center tt:gap-2; }
+.tt-account-check input { @apply tt:size-4; }
+.tt-account-surface address { font-style: normal; }
+.tt-account-reward-list li { @apply tt:flex tt:flex-wrap tt:gap-3 tt:py-2; overflow-wrap: anywhere; }
+#address-editor { scroll-margin-top: 8rem; }
+
+.woocommerce-account.logged-in .woocommerce-MyAccount-navigation.tt-account-nav-enhanced .tt-account-tabs {
+    @apply tt:grid tt:grid-cols-2 tt:p-2 tt:lg:grid-cols-1 tt:lg:p-3;
+}
+.woocommerce-account.logged-in .woocommerce-MyAccount-navigation.tt-account-nav-enhanced .tt-account-tabs a {
+    @apply tt:w-full tt:rounded-xl;
+}
+.woocommerce-account.logged-in [data-tt-account-overview]:not(:empty) + .tt-account-premium {
+    @apply tt:mt-5;
+}
+.woocommerce-account .woocommerce-orders-table__cell-order-actions a.button + a.button {
+    margin-inline-start: .35rem;
+    margin-block-start: .25rem;
+}

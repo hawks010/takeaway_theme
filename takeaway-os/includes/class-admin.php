@@ -2231,8 +2231,15 @@ final class TTOS_Admin {
         if (!function_exists('wc_get_orders')) return array();
         $orders = self::customer_orders_for_snapshot($customer_email);
         $profiles = self::customer_profiles();
-        if ($customer_email !== '') {
-            $profiles = array_intersect_key($profiles, array($customer_email => true));
+        $account_ids = array_values(array_unique(array_filter(array_column($profiles, 'account_customer_id'))));
+        $account_emails = array();
+        if ($account_ids) {
+            foreach (get_users(array('include' => $account_ids, 'fields' => array('ID', 'user_email'))) as $account) {
+                $email = strtolower($account->user_email);
+                if ((int) ($profiles[$email]['account_customer_id'] ?? 0) === (int) $account->ID) {
+                    $account_emails[$account->ID] = $email;
+                }
+            }
         }
         $customers = array();
         foreach ($orders as $order) {
@@ -2240,7 +2247,7 @@ final class TTOS_Admin {
             // Read WooCommerce's recorded payment evidence; never change payment state here.
             if (!TTOS_WooCommerce::has_recorded_payment($order)) continue;
             if ($order->get_currency() !== get_woocommerce_currency()) continue;
-            $email = strtolower($order->get_billing_email());
+            $email = $account_emails[$order->get_customer_id()] ?? strtolower($order->get_billing_email());
             if (!$email || ($customer_email !== '' && $email !== $customer_email)) continue;
             if (!isset($customers[$email])) {
                 $customers[$email] = array(
@@ -2285,9 +2292,12 @@ final class TTOS_Admin {
         }
         foreach ($customers as $email => &$c) {
             $profile = $profiles[$email] ?? array();
-            $c['name'] = trim((string) ($c['name'] ?: ($profile['name'] ?? '')));
-            $c['phone'] = (string) ($c['phone'] ?: ($profile['phone'] ?? ''));
-            $c['postcode'] = (string) ($c['postcode'] ?: ($profile['postcode'] ?? ''));
+            foreach (array('name', 'phone', 'postcode') as $field) {
+                if (!empty($profile['account_customer_id']) || !$c[$field]) {
+                    $c[$field] = (string) ($profile[$field] ?? '');
+                }
+            }
+            $c['name'] = trim($c['name']);
             $c['tags'] = (string) ($profile['tags'] ?? '');
             $c['internal_notes'] = (string) ($profile['internal_notes'] ?? '');
             $c['note_revision'] = (int) ($profile['note_revision'] ?? 0);
@@ -2306,7 +2316,8 @@ final class TTOS_Admin {
         unset($c);
         foreach ($profiles as $email => $profile) {
             $email = strtolower(sanitize_email((string) $email));
-            if ($email === '' || isset($customers[$email]) || (is_array($profile) && TTOS_Customer_Profiles::suppression_only($profile))) {
+            if ($email === '' || ($customer_email !== '' && $email !== $customer_email)
+                || isset($customers[$email]) || (is_array($profile) && TTOS_Customer_Profiles::suppression_only($profile))) {
                 continue;
             }
             $customers[$email] = array(
@@ -2341,7 +2352,8 @@ final class TTOS_Admin {
             'currency' => get_woocommerce_currency(), 'orderby' => 'ID', 'order' => 'ASC',
         );
         if ($customer_email !== '') {
-            $args['customer'] = $customer_email;
+            $account_id = (int) (TTOS_Customer_Profiles::get($customer_email)['account_customer_id'] ?? 0);
+            $args['customer'] = $account_id ? array($customer_email, $account_id) : $customer_email;
         }
         do {
             $orders = wc_get_orders($args + array('page' => $page++));

@@ -56,6 +56,8 @@ $ttos_files = array(
     'includes/class-atomic-option.php',
     'includes/class-customer-profiles.php',
     'includes/class-customer-privacy.php',
+    'includes/class-customer-account.php',
+    'includes/class-customer-referrals.php',
     'includes/class-legacy-customer-privacy.php',
     'includes/class-production.php',
     'includes/class-client-intake.php',
@@ -128,6 +130,8 @@ add_action('plugins_loaded', function () {
     TTOS_Dashboard_REST::hooks();
     TTOS_Manager_Preview::hooks();
     TTOS_Customer_Privacy::hooks();
+    TTOS_Customer_Account::hooks();
+    TTOS_Customer_Referrals::hooks();
     TTOS_Schema::hooks();
     TTOS_Drivers::hooks();
     TTOS_Delivery_ETA::hooks();

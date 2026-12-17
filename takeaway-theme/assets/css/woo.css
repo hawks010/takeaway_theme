@@ -1741,7 +1741,7 @@ mark.order-status.status-on-hold    { background: color-mix(in srgb, var(--tt-wa
 .tt-account-upsell{
     grid-template-columns:54px minmax(0,1fr) auto;
 }
-.tt-account-upsell span{
+.tt-account-upsell > span{
     width:54px;
     height:54px;
     display:grid;
