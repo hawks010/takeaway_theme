@@ -22,16 +22,19 @@ $target = max(1, (int) ($r['target'] ?? 1));
 <section class="fx-rewards">
 	<?php if (!empty($r['loyalty'])) : ?>
 		<div class="fx-rewards__card fx-points">
-			<p class="fx-rewards__big"><?php echo esc_html(number_format((int) $r['balance'])); ?></p>
-			<p><?php echo esc_html($ui('pointsBalance', array('n' => number_format((int) $r['balance'])))); ?> · <?php echo esc_html($ui('earnPoints', array('n' => rtrim(rtrim(number_format((float) $r['per_pound'], 2, '.', ''), '0'), '.')))); ?></p>
+			<p class="fx-rewards__big"><?php echo esc_html($ui('pointsBalance', array('n' => number_format((int) $r['balance'])))); ?></p>
+			<p><?php echo esc_html((float) $r['per_pound'] === 1.0
+				? __('Earn 1 point for every £1', 'takeaway-theme')
+				: $ui('earnPoints', array('n' => rtrim(rtrim(number_format((float) $r['per_pound'], 2, '.', ''), '0'), '.')))); ?></p>
 		</div>
 	<?php endif; ?>
 	<?php if (!empty($r['stamps_on'])) : ?>
 		<div class="fx-rewards__card fx-stamps__card">
 			<p class="eyebrow"><?php echo esc_html($ui('stampCard')); ?></p>
-			<div class="mloy__dots" role="img" aria-label="<?php echo esc_attr($ui('stampsLabel', array('n' => $stamps, 'target' => $target))); ?>">
+			<div class="mloy__dots" aria-hidden="true">
 				<?php for ($i = 0; $i < $target; $i++) : ?><i<?php echo $i < $stamps ? ' class="on"' : ''; ?>></i><?php endfor; ?>
 			</div>
+			<p><?php echo esc_html($ui('stampsLabel', array('n' => $stamps, 'target' => $target))); ?></p>
 			<?php if (!empty($r['coupon'])) : ?><p class="fx-rewards__code"><b><?php echo esc_html($r['coupon']); ?></b></p><?php endif; ?>
 		</div>
 	<?php endif; ?>

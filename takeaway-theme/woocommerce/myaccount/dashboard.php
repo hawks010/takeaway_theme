@@ -160,7 +160,7 @@ $account = array(
         <aside class="tt-account-panel tt-account-rewards">
             <div class="tt-account-panel-head">
                 <p class="tt-account-kicker"><?php esc_html_e('Rewards', 'takeaway-theme'); ?></p>
-                <h3><span aria-hidden="true">🎁</span> <?php esc_html_e('Direct perks', 'takeaway-theme'); ?></h3>
+                <h3><?php esc_html_e('Direct perks', 'takeaway-theme'); ?></h3>
             </div>
             <div class="tt-account-reward-meter">
                 <span style="width: <?php echo esc_attr((string) $stamp_progress); ?>%"></span>
@@ -170,34 +170,28 @@ $account = array(
         </aside>
         <?php endif; ?>
 
+        <?php if ($upsells) : ?>
         <section class="tt-account-panel tt-account-upsells">
             <div class="tt-account-panel-head">
-                <p class="tt-account-kicker"><?php esc_html_e('Add to next order', 'takeaway-theme'); ?></p>
-                <h3><span aria-hidden="true">🔥</span> <?php esc_html_e('Quick picks', 'takeaway-theme'); ?></h3>
+                <h3><?php esc_html_e('Quick picks', 'takeaway-theme'); ?></h3>
             </div>
             <div class="tt-account-upsell-list">
-                <?php if ($upsells) : ?>
-                    <?php foreach ($upsells as $product) : ?>
-                        <a class="tt-account-upsell" href="<?php echo esc_url($product->get_permalink()); ?>">
-                            <span><?php echo wp_kses_post($product->get_image('woocommerce_thumbnail')); ?></span>
-                            <strong><?php echo esc_html($product->get_name()); ?></strong>
-                            <b><?php echo wp_kses_post($product->get_price_html()); ?></b>
-                        </a>
-                    <?php endforeach; ?>
-                <?php else : ?>
-                    <div class="tt-account-empty">
-                        <strong><?php esc_html_e('Menu picks coming soon', 'takeaway-theme'); ?></strong>
-                        <span><?php esc_html_e('Add menu items to show quick recommendations here.', 'takeaway-theme'); ?></span>
-                    </div>
-                <?php endif; ?>
+                <?php foreach ($upsells as $product) : ?>
+                    <a class="tt-account-upsell" href="<?php echo esc_url($product->get_permalink()); ?>">
+                        <?php if ($product->get_image_id()) : ?><span><?php echo wp_kses_post($product->get_image('woocommerce_thumbnail')); ?></span><?php endif; ?>
+                        <strong><?php echo esc_html($product->get_name()); ?></strong>
+                        <b><?php echo wp_kses_post($product->get_price_html()); ?></b>
+                    </a>
+                <?php endforeach; ?>
             </div>
         </section>
+        <?php endif; ?>
 
         <?php if ($booking_enabled) : ?>
             <section class="tt-account-panel tt-account-bookings">
                 <div class="tt-account-panel-head">
                     <p class="tt-account-kicker"><?php esc_html_e('Tables', 'takeaway-theme'); ?></p>
-                    <h3><span aria-hidden="true">📍</span> <?php esc_html_e('Bookings', 'takeaway-theme'); ?></h3>
+                    <h3><?php esc_html_e('Bookings', 'takeaway-theme'); ?></h3>
                 </div>
                 <div class="tt-account-empty">
                     <strong><?php esc_html_e('No saved table bookings yet', 'takeaway-theme'); ?></strong>

@@ -101,14 +101,14 @@
         );
     }
 
-    function Overview({ name, menu, ordersUrl, stats, orders }) {
+    function Overview({ name, menu, ordersUrl, stats, orders, hasBanner }) {
         return h('div', { className: 'tt-account-stack' },
             h('section', { className: 'tt-account-welcome' },
                 h('div', null,
                     h('h2', null, sprintf(__('Good to see you, %s', 'takeaway-theme'), name)),
                     h('p', null, __('Manage your orders, details and rewards.', 'takeaway-theme'))
                 ),
-                h('a', { className: 'tt-account-button', href: menu }, __('Browse the menu', 'takeaway-theme'))
+                !hasBanner && h('a', { className: 'tt-account-button', href: menu }, __('Browse the menu', 'takeaway-theme'))
             ),
             h('dl', { className: 'tt-account-stats-new' }, stats.map(({ label, value }) =>
                 h('div', { key: label }, h('dt', null, label), h('dd', null, value))
@@ -138,7 +138,7 @@
         return h('div', { className: 'tt-account-fields' },
             h('label', { className: 'tt-account-field' },
                 __('Label (optional)', 'takeaway-theme'),
-                h('input', { name: 'ttheme_address[label]', maxLength: 200, defaultValue: values.label })
+                h('input', { name: 'ttheme_address[label]', placeholder: __('Home or work', 'takeaway-theme'), maxLength: 200, defaultValue: values.label })
             ),
             h('label', { className: 'tt-account-field' },
                 __('Country', 'takeaway-theme'),
@@ -156,7 +156,7 @@
                         ? h('select', stateProps, h('option', { value: '' }, __('Select a region', 'takeaway-theme')), h(SelectOptions, { options }))
                         : h('input', { ...stateProps, maxLength: 200 });
                 }
-                return h('label', { className: 'tt-account-field', key }, field.label, control);
+                return h('label', { className: 'tt-account-field', key }, field.required ? field.label : sprintf(__('%s (optional)', 'takeaway-theme'), field.label), control);
             })
         );
     }
@@ -186,7 +186,7 @@
     }
 
     const overview = document.querySelector('[data-tt-account-overview]');
-    if (overview && mount(overview, Overview, JSON.parse(overview.dataset.account))) {
+    if (overview && mount(overview, Overview, { ...JSON.parse(overview.dataset.account), hasBanner: !!document.querySelector('.tt-account-banner') })) {
         document.querySelectorAll('[data-tt-account-fallback]').forEach((element) => { element.hidden = true; });
     }
 

@@ -73,8 +73,8 @@ defined('ABSPATH') || exit;
         $states[$code] = WC()->countries->get_states($code) ?: array();
     }
 ?>
-    <p><?php esc_html_e('Choose a saved address to use by default at checkout.', 'takeaway-theme'); ?></p>
     <?php if ($addresses) : ?>
+        <p><?php esc_html_e('Choose a saved address to use by default at checkout.', 'takeaway-theme'); ?></p>
         <div class="tt-account-addresses">
             <?php foreach ($addresses as $id => $address) :
                 $is_default = TTOS_Customer_Account::shipping_matches($customer, $address);
@@ -94,7 +94,7 @@ defined('ABSPATH') || exit;
             <?php endforeach; ?>
         </div>
     <?php else : ?>
-        <p class="tt-account-surface"><?php esc_html_e('You have no additional saved delivery addresses yet.', 'takeaway-theme'); ?></p>
+        <p><?php esc_html_e('Save a delivery address for faster checkout.', 'takeaway-theme'); ?></p>
     <?php endif; ?>
     <section class="tt-account-surface" id="address-editor">
         <h3><?php echo $edit !== '' ? esc_html__('Edit delivery address', 'takeaway-theme') : esc_html__('Add a delivery address', 'takeaway-theme'); ?></h3>
@@ -105,7 +105,7 @@ defined('ABSPATH') || exit;
                 <input type="hidden" name="ttheme_address_action" value="save">
                 <div data-tt-address-fields data-address="<?php echo esc_attr(wp_json_encode(array('values' => $values, 'countries' => $countries, 'states' => $states, 'fields' => $field_sets))); ?>"></div>
                 <div class="tt-account-fields" data-tt-address-fallback>
-                    <label class="tt-account-field"><?php esc_html_e('Label (optional)', 'takeaway-theme'); ?><input name="ttheme_address[label]" maxlength="200" value="<?php echo esc_attr($values['label'] ?? ''); ?>"></label>
+                    <label class="tt-account-field"><?php esc_html_e('Label (optional)', 'takeaway-theme'); ?><input placeholder="<?php esc_attr_e('Home or work', 'takeaway-theme'); ?>" name="ttheme_address[label]" maxlength="200" value="<?php echo esc_attr($values['label'] ?? ''); ?>"></label>
                     <label class="tt-account-field"><?php esc_html_e('Country', 'takeaway-theme'); ?><select name="ttheme_address[country]" required>
                         <?php foreach ($countries as $code => $name) : ?><option value="<?php echo esc_attr($code); ?>" <?php selected($code, $country); ?>><?php echo esc_html($name); ?></option><?php endforeach; ?>
                     </select></label>

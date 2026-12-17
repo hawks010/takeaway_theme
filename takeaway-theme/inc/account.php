@@ -14,12 +14,28 @@ add_filter('woocommerce_my_account_my_orders_actions', 'ttheme_account_receipt_a
 add_action('woocommerce_view_order', 'ttheme_account_receipt_link', 20);
 add_action('woocommerce_account_content', 'ttheme_account_heading', 8);
 
+// Keep the WooCommerce orders template and its pagination and extension hooks.
+add_action('woocommerce_before_account_orders', static function ($has_orders) {
+    if (!$has_orders) add_filter('woocommerce_add_notice', 'ttheme_account_empty_orders');
+});
+add_action('woocommerce_after_account_orders', static function () {
+    remove_filter('woocommerce_add_notice', 'ttheme_account_empty_orders');
+});
+
+function ttheme_account_empty_orders(string $message): string {
+    if (strpos($message, esc_html__('No order has been made yet.', 'woocommerce')) !== 0) return $message;
+    return '<strong>' . esc_html__('No orders yet', 'takeaway-theme') . '</strong><br>'
+        . esc_html__('Your order history and receipts will appear here after your first order.', 'takeaway-theme')
+        . '<br><a class="tt-account-text-link" href="' . esc_url(tt_menu_url()) . '">' . esc_html__('See the menu', 'takeaway-theme') . '</a>';
+}
+
 function ttheme_account_assets(): void {
     if (!function_exists('is_account_page') || !is_account_page() || !is_user_logged_in()) return;
+    // Release archives can preserve identical timestamps across different builds.
     $css = '/assets/css/storefront-account.css';
     $js = '/assets/js/storefront-account.js';
-    wp_enqueue_style('tt-storefront-account', TTHEME_URL . $css, array(), (string) filemtime(TTHEME_DIR . $css));
-    wp_enqueue_script('tt-storefront-account', TTHEME_URL . $js, array('wp-element', 'wp-i18n'), (string) filemtime(TTHEME_DIR . $js), true);
+    wp_enqueue_style('tt-storefront-account', TTHEME_URL . $css, array(), substr(hash_file('sha256', TTHEME_DIR . $css), 0, 16));
+    wp_enqueue_script('tt-storefront-account', TTHEME_URL . $js, array('wp-element', 'wp-i18n'), substr(hash_file('sha256', TTHEME_DIR . $js), 0, 16), true);
     wp_set_script_translations('tt-storefront-account', 'takeaway-theme');
 }
 

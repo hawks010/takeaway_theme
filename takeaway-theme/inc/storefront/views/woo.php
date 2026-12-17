@@ -20,8 +20,18 @@ if (!TT_Cart::enabled() && (is_cart() || (is_checkout() && !is_wc_endpoint_url()
 $heading = $title !== '' && !preg_match('/<h1\b/i', $content) ? '<h1 class="sh2 woo-shell__title">' . $h->e($title) . '</h1>' : '';
 $screen = is_cart() ? 'basket' : (is_checkout() && !is_wc_endpoint_url() ? 'checkout' : (is_account_page() ? 'account' : ''));
 $class = $screen !== '' ? ' woo-shell--' . $screen . ' tt-order-app' : '';
-if ($screen === 'account' && is_user_logged_in()) $class .= ' tt-account-shell';
 $back = '<a class="tt-order-back" href="' . esc_url($h->url('browse')) . '">' . esc_html__('Back to menu', 'takeaway-theme') . '</a>';
+if ($screen === 'account' && is_user_logged_in()) {
+	$class .= ' tt-account-shell';
+	$photo = $h->src($h->get('menuPage.hubHero')) ?: $h->src($h->get('home.heroBg'));
+	$back = '';
+	$heading = '<header class="tt-account-banner">'
+		. ($photo ? '<img alt="" fetchpriority="high" src="' . esc_url($photo) . '">' : '')
+		. '<div><p>' . $h->e($h->brand['name']) . '</p>'
+		. (preg_match('/<h1\b/i', $content) ? '' : '<h1>' . esc_html__('My account', 'takeaway-theme') . '</h1>')
+		. '<a href="' . esc_url($h->url('browse')) . '">' . $h->icon('bag') . esc_html__('Browse the menu', 'takeaway-theme') . $h->arrow() . '</a>'
+		. '</div></header>';
+}
 if ($screen === 'checkout') {
 	$back = '<a class="tt-order-back" href="' . esc_url(wc_get_cart_url()) . '">' . esc_html__('Back to basket', 'takeaway-theme') . '</a>';
 }

@@ -12,6 +12,11 @@ do_action('woocommerce_before_account_navigation');
 $items = wc_get_account_menu_items();
 $current = ttheme_account_current_destination($items);
 $sections = ttheme_account_sections();
+$icons = array(
+    'dashboard' => 'home', 'orders' => 'receipt', 'edit-address' => 'pin', 'tt-address-book' => 'pin',
+    'payment-methods' => 'card', 'edit-account' => 'user', 'takeaway-rewards' => 'gift',
+    'tt-preferences' => 'shield', 'tt-referrals' => 'share', 'customer-logout' => 'back',
+);
 ?>
 <nav class="woocommerce-MyAccount-navigation tt-account-navigation" aria-label="<?php esc_attr_e('Account pages', 'woocommerce'); ?>">
     <ul class="tt-account-tabs">
@@ -23,6 +28,7 @@ $sections = ttheme_account_sections();
         ?>
             <li class="<?php echo esc_attr(implode(' ', $classes)); ?>">
                 <a href="<?php echo esc_url(wc_get_account_endpoint_url($destination)); ?>"<?php if ($is_current) echo ' aria-current="page"'; ?>>
+                    <?php if (isset($icons[$endpoint])) : ?><svg class="i" aria-hidden="true"><use href="#i-<?php echo esc_attr($icons[$endpoint]); ?>"/></svg><?php endif; ?>
                     <?php echo esc_html($label); ?>
                 </a>
             </li>
