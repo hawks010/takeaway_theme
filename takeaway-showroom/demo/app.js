@@ -55,15 +55,16 @@
 	const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 	const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+	const preview = new URLSearchParams(location.search).get('preview');
 	const fresh = () => ({ bag: [], mode: 'delivery', slot: 'asap', discount: null });
 	const state = {
 		preset: presets[window.TS_START_PRESET] ? window.TS_START_PRESET : presets[localStorage.getItem('tsu-preset')] ? localStorage.getItem('tsu-preset') : 'burger',
 		shops: Object.fromEntries(Object.keys(presets).map(k => [k, fresh()])),
 		cat: 'all', query: '',
-		user: { signed: false, name: 'Alex Taylor', first: 'Alex', email: 'alex@example.test', phone: '07700 900123' },
+		user: { signed: preview === 'account', name: 'Alex Taylor', first: 'Alex', email: 'alex@example.test', phone: '07700 900123' },
 		points: { burger: 340, curry: 515 }, stamps: { burger: 6, curry: 3 },
 		prefs: { allergens: new Set(), sms: true, offers: false },
-		orders: { burger: [], curry: [] },
+		orders: {},
 		last: null, sheet: null, sumOpen: false, sent: false, errors: {},
 	};
 	Object.keys(presets).forEach(k => { if (state.points[k] == null) state.points[k] = 120 + (k.length * 37) % 400; if (state.stamps[k] == null) state.stamps[k] = 2 + k.length % 5; if (!state.orders[k]) state.orders[k] = []; });
@@ -87,19 +88,32 @@
 	const optText = l => { const it = item(l.id); return [l.choice != null ? it.choice[l.choice + 1] : null, ...l.extras.map(x => it.extras[x][0])].filter(Boolean).join(' · '); };
 	const flagged = it => it.allergens.filter(a => state.prefs.allergens.has(a));
 
-	// Seed order history for the demo account.
-	const seed = () => {
-		const b = presets.burger, c = presets.curry;
-		state.orders.burger = [
-			{ no: 'SS-1031', date: 'Friday 27 November', mode: 'Delivery', status: 'Delivered', total: 2470, lines: [{ id: 'double', choice: 0, extras: [0], qty: 1 }, { id: 'chicken', choice: 1, extras: [], qty: 1 }] },
-			{ no: 'SS-0987', date: 'Saturday 14 November', mode: 'Collection', status: 'Collected', total: 1400, lines: [{ id: 'halloumi', choice: null, extras: [0], qty: 1 }, { id: 'lemonade', choice: null, extras: [], qty: 1 }] },
-		];
-		state.orders.curry = [
-			{ no: 'TH-1022', date: 'Thursday 26 November', mode: 'Delivery', status: 'Delivered', total: 3545, lines: [{ id: 'butter', choice: 1, extras: [0], qty: 1 }, { id: 'saag', choice: 0, extras: [], qty: 1 }, { id: 'samosas', choice: null, extras: [], qty: 1 }] },
-		];
-		void b; void c;
-	};
-	seed();
+	// Keep the name and price charged at the time of each demo order.
+	const receiptLines = lines => lines.map(line => ({
+		name: item(line.id).name,
+		qty: line.qty,
+		total: unit(line) * line.qty,
+	}));
+	for (const [key, menu] of Object.entries(presets)) {
+		const available = menu.items.filter(dish => !dish.sold);
+		const dishes = (menu.popular || []).map(id => available.find(dish => dish.id === id)).filter(Boolean);
+		const picks = (dishes.length ? dishes : available).slice(0, 3);
+		state.orders[key] = picks.length ? [true, false].map((delivery, i) => {
+			const plate = picks[i % picks.length];
+			const lines = [{ id: plate.id, choice: plate.choice ? 0 : null, extras: [], qty: delivery ? 2 : 1 }];
+			const sub = plate.price * lines[0].qty;
+			const fee = delivery ? menu.fee : 0;
+			return {
+				no: (menu.prefix || 'TO') + '-' + (1031 - i * 12),
+				date: delivery ? '27 November 2026' : '14 November 2026',
+				mode: delivery ? 'Delivery' : 'Collection',
+				status: delivery ? 'Delivered' : 'Collected',
+				payment: delivery ? 'Visa ending in 4242' : 'Apple Pay',
+				lines, receiptLines: [{ name: plate.name, qty: lines[0].qty, total: sub }],
+				sub, fee, off: 0, total: sub + fee,
+			};
+		}) : [];
+	}
 
 	/* ---------- Toast ---------- */
 	let toastTimer;
@@ -201,7 +215,7 @@
 			'<div class="again__txt"><p class="again__k">Order again</p><p class="again__t">' + esc(o.lines.map(l => (item(l.id) || {}).name).filter(Boolean).join(', ')) + '</p><p class="again__m">' + esc(o.date) + ' · ' + money(o.total) + '</p></div>' +
 			'<button type="button" class="btn btn--primary" data-action="reorder" data-i="0">Reorder</button></section>';
 		const st = state.stamps[state.preset] || 0;
-		return '<section class="mhero"><div class="wrap mhero__in"><div class="mhero__copy">' +
+		return '<section class="mhero mhero--preview"><div class="wrap mhero__in"><div class="mhero__copy">' +
 				'<p class="mhero__status"><span class="mhero__dot" aria-hidden="true"></span>' + esc(s.hours) + ' · ' + esc(s.town) + '</p>' +
 				'<h1 class="mhero__title">' + esc(s.name) + '</h1><p class="mhero__lede">' + esc(s.lede) + '</p>' +
 				'<ul class="mhero__facts"><li>' + icon('store') + 'Collect in ' + s.pickup[0] + '–' + s.pickup[1] + ' min</li><li>' + icon('bike') + 'Delivery ' + money(s.fee) + ' · ' + esc(s.area) + '</li><li>' + icon('shield') + 'No account needed</li></ul></div>' +
@@ -360,7 +374,7 @@
 				'</div><div class="drawer__foot"><dl class="totals"><div><dt>Subtotal</dt><dd class="num">' + money(t.sub) + '</dd></div>' + (cur().mode === 'delivery' ? '<div><dt>Delivery</dt><dd class="num">' + money(t.fee) + '</dd></div>' : '') + '<div class="total"><dt>Total</dt><dd class="num">' + money(t.total) + '</dd></div></dl>' +
 				(short ? '<p class="field__hint">Add ' + money(s.min - t.sub) + ' more for delivery, or switch to collection.</p>' : '') +
 				'<a class="btn btn--primary btn--block btn--split" href="#/checkout" data-action="to-checkout"' + (short ? ' aria-disabled="true"' : '') + '><span>Checkout</span><span class="num">' + money(t.total) + '</span></a>' +
-				'<div class="express"><button type="button" class="pay" data-action="express">' + icon('apple') + 'Pay</button><button type="button" class="pay pay--g" data-action="express"><b>G</b>&nbsp;Pay</button></div></div>'
+				'<div class="express"><button type="button" class="pay" data-action="express" data-payment="apple">' + icon('apple') + 'Pay</button><button type="button" class="pay pay--g" data-action="express" data-payment="google"><b>G</b>&nbsp;Pay</button></div></div>'
 				: '<div class="drawer__scroll"><div class="bag-empty"><div class="bag-empty__icon">' + icon('bag') + '</div><h3>Your bag is empty</h3><p>Pick something tasty from the menu.</p><button type="button" class="btn btn--dark" data-action="close-bag">Browse the menu</button></div></div>') + '</div>';
 	};
 
@@ -392,7 +406,7 @@
 			'<form class="co__main" data-form="checkout" novalidate><div>' +
 			'<a class="back" href="#/menu">' + icon('back') + 'Back to menu</a>' +
 			'<h1 class="co__title">Checkout <span class="co__secure">' + icon('lock') + 'Secure</span></h1>' +
-			'<div class="co__express"><p class="co__label">Express checkout</p><div class="express"><button type="button" class="pay" data-action="express">' + icon('apple') + 'Pay</button><button type="button" class="pay pay--g" data-action="express"><b>G</b>&nbsp;Pay</button></div></div>' +
+			'<div class="co__express"><p class="co__label">Express checkout</p><div class="express"><button type="button" class="pay" data-action="express" data-payment="apple">' + icon('apple') + 'Pay</button><button type="button" class="pay pay--g" data-action="express" data-payment="google"><b>G</b>&nbsp;Pay</button></div></div>' +
 			'<div class="or">or pay with card</div>' +
 			'<section class="co__sec"><div class="co__sec-head"><h2 class="co__h">Contact</h2>' + (u.signed ? '' : '<a class="link" href="#/account">Sign in</a>') + '</div>' +
 			(u.signed ? '<div class="service-summary">' + icon('user') + '<span><b>' + esc(u.name) + '</b><span>' + esc(u.email) + ' · ' + esc(u.phone) + '</span></span></div>'
@@ -432,7 +446,7 @@
 		if (!/^\d{3,4}$/.test((v.cvc || '').trim())) e.cvc = 'The 3 digits on the back';
 		return e;
 	};
-	const place = (express = false) => {
+	const place = (wallet = '') => {
 		const s = shop(), t = tally(), d = cur(), v = state.form || {}, u = state.user;
 		const no = s.prefix + '-' + (1040 + Math.floor(Math.random() * 50));
 		const now = new Date(); now.setHours(18, 24, 0, 0); const mins = (d.mode === 'delivery' ? s.delivery : s.pickup)[1];
@@ -441,8 +455,9 @@
 		const destination = d.mode === 'delivery'
 			? (v.street || '10 Example Road') + ', ' + (v.postcode || (site.zones()[0] || s.area) + ' 1AA').toUpperCase()
 			: site.address();
-		state.last = { preset: state.preset, no, mode: d.mode, time, total: t.total, lines: d.bag.map(l => ({ ...l })), name: u.signed ? u.first : ((v.name || (express ? 'Alex' : 'there')).split(' ')[0]), email: u.signed ? u.email : (v.email || 'alex@example.test'), address: destination, step: 1, express, credited: state.user.signed };
-		state.orders[state.preset].unshift({ no, date: 'Today', mode: d.mode === 'delivery' ? 'Delivery' : 'Collection', status: 'In progress', total: t.total, lines: state.last.lines });
+		state.last = { preset: state.preset, no, mode: d.mode, time, total: t.total, lines: d.bag.map(l => ({ ...l })), name: u.signed ? u.first : ((v.name || (wallet ? 'Alex' : 'there')).split(' ')[0]), email: u.signed ? u.email : (v.email || 'alex@example.test'), address: destination, step: 1, express: Boolean(wallet), credited: state.user.signed };
+		state.orders[state.preset].unshift({ no, date: 'Today', mode: d.mode === 'delivery' ? 'Delivery' : 'Collection', status: 'In progress', payment: wallet || 'Demo card', ...t,
+			lines: state.last.lines, receiptLines: receiptLines(state.last.lines) });
 		if (u.signed) { state.points[state.preset] += Math.floor(t.total / 100) * 10; state.stamps[state.preset] = Math.min(8, state.stamps[state.preset] + 1); }
 		d.bag = []; d.discount = null; state.form = {}; state.errors = {}; state.sumOpen = false;
 		if (bagEl.open) bagEl.close();
@@ -476,6 +491,52 @@
 	};
 
 	/* ---------- Account ---------- */
+	const receipt = document.createElement('dialog');
+	receipt.className = 'sheet sheet--small';
+	receipt.setAttribute('aria-labelledby', 'demoReceiptTitle');
+	document.body.append(receipt);
+	receipt.addEventListener('click', event => {
+		if (event.target === receipt) receipt.close();
+	});
+	const receiptSummary = order => [
+		['Subtotal', order.sub],
+		...(order.fee ? [['Delivery', order.fee]] : []),
+		...(order.off ? [['Discount', -order.off]] : []),
+		['Total paid', order.total],
+	];
+	const openReceipt = order => {
+		if (!order) return;
+		receipt.innerHTML = '<div class="sheet__panel"><div class="sheet__body tpreview-receipt">' +
+			'<button type="button" class="sheet__close" data-action="close-receipt" aria-label="Close receipt">' + icon('close') + '</button>' +
+			'<div class="sheet__scroll"><h2 id="demoReceiptTitle">Receipt ' + esc(order.no) + '</h2>' +
+			'<p>' + esc(shop().name) + ' · ' + esc(order.date) + ' · ' + esc(order.mode) + '</p>' +
+			'<dl class="tpreview-receipt__lines">' + order.receiptLines.map(line => '<div><dt>' + line.qty + '× ' + esc(line.name) + '</dt><dd>' + money(line.total) + '</dd></div>').join('') + '</dl>' +
+			'<dl class="tpreview-receipt__totals">' + receiptSummary(order).map(([label, amount]) => '<div><dt>' + label + '</dt><dd>' + money(amount) + '</dd></div>').join('') + '</dl>' +
+			'<p>' + esc(order.payment) + ' · Demo receipt</p>' +
+			'<button type="button" class="btn btn--primary" data-action="download-receipt" data-no="' + esc(order.no) + '">Download receipt</button></div></div></div>';
+		receipt.showModal();
+	};
+	const downloadReceipt = order => {
+		if (!order) return;
+		const text = [
+			shop().name, 'Demo receipt ' + order.no, order.date + ' · ' + order.mode, '',
+			...order.receiptLines.map(line => line.qty + '× ' + line.name + '  ' + money(line.total)),
+			'', ...receiptSummary(order).map(([label, amount]) => label + '  ' + money(amount)),
+			order.payment,
+		].join('\n');
+		const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
+		const link = document.createElement('a');
+		link.href = url;
+		link.download = 'demo-receipt-' + order.no + '.txt';
+		link.click();
+		setTimeout(() => URL.revokeObjectURL(url), 1000);
+	};
+	const viewPayments = orders => '<div class="panel-h"><h2 class="h2">Payments</h2></div>' +
+		'<div class="tiles"><div class="tile"><div class="tile__row"><b>Visa ending in 4242</b><span class="badge badge--ok">Example card</span></div><p>Default payment method for this demo account.</p></div></div>' +
+		'<div class="panel-h tpreview-payment-activity"><h3 class="h2">Payment history</h3></div>' +
+		orders.map(order => '<div class="order"><span class="tpreview-payment-icon" aria-hidden="true">' + icon('card') + '</span><div><div class="order__title">' + esc(order.no) + ' · ' + money(order.total) + '</div>' +
+			'<div class="order__meta">' + esc(order.date) + ' · ' + esc(order.payment) + '</div></div>' +
+			'<div class="order__actions"><button type="button" class="btn btn--soft" data-action="receipt" data-no="' + esc(order.no) + '">Receipt<span class="sr"> for ' + esc(order.no) + '</span></button></div></div>').join('');
 	const viewAccount = tab => {
 		const u = state.user, s = shop();
 		if (!u.signed) {
@@ -483,12 +544,13 @@
 				(state.sent ? '<div class="signin__sent"><b>Sign-in link preview</b><p style="margin:6px 0 14px;color:var(--ink-2)">A live shop would send a sign-in link to ' + esc(state.sentTo || u.email) + '.</p><button type="button" class="btn btn--primary btn--block" data-action="signin-demo">Open the demo account</button></div>'
 					: '<form data-form="signin"><div class="field"><input id="semail" type="email" placeholder=" " autocomplete="email" required><label for="semail">Email</label></div><button type="submit" class="btn btn--primary btn--block">Preview email sign-in</button><button type="button" class="btn btn--soft btn--block" data-action="signin-demo">Use the demo account</button></form>') + '</div></section>';
 		}
-		const tabs = [['orders', 'Orders', 'receipt'], ['rewards', 'Rewards', 'gift'], ['addresses', 'Addresses', 'home'], ['prefs', 'Preferences', 'shield'], ['details', 'Your details', 'user']];
+		const tabs = [['orders', 'Orders', 'receipt'], ['payments', 'Payments', 'card'], ['rewards', 'Rewards', 'gift'], ['addresses', 'Addresses', 'home'], ['prefs', 'Preferences', 'shield'], ['details', 'Your details', 'user']];
 		const orders = state.orders[state.preset];
 		const panels = {
-			orders: '<div class="panel-h"><h2 class="h2">Orders</h2></div>' + (orders.length ? orders.map((o, i) => '<div class="order"><div class="order__thumbs">' + o.lines.slice(0, 3).map(l => item(l.id).img ? '<span>' + img(item(l.id).img, '') + '</span>' : '<span class="is-blank">' + esc(item(l.id).name.slice(0, 1)) + '</span>').join('') + '</div>' +
-				'<div><div class="order__title">' + esc(o.lines.map(l => (l.qty > 1 ? l.qty + '× ' : '') + item(l.id).name).join(', ')) + '</div><div class="order__meta">' + esc(o.date) + ' · ' + esc(o.mode) + ' · ' + money(o.total) + ' · ' + esc(o.status) + '</div></div>' +
-				'<div class="order__actions"><button type="button" class="btn btn--primary" data-action="reorder" data-i="' + i + '">Reorder</button><button type="button" class="btn btn--soft" data-action="receipt" data-i="' + i + '">Receipt</button></div></div>').join('') : '<div class="aempty"><span class="aempty__ic">' + icon('bag') + '</span><h3>No orders yet</h3><p>Your first order with ' + esc(s.name) + ' will show up here, ready to reorder in one tap.</p><a class="btn btn--primary" href="#/menu">See the menu</a></div>'),
+			orders: '<div class="panel-h"><h2 class="h2">Order history</h2></div>' + (orders.length ? orders.map((o, i) => '<div class="order"><div class="order__thumbs">' + o.lines.slice(0, 3).map(l => item(l.id).img ? '<span>' + img(item(l.id).img, '') + '</span>' : '<span class="is-blank">' + esc(item(l.id).name.slice(0, 1)) + '</span>').join('') + '</div>' +
+				'<div><div class="order__title">' + esc(o.lines.map(l => (l.qty > 1 ? l.qty + '× ' : '') + item(l.id).name).join(', ')) + '</div><div class="order__meta">' + esc(o.no) + ' · ' + esc(o.date) + ' · ' + esc(o.mode) + ' · ' + money(o.total) + ' · ' + esc(o.status) + '</div></div>' +
+				'<div class="order__actions"><button type="button" class="btn btn--primary" data-action="reorder" data-i="' + i + '">Reorder</button><button type="button" class="btn btn--soft" data-action="receipt" data-no="' + esc(o.no) + '">Receipt<span class="sr"> for ' + esc(o.no) + '</span></button></div></div>').join('') : '<div class="aempty"><span class="aempty__ic">' + icon('bag') + '</span><h3>No orders yet</h3><p>Your first order with ' + esc(s.name) + ' will show up here, ready to reorder in one tap.</p><a class="btn btn--primary" href="#/menu">See the menu</a></div>'),
+			payments: viewPayments(orders),
 			rewards: '<div class="panel-h"><h2 class="h2">Rewards</h2></div><div class="pass"><div class="pass__top"><span>' + esc(s.name) + ' Rewards</span>' + icon('star') + '</div><div class="pass__pts">' + state.points[state.preset] + '<small>points</small></div><div class="pass__val">Worth ' + money(state.points[state.preset]) + ' off your next order</div>' +
 				'<div class="stamps" role="img" aria-label="' + state.stamps[state.preset] + ' of 8 stamps">' + Array.from({ length: 8 }, (_, i) => '<span class="' + (i < state.stamps[state.preset] ? 'is-on' : '') + '">' + (i < state.stamps[state.preset] ? icon('check') : '') + '</span>').join('') + '</div>' +
 				'<div class="pass__foot">' + (8 - state.stamps[state.preset]) + ' more orders for a free ' + (shop().stamp || (state.preset === 'burger' ? 'burger' : 'curry')) + '</div></div>' +
@@ -544,7 +606,7 @@
 			case 'shelf': { const tr = $('#shelf'); tr.scrollBy({ left: tr.clientWidth * 0.8 * +a.dataset.dir, behavior: reduce ? 'auto' : 'smooth' }); break; }
 			case 'sum': state.sumOpen = !state.sumOpen; readForm(); render(); break;
 			case 'sample': readForm(); Object.assign(state.form, { email: state.form.email || 'alex@example.test', name: state.form.name || 'Alex Taylor', phone: state.form.phone || '07700 900123', postcode: state.form.postcode || (site.zones()[0] || shop().area) + ' 1AA', street: state.form.street || '10 Example Road', cardno: '4242 4242 4242 4242', exp: '12 / 28', cvc: '123' }); state.errors = {}; render(); toast('Test card added'); break;
-			case 'express': if (!cur().bag.length) break; if (cur().mode === 'delivery' && tally().sub < shop().min) { toast('Add a little more for delivery'); break; } place(true); break;
+			case 'express': if (!cur().bag.length) break; if (cur().mode === 'delivery' && tally().sub < shop().min) { toast('Add a little more for delivery'); break; } place(a.dataset.payment === 'google' ? 'Google Pay' : 'Apple Pay'); break;
 			case 'signin-demo':
 				state.user.signed = true;
 				if (state.last?.preset === state.preset && !state.last.credited) {
@@ -554,7 +616,7 @@
 				}
 				state.sent = false;
 				toast('Signed in as ' + state.user.first);
-				if (route().view === 'order' || location.hash === '#/account/orders') render(true);
+				if (route().view === 'order' || route().view === 'account' && location.hash.startsWith('#/account/')) render(true);
 				else location.hash = '#/account/orders';
 				break;
 			case 'signout': e.preventDefault(); state.user.signed = false; render(); toast('Signed out'); break;
@@ -563,7 +625,9 @@
 			case 'fav-only': state.favOnly = !state.favOnly; redrawMenu(); break;
 			case 'diet': state.diet = state.diet === a.dataset.d ? null : a.dataset.d; redrawMenu(); break;
 			case 'clear-filters': state.diet = null; state.favOnly = false; state.query = ''; redrawMenu(); break;
-			case 'receipt': toast('Receipt emailed to ' + state.user.email); break;
+			case 'receipt': if (state.user.signed) openReceipt(state.orders[state.preset].find(order => order.no === a.dataset.no)); break;
+			case 'close-receipt': receipt.close(); break;
+			case 'download-receipt': if (state.user.signed) downloadReceipt(state.orders[state.preset].find(order => order.no === a.dataset.no)); break;
 			case 'allergen': { const x = a.dataset.a; state.prefs.allergens.has(x) ? state.prefs.allergens.delete(x) : state.prefs.allergens.add(x); a.setAttribute('aria-checked', state.prefs.allergens.has(x)); break; }
 			case 'pref': { const k = a.dataset.k; state.prefs[k] = !state.prefs[k]; a.setAttribute('aria-checked', state.prefs[k]); break; }
 			case 'soon': toast('Address book coming in the full build'); break;

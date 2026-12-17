@@ -66,7 +66,7 @@
 			'<p class="ow__demo">Demo data. Nothing you do here is sent or saved.</p></aside>' +
 			'<div class="ow__main"><header class="ow__top"><div><h2 class="ow__h">' + esc(TABS.find(t => t[0] === data.tab)[1]) + '</h2><span class="ow__sub">' + esc(s.name) + (s.town ? ' · ' + esc(s.town) : '') + '</span></div>' +
 			'<div class="ow__topact"><button type="button" class="ow__pause' + (data.paused ? ' is-on' : '') + '" data-ow="pause" aria-pressed="' + data.paused + '"><i aria-hidden="true"></i>' + (data.paused ? 'Orders paused' : 'Taking orders') + '</button>' +
-			'<button type="button" class="ow__close" data-ow="close">' + icon('i-close') + '<span>Back to the website</span></button></div></header>' +
+			'<button type="button" class="ow__close" data-ow="close" aria-label="Back to the website">' + icon('i-close') + '<span>Back to the website</span></button></div></header>' +
 			(data.paused ? '<p class="ow__banner">New online orders are paused. Customers see "Back soon" on the website.</p>' : '') +
 			'<div class="ow__body">' + body + '</div></div></div><div class="ow__toast" role="status" aria-live="polite"></div>';
 	};
@@ -148,9 +148,10 @@
 		const fresh = D().orders().filter(o => o.date === 'Today' && !have.has(o.no));
 		fresh.reverse().forEach(o => data.orders.unshift({ no: o.no, who: 'You (test order)', mode: o.mode, zone: '', lines: (o.lines || []).map(l => { const it = (data.shop.items || []).find(x => x.id === l.id) || { name: l.id, price: 0 }; return { name: it.name, qty: l.qty, price: it.price }; }), total: o.total, mins: 0, stage: 'new', paid: 'Card', note: '' }));
 	};
-	const open = () => {
+	const open = (initialTab) => {
 		if (!D()) return;
 		if (!data || data.key !== D().preset()) data = build();
+		if (Object.hasOwn(VIEWS, initialTab)) data.tab = initialTab;
 		pullOwn();
 		lastFocus = document.activeElement;
 		root.hidden = false; document.documentElement.classList.add('ow-open');
@@ -208,4 +209,8 @@
 		else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
 	});
 	sync();
+	const initial = new URLSearchParams(location.search).get('preview');
+	if (initial === 'owner' || initial === 'crm') {
+		open(initial === 'crm' ? 'customers' : 'orders');
+	}
 })();

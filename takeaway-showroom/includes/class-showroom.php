@@ -121,7 +121,7 @@ final class TSR_Showroom {
 		$assets = array(
 			'demo/index.html', 'demo/app.css', 'demo/site.css', 'demo/content.js',
 			'demo/presets.js', 'demo/site.js', 'demo/app.js', 'assets/demo-bar.css', 'assets/demo-bar.js',
-			'demo/demo-guard.js', 'demo/owner.js', 'demo/owner.css', 'demo/brand-logos-20261208/manifest.js',
+			'demo/demo-guard.js', 'demo/owner.js', 'demo/owner.css', 'demo/preview.css', 'demo/brand-logos-20261208/manifest.js',
 			'demo/brand-logos-20261208/contrast.js', 'demo/brand-logos-20261208/brand-logos.css',
 		);
 		$modified = 0;

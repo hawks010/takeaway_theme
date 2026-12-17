@@ -1,0 +1,67 @@
+/* Shop photography shared by the catalogue and the menu hub. */
+body[data-preset="african"] { --preview-shop-photo: url("img/african-shop.webp"); --preview-shop-shade: #58240c; }
+body[data-preset="bubble"] { --preview-shop-photo: url("img/bubble-shop.webp"); --preview-shop-shade: #622f2b; }
+body[data-preset="burger"] { --preview-shop-photo: url("img/burger-shop.webp"); --preview-shop-shade: #5e2609; }
+body[data-preset="cafe"] { --preview-shop-photo: url("img/cafe-shop.webp"); --preview-shop-shade: #293b2b; }
+body[data-preset="chicken"] { --preview-shop-photo: url("img/chicken-shop.webp"); --preview-shop-shade: #473a10; }
+body[data-preset="chippy"] { --preview-shop-photo: url("img/chippy-shop.webp"); --preview-shop-shade: #233453; }
+body[data-preset="crispy-wok"] { --preview-shop-photo: url("img/preview/wok.webp"); --preview-shop-shade: #560a14; }
+body[data-preset="curry"] { --preview-shop-photo: url("img/curry-shop.webp"); --preview-shop-shade: #103d30; }
+body[data-preset="diner"] { --preview-shop-photo: url("img/diner-shop.webp"); --preview-shop-shade: #601820; }
+body[data-preset="greek"] { --preview-shop-photo: url("img/greek-shop.webp"); --preview-shop-shade: #142f65; }
+body[data-preset="hot-fold"] { --preview-shop-photo: url("img/preview/folding.webp"); --preview-shop-shade: #661a14; }
+body[data-preset="italian"] { --preview-shop-photo: url("img/italian-shop.webp"); --preview-shop-shade: #48121e; }
+body[data-preset="kebab"] { --preview-shop-photo: url("img/kebab-shop.webp"); --preview-shop-shade: #56250e; }
+body[data-preset="korean"] { --preview-shop-photo: url("img/korean-shop.webp"); --preview-shop-shade: #49191e; }
+body[data-preset="mixed"] { --preview-shop-photo: url("img/mixed-shop.webp"); --preview-shop-shade: #17296d; }
+body[data-preset="neon"] { --preview-shop-photo: url("img/neon-bg.jpg"); --preview-shop-shade: #591536; }
+body[data-preset="parlour"] { --preview-shop-photo: url("img/parlour-shop.webp"); --preview-shop-shade: #601a21; }
+body[data-preset="pizza"] { --preview-shop-photo: url("img/pizza-shop.webp"); --preview-shop-shade: #622619; }
+body[data-preset="pub"] { --preview-shop-photo: url("img/pub-shop.webp"); --preview-shop-shade: #1a3428; }
+body[data-preset="van"] { --preview-shop-photo: url("img/van-shop.webp"); --preview-shop-shade: #591f34; }
+
+body[data-preset] #app :is(.mhero--preview, .al-hero) {
+	--preview-shop-wash: linear-gradient(100deg, var(--preview-shop-shade, #301b18) 0%, color-mix(in srgb, var(--preview-shop-shade, #301b18) 96%, transparent) 38%, color-mix(in srgb, var(--preview-shop-shade, #301b18) 77%, transparent) 57%, color-mix(in srgb, var(--preview-shop-shade, #301b18) 50%, transparent));
+	background: var(--preview-shop-wash), var(--preview-shop-photo, none) center / cover no-repeat, var(--preview-shop-shade, #301b18);
+	color: #fff;
+}
+body[data-preset] #app .mhero--preview {
+	border-radius: clamp(18px, 3vw, 40px);
+}
+body[data-preset] #app .mhero--preview :is(.mhero__title, .mhero__lede) { color: #fff; }
+body[data-preset] #app .mhero--preview::before { content: none; }
+body[data-preset] #app .mhero--preview .mhero__art { width: min(100%, 350px); }
+body[data-preset] #app .mhero--preview .mhero__disc { display: none; }
+body[data-preset] .al-hero .al-hero__go { background: #fff; color: var(--preview-shop-shade, #301b18) !important; }
+body[data-preset] .al-hero .al-hero__go .al-arrow { background: var(--preview-shop-shade, #301b18); }
+body[data-preset] .al-hero .al-hero__go .al-arrow .i { color: #fff; }
+body[data-preset] .al-hero .al-dot { opacity: .75; }
+body[data-preset] :is(.al-hero, .mhero--preview) :focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+@media (max-width: 700px) {
+	body[data-preset] #app :is(.mhero--preview, .al-hero) {
+		--preview-shop-wash: linear-gradient(180deg, var(--preview-shop-shade, #301b18), color-mix(in srgb, var(--preview-shop-shade, #301b18) 96%, transparent) 49%, color-mix(in srgb, var(--preview-shop-shade, #301b18) 55%, transparent));
+	}
+}
+
+.tpreview-payment-activity { margin-block-start: 1.75rem; }
+.tpreview-payment-icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; color: var(--text); background: var(--surface-2); }
+.tpreview-payment-icon .i { width: 20px; height: 20px; }
+.tpreview-receipt .sheet__scroll { padding-right: max(24px, 6%); }
+.tpreview-receipt :is(h2, p) { overflow-wrap: anywhere; }
+.tpreview-receipt h2 { margin-right: 38px; }
+.tpreview-receipt dl { display: grid; gap: .65rem; margin: 1rem 0; padding: 0; }
+.tpreview-receipt dl > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem; }
+.tpreview-receipt dd { margin: 0; }
+.tpreview-receipt__totals { border-block-start: 1px solid var(--line); padding-block-start: 1rem !important; }
+.tpreview-receipt__totals > div:last-child { font-weight: 800; }
+.tpreview-receipt .btn { margin-top: 1rem; }
+
+/* Carry the restored Korean reservation texture into the showroom. */
+.site--korean .kbook .kwaves {
+	inset: 0;
+	display: block;
+	width: auto;
+	height: auto;
+	opacity: .18;
+	background: repeating-radial-gradient(circle at 50% 100%, transparent 0 9px, var(--k-mint) 10px 11px, transparent 12px 17px) 0 0 / 64px 36px;
+}
