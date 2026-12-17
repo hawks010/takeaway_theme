@@ -60,7 +60,7 @@ $feature = static function (string $key) use ($h, $bom): string {
 		$route = ($section['target'] ?? '') === 'about' ? 'about' : 'browse';
 		$url = $h->url($route);
 		if ($bom && $route === 'about') {
-			$url = add_query_arg('tt_look', $h->look['key'], $url);
+			$url = add_query_arg(array('tt_look' => $h->look['key']), $url);
 		}
 		$link = '<a class="sbtn sbtn--ghost" href="' . esc_url($url) . '">' . $h->T($path . '.linkLabel') . ' ' . $h->arrow() . '</a>';
 	} else {
@@ -72,7 +72,7 @@ $feature = static function (string $key) use ($h, $bom): string {
 	if ($bom && $key === 'people') {
 		$dish = $h->items(array_slice((array) $h->get('home.popular'), 4, 1))[0] ?? null;
 		if ($dish && $h->cut($dish) !== '') {
-			$extra = '<a class="bom-chef__dish" href="' . esc_url(add_query_arg('category', $dish['cat'], $h->url('browse'))) . '">'
+			$extra = '<a class="bom-chef__dish" href="' . esc_url(add_query_arg(array('category' => $dish['cat']), $h->url('browse'))) . '">'
 				. $h->img($h->cut($dish)) . '<span>' . $h->e($dish['name']) . ' · ' . $h->money((int) $dish['price']) . '</span>' . $h->arrow() . '</a>';
 		}
 	}
@@ -85,7 +85,7 @@ $booking = '';
 if ($h->str('home.bookHeading') !== '') {
 	$target = $h->url('contact');
 	if ($bom) {
-		$target = add_query_arg('tt_look', $h->look['key'], $target);
+		$target = add_query_arg(array('tt_look' => $h->look['key']), $target);
 		if ($h->has_contact_form()) {
 			$target .= '#contact-form';
 		}

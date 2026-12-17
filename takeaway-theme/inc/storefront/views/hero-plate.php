@@ -11,7 +11,7 @@ $status = $h->status_text();
 $link = $h->url('menu');
 $about = $h->url('about');
 if ($bom) {
-	$about = add_query_arg('tt_look', $h->look['key'], $about);
+	$about = add_query_arg(array('tt_look' => $h->look['key']), $about);
 }
 ob_start();
 ?>

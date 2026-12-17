@@ -191,7 +191,7 @@ $parts['taster'] = static function (bool $bom = false) use ($h): string {
 	}
 	foreach ($items as $i => $it) {
 		if ($bom) {
-			$url = add_query_arg('category', $it['cat'], $h->url('browse'));
+			$url = add_query_arg(array('category' => $it['cat']), $h->url('browse'));
 			$cards .= '<a class="tcard bom-dish" href="' . esc_url($url) . '">'
 				. '<span class="tcard__img">' . $h->img($h->cut($it)) . '</span><span class="tcard__body">'
 				. '<span class="tcard__name">' . $h->e($it['name']) . '</span><span class="tcard__meta">' . $h->money((int) $it['price']) . '</span>'

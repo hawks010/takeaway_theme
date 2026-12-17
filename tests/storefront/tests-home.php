@@ -261,7 +261,7 @@ test('Crispy Wok shows configured hygiene proof without claiming unconfigured re
 	check(!str_contains($html, 'data-to="reviews"'), 'there is no action targeting missing reviews');
 });
 
-test('Private demos share the photo shelf while the Curry transition stays in its own preview', function () {
+test('Private demos show their photo shelf or bespoke Korean favourites and keep the Curry transition scoped', function () {
 	tt_host('takeaway.inkfire.dev', 'takeaway.inkfire.dev');
 	$GLOBALS['caps']['manage_options'] = true;
 	foreach (TT_Looks::all() as $key => $look) {
@@ -269,6 +269,13 @@ test('Private demos share the photo shelf while the Curry transition stays in it
 		TT_Store::flush();
 		TT_Menu_Source::flush();
 		$html = TT_Renderer::page('home');
+		if ($key === 'korean') {
+			check(str_contains($html, 'site--bom-home'), 'Bom Kitchen uses the bespoke homepage');
+			eq(substr_count($html, 'class="tcard bom-dish"'), 4, 'four signature dishes');
+			check(str_contains($html, 'bom-chef__dish'), 'Kimbap stays with the chef feature');
+			check(!str_contains($html, 'id="reels"'), 'signature photography takes the place of the repeated shelf');
+			continue;
+		}
 		check(str_contains($html, 'id="reels"'), $key . ' has a photo shelf');
 		eq(str_contains($html, 'opening--curry-demo-table'), $key === 'curry', $key);
 		if ($key === 'curry') {
