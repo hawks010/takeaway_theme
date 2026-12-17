@@ -64,6 +64,13 @@
 		user: { signed: preview === 'account', name: 'Alex Taylor', first: 'Alex', email: 'alex@example.test', phone: '07700 900123' },
 		points: { burger: 340, curry: 515 }, stamps: { burger: 6, curry: 3 },
 		prefs: { allergens: new Set(), sms: true, offers: false },
+		account: Object.fromEntries(Object.entries(presets).map(([key, preset]) => [key, {
+			cards: ['4242', '1881'], addresses: [
+				{ label: 'Home', street: '10 Example Road', postcode: preset.area + ' 1AA' },
+				{ label: 'Work', street: 'Unit 4, Station Yard', postcode: preset.area + ' 3PQ' }
+			], billing: { street: '10 Example Road', postcode: preset.area + ' 1AA' },
+			addressDraft: null, referralUsed: false
+		}])),
 		orders: {},
 		last: null, sheet: null, sumOpen: false, sent: false, errors: {},
 	};
@@ -71,6 +78,8 @@
 	try { const saved = JSON.parse(sessionStorage.getItem('tsu-shops') || 'null'); if (saved) Object.keys(saved).forEach(k => { if (state.shops[k]) state.shops[k] = saved[k]; }); } catch (e) { /* ignore */ }
 	const shop = () => presets[state.preset];
 	const cur = () => state.shops[state.preset];
+	const account = () => state.account[state.preset];
+	const savedDelivery = () => state.user.signed ? account().addresses[0] : null;
 	const item = id => shop().items.find(i => i.id === id);
 	// Read-only handle for the owner view (owner.js): the current shop, its menu and orders placed in this visit.
 	window.TS_DEMO = { preset: () => state.preset, shop: () => presets[state.preset], orders: () => state.orders[state.preset] || [], img: n => srcOf(n), money: p => money(p) };
@@ -79,7 +88,8 @@
 	const tally = () => {
 		const sub = cur().bag.reduce((s, l) => s + unit(l) * l.qty, 0);
 		const fee = cur().mode === 'delivery' && sub ? shop().fee : 0;
-		const off = cur().discount ? Math.round(sub * 0.1) : 0;
+		const off = cur().discount === 'REFER-DEMO' && state.user.signed && !account().referralUsed
+			? Math.min(500, sub) : cur().discount === 'WELCOME10' ? Math.round(sub * 0.1) : 0;
 		return { sub, fee, off, total: sub + fee - off };
 	};
 	const eta = () => { const r = cur().mode === 'delivery' ? shop().delivery : shop().pickup; return r[0] + '–' + r[1] + ' min'; };
@@ -162,7 +172,7 @@
 	const route = () => {
 		const h = location.hash.replace(/^#\/?/, '').split('/');
 		const view = ['menu', 'checkout', 'order', 'account', 'about', 'contact', 'blog', 'legal'].includes(h[0]) ? h[0] : 'home';
-		return { view, tab: h[1] || 'orders' };
+		return { view, tab: h[1] || 'overview' };
 	};
 	const app = $('#app');
 	$('.skip').addEventListener('click', event => {
@@ -397,8 +407,9 @@
 		const deliveryHint = areas.length ? 'We deliver to ' + esc(areas.join(', ')) + ' postcodes.' : 'Delivery areas are unavailable. You can still order for collection.';
 		const fld = (id, label, type, val, cls = '', extra = '') => '<div class="field ' + cls + (e[id] ? ' is-err' : '') + '"><input id="' + id + '" name="' + id + '" type="' + type + '" placeholder=" " value="' + esc(val || '') + '" ' + extra + (e[id] ? ' aria-invalid="true" aria-describedby="' + id + '-e"' : '') + '><label for="' + id + '">' + label + '</label>' + (e[id] ? '<p class="field__err" id="' + id + '-e">' + esc(e[id]) + '</p>' : '') + '</div>';
 		const v = state.form || {};
+		const saved = savedDelivery();
 		const summary = '<div class="co__summary">' + d.bag.map(l => { const it = item(l.id); return '<div class="sum-line"><div class="sum-line__img">' + (it.img ? img(it.img, '') : esc(it.name.slice(0, 1))) + '<span class="sum-line__qty">' + l.qty + '</span></div><div><div class="sum-line__name">' + esc(it.name) + '</div>' + (optText(l) ? '<div class="sum-line__opts">' + esc(optText(l)) + '</div>' : '') + '</div><div class="num">' + money(unit(l) * l.qty) + '</div></div>'; }).join('') +
-			'<form class="discount" data-form="discount">' + (d.discount ? '<p class="field__hint is-ok" style="margin:0">' + icon('check') + ' WELCOME10 applied: 10% off your first order</p>' : '<div class="field"><input id="code" placeholder=" " autocomplete="off"><label for="code">Discount code</label></div><button type="submit" class="btn btn--soft">Apply</button>') + '</form>' +
+			'<form class="discount" data-form="discount">' + (d.discount ? '<p class="field__hint is-ok" style="margin:0">' + icon('check') + (d.discount === 'REFER-DEMO' ? ' Referral discount applied: ' + money(t.off) + ' off' : ' WELCOME10 applied: 10% off your first order') + '</p>' : '<div class="field"><input id="code" placeholder=" " autocomplete="off"><label for="code">Discount code</label></div><button type="submit" class="btn btn--soft">Apply</button>') + '</form>' +
 			'<dl class="totals"><div><dt>Subtotal</dt><dd class="num">' + money(t.sub) + '</dd></div>' + (t.off ? '<div><dt>Discount</dt><dd class="num">−' + money(t.off) + '</dd></div>' : '') + '<div><dt>' + (d.mode === 'delivery' ? 'Delivery' : 'Collection') + '</dt><dd class="num">' + (t.fee ? money(t.fee) : 'Free') + '</dd></div><div class="total"><dt>Total</dt><dd class="num">' + money(t.total) + '</dd></div></dl>' +
 			'<div class="points">' + icon('star') + '<span>You’ll earn <b>' + Math.floor(t.total / 100) * 10 + ' points</b> with this order' + (u.signed ? '.' : ' if you save your details.') + '</span></div></div>';
 		return '<button type="button" class="sum-toggle" data-action="sum" aria-expanded="' + state.sumOpen + '" aria-controls="coAside"><span>' + icon('bag') + ' ' + (state.sumOpen ? 'Hide' : 'Show') + ' order summary ' + icon('down') + '</span><b>' + money(t.total) + '</b></button>' +
@@ -414,7 +425,7 @@
 			'<section class="co__sec"><h2 class="co__h" style="margin-bottom:12px">Delivery or collection</h2><div class="methods" role="radiogroup" aria-label="Order method">' +
 			'<button type="button" class="method" role="radio" aria-checked="' + (d.mode === 'delivery') + '" data-action="method" data-mode="delivery">' + icon('bike') + '<b>Delivery</b><span>' + s.delivery[0] + '–' + s.delivery[1] + ' min · ' + money(s.fee) + '</span></button>' +
 			'<button type="button" class="method" role="radio" aria-checked="' + (d.mode === 'collection') + '" data-action="method" data-mode="collection">' + icon('store') + '<b>Collection</b><span>' + s.pickup[0] + '–' + s.pickup[1] + ' min · Free</span></button></div>' +
-			(d.mode === 'delivery' ? '<div class="fields" style="margin-top:12px">' + fld('postcode', 'Postcode', 'text', v.postcode || (u.signed && areas.length ? areas[0] + ' 1AA' : ''), '', 'autocomplete="postal-code"') + fld('street', 'House number and street', 'text', v.street || (u.signed ? '10 Example Road' : ''), '', 'autocomplete="address-line1"') + fld('dnote', 'Note for the driver (optional)', 'text', v.dnote, 'full') + '</div><p class="field__hint">' + deliveryHint + '</p>'
+			(d.mode === 'delivery' ? '<div class="fields" style="margin-top:12px">' + fld('postcode', 'Postcode', 'text', v.postcode || saved?.postcode || (u.signed && areas.length ? areas[0] + ' 1AA' : ''), '', 'autocomplete="postal-code"') + fld('street', 'House number and street', 'text', v.street || saved?.street || (u.signed ? '10 Example Road' : ''), '', 'autocomplete="address-line1"') + fld('dnote', 'Note for the driver (optional)', 'text', v.dnote, 'full') + '</div><p class="field__hint">' + deliveryHint + '</p>'
 				: '<div class="service-summary" style="margin-top:12px">' + icon('pin') + '<span><b>' + esc(s.name) + '</b><span>' + esc(site.address()) + '</span></span></div>') + '</section>' +
 			'<section class="co__sec"><h2 class="co__h" style="margin-bottom:12px">When</h2><div class="timeline" role="radiogroup" aria-label="Time"><button type="button" class="slot" role="radio" data-action="slot" data-slot="asap" aria-checked="' + (d.slot === 'asap') + '">ASAP<small>' + eta() + '</small></button>' + slots.slice(0, 7).map(tm => '<button type="button" class="slot" role="radio" data-action="slot" data-slot="' + tm + '" aria-checked="' + (d.slot === tm) + '">' + tm + '<small>Today</small></button>').join('') + '</div></section>' +
 			'<section class="co__sec"><div class="co__sec-head"><h2 class="co__h">Payment</h2><button type="button" class="link" data-action="sample">Use test card</button></div><div class="card-box"><div class="card-box__head"><span style="display:flex;gap:8px;align-items:center">' + icon('card') + 'Card</span><span class="card-box__brands"><span>VISA</span><span>MC</span><span>AMEX</span></span></div>' +
@@ -433,7 +444,7 @@
 		}
 		if (cur().mode === 'delivery') {
 			const areas = site.zones();
-			const value = (v.postcode || (u.signed && areas.length ? areas[0] + ' 1AA' : '')).trim();
+			const value = (v.postcode || saved?.postcode || (u.signed && areas.length ? areas[0] + ' 1AA' : '')).trim();
 			const pc = site.parsePostcode(value);
 			if (!value) e.postcode = 'Enter your postcode';
 			else if (!pc?.full) e.postcode = 'Enter a full postcode, including the last three characters';
@@ -452,13 +463,15 @@
 		const now = new Date(); now.setHours(18, 24, 0, 0); const mins = (d.mode === 'delivery' ? s.delivery : s.pickup)[1];
 		const at = d.slot === 'asap' ? new Date(now.getTime() + mins * 60000) : null;
 		const time = at ? String(at.getHours()).padStart(2, '0') + ':' + String(at.getMinutes()).padStart(2, '0') : d.slot;
+		const saved = savedDelivery();
 		const destination = d.mode === 'delivery'
-			? (v.street || '10 Example Road') + ', ' + (v.postcode || (site.zones()[0] || s.area) + ' 1AA').toUpperCase()
+			? (v.street || saved?.street || '10 Example Road') + ', ' + (v.postcode || saved?.postcode || (site.zones()[0] || s.area) + ' 1AA').toUpperCase()
 			: site.address();
 		state.last = { preset: state.preset, no, mode: d.mode, time, total: t.total, lines: d.bag.map(l => ({ ...l })), name: u.signed ? u.first : ((v.name || (wallet ? 'Alex' : 'there')).split(' ')[0]), email: u.signed ? u.email : (v.email || 'alex@example.test'), address: destination, step: 1, express: Boolean(wallet), credited: state.user.signed };
 		state.orders[state.preset].unshift({ no, date: 'Today', mode: d.mode === 'delivery' ? 'Delivery' : 'Collection', status: 'In progress', payment: wallet || 'Demo card', ...t,
 			lines: state.last.lines, receiptLines: receiptLines(state.last.lines) });
 		if (u.signed) { state.points[state.preset] += Math.floor(t.total / 100) * 10; state.stamps[state.preset] = Math.min(8, state.stamps[state.preset] + 1); }
+		if (d.discount === 'REFER-DEMO' && u.signed) account().referralUsed = true;
 		d.bag = []; d.discount = null; state.form = {}; state.errors = {}; state.sumOpen = false;
 		if (bagEl.open) bagEl.close();
 		location.hash = '#/order';
@@ -531,12 +544,46 @@
 		link.click();
 		setTimeout(() => URL.revokeObjectURL(url), 1000);
 	};
-	const viewPayments = orders => '<div class="panel-h"><h2 class="h2">Payments</h2></div>' +
-		'<div class="tiles"><div class="tile"><div class="tile__row"><b>Visa ending in 4242</b><span class="badge badge--ok">Example card</span></div><p>Default payment method for this demo account.</p></div></div>' +
+	const viewPayments = orders => '<div class="panel-h"><h2 class="h2">Payment methods</h2></div>' +
+		'<div class="tiles">' + account().cards.map((card, index) => '<div class="tile"><div class="tile__row"><b>Visa ending in ' + esc(card) + '</b>' +
+			(index === 0 ? '<span class="badge badge--ok">Default</span>' : '') + '</div><p>Sample card · Expires 12/30</p><div class="tpreview-account-actions">' +
+			(index ? '<button type="button" class="btn btn--soft" data-action="account-default-card" data-i="' + index + '" aria-label="Make card ending in ' + esc(card) + ' default">Make default</button>' : '') +
+			'<button type="button" class="link" data-action="account-remove-card" data-i="' + index + '" aria-label="Remove card ending in ' + esc(card) + '">Remove</button></div></div>').join('') +
+		(account().cards.length ? '' : '<div class="tile"><b>No saved payment methods</b></div>') + '</div>' +
+		'<button type="button" class="btn btn--primary" data-action="account-add-card">Add sample card</button>' +
 		'<div class="panel-h tpreview-payment-activity"><h3 class="h2">Payment history</h3></div>' +
 		orders.map(order => '<div class="order"><span class="tpreview-payment-icon" aria-hidden="true">' + icon('card') + '</span><div><div class="order__title">' + esc(order.no) + ' · ' + money(order.total) + '</div>' +
 			'<div class="order__meta">' + esc(order.date) + ' · ' + esc(order.payment) + '</div></div>' +
 			'<div class="order__actions"><button type="button" class="btn btn--soft" data-action="receipt" data-no="' + esc(order.no) + '">Receipt<span class="sr"> for ' + esc(order.no) + '</span></button></div></div>').join('');
+	const addressFields = (record, withLabel) =>
+		(withLabel ? '<label>Label<input name="label" value="' + esc(record.label || '') + '" placeholder="Home or Work" required maxlength="45"></label>' : '') +
+		'<label>Street address<input name="street" value="' + esc(record.street || '') + '" required maxlength="120"></label>' +
+		'<label>Postcode<input name="postcode" value="' + esc(record.postcode || '') + '" required maxlength="12"></label>';
+	const viewAddresses = () => {
+		const details = account(), edit = details.addressDraft;
+		return '<div class="panel-h"><h2 class="h2">Delivery address book</h2></div><div class="tiles">' +
+			details.addresses.map((address, index) => '<article class="tile"><div class="tile__row"><b>' + esc(address.label) + '</b>' +
+				(index === 0 ? '<span class="badge badge--ok">Default for delivery</span>' : '') + '</div><p>' +
+				esc(address.street) + '<br>' + esc(address.postcode) + '</p><div class="tpreview-account-actions">' +
+				(index ? '<button type="button" class="btn btn--soft" data-action="account-default-address" data-i="' + index + '">Use for delivery</button>' : '') +
+				'<button type="button" class="link" data-action="account-edit-address" data-i="' + index + '" aria-label="Edit ' + esc(address.label) + ' address">Edit</button>' +
+				'<button type="button" class="link" data-action="account-remove-address" data-i="' + index + '" aria-label="Remove ' + esc(address.label) + ' address">Remove</button></div></article>').join('') +
+			(details.addresses.length ? '' : '<p>No saved delivery addresses yet.</p>') + '</div>' +
+			'<form class="tile tpreview-account-form" data-form="account-address"><h3>' + (edit === null ? 'Add a delivery address' : 'Edit delivery address') + '</h3>' +
+			addressFields(details.addresses[edit] || {}, true) + '<div class="tpreview-account-actions"><button type="submit" class="btn btn--primary">Save delivery address</button>' +
+			(edit === null ? '' : '<button type="button" class="link" data-action="account-cancel-address">Cancel edit</button>') + '</div></form>';
+	};
+	const viewReferrals = () => {
+		const link = new URL(location.pathname, location.origin);
+		link.searchParams.set('preview', 'referral');
+		return '<div class="panel-h"><h2 class="h2">Refer a friend</h2></div><div class="tile tpreview-account-form"><h3>Earn £5 off a future order</h3>' +
+			'<p>Share your link. When a friend signs in and the shop completes their first paid order, a single-use discount appears here.</p>' +
+			'<label>Your sample referral link<input id="demo-referral-link" type="url" value="' + esc(link.href) + '" readonly></label>' +
+			'<button type="button" class="btn btn--primary" data-action="account-copy-referral">Copy link</button></div>' +
+			'<div class="tile tpreview-account-form"><h3>Your referral discounts</h3>' +
+			(account().referralUsed ? '<p>Your sample referral discount has been used.</p>' : '<p><code>REFER-DEMO</code> gives you £5 off a demo order while signed in.</p><a class="link" href="#/menu">Try it at checkout</a>') +
+			'</div>';
+	};
 	const viewAccount = tab => {
 		const u = state.user, s = shop();
 		if (!u.signed) {
@@ -544,9 +591,20 @@
 				(state.sent ? '<div class="signin__sent"><b>Sign-in link preview</b><p style="margin:6px 0 14px;color:var(--ink-2)">A live shop would send a sign-in link to ' + esc(state.sentTo || u.email) + '.</p><button type="button" class="btn btn--primary btn--block" data-action="signin-demo">Open the demo account</button></div>'
 					: '<form data-form="signin"><div class="field"><input id="semail" type="email" placeholder=" " autocomplete="email" required><label for="semail">Email</label></div><button type="submit" class="btn btn--primary btn--block">Preview email sign-in</button><button type="button" class="btn btn--soft btn--block" data-action="signin-demo">Use the demo account</button></form>') + '</div></section>';
 		}
-		const tabs = [['orders', 'Orders', 'receipt'], ['payments', 'Payments', 'card'], ['rewards', 'Rewards', 'gift'], ['addresses', 'Addresses', 'home'], ['prefs', 'Preferences', 'shield'], ['details', 'Your details', 'user']];
+		const tabs = [
+			['overview', 'Overview', 'home'], ['orders', 'Orders & receipts', 'receipt'], ['billing', 'Billing & delivery', 'pin'],
+			['payments', 'Payment methods', 'card'], ['details', 'Profile & password', 'user'], ['addresses', 'Address book', 'home'],
+			['prefs', 'Preferences', 'shield'], ['referrals', 'Refer a friend', 'gift'], ['rewards', 'Rewards', 'star']
+		];
 		const orders = state.orders[state.preset];
 		const panels = {
+			overview: '<header class="tile tpreview-account-welcome"><div><h2 class="h2">Good to see you, ' + esc(u.first) + '</h2><p>Manage your orders, details and rewards.</p></div>' +
+				'<a href="#/menu" class="btn btn--primary">Browse the menu</a></header><dl class="tpreview-account-stats">' +
+				[['Orders', orders.length], ['Total spent', money(orders.reduce((sum, order) => sum + order.total, 0))], ['Reward points', state.points[state.preset]]]
+					.map(([label, value]) => '<div class="tile"><dt>' + label + '</dt><dd>' + value + '</dd></div>').join('') + '</dl>' +
+				'<section class="tile tpreview-account-form"><div class="tile__row"><h3>Recent orders</h3><a href="#/account/orders">View all orders</a></div>' +
+				orders.slice(0, 3).map(order => '<div class="tpreview-account-recent"><a href="#/account/orders">' + esc(order.no) + '</a><span>' + esc(order.status) +
+					'</span><b>' + money(order.total) + '</b><button type="button" class="link" data-action="receipt" data-no="' + esc(order.no) + '">Receipt<span class="sr"> for ' + esc(order.no) + '</span></button></div>').join('') + '</section>',
 			orders: '<div class="panel-h"><h2 class="h2">Order history</h2></div>' + (orders.length ? orders.map((o, i) => '<div class="order"><div class="order__thumbs">' + o.lines.slice(0, 3).map(l => item(l.id).img ? '<span>' + img(item(l.id).img, '') + '</span>' : '<span class="is-blank">' + esc(item(l.id).name.slice(0, 1)) + '</span>').join('') + '</div>' +
 				'<div><div class="order__title">' + esc(o.lines.map(l => (l.qty > 1 ? l.qty + '× ' : '') + item(l.id).name).join(', ')) + '</div><div class="order__meta">' + esc(o.no) + ' · ' + esc(o.date) + ' · ' + esc(o.mode) + ' · ' + money(o.total) + ' · ' + esc(o.status) + '</div></div>' +
 				'<div class="order__actions"><button type="button" class="btn btn--primary" data-action="reorder" data-i="' + i + '">Reorder</button><button type="button" class="btn btn--soft" data-action="receipt" data-no="' + esc(o.no) + '">Receipt<span class="sr"> for ' + esc(o.no) + '</span></button></div></div>').join('') : '<div class="aempty"><span class="aempty__ic">' + icon('bag') + '</span><h3>No orders yet</h3><p>Your first order with ' + esc(s.name) + ' will show up here, ready to reorder in one tap.</p><a class="btn btn--primary" href="#/menu">See the menu</a></div>'),
@@ -555,18 +613,21 @@
 				'<div class="stamps" role="img" aria-label="' + state.stamps[state.preset] + ' of 8 stamps">' + Array.from({ length: 8 }, (_, i) => '<span class="' + (i < state.stamps[state.preset] ? 'is-on' : '') + '">' + (i < state.stamps[state.preset] ? icon('check') : '') + '</span>').join('') + '</div>' +
 				'<div class="pass__foot">' + (8 - state.stamps[state.preset]) + ' more orders for a free ' + (shop().stamp || (state.preset === 'burger' ? 'burger' : 'curry')) + '</div></div>' +
 				'<div class="tiles" style="margin-top:20px"><div class="tile"><b>10 points per £1</b><p>On every order you place direct, never through an app.</p></div><div class="tile"><b>Birthday treat</b><p>A free dessert in your birthday week.</p></div></div>',
-			addresses: '<div class="panel-h"><h2 class="h2">Addresses</h2><button type="button" class="link" data-action="soon">Add address</button></div><div class="tiles"><div class="tile"><div class="tile__row"><b>Home</b><span class="badge badge--ok">Default</span></div><p>10 Example Road<br>' + s.area + ' 1AA</p></div><div class="tile"><div class="tile__row"><b>Work</b></div><p>Unit 4, Station Yard<br>' + s.area + ' 3PQ</p></div></div>',
+			addresses: viewAddresses(),
+			billing: '<div class="panel-h"><h2 class="h2">Billing & delivery</h2></div><form class="tile tpreview-account-form" data-form="account-billing"><h3>Billing address</h3>' +
+				addressFields(account().billing, false) + '<div class="tpreview-account-actions"><button type="submit" class="btn btn--primary">Save billing address</button><a class="link" href="#/account/addresses">Manage delivery addresses</a></div></form>',
+			referrals: viewReferrals(),
 			prefs: '<div class="panel-h"><h2 class="h2">Preferences</h2></div><p style="color:var(--ink-2);margin:-4px 0 14px">Flag dishes that contain these. We’ll warn you on the menu and before you add them.</p><div class="list">' +
 				ALLERGENS.map(a => '<div class="toggle-row"><span class="toggle-row__text"><b>' + a + '</b></span><button type="button" class="switch" role="switch" aria-checked="' + state.prefs.allergens.has(a) + '" aria-label="Flag ' + a + '" data-action="allergen" data-a="' + a + '"></button></div>').join('') + '</div>' +
-				'<h3 style="font-size:19px;font-weight:650;margin:26px 0 12px">Notifications</h3><div class="list"><div class="toggle-row"><span class="toggle-row__text"><b>Order updates by text</b><small>When your order is accepted, ready or on its way</small></span><button type="button" class="switch" role="switch" aria-checked="' + state.prefs.sms + '" data-action="pref" data-k="sms" aria-label="Order updates by text"></button></div><div class="toggle-row"><span class="toggle-row__text"><b>Offers by email</b><small>No more than one a week</small></span><button type="button" class="switch" role="switch" aria-checked="' + state.prefs.offers + '" data-action="pref" data-k="offers" aria-label="Offers by email"></button></div></div>',
-			details: '<div class="panel-h"><h2 class="h2">Your details</h2></div><form class="fields" data-form="details" style="max-width:560px"><div class="field full"><input id="dname" placeholder=" " value="' + esc(u.name) + '"><label for="dname">Full name</label></div><div class="field"><input id="demail" type="email" placeholder=" " value="' + esc(u.email) + '"><label for="demail">Email</label></div><div class="field"><input id="dphone" type="tel" placeholder=" " value="' + esc(u.phone) + '"><label for="dphone">Mobile</label></div><div class="full"><button type="submit" class="btn btn--dark">Save changes</button></div></form>',
+				'<h3 style="font-size:19px;font-weight:650;margin:26px 0 12px">Notifications</h3><div class="list"><div class="toggle-row"><span class="toggle-row__text"><b>Order updates by text</b><small>When your order is accepted, ready or on its way</small></span><button type="button" class="switch" role="switch" aria-checked="' + state.prefs.sms + '" data-action="pref" data-k="sms" aria-label="Order updates by text"></button></div><div class="toggle-row"><span class="toggle-row__text"><b>Offers by email</b><small>No more than one a week</small></span><button type="button" class="switch" role="switch" aria-checked="' + state.prefs.offers + '" data-action="pref" data-k="offers" aria-label="Offers by email"></button></div></div>' +
+				'<section class="tile tpreview-account-form"><h3>Delete your account</h3><p>A live shop sends an email to confirm the request. The shop then reviews and closes the account.</p><button type="button" class="btn btn--soft" data-action="account-preview-delete">Preview account deletion</button></section>',
+			details: '<div class="panel-h"><h2 class="h2">Profile & password</h2></div><form class="fields" data-form="details" style="max-width:560px"><div class="field full"><input id="dname" placeholder=" " value="' + esc(u.name) + '"><label for="dname">Full name</label></div><div class="field"><input id="demail" type="email" placeholder=" " value="' + esc(u.email) + '"><label for="demail">Email</label></div><div class="field"><input id="dphone" type="tel" placeholder=" " value="' + esc(u.phone) + '"><label for="dphone">Mobile</label></div><div class="full"><button type="submit" class="btn btn--dark">Save changes</button></div></form>' +
+				'<section class="tile tpreview-account-form"><h3>Change password</h3><p>Enter your current password and a new password on a live shop.</p><button type="button" class="btn btn--soft" data-action="account-preview-password">Preview password change</button></section>',
 		};
-			const st = state.stamps[state.preset] || 0, cut = /^[\w-]+$/.test(s.hero) ? s.hero + '-cut' : s.hero;
-			return '<section class="ahero"><div class="wrap ahero__in"><div class="ahero__copy"><p class="ahero__k">Your ' + esc(s.name) + ' account</p><h1 class="acct__hello">Hi, ' + esc(u.first) + '.</h1>' +
-				'<ul class="ahero__stats"><li><b>' + state.points[state.preset] + '</b>points</li><li><b>' + st + '/8</b>stamps</li><li><b>' + orders.length + '</b>order' + (orders.length === 1 ? '' : 's') + '</li></ul></div>' +
-				'<div class="ahero__art" aria-hidden="true"><span class="mhero__disc"></span>' + img(cut, '') + '</div></div></section>' +
-				'<section class="acct wrap"><div class="acct__grid"><nav class="acct__nav" aria-label="Account">' + tabs.map(([id, label, ic]) => '<a href="#/account/' + id + '"' + (tab === id ? ' aria-current="page"' : '') + '>' + icon(ic) + label + '</a>').join('') + '<a href="#/account" class="signout" data-action="signout">Sign out</a></nav>' +
-			'<div>' + (panels[tab] || panels.orders) + '</div></div></section>';
+		return '<section class="acct wrap tpreview-account"><h1 class="h2">My account</h1><div class="acct__grid"><nav class="acct__nav" aria-label="Account">' +
+			tabs.map(([id, label, ic]) => '<a href="#/account/' + id + '"' + (tab === id ? ' aria-current="page"' : '') + '>' + icon(ic) + label + '</a>').join('') +
+			'<a href="#/account" class="signout" data-action="signout">Sign out</a></nav><div class="tpreview-account-content">' +
+			(panels[tab] || panels.overview) + '</div></div></section>';
 	};
 
 	/* ---------- Events ---------- */
@@ -617,9 +678,13 @@
 				state.sent = false;
 				toast('Signed in as ' + state.user.first);
 				if (route().view === 'order' || route().view === 'account' && location.hash.startsWith('#/account/')) render(true);
-				else location.hash = '#/account/orders';
+				else location.hash = '#/account/overview';
 				break;
-			case 'signout': e.preventDefault(); state.user.signed = false; render(); toast('Signed out'); break;
+			case 'signout':
+				e.preventDefault();
+				state.user.signed = false;
+				if (cur().discount === 'REFER-DEMO') cur().discount = null;
+				render(); toast('Signed out'); break;
 			case 'reorder': { const o = state.orders[state.preset][+a.dataset.i]; o.lines.forEach(l => cur().bag.push({ ...l, extras: [...l.extras] })); updateBag(); bump(); if (sideOn()) toast('Added your last order'); else openBag(); break; }
 			case 'fav': { const F = favs(), id = a.dataset.id, on = !F.has(id); on ? F.add(id) : F.delete(id); saveFavs(); $$('.fav[data-id="' + id + '"]').forEach(b => { b.setAttribute('aria-pressed', on); b.classList.remove('is-pop'); void b.offsetWidth; if (on) b.classList.add('is-pop'); }); $$('[data-fav-count]').forEach(x => { x.textContent = F.size; }); toast(on ? 'Saved to favourites' : 'Removed from favourites'); if (state.favOnly && !on) redrawMenu(); break; }
 			case 'fav-only': state.favOnly = !state.favOnly; redrawMenu(); break;
@@ -630,7 +695,44 @@
 			case 'download-receipt': if (state.user.signed) downloadReceipt(state.orders[state.preset].find(order => order.no === a.dataset.no)); break;
 			case 'allergen': { const x = a.dataset.a; state.prefs.allergens.has(x) ? state.prefs.allergens.delete(x) : state.prefs.allergens.add(x); a.setAttribute('aria-checked', state.prefs.allergens.has(x)); break; }
 			case 'pref': { const k = a.dataset.k; state.prefs[k] = !state.prefs[k]; a.setAttribute('aria-checked', state.prefs[k]); break; }
-			case 'soon': toast('Address book coming in the full build'); break;
+			case 'account-default-card':
+			case 'account-default-address': {
+				const records = act.endsWith('-card') ? account().cards : account().addresses;
+				const index = Number(a.dataset.i);
+				if (!state.user.signed || !records[index]) break;
+				records.unshift(records.splice(index, 1)[0]);
+				if (act.endsWith('-address')) account().addressDraft = null;
+				render(); toast('Default updated'); break;
+			}
+			case 'account-remove-card':
+			case 'account-remove-address': {
+				if (!state.user.signed) break;
+				const records = act.endsWith('-card') ? account().cards : account().addresses;
+				records.splice(Number(a.dataset.i), 1);
+				account().addressDraft = null;
+				render(); toast('Removed from this demo account'); break;
+			}
+			case 'account-add-card': {
+				if (!state.user.signed) break;
+				const card = ['6003', '1881', '4242'].find(lastFour => !account().cards.includes(lastFour));
+				if (card) { account().cards.push(card); render(); toast('Sample card added'); }
+				else toast('All sample cards are saved');
+				break;
+			}
+			case 'account-edit-address':
+			case 'account-cancel-address':
+				if (!state.user.signed) break;
+				account().addressDraft = act === 'account-edit-address' ? Number(a.dataset.i) : null;
+				render(); $('[data-form="account-address"] input')?.focus(); break;
+			case 'account-copy-referral': {
+				const field = $('#demo-referral-link');
+				if (!field) break;
+				if (navigator.clipboard) navigator.clipboard.writeText(field.value).then(() => toast('Sample referral link copied'), () => { field.focus(); field.select(); });
+				else { field.focus(); field.select(); }
+				break;
+			}
+			case 'account-preview-delete': toast('Preview: a live shop would email you to confirm'); break;
+			case 'account-preview-password': toast('Preview: a live shop verifies your current password'); break;
 			default: site.onAction(act, a, e);
 		}
 	});
@@ -646,9 +748,26 @@
 			place(false);
 		} else if (f === 'discount') {
 			const c = ($('#code').value || '').trim().toUpperCase();
-			if (c === 'WELCOME10') { cur().discount = c; readForm(); render(); toast('10% off applied'); } else toast('That code isn’t valid. Try WELCOME10');
+			if (c === 'WELCOME10' || c === 'REFER-DEMO' && state.user.signed && !account().referralUsed) {
+				cur().discount = c; readForm(); render(); toast(c === 'REFER-DEMO' ? 'Referral discount applied' : '10% off applied');
+			} else toast('That code isn’t valid for this order. Try WELCOME10');
 		} else if (f === 'signin') {
 			state.sentTo = $('#semail').value || state.user.email; state.sent = true; render(); $('.signin__sent button').focus();
+		} else if (f === 'account-address' || f === 'account-billing') {
+			if (!state.user.signed) return;
+			const input = new FormData(e.target);
+			const address = { street: input.get('street').trim(), postcode: input.get('postcode').trim().toUpperCase() };
+			if (!address.street || !address.postcode) { toast('Enter a street and postcode'); return; }
+			if (f === 'account-billing') account().billing = address;
+			else {
+				const details = account();
+				address.label = input.get('label').trim();
+				if (!address.label) { toast('Enter an address label'); return; }
+				if (details.addressDraft === null) details.addresses.push(address);
+				else details.addresses[details.addressDraft] = address;
+				details.addressDraft = null;
+			}
+			render(); toast('Sample address saved');
 		} else if (f === 'details') {
 			state.user.name = $('#dname').value || state.user.name; state.user.first = state.user.name.split(' ')[0]; state.user.email = $('#demail').value || state.user.email; state.user.phone = $('#dphone').value || state.user.phone; render(); toast('Details saved');
 		}

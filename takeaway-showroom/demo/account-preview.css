@@ -1,0 +1,43 @@
+.tpreview-account { padding-block: clamp(24px, 5vw, 72px) 72px; color: var(--text); }
+.tpreview-account > h1 { margin: 0 0 22px; font-size: clamp(1.6rem, 4vw, 2.6rem); }
+.tpreview-account .acct__grid { display: grid; grid-template-columns: minmax(210px, 245px) minmax(0, 1fr); gap: clamp(16px, 3vw, 32px); }
+.tpreview-account .acct__nav { display: grid; gap: 6px; overflow: visible; padding: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
+body[data-view="account"] .tpreview-account .acct__nav a {
+    min-height: 44px; min-width: 0; padding: 8px 10px; gap: 7px; border-radius: 10px; white-space: normal;
+    background: var(--surface-2); color: var(--text); border: 1px solid var(--line);
+}
+body[data-view="account"] .tpreview-account .acct__nav a[aria-current="page"] { background: var(--text); color: var(--surface); }
+.tpreview-account .acct__nav a .i { flex: 0 0 17px; width: 17px; height: 17px; }
+.tpreview-account-content { display: grid; min-width: 0; gap: 14px; align-content: start; }
+.tpreview-account-content .panel-h, .tpreview-account-content .tiles { margin: 0; }
+.tpreview-account-content .tiles { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+.tpreview-account-content .tile { min-width: 0; overflow-wrap: anywhere; }
+.tpreview-account-content .order { min-width: 0; }
+.tpreview-account-content .order__actions, .tpreview-account-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+.tpreview-account-actions button, .tpreview-account-recent button { min-height: 44px; }
+.tpreview-account-welcome { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; }
+.tpreview-account-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.tpreview-account-stats dd { margin: 5px 0 0; font-size: clamp(1.1rem, 3vw, 1.8rem); font-weight: 750; }
+.tpreview-account-stats dt { font-size: .88rem; font-weight: 650; }
+.tpreview-account-form { display: grid; gap: 12px; }
+.tpreview-account-form > :is(h3,p) { margin: 0; }
+.tpreview-account-form label { display: grid; gap: 5px; font-weight: 650; min-width: 0; }
+.tpreview-account-form input {
+    display: block; width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px;
+    background: var(--surface); color: var(--text); font: inherit;
+}
+.tpreview-account-form > .btn, .tpreview-account-content > .btn { justify-self: start; }
+.tpreview-account-recent { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto; align-items: center; gap: 10px; border-top: 1px solid var(--line); padding-block: 6px; }
+.tpreview-account :focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+
+@media (max-width: 76rem) {
+    .tpreview-account .acct__grid { grid-template-columns: minmax(0, 1fr); }
+    .tpreview-account .acct__nav { position: static; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); }
+    .tpreview-account .acct__nav .signout { margin: 0; }
+}
+@media (max-width: 35rem) {
+    .tpreview-account .acct__nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tpreview-account .acct__nav a .i { display: none; }
+    .tpreview-account-stats .tile { padding: 10px; }
+    .tpreview-account-recent { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
