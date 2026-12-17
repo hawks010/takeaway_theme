@@ -6,7 +6,6 @@ defined('ABSPATH') || exit;
 <?php if ($section === 'tt-preferences') :
     $saved = (array) get_user_meta($user->ID, 'ttheme_allergen_preferences', true);
 ?>
-    <h2 class="tt-account-heading"><?php esc_html_e('Preferences', 'takeaway-theme'); ?></h2>
     <?php if (class_exists('TTOS_Production')) : ?>
         <section class="tt-account-surface">
             <h3><?php esc_html_e('Marketing emails', 'takeaway-theme'); ?></h3>
@@ -74,8 +73,7 @@ defined('ABSPATH') || exit;
         $states[$code] = WC()->countries->get_states($code) ?: array();
     }
 ?>
-    <h2 class="tt-account-heading"><?php esc_html_e('Delivery address book', 'takeaway-theme'); ?></h2>
-    <p><?php esc_html_e('Save your delivery addresses and choose which one fills in automatically at checkout.', 'takeaway-theme'); ?> <a class="tt-account-text-link" href="<?php echo esc_url(wc_get_account_endpoint_url('edit-address')); ?>"><?php esc_html_e('Manage billing address', 'takeaway-theme'); ?></a></p>
+    <p><?php esc_html_e('Choose a saved address to use by default at checkout.', 'takeaway-theme'); ?></p>
     <?php if ($addresses) : ?>
         <div class="tt-account-addresses">
             <?php foreach ($addresses as $id => $address) :
@@ -131,7 +129,6 @@ defined('ABSPATH') || exit;
     $link = TTOS_Customer_Referrals::share_url($user->ID);
     $rewards = TTOS_Customer_Referrals::rewards($user->ID);
 ?>
-    <h2 class="tt-account-heading"><?php esc_html_e('Refer a friend', 'takeaway-theme'); ?></h2>
     <section class="tt-account-surface">
         <?php if ($link) : ?>
             <h3><?php echo wp_kses_post(sprintf(__('Earn %s off a future order', 'takeaway-theme'), wc_price(TTOS_Customer_Referrals::amount()))); ?></h3>

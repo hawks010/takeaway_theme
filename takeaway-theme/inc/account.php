@@ -12,6 +12,7 @@ add_filter('woocommerce_account_menu_items', 'ttheme_account_navigation', 30);
 add_filter('woocommerce_get_endpoint_url', 'ttheme_account_section_url', 10, 2);
 add_filter('woocommerce_my_account_my_orders_actions', 'ttheme_account_receipt_action', 30, 2);
 add_action('woocommerce_view_order', 'ttheme_account_receipt_link', 20);
+add_action('woocommerce_account_content', 'ttheme_account_heading', 8);
 
 function ttheme_account_assets(): void {
     if (!function_exists('is_account_page') || !is_account_page() || !is_user_logged_in()) return;
@@ -23,35 +24,119 @@ function ttheme_account_assets(): void {
 }
 
 function ttheme_account_sections(): array {
-    return array(
-        'tt-address-book' => __('Address book', 'takeaway-theme'),
-        'tt-preferences' => __('Preferences', 'takeaway-theme'),
-        'tt-referrals' => __('Refer a friend', 'takeaway-theme'),
-    );
+    $sections = array('tt-preferences' => __('Preferences', 'takeaway-theme'));
+    if (class_exists('TTOS_Customer_Account')) {
+        $sections['tt-address-book'] = __('Addresses', 'takeaway-theme');
+    }
+    if (class_exists('TTOS_Customer_Referrals') && TTOS_Customer_Referrals::visible(get_current_user_id())) {
+        $sections['tt-referrals'] = __('Refer a friend', 'takeaway-theme');
+    }
+    return $sections;
 }
 
 function ttheme_account_navigation(array $items): array {
+    unset($items['downloads']);
     $items['dashboard'] = __('Overview', 'takeaway-theme');
     if (isset($items['orders'])) $items['orders'] = __('Orders & receipts', 'takeaway-theme');
-    if (isset($items['edit-address'])) $items['edit-address'] = __('Billing & delivery', 'takeaway-theme');
-    if (isset($items['edit-account'])) $items['edit-account'] = __('Profile & password', 'takeaway-theme');
+    if (isset($items['edit-address'])) $items['edit-address'] = __('Addresses', 'takeaway-theme');
+    if (isset($items['edit-account'])) $items['edit-account'] = __('Account settings', 'takeaway-theme');
+
     $sections = ttheme_account_sections();
-    if (!class_exists('TTOS_Customer_Account')) unset($sections['tt-address-book']);
-    if (!class_exists('TTOS_Customer_Referrals') || !TTOS_Customer_Referrals::visible(get_current_user_id())) unset($sections['tt-referrals']);
+    foreach (ttheme_account_section_parents() as $section => $parent) {
+        if (isset($items[$parent])) unset($sections[$section]);
+    }
     $logout = $items['customer-logout'] ?? '';
     unset($items['customer-logout']);
     return $items + $sections + ($logout !== '' ? array('customer-logout' => $logout) : array());
 }
 
+function ttheme_account_section_parents(): array {
+    return array(
+        'tt-address-book' => 'edit-address',
+        'tt-preferences' => 'edit-account',
+        'tt-referrals' => 'takeaway-rewards',
+    );
+}
+
 function ttheme_account_section_url(string $url, string $endpoint): string {
-    return isset(ttheme_account_sections()[$endpoint])
+    // Existing links and form redirects keep their original destinations.
+    return isset(ttheme_account_section_parents()[$endpoint])
         ? add_query_arg('tt_account', $endpoint, wc_get_page_permalink('myaccount')) : $url;
 }
 
 function ttheme_account_section(): string {
     $section = isset($_GET['tt_account']) && is_string($_GET['tt_account']) ? sanitize_key(wp_unslash($_GET['tt_account'])) : '';
-    $items = wc_get_account_menu_items();
-    return isset(ttheme_account_sections()[$section], $items[$section]) ? $section : '';
+    return isset(ttheme_account_sections()[$section]) ? $section : '';
+}
+
+function ttheme_account_current_destination(array $items): string {
+    $section = ttheme_account_section();
+    if ($section !== '' && !is_wc_endpoint_url()) {
+        $parent = ttheme_account_section_parents()[$section];
+        return isset($items[$parent]) ? $parent : $section;
+    }
+
+    foreach (array_keys($items) as $endpoint) {
+        if ($endpoint !== 'dashboard' && wc_is_current_account_menu_item($endpoint)) return $endpoint;
+    }
+    return is_wc_endpoint_url() ? '' : 'dashboard';
+}
+
+function ttheme_account_heading(): void {
+    $section = ttheme_account_section();
+    $view = $section !== '' && !is_wc_endpoint_url() ? $section : '';
+    if ($view === '') {
+        foreach (array('view-order', 'add-payment-method', 'orders', 'payment-methods', 'edit-address', 'edit-account', 'takeaway-rewards') as $endpoint) {
+            if (wc_is_current_account_menu_item($endpoint)) {
+                $view = $endpoint;
+                break;
+            }
+        }
+    }
+
+    $titles = array(
+        'orders' => __('Orders & receipts', 'takeaway-theme'),
+        'view-order' => __('Order summary', 'takeaway-theme'),
+        'payment-methods' => __('Payment methods', 'takeaway-theme'),
+        'add-payment-method' => __('Add a payment method', 'takeaway-theme'),
+        'edit-address' => __('Billing & delivery', 'takeaway-theme'),
+        'tt-address-book' => __('Delivery address book', 'takeaway-theme'),
+        'edit-account' => __('Profile & password', 'takeaway-theme'),
+        'tt-preferences' => __('Preferences and privacy', 'takeaway-theme'),
+        'takeaway-rewards' => __('Rewards', 'takeaway-theme'),
+        'tt-referrals' => __('Refer a friend', 'takeaway-theme'),
+    );
+    if (!isset($titles[$view])) return;
+
+    $groups = array(
+        array('tt-address-book' => __('Saved delivery addresses', 'takeaway-theme'), 'edit-address' => __('Billing address', 'takeaway-theme')),
+        array('edit-account' => __('Profile & password', 'takeaway-theme'), 'tt-preferences' => __('Preferences and privacy', 'takeaway-theme')),
+        array('takeaway-rewards' => __('Rewards', 'takeaway-theme'), 'tt-referrals' => __('Refer a friend', 'takeaway-theme')),
+    );
+    $available = wc_get_account_menu_items() + ttheme_account_sections();
+    $links = array();
+    foreach ($groups as $group) {
+        if (!isset($group[$view])) continue;
+        foreach (array_intersect_key($group, $available) as $endpoint => $label) {
+            $links[] = array('label' => $label, 'url' => wc_get_account_endpoint_url($endpoint), 'current' => $view === $endpoint);
+        }
+        break;
+    }
+    $links = count($links) > 1 ? $links : array();
+    ?>
+    <div data-tt-account-screen="<?php echo esc_attr($view); ?>" data-account-heading="<?php echo esc_attr(wp_json_encode(array('title' => $titles[$view], 'links' => $links))); ?>">
+        <header class="tt-account-screen-heading">
+            <h2><?php echo esc_html($titles[$view]); ?></h2>
+            <?php if ($links) : ?>
+                <nav class="tt-account-section-tabs" aria-label="<?php esc_attr_e('In this section', 'takeaway-theme'); ?>">
+                    <?php foreach ($links as $link) : ?>
+                        <a href="<?php echo esc_url($link['url']); ?>"<?php if ($link['current']) echo ' aria-current="page"'; ?>><?php echo esc_html($link['label']); ?></a>
+                    <?php endforeach; ?>
+                </nav>
+            <?php endif; ?>
+        </header>
+    </div>
+    <?php
 }
 
 function ttheme_account_post(string $key): string {

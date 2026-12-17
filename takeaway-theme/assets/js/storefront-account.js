@@ -14,10 +14,79 @@
         }
     }
 
-    function AccountNavigation({ links }) {
-        return h('ul', { className: 'tt-account-tabs' }, links.map(({ url, label, current }) =>
-            h('li', { key: url }, h('a', { href: url, 'aria-current': current ? 'page' : undefined }, label))
+    function AccountHeading({ title, links }) {
+        return h('header', { className: 'tt-account-screen-heading' },
+            h('h2', null, title),
+            links.length > 0 && h('nav', { className: 'tt-account-section-tabs', 'aria-label': __('In this section', 'takeaway-theme') },
+                links.map(link => h('a', {
+                    key: link.url, href: link.url, 'aria-current': link.current ? 'page' : undefined
+                }, link.label)))
+        );
+    }
+
+    function AccountRecords({ records }) {
+        return h('ul', { className: 'tt-account-records' }, records.map(record =>
+            h('li', { className: 'tt-account-record', key: record.key },
+                h('div', { className: 'tt-account-record-main' },
+                    record.url
+                        ? h('a', { href: record.url, className: 'tt-account-record-name' }, record.title)
+                        : h('strong', { className: 'tt-account-record-name' }, record.title),
+                    h('span', { className: 'tt-account-muted' }, record.details)
+                ),
+                record.status && h('span', { className: 'tt-account-badge tt-account-record-status' }, record.status),
+                record.total && h('strong', { className: 'tt-account-record-total' }, record.total),
+                h('div', { className: 'tt-account-actions' }, record.actions.map(action =>
+                    h('a', {
+                        key: action.href, href: action.href, className: action.className + ' tt-account-record-action',
+                        'aria-label': action.label || sprintf(__('%1$s for %2$s', 'takeaway-theme'), action.text, record.title)
+                    }, action.text)))
+            )
         ));
+    }
+
+    function enhanceAccountRecords(screen) {
+        const orders = screen.dataset.ttAccountScreen === 'orders';
+        const payments = screen.dataset.ttAccountScreen === 'payment-methods';
+        if (!orders && !payments) return;
+
+        const table = screen.parentElement.querySelector(orders ? '.woocommerce-orders-table' : '.account-payment-methods-table');
+        if (!table || !table.tBodies.length) return;
+        const names = orders ? ['order-number', 'order-date', 'order-status', 'order-total', 'order-actions'] : ['method', 'expires', 'actions'];
+        const prefix = orders ? '.woocommerce-orders-table__cell-' : '.payment-method-';
+        const rows = Array.from(table.tBodies).flatMap(body => Array.from(body.rows));
+        const text = cell => cell.textContent.trim().replace(/\s+/g, ' ');
+        const records = [];
+
+        for (const row of rows) {
+            // Leave gateway extensions and richer order totals on the styled WooCommerce table.
+            if (row.cells.length !== names.length || row.querySelector('[id], input, button, select, del, ins, img, [onclick]')) return;
+            const cells = names.map(name => row.querySelector(prefix + name));
+            if (cells.some(cell => !cell)) return;
+            const actionsCell = cells[cells.length - 1];
+            if (Array.from(actionsCell.children).some(child => child.tagName !== 'A')) return;
+            const actions = Array.from(actionsCell.querySelectorAll('a[href]'), link => ({
+                href: link.href, text: text(link), label: link.getAttribute('aria-label'), className: link.className
+            }));
+            if (actions.some(action => !/^https?:/.test(action.href))) return;
+
+            const [primary, detail] = cells;
+            const url = orders ? primary.querySelector('a[href]')?.href : '';
+            const expires = detail.dataset.title;
+            records.push({
+                key: url || actions[0]?.href || records.length,
+                title: text(primary),
+                url,
+                details: !orders && expires ? expires + ' ' + text(detail) : text(detail),
+                status: orders ? text(cells[2]) : row.classList.contains('default-payment-method') ? __('Default', 'takeaway-theme') : '',
+                total: orders ? text(cells[3]) : '',
+                actions
+            });
+        }
+
+        if (!records.length) return;
+        const root = document.createElement('div');
+        table.before(root);
+        if (mount(root, AccountRecords, { records })) table.hidden = true;
     }
 
     function RecentOrder({ order }) {
@@ -110,25 +179,10 @@
         );
     }
 
-    const nav = document.querySelector('.woocommerce-MyAccount-navigation');
-    if (nav) {
-        const list = nav.querySelector('ul');
-        const current = new URL(window.location.href).searchParams.get('tt_account');
-        const links = Array.from(list?.querySelectorAll('a') || []).map((link) => ({
-            url: link.href,
-            label: link.textContent.trim(),
-            current: current
-                ? new URL(link.href).searchParams.get('tt_account') === current
-                : link.getAttribute('aria-current') === 'page'
-        }));
-        if (links.length) {
-            const root = document.createElement('div');
-            nav.append(root);
-            if (mount(root, AccountNavigation, { links })) {
-                list.hidden = true;
-                nav.classList.add('tt-account-nav-enhanced');
-            }
-        }
+    const accountScreen = document.querySelector('[data-tt-account-screen]');
+    if (accountScreen) {
+        mount(accountScreen, AccountHeading, JSON.parse(accountScreen.dataset.accountHeading));
+        enhanceAccountRecords(accountScreen);
     }
 
     const overview = document.querySelector('[data-tt-account-overview]');

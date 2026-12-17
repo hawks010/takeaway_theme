@@ -75,7 +75,6 @@ final class TT_Cart {
 			'discount' => __('Discounts', 'takeaway-theme'),
 			'adding' => __('Adding…', 'takeaway-theme'),
 			'added' => __('Added', 'takeaway-theme'),
-			'account' => __('Account navigation', 'takeaway-theme'),
 			'allergens' => __('Allergen information', 'takeaway-os'),
 		)) . ';', 'before');
 		wp_add_inline_script('tt-storefront', 'window.TT_STORE=' . wp_json_encode(self::config()) . ';', 'before');

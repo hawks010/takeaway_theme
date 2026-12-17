@@ -3,28 +3,48 @@
 @import "tailwindcss/utilities.css" layer(utilities) prefix(tt) source(none);
 @source "../js/storefront-account.js";
 
-.woocommerce-account.logged-in, .woocommerce-account.logged-in .site--woo {
+.woocommerce-account.logged-in, .woocommerce-account.logged-in .site--woo, .tt-account-shell {
     --account-panel: var(--surface, var(--tt-card, #fff));
-    --account-tint: var(--surface-2, var(--tt-surface, #f5f2eb));
-    --account-ink: var(--text, var(--tt-ink, #191919));
-    --account-line: var(--s-line, var(--tt-border, #dedbd5));
+    --account-ink: var(--text, var(--tt-text, #191919));
+    --account-canvas: color-mix(in srgb, var(--account-ink) 8%, var(--account-panel));
+    --account-tint: color-mix(in srgb, var(--account-ink) 12%, var(--account-panel));
+    --account-line: color-mix(in srgb, var(--account-ink) 29%, var(--account-panel));
+    --account-control: color-mix(in srgb, var(--account-ink) 58%, var(--account-panel));
+    --account-muted: color-mix(in srgb, var(--account-ink) 82%, var(--account-panel));
 }
-.woocommerce-account.logged-in .tt-account-nav-enhanced > ul[hidden],
-.woocommerce-account.logged-in [data-tt-account-fallback][hidden] { display: none !important; }
-.woocommerce-account.logged-in .woocommerce-MyAccount-navigation .tt-account-tabs {
-    @apply tt:m-0 tt:flex tt:list-none tt:flex-wrap tt:gap-2 tt:p-0;
+.tt-account-shell, .woocommerce-account.logged-in .woo-shell--account {
+    --tt-commerce-button-bg: var(--account-ink);
+    --tt-commerce-button-text: var(--account-panel);
+    color: var(--account-ink);
+    background: var(--account-canvas);
+    padding-block-start: clamp(24px, 4vw, 48px);
 }
-.woocommerce-account.logged-in .woocommerce-MyAccount-navigation .tt-account-tabs a {
+.tt-account-shell .woo-shell__title,
+.woocommerce-account.logged-in .woo-shell--account .woo-shell__title {
+    font-size: clamp(1.9rem, 4vw, 3rem);
+    margin-block-end: 1rem;
+}
+:is(.woocommerce-account.logged-in, .tt-account-shell) .tt-account-navigation { background: var(--account-panel); border-color: var(--account-line); }
+:is(.woocommerce-account.logged-in, .tt-account-shell) [data-tt-account-fallback][hidden],
+:is(.woocommerce-account.logged-in, .tt-account-shell) .woocommerce-MyAccount-content table[hidden] { display: none !important; }
+:is(.woocommerce-account.logged-in, .tt-account-shell) .tt-account-navigation > .tt-account-tabs {
+    @apply tt:m-0 tt:list-none tt:gap-2 tt:p-2;
+}
+.tt-account-shell .tt-account-navigation > .tt-account-tabs,
+.woocommerce-account.logged-in .site--woo .tt-account-navigation > .tt-account-tabs {
+    @apply tt:flex tt:flex-wrap;
+}
+:is(.woocommerce-account.logged-in, .tt-account-shell) .tt-account-navigation > .tt-account-tabs a {
     @apply tt:inline-flex tt:min-h-11 tt:items-center tt:rounded-xl tt:px-3 tt:py-2 tt:font-semibold tt:no-underline;
     color: var(--account-ink);
     background: var(--account-tint);
     border: 1px solid var(--account-line);
 }
-.woocommerce-account.logged-in .woocommerce-MyAccount-navigation .tt-account-tabs a[aria-current="page"] {
+:is(.woocommerce-account.logged-in, .tt-account-shell) .tt-account-navigation > .tt-account-tabs a[aria-current="page"] {
     color: var(--account-panel);
     background: var(--account-ink);
 }
-.woocommerce-account.logged-in .woocommerce-MyAccount-content { min-width: 0; }
+:is(.woocommerce-account.logged-in, .tt-account-shell) .woocommerce-MyAccount-content { min-width: 0; }
 .tt-account-stack { @apply tt:grid tt:min-w-0 tt:gap-4 tt:sm:gap-5; }
 .tt-account-stack h2, .tt-account-stack h3, .tt-account-stack p, .tt-account-stack dl { margin: 0; }
 .tt-account-stack h2 { font-size: clamp(1.6rem, 4vw, 2.6rem); line-height: 1.12; }
@@ -53,7 +73,7 @@
     border-top: 1px solid var(--account-line);
 }
 .tt-account-badge { @apply tt:w-fit tt:rounded-lg tt:px-2 tt:py-1 tt:text-sm tt:font-semibold; background: var(--account-tint); }
-.tt-account-muted { @apply tt:text-sm; }
+.tt-account-muted { @apply tt:text-sm; color: var(--account-muted); }
 .site--woo a.tt-account-button, a.tt-account-button, .tt-account-button {
     @apply tt:inline-flex tt:min-h-11 tt:w-fit tt:max-w-full tt:cursor-pointer tt:items-center tt:justify-center tt:rounded-xl tt:px-4 tt:py-2 tt:font-semibold tt:no-underline;
     color: var(--account-panel);
@@ -68,7 +88,8 @@
     background: transparent;
     padding: 0;
 }
-.tt-account-text-link:focus-visible, .tt-account-button:focus-visible, .tt-account-tabs a:focus-visible {
+.tt-account-text-link:focus-visible, .tt-account-button:focus-visible, .tt-account-tabs a:focus-visible,
+.tt-account-section-tabs a:focus-visible, .tt-account-record-action:focus-visible {
     outline: 2px solid var(--account-ink);
     outline-offset: 3px;
 }
@@ -79,7 +100,7 @@
     @apply tt:min-h-11 tt:w-full tt:min-w-0 tt:rounded-lg tt:px-3 tt:py-2 tt:font-normal;
     background: var(--account-panel);
     color: var(--account-ink);
-    border: 1px solid var(--account-line);
+    border: 1px solid var(--account-control);
 }
 .tt-account-field input[type="password"] { max-width: 24rem; }
 .tt-account-check { @apply tt:flex tt:min-h-11 tt:items-center tt:gap-2; }
@@ -88,16 +109,130 @@
 .tt-account-reward-list li { @apply tt:flex tt:flex-wrap tt:gap-3 tt:py-2; overflow-wrap: anywhere; }
 #address-editor { scroll-margin-top: 8rem; }
 
-.woocommerce-account.logged-in .woocommerce-MyAccount-navigation.tt-account-nav-enhanced .tt-account-tabs {
-    @apply tt:grid tt:grid-cols-2 tt:p-2 tt:lg:grid-cols-1 tt:lg:p-3;
-}
-.woocommerce-account.logged-in .woocommerce-MyAccount-navigation.tt-account-nav-enhanced .tt-account-tabs a {
-    @apply tt:w-full tt:rounded-xl;
-}
 .woocommerce-account.logged-in [data-tt-account-overview]:not(:empty) + .tt-account-premium {
     @apply tt:mt-5;
 }
-.woocommerce-account .woocommerce-orders-table__cell-order-actions a.button + a.button {
+:is(.woocommerce-account, .tt-account-shell) .woocommerce-orders-table__cell-order-actions a.button + a.button {
     margin-inline-start: .35rem;
     margin-block-start: .25rem;
+}
+
+.tt-account-screen-heading {
+    @apply tt:my-4 tt:grid tt:gap-3 tt:rounded-2xl tt:px-4 tt:py-4 tt:sm:px-6;
+    background: var(--account-panel);
+    border: 1px solid var(--account-line);
+}
+:is(.woocommerce-account.logged-in, .tt-account-shell) .tt-account-screen-heading h2 {
+    @apply tt:m-0;
+    color: var(--account-ink);
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
+    line-height: 1.15;
+}
+.tt-account-section-tabs { @apply tt:flex tt:flex-wrap tt:items-center tt:gap-2; }
+:is(.woocommerce-account.logged-in, .tt-account-shell) .tt-account-section-tabs a {
+    @apply tt:inline-flex tt:min-h-11 tt:items-center tt:rounded-lg tt:px-3 tt:font-semibold tt:no-underline;
+    color: var(--account-ink);
+    border: 1px solid var(--account-line);
+}
+:is(.woocommerce-account.logged-in, .tt-account-shell) .tt-account-section-tabs a[aria-current="page"] {
+    background: var(--account-tint);
+    border-color: var(--account-control);
+}
+:is(.woocommerce-account.logged-in, .tt-account-shell) .tt-account-section-tabs a:hover {
+    text-decoration: underline;
+    text-underline-offset: .2em;
+}
+
+:is(.woocommerce-account.logged-in, .tt-account-shell) .woocommerce-MyAccount-content .tt-account-records {
+    @apply tt:m-0 tt:mb-4 tt:grid tt:list-none tt:gap-3 tt:p-0;
+}
+.tt-account-record {
+    @apply tt:grid tt:min-w-0 tt:gap-3 tt:rounded-xl tt:p-4 tt:sm:grid-cols-[minmax(0,1fr)_auto] tt:sm:items-center tt:sm:p-5;
+    background: var(--account-panel);
+    border: 1px solid var(--account-line);
+}
+.tt-account-record-main { @apply tt:grid tt:min-w-0 tt:gap-1; overflow-wrap: anywhere; }
+.tt-account-record-name { @apply tt:text-lg tt:font-bold; }
+:is(.woocommerce-account.logged-in, .tt-account-shell) .tt-account-record a.tt-account-record-name { color: var(--account-ink); text-underline-offset: .2em; }
+.tt-account-record-total { @apply tt:font-semibold; }
+:is(.woocommerce-account.logged-in, .tt-account-shell) .woocommerce-MyAccount-content .tt-account-record-action {
+    @apply tt:inline-flex tt:min-h-11 tt:items-center tt:rounded-lg tt:px-3 tt:py-2 tt:font-semibold tt:no-underline;
+    color: var(--account-ink);
+    background: var(--account-tint);
+    border: 1px solid var(--account-line);
+}
+:is(.woocommerce-account.logged-in, .tt-account-shell) .woocommerce-MyAccount-content .tt-account-record-action:hover {
+    color: var(--account-panel);
+    background: var(--account-ink);
+}
+:is(.woocommerce-account.logged-in, .tt-account-shell) .woocommerce-MyAccount-content .tt-account-record-action:is(.tt-receipt, .pay) {
+    color: var(--account-panel);
+    background: var(--account-ink);
+    border-color: var(--account-ink);
+}
+@media (min-width: 640px) {
+    .tt-account-record .tt-account-record-main { grid-column: 1; grid-row: 1; }
+    .tt-account-record .tt-account-record-status { grid-column: 2; grid-row: 1; justify-self: end; }
+    .tt-account-record .tt-account-record-total { grid-column: 1; grid-row: 2; }
+    .tt-account-record .tt-account-actions { grid-column: 2; grid-row: 2; justify-content: flex-end; }
+}
+
+:is(.woocommerce-account.logged-in, .tt-account-shell) .woocommerce-MyAccount-content :is(.woocommerce-EditAccountForm, .woocommerce-address-fields, #add_payment_method, .woocommerce-order-details, .woocommerce-customer-details, .fx-rewards) {
+    @apply tt:mb-4 tt:min-w-0 tt:rounded-2xl tt:p-4 tt:sm:p-6;
+    background: var(--account-panel);
+    border: 1px solid var(--account-line);
+    color: var(--account-ink);
+}
+:is(.woocommerce-account.logged-in, .tt-account-shell) .woocommerce-MyAccount-content .woocommerce-EditAccountForm {
+    @apply tt:grid tt:grid-cols-1 tt:gap-4 tt:md:grid-cols-2;
+}
+:is(.woocommerce-account.logged-in, .tt-account-shell) .woocommerce-MyAccount-content .woocommerce-EditAccountForm > * {
+    grid-column: 1 / -1;
+    min-width: 0;
+}
+:is(.woocommerce-account.logged-in, .tt-account-shell) .woocommerce-MyAccount-content .woocommerce-EditAccountForm > .clear { display: none; }
+:is(.woocommerce-account.logged-in, .tt-account-shell) .woocommerce-MyAccount-content .woocommerce-EditAccountForm > :is(.form-row-first, .form-row-last) {
+    @apply tt:m-0 tt:grid tt:w-full tt:md:col-span-1;
+}
+:is(.woocommerce-account.logged-in, .tt-account-shell) .woocommerce-MyAccount-content .woocommerce-EditAccountForm fieldset {
+    @apply tt:m-0 tt:min-w-0 tt:rounded-xl tt:p-4;
+    border: 1px solid var(--account-line);
+    background: var(--account-canvas);
+}
+:is(.woocommerce-account.logged-in, .tt-account-shell) .woocommerce-MyAccount-content :is(.woocommerce-form-row label, .woocommerce-address-fields label, .woocommerce-EditAccountForm legend) {
+    @apply tt:font-semibold;
+    color: var(--account-ink);
+}
+:is(.woocommerce-account.logged-in, .tt-account-shell) .woocommerce-MyAccount-content #account_display_name_description { color: var(--account-muted); }
+:is(.woocommerce-account.logged-in, .tt-account-shell) .woocommerce-MyAccount-content :is(.woocommerce-EditAccountForm, .woocommerce-address-fields) :is(input[type=text], input[type=email], input[type=tel], input[type=password], select, .select2-selection) {
+    @apply tt:min-h-11 tt:rounded-lg;
+    background: var(--account-panel);
+    border: 1px solid var(--account-control);
+    color: var(--account-ink);
+}
+:is(.woocommerce-account.logged-in, .tt-account-shell) .woocommerce-MyAccount-content :is(.woocommerce-EditAccountForm, .woocommerce-address-fields) :is(input, select):focus-visible {
+    outline: 2px solid var(--account-ink);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+:is(.woocommerce-account.logged-in, .tt-account-shell) .woocommerce-MyAccount-content :is(.woocommerce-EditAccountForm, .woocommerce-address-fields, #add_payment_method) button[type=submit],
+:is(.woocommerce-account.logged-in, .tt-account-shell) .woocommerce-MyAccount-content > a.button,
+:is(.woocommerce-account.logged-in, .tt-account-shell) .woocommerce-MyAccount-content :is(.woocommerce-info, .woocommerce-pagination, .woocommerce-order-details) a.button {
+    @apply tt:min-h-11 tt:rounded-lg;
+    color: var(--account-panel);
+    background: var(--account-ink);
+    border: 1px solid var(--account-ink);
+}
+:is(.woocommerce-account.logged-in, .tt-account-shell) .woocommerce-MyAccount-content :is(.woocommerce-info, .woocommerce-message, .woocommerce-error, .woocommerce-Address) {
+    border: 1px solid var(--account-line);
+    background: var(--account-panel);
+    color: var(--account-ink);
+}
+:is(.woocommerce-account.logged-in, .tt-account-shell) .woocommerce-MyAccount-content :is(.woocommerce-orders-table, .account-payment-methods-table) {
+    background: var(--account-panel);
+    color: var(--account-ink);
+}
+:is(.woocommerce-account.logged-in, .tt-account-shell) .woocommerce-MyAccount-content :is(.woocommerce-orders-table, .account-payment-methods-table) :is(th, td) {
+    border-color: var(--account-line);
+    color: var(--account-ink);
 }

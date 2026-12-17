@@ -20,7 +20,6 @@ $stamps = min((int) ($r['stamps'] ?? 0), (int) ($r['target'] ?? 1));
 $target = max(1, (int) ($r['target'] ?? 1));
 ?>
 <section class="fx-rewards">
-	<h2><?php echo esc_html($ui('yourRewards')); ?></h2>
 	<?php if (!empty($r['loyalty'])) : ?>
 		<div class="fx-rewards__card fx-points">
 			<p class="fx-rewards__big"><?php echo esc_html(number_format((int) $r['balance'])); ?></p>

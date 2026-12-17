@@ -20,6 +20,7 @@ if (!TT_Cart::enabled() && (is_cart() || (is_checkout() && !is_wc_endpoint_url()
 $heading = $title !== '' && !preg_match('/<h1\b/i', $content) ? '<h1 class="sh2 woo-shell__title">' . $h->e($title) . '</h1>' : '';
 $screen = is_cart() ? 'basket' : (is_checkout() && !is_wc_endpoint_url() ? 'checkout' : (is_account_page() ? 'account' : ''));
 $class = $screen !== '' ? ' woo-shell--' . $screen . ' tt-order-app' : '';
+if ($screen === 'account' && is_user_logged_in()) $class .= ' tt-account-shell';
 $back = '<a class="tt-order-back" href="' . esc_url($h->url('browse')) . '">' . esc_html__('Back to menu', 'takeaway-theme') . '</a>';
 if ($screen === 'checkout') {
 	$back = '<a class="tt-order-back" href="' . esc_url(wc_get_cart_url()) . '">' . esc_html__('Back to basket', 'takeaway-theme') . '</a>';

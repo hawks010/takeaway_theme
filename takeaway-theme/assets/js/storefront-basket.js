@@ -107,13 +107,6 @@
 			error && el('p', { role: 'alert' }, error));
 	}
 
-	function AccountNav({ label, links }) {
-		return el('nav', { className: 'woocommerce-MyAccount-navigation tt-order-account-nav', 'aria-label': label },
-			el('ul', null, links.map(link => el('li', {
-				className: link.current ? 'is-active' : '', key: link.url,
-			}, el('a', { href: link.url, 'aria-current': link.current ? 'page' : undefined }, link.name)))));
-	}
-
 	function OrderProgress({ label, steps }) {
 		return el('ol', { className: 'ttos-tracker-timeline tt-order-timeline', 'aria-label': label }, steps.map(step =>
 			el('li', { className: step.style, 'aria-current': step.current ? 'step' : undefined, key: step.text }, step.text)));
@@ -139,13 +132,6 @@
 		if (window.TT_AddCheckoutExtra) document.querySelectorAll('[data-order-extra]').forEach(button => {
 			const name = button.closest('article')?.querySelector('h3')?.textContent.trim();
 			if (name) enhance(button, ExtraButton, { id: Number(button.dataset.orderExtra), name, text: button.textContent.trim() });
-		});
-		const account = document.querySelector('[data-order-screen="account"] .woocommerce-MyAccount-navigation');
-		if (account) enhance(account, AccountNav, {
-			label: account.getAttribute('aria-label') || labels.account,
-			links: Array.from(account.querySelectorAll('a'), link => ({
-				url: link.href, name: link.textContent.trim(), current: link.closest('.is-active') !== null,
-			})),
 		});
 		const timeline = document.querySelector('.ttos-tracker-timeline');
 		if (timeline) enhance(timeline, OrderProgress, {

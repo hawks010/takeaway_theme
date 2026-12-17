@@ -71,7 +71,6 @@
 .tt-order-feedback form button { @apply tt:justify-self-start; }
 .tt-order-app .ttos-smart-upsells { @apply tt:mt-5; }
 .tt-order-app .ttos-smart-upsell-add:disabled { @apply tt:opacity-75; }
-.tt-order-account-nav a { @apply tt:min-h-11 tt:content-center; }
 .tt-order-timeline .is-active { @apply tt:font-bold; }
 
 .site :is(.ttos-tracker, .ttos-tracker-result) .ttos-order-btn {
