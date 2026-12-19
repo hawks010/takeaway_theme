@@ -450,3 +450,7 @@ body:has(.tm-drawer[open]) { overflow:hidden; }
 #ttos-manager-root .tm-addon-warn { display:flex; align-items:center; gap:6px; margin:6px 0 0; color:#8a5300; font-weight:650; font-size:14px; }
 #ttos-manager-root .tm-app[data-theme=dark] .tm-addon-warn { color:#ffd98a; }
 #ttos-manager-root .tm-addon .tm-actions a.tm-button { white-space:nowrap; text-decoration:none; }
+
+#ttos-manager-root .tm-core-profile { display:grid; gap:16px; min-width:0; }
+#ttos-manager-root .tm-core-profile a { color:var(--tm-accent); overflow-wrap:anywhere; }
+#ttos-manager-root .tm-app[data-engine=core] .tm-overview > .tm-widget { margin-top:16px; }

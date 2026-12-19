@@ -1,6 +1,8 @@
+import {Inbox} from './care-shared.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { managerRequest, useManagerRead } from './wp-request.js';
+import { CoreCustomerProfile } from './wp-core-customer.jsx';
 
 const segments = {
   all: 'All customers', new: 'New', regular: 'Regular', vip: 'VIP',
@@ -28,7 +30,7 @@ function NoteAudit({ entries }) {
   );
 }
 
-function NoteEditor({ email, note, endpoint, nonce, reload }) {
+function NoteEditor({ email, note, endpoint, nonce, reload, native=false }) {
   const [saved, setSaved] = useState(note);
   const [text, setText] = useState(note.text);
   const [feedback, setFeedback] = useState(null);
@@ -47,7 +49,7 @@ function NoteEditor({ email, note, endpoint, nonce, reload }) {
     setSaving(true);
     setFeedback(null);
     try {
-      const result = await managerRequest(endpoint, nonce, { email, note: text, revision: saved.revision }, controller);
+      const result = await managerRequest(endpoint, nonce, { ...(native?{customer_id:email}:{email}), note: text, revision: saved.revision }, controller);
       if (write.current !== controller) return;
       setSaved(result.note);
       setText(result.note.text);
@@ -85,19 +87,21 @@ function NoteEditor({ email, note, endpoint, nonce, reload }) {
 }
 
 function CustomerDetail({ email, config, money, close }) {
-  const [query, setQuery] = useState(() => ({ email }));
+  const native=config.engine==='core';
+  const identity=native?{customer_id:email}:{email};
+  const [query, setQuery] = useState(() => identity);
   const result = useManagerRead(config.customersEndpoint, config.nonce, query);
   const heading = useRef(null);
   useEffect(() => { heading.current?.focus(); }, []);
   const customer = result?.data?.customer;
-  const reload = () => setQuery({ email });
+  const reload = () => setQuery({...identity});
 
   return (
     <section className="tm-customer-detail" id="tm-customer-detail" aria-labelledby="tm-customer-detail-title">
       <div className="tm-heading-row">
         <div>
           <h3 ref={heading} id="tm-customer-detail-title" tabIndex={-1}>{customer?.name || 'Customer details'}</h3>
-          <p>{email}</p>
+          <p>{native?customer?.email:email}</p>
         </div>
         <button type="button" className="tm-button" onClick={close}>Back to directory</button>
       </div>
@@ -111,16 +115,18 @@ function CustomerDetail({ email, config, money, close }) {
             <div><dt>Paid spend after refunds</dt><dd>{money(customer.paid_spend, customer.currency)}</dd></div>
             <div><dt>Last paid order</dt><dd>{customer.last_order || 'No paid orders recorded'}</dd></div>
           </dl>
-          <NoteEditor email={email} note={result.data.note} endpoint={config.customerNote} nonce={config.nonce} reload={reload} />
+          {native&&<CoreCustomerProfile data={result.data} config={config} money={money}/>}
+          <NoteEditor native={native} email={email} note={result.data.note} endpoint={config.customerNote} nonce={config.nonce} reload={reload} />
         </div>
       )}
     </section>
   );
 }
 
-export function Customers({ config, money, initialSegment = 'all', onOffer }) {
+export function Customers({ config, money, initialSegment = 'all', onOffer, go, counts, tickets=false }) {
   const [target, setTarget] = useState({ page: 1, search: '', segment: initialSegment });
   const [selected, setSelected] = useState('');
+  useEffect(()=>setSelected(''),[tickets]);
   const search = useRef(null);
   const opener = useRef(null);
   const result = useManagerRead(config.customerDirectory, config.nonce, target);
@@ -148,9 +154,11 @@ export function Customers({ config, money, initialSegment = 'all', onOffer }) {
         <div><h2 id="tm-customers-title">Customers</h2><p>Everyone who has ordered from you. Click a customer to see their orders and keep private notes.</p></div>
         {onOffer && <button type="button" className="tm-button" onClick={onOffer}>Create an offer</button>}
       </div>
-      <div hidden={Boolean(selected)}>
+      {config.engine==='core'&&!selected&&<div className="care-tabs"><button className="tm-button" aria-pressed={!tickets} onClick={()=>go('customers')}>Directory</button><button className="tm-button" aria-pressed={tickets} onClick={()=>go('customers/tickets')}>Tickets</button></div>}
+      {tickets&&!selected&&<div className="care-body"><Inbox config={config} staff counts={counts} openProfile={setSelected}/></div>}
+      <div hidden={Boolean(selected)||tickets}>
         <form className="tm-customer-form" onSubmit={find}>
-          <div><label htmlFor="tm-customer-search">Name, email, phone or tag</label>
+          <div><label htmlFor="tm-customer-search">{config.engine==='core'?'Name, email, phone, postcode or order number':'Name, email, phone or tag'}</label>
             <input ref={search} id="tm-customer-search" name="search" type="search" autoComplete="off" maxLength={190} /></div>
           <button type="submit" className="tm-button tm-primary">Search</button>
         </form>
@@ -165,9 +173,9 @@ export function Customers({ config, money, initialSegment = 'all', onOffer }) {
         {data?.customers.length ? (
           <ul className="tm-customer-list" aria-label="Matching customers">
             {data.customers.map(customer => (
-              <li key={customer.email}>
-                <button type="button" className="tm-customer-row" onClick={event => { opener.current = event.currentTarget; setSelected(customer.email); }}>
-                  <span><strong>{customer.name || 'Guest customer'}</strong><small>{customer.email}</small></span>
+              <li key={config.engine==='core'?customer.id:customer.email}>
+                <button type="button" className="tm-customer-row" onClick={event => { opener.current = event.currentTarget; setSelected(config.engine==='core'?customer.id:customer.email); }}>
+                  <span><strong>{customer.name || 'Guest customer'}</strong><small>{customer.email}</small>{config.engine==='core'&&!customer.linked&&<small>Guest order · unverified</small>}</span>
                   <span><small>Paid orders</small>{customer.orders}</span>
                   <span><small>Paid spend after refunds</small>{money(customer.paid_spend, customer.currency)}</span>
                   <ArrowRight size={16} aria-hidden="true" />

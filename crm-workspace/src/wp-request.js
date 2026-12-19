@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { managerBody } from './core-manager.js';
 
 export async function managerRequest(endpoint, nonce, body, controller, timeoutMs = 10000) {
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
@@ -6,7 +7,7 @@ export async function managerRequest(endpoint, nonce, body, controller, timeoutM
     const response = await fetch(endpoint, {
       method: body === null ? 'GET' : 'POST', credentials: 'same-origin', mode: 'same-origin', cache: 'no-store',
       headers: { 'X-WP-Nonce': nonce, 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: body === null ? undefined : JSON.stringify(body), signal: controller.signal,
+      body: managerBody(endpoint,body), signal: controller.signal,
     });
     const data = await response.json();
     if (!response.ok) {

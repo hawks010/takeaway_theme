@@ -1,3 +1,4 @@
+import {useAlerts} from './care-shared.jsx';
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Addons } from './wp-addons.jsx';
@@ -67,6 +68,7 @@ function Overview({config, go}) {
     return () => { active = false; controller.abort(); };
   }, [attempt, config]);
   const format = value => money(value, data.currency);
+  const native=config.engine==='core';
   const high = data && Math.max(1, ...data.week.map(d => d.gross));
   return <div className="tm-overview">
     <div className="tm-intro">
@@ -80,13 +82,13 @@ function Overview({config, go}) {
     {!data && busy && <div className="tm-loading" aria-busy="true" />}
     {data && <>
       <dl className="tm-metrics" aria-label="Paid website orders today">
-        {[[ChartColumn,'Sales (excl. tips)',format(data.today.gross - (data.today.tips || 0))],[ChartColumn,'Tips',format(data.today.tips || 0)],[ShoppingBag,'Paid orders',data.today.orders],[ClipboardList,'Average order',format((data.today.gross - (data.today.tips || 0)) / Math.max(1, data.today.orders))]].map(([Icon,label,value]) =>
-          <div key={label}><dt><Icon size={18}/>{label} today</dt><dd>{value}</dd></div>)}
+        {[[ChartColumn,'Sales (excl. tips)',format(data.today.gross - (data.today.tips || 0))],[ChartColumn,native?'Refunds':'Tips',format(native?data.today.refunds:data.today.tips || 0)],[ShoppingBag,'Paid orders',data.today.orders],[ClipboardList,'Average order',format((data.today.gross - (data.today.tips || 0)) / Math.max(1, data.today.orders))]].map(([Icon,label,value]) =>
+          <div key={label}><dt><Icon size={18}/>{label}{id==='customers/tickets'&&alerts?.counts?.Open>0&&<span>{alerts.counts.Open} open</span>} today</dt><dd>{value}</dd></div>)}
       </dl>
       {data.insights && <section className="tm-widget"><div className="tm-widget-heading"><h2>Last 30 days</h2>{config.closeUrl && <a href={config.closeUrl}>Daily close CSV</a>}</div>
         <div className="tm-stat"><span>Takings after refunds</span><b>{format(data.insights.net)}</b></div>
         <div className="tm-stat"><span>Refunds</span><b>{format(data.insights.refunds)}</b></div>
-        <div className="tm-stat"><span>Busiest hour</span><b>{data.insights.peak.hour==null?'No paid orders':String(data.insights.peak.hour).padStart(2,'0')+':00'}</b></div>
+        <div className="tm-stat"><span>Busiest hour</span><b>{native&&data.insights.peak.complete===false?'Unavailable for this period':data.insights.peak.hour==null?'No paid orders':String(data.insights.peak.hour).padStart(2,'0')+':00'}</b></div>
       </section>}
       {!data.insights && config.closeUrl && <a className="tm-button" href={config.closeUrl}>Daily close CSV</a>}
       <div className="tm-grid-home">
@@ -101,7 +103,7 @@ function Overview({config, go}) {
             <div className="tm-zero"><ChartColumn size={25}/><span>No paid web orders in the last seven days.</span></div>}
         </section>
         <section className="tm-widget">
-          <div className="tm-widget-heading"><h2>Service</h2><button onClick={() => go('today')}>Manage <ChevronRight size={16}/></button></div>
+          <div className="tm-widget-heading"><h2>Service</h2>{(!native||config.coreManagement==='1')&&<button onClick={() => go(native?'settings':'today')}>Manage <ChevronRight size={16}/></button>}</div>
           {Object.entries(data.service.services).map(([key, service]) => {
             const Icon = key === 'collection' ? Store : Truck;
             return <div className="tm-method" key={key}><div><Icon size={18}/><b>{key === 'collection' ? 'Collection' : 'Delivery'}</b>
@@ -110,13 +112,13 @@ function Overview({config, go}) {
           <a className="tm-button" href={config.kitchenUrl}><CookingPot size={17}/> Kitchen tickets <ArrowUpRight size={16}/></a>
         </section>
         <section className="tm-widget">
-          <div className="tm-widget-heading"><h2>Popular dishes</h2>{config.menuEndpoint && <button onClick={() => go('menu')}>Menu <ChevronRight size={16}/></button>}</div>
-          <p>Items sold in the last 30 days</p>
-          {data.top.length ? data.top.map((item,i)=><div className="tm-stat" key={i}><span>{item.name}</span><b>{item.qty}</b></div>) : <p className="tm-empty-dishes">Your best sellers will appear after the first paid orders.</p>}
+          <div className="tm-widget-heading"><h2>Popular dishes</h2>{(config.menuEndpoint||native&&config.coreManagement==='1') && <button onClick={() => go('menu')}>Menu <ChevronRight size={16}/></button>}</div>
+          <p>{native?'Units sold before refunds · Last 30 days':'Items sold in the last 30 days'}</p>
+          {data.top===null ? <p className="tm-empty-dishes">Item totals require a more detailed report for this period.</p> : data.top.length ? data.top.map((item,i)=><div className="tm-stat" key={i}><span>{item.name}</span><b>{item.qty}</b></div>) : <p className="tm-empty-dishes">Your best sellers will appear after the first paid orders.</p>}
         </section>
         <section className="tm-widget">
-          <div className="tm-widget-heading"><h2>Customers</h2><button onClick={() => go('customers')}>Directory <ChevronRight size={16}/></button></div>
-          <p>Last 30 days · Up to 500 profiles</p>
+          <div className="tm-widget-heading"><h2>Customers</h2>{(!native||config.coreManagement==='1')&&<button onClick={() => go('customers')}>Directory <ChevronRight size={16}/></button>}</div>
+          <p>{native?'Last 30 days · Account-linked paid orders':'Last 30 days · Up to 500 profiles'}</p>
           <div className="tm-stat"><span>New customers</span><b>{data.new}</b></div>
           <div className="tm-stat"><span>Returning customers</span><b>{data.repeat}</b></div>
         </section>
@@ -156,8 +158,9 @@ function Marketing({config, go}) {
 }
 
 function Manager({ config }) {
+  const alerts=useAlerts(config);
   const coreMode = config.engine === 'core';
-  const coreIcons = {orders:ClipboardList,kitchen:CookingPot,menu:MenuIcon,overview:ChartColumn,settings:Settings2};
+  const coreIcons = {orders:ClipboardList,kitchen:CookingPot,menu:MenuIcon,overview:ChartColumn,customers:Users,'customers/tickets':MessagesSquare,settings:Settings2};
   const corePrimary = coreManagerViews(config).map(([id,label]) => [id,label,coreIcons[id]]);
   const primary = coreMode ? corePrimary : [
     ['orders','Orders',ClipboardList],
@@ -195,7 +198,7 @@ function Manager({ config }) {
       config.productionUrl && ['production','Production tools',Settings2,config.productionUrl],
     ]],
   ];
-  const children = coreMode ? [] : [
+  const children = coreMode ? (config.corePayments==='1' ? [['finance','Finance',ChartColumn,'overview']] : []) : [
     config.growthDrafts && ['growth','Offer drafts',Sprout,'marketing'],
     config.customerDirectory && ['audience','Opted-in customers',Users,'marketing'],
     config.kds && ['kitchen','Kitchen display',CookingPot,'orders'],
@@ -227,7 +230,7 @@ function Manager({ config }) {
   const selected = children.find(([id])=>id===view)?.[3] || (primary.some(([id])=>id===view) ? view : 'settings');
   const nav = <nav aria-label="Takeaway Manager">
     {primary.map(([id,label,Icon]) => <React.Fragment key={id}>
-      {(coreMode ? ['orders','overview','settings'] : ['orders','customers','addons']).includes(id) && <p>{({orders:'Service',customers:'Business',overview:'Business',addons:'Shop',settings:'Shop'})[id]}</p>}
+      {(coreMode ? ['orders',config.coreManagement==='1'?'customers':'overview','settings'] : ['orders','customers','addons']).includes(id) && <p>{({orders:'Service',customers:'Business',overview:'Business',addons:'Shop',settings:'Shop'})[id]}</p>}
       <button type="button" aria-current={selected===id ? 'page' : undefined}
       onClick={()=>go(id)}><Icon size={18}/>{label}</button></React.Fragment>)}
   </nav>;
@@ -279,8 +282,9 @@ function Manager({ config }) {
           </button>
           <a href={config.classicUrl||config.logoutUrl} className="tm-button" aria-label={config.classicUrl?'Exit to WordPress':'Sign out'} title={config.classicUrl?'Exit to WordPress':'Sign out'}><LogOut size={17}/><span>{config.classicUrl?'Exit':'Sign out'}</span></a>
         </header>
+        {coreMode&&view!=='kitchen'&&alerts?.counts?.Open>0&&view!=='customers/tickets'&&<div className="care-notices"><button onClick={()=>go('customers/tickets')}>{alerts.counts.Open} open tickets →</button></div>}
         <div className="tm-main" role="region" ref={main} tabIndex={-1} aria-label={internal.find(([id])=>id===view)?.[1]}>
-          {coreMode ? <takeaway-core-panel key={view} view={view}><p role="status">Loading native workspace…</p></takeaway-core-panel> : <>
+          {coreMode ? (view==='overview' ? <Overview config={config} go={go}/> : (view==='customers'||view==='customers/tickets') ? <Customers config={config} money={money} go={go} counts={alerts?.counts} tickets={view==='customers/tickets'}/> : <takeaway-core-panel key={view} view={view}><p role="status">Loading native workspace…</p></takeaway-core-panel>) : <>
           {view === 'settings' && settings}
           {view === 'addons' && <Addons config={config}/>}
           {view === 'marketing' && <Marketing config={config} go={go}/>}
