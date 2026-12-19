@@ -14,6 +14,8 @@ import { LaunchSetup } from './wp-launch.jsx';
 import { Today } from './wp-today.jsx';
 import { Wizard } from './wp-wizard.jsx';
 import { managerRequest, useManagerRead } from './wp-request.js';
+import { Notifications,DishCosts } from './wp-core-notifications.jsx';
+import { Team } from './wp-core-team.jsx';
 import { coreManagerViews } from './core-manager.js';
 import './wordpress.css';
 import './manager-shell.css';
@@ -85,6 +87,7 @@ function Overview({config, go}) {
         {[[ChartColumn,'Sales (excl. tips)',format(data.today.gross - (data.today.tips || 0))],[ChartColumn,native?'Refunds':'Tips',format(native?data.today.refunds:data.today.tips || 0)],[ShoppingBag,'Paid orders',data.today.orders],[ClipboardList,'Average order',format((data.today.gross - (data.today.tips || 0)) / Math.max(1, data.today.orders))]].map(([Icon,label,value]) =>
           <div key={label}><dt><Icon size={18}/>{label} today</dt><dd>{value}</dd></div>)}
       </dl>
+      {native&&config.dishCosts&&<button className="tm-button" onClick={()=>go('dish-costs')}>Dish costs</button>}
       {data.insights && <section className="tm-widget"><div className="tm-widget-heading"><h2>Last 30 days</h2>{config.closeUrl && <a href={config.closeUrl}>Daily close CSV</a>}</div>
         <div className="tm-stat"><span>{native?'Net collected after refunds':'Takings after refunds'}</span><b>{format(data.insights.net)}</b></div>
         <div className="tm-stat"><span>{native?'Refunds recorded in this period':'Refunds'}</span><b>{format(data.insights.refunds)}</b></div>
@@ -147,7 +150,7 @@ function Marketing({config, go}) {
       <div><dt>Returning in 30 days</dt><dd>{data.repeat}</dd></div>
     </dl>}
     <section className="tm-widget"><h2>Marketing tools</h2>
-      <p>Counts cover up to 500 customer profiles. Check permissions before contacting anyone.</p>
+      <p>{config.engine==='core'?'Audience counts use current recorded preferences. Offers stay as drafts until redemption and delivery are available.':'Counts cover up to 500 customer profiles. Check permissions before contacting anyone.'}</p>
       <div className="tm-actions">
         {config.growthDrafts && <button className="tm-button tm-primary" onClick={()=>go('growth')}>Plan an offer</button>}
         {config.campaignUrl && <a className="tm-button" href={config.campaignUrl}>Campaign coupons</a>}
@@ -160,7 +163,7 @@ function Marketing({config, go}) {
 function Manager({ config }) {
   const alerts=useAlerts(config);
   const coreMode = config.engine === 'core';
-  const coreIcons = {orders:ClipboardList,kitchen:CookingPot,menu:MenuIcon,overview:ChartColumn,customers:Users,'customers/tickets':MessagesSquare,settings:Settings2};
+  const coreIcons = {orders:ClipboardList,kitchen:CookingPot,menu:MenuIcon,overview:ChartColumn,customers:Users,'customers/tickets':MessagesSquare,marketing:Sprout,notifications:MessagesSquare,addons:Puzzle,settings:Settings2};
   const corePrimary = coreManagerViews(config).map(([id,label]) => [id,label,coreIcons[id]]);
   const primary = coreMode ? corePrimary : [
     ['orders','Orders',ClipboardList],
@@ -198,7 +201,7 @@ function Manager({ config }) {
       config.productionUrl && ['production','Production tools',Settings2,config.productionUrl],
     ]],
   ];
-  const children = coreMode ? (config.corePayments==='1' ? [['finance','Finance',ChartColumn,'overview']] : []) : [
+  const children = coreMode ? [...(config.corePayments==='1' ? [['finance','Finance',ChartColumn,'overview'],['recovery','Payment recovery',ClipboardList,'orders']] : []),...(config.coreManagement==='1'?[['ingredients','Ingredients and recipes',MenuIcon,'menu']]:[]),...(config.team?[['team','Team & permissions',Users,'settings']]:[]),...(config.growthDrafts?[['growth','Offer drafts',Sprout,'marketing'],['audience','Opted-in customers',Users,'marketing']]:[]),...(config.dishCosts?[['dish-costs','Dish costs',ChartColumn,'overview']]:[])] : [
     config.growthDrafts && ['growth','Offer drafts',Sprout,'marketing'],
     config.customerDirectory && ['audience','Opted-in customers',Users,'marketing'],
     config.kds && ['kitchen','Kitchen display',CookingPot,'orders'],
@@ -284,7 +287,7 @@ function Manager({ config }) {
         </header>
         {coreMode&&view!=='kitchen'&&alerts?.counts?.Open>0&&view!=='customers/tickets'&&<div className="care-notices"><button onClick={()=>go('customers/tickets')}>{alerts.counts.Open} open tickets →</button></div>}
         <div className="tm-main" role="region" ref={main} tabIndex={-1} aria-label={internal.find(([id])=>id===view)?.[1]}>
-          {coreMode ? (view==='overview' ? <Overview config={config} go={go}/> : (view==='customers'||view==='customers/tickets') ? <Customers config={config} money={money} go={go} counts={alerts?.counts} tickets={view==='customers/tickets'}/> : <takeaway-core-panel key={view} view={view}><p role="status">Loading native workspace…</p></takeaway-core-panel>) : <>
+          {coreMode ? (view==='addons'?<Addons config={config}/>:view==='marketing'?<Marketing config={config} go={go}/>:view==='growth'?<Growth config={config} money={money}/>:view==='audience'?<Customers key="audience" config={config} money={money} go={go} initialSegment="marketing"/>:view==='notifications'?<Notifications config={config} go={go}/>:view==='dish-costs'?<DishCosts config={config} money={money}/>:view==='team' ? <Team config={config} go={go}/> : view==='menu' ? <Menu config={config} money={money}/> : ['orders','kitchen'].includes(view) ? <OrderDesk config={config} money={money} kitchen={view==='kitchen'}/> : view==='overview' ? <Overview config={config} go={go}/> : (view==='customers'||view==='customers/tickets') ? <Customers config={config} money={money} onOffer={config.growthDrafts?()=>go('growth'):undefined} go={go} counts={alerts?.counts} tickets={view==='customers/tickets'}/> : <>{view==='settings'&&config.team&&<section className="tm-widget"><h2>Shop team</h2><button className="tm-button" onClick={()=>go('team')}>Team &amp; permissions</button></section>}<takeaway-core-panel key={view} view={view}><p role="status">Loading native workspace…</p></takeaway-core-panel></>) : <>
           {view === 'settings' && settings}
           {view === 'addons' && <Addons config={config}/>}
           {view === 'marketing' && <Marketing config={config} go={go}/>}

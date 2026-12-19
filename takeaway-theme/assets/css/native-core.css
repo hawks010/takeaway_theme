@@ -1,0 +1,16 @@
+/* Native checkout uses the same brand accent while retaining its accessible white form surfaces. */
+.site .tos-root { --tos-accent: var(--accent); --tos-on-accent: var(--accent-ink); }
+.native-core-body { padding-block: clamp(32px,6vw,80px); }
+.native-core-banner { position: relative; overflow: hidden; border-radius: var(--r-xl); background: var(--accent); color: var(--accent-ink); margin-block-end: 32px; padding: clamp(24px,5vw,64px); }
+.native-core-banner > img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.24; }
+.native-core-banner > div { position:relative; z-index:1; }
+.native-core-banner h1 { color:inherit; }
+.native-core-body .tos-account-signin { background:#fff;color:#17221c;padding:24px;border-radius:var(--r-m);max-width:38rem; }
+
+.native-core-hero { --hub-on-hero: var(--on-hero, #fff); color: var(--hub-on-hero); }
+.native-core-hero h1, .native-core-hero p { color: inherit; }
+.native-core-hero .native-core-cta { display:inline-flex; background:var(--hub-on-hero); color:var(--hero-bg,#222); margin-top:1.25rem; }
+.native-core-hero .menu-landing-hero__art > img { object-fit:contain; }
+.site .native-core-body .tos-account-signin form > p:not(.login-remember) label { display:block; margin-bottom:.35rem; }
+.site .native-core-body .tos-account-signin input:not([type=checkbox]):not([type=submit]) { width:100%; max-width:none; box-sizing:border-box; min-height:44px; padding:.6rem .9rem; background:#fff;color:#17221c;border:1px solid #738b7b;border-radius:.5rem; }
+.site .native-core-body .tos-account-signin input[type=submit] { background:var(--accent); color:var(--accent-ink); border:0; padding:.8rem 1.4rem; min-height:44px; }

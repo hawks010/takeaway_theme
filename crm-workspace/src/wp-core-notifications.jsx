@@ -1,0 +1,18 @@
+import React,{useEffect,useRef,useState} from 'react';
+import {managerRequest,useManagerRead} from './wp-request.js';
+
+export function Notifications({config,go}) {
+  const [query,refresh]=useState({action:'list'}),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
+  const result=useManagerRead(config.notifications,config.nonce,query);
+  const data=result?.data;
+  const timer=useRef(null);
+  useEffect(()=>{timer.current=setInterval(()=>{if(!document.hidden)refresh({action:'list'});},20000);return()=>clearInterval(timer.current);},[]);
+  async function mark(){if(!data||busy)return;setBusy(true);try{await managerRequest(config.notifications,config.nonce,{action:'read',ids:data.items.filter(i=>!i.read).map(i=>i.id)},new AbortController());refresh({action:'list'});setMessage('Notifications marked read.');}catch(e){setMessage(e.message);}finally{setBusy(false);}}
+  return <section className="tm-panel"><div className="tm-heading-row"><div><h2>Notifications</h2><p>Recent order and customer messages for this shop.</p></div><button className="tm-button" disabled={!data?.unread||busy} onClick={mark}>Mark all read</button></div>
+    <p role="status">{message||(!result?'Loading notifications…':`${data?.unread??0} unread`)}</p>{result?.error&&<p role="alert">{result.error} <button className="tm-button" onClick={()=>refresh({action:'list'})}>Retry</button></p>}
+    {data?.items.length===0&&<p className="tm-empty">No notifications.</p>}{data?.items.map(item=><div className="tm-stat" key={item.id}><div><b>{item.label}{!item.read?' · New':''}</b><p>{item.reference} · {new Date(item.time*1000).toLocaleString('en-GB')}</p></div><button className="tm-button" onClick={()=>go(item.kind==='SUPPORT_MESSAGE'?'customers/tickets':'orders')}>Open</button></div>)}</section>;
+}
+export function DishCosts({config,money}) {
+  const [attempt,reload]=useState(0);const result=useManagerRead(config.dishCosts,config.nonce,attempt,'GET');
+  return <section className="tm-widget"><div className="tm-widget-heading"><h2>Dish costs · Last 30 days</h2><button className="tm-button" onClick={()=>reload(n=>n+1)}>Refresh</button></div><p>{result?.data?.scope||'Recorded food costs for paid orders.'}</p>{result?.error&&<p role="alert">{result.error}</p>}{!result&&<p role="status">Loading costs…</p>}{result?.data?.legacy_orders>0&&<p>{result.data.legacy_orders} earlier orders have no cost snapshot.</p>}{result?.data?.dishes.map(row=><div className="tm-stat" key={row.id}><div><b>{row.name}</b><small>{row.units} units · {row.unknown_units} with incomplete costs</small><p>Net sales {money(row.net_sales_pence/100,'GBP')}</p></div><div><strong>{money(row.known_cost_pence/100,'GBP')} known cost</strong><p>{row.margin_percent==null?'Margin unavailable':row.margin_percent.toFixed(1)+'% food margin'}</p></div></div>)}</section>;
+}

@@ -13,7 +13,7 @@ const spice = [['', 'None'], ['1', 'Mild'], ['2', 'Medium'], ['3', 'Hot']];
 function itemDraft(item) {
   const d = item.details ?? {};
   return {
-    name: item.name, price: item.price, sale_price: d.sale_price ?? '', available: item.stock === 'instock',
+    name: item.name, category_slug:d.category_slug??'', price: item.price, sale_price: d.sale_price ?? '', available: item.stock === 'instock',
     hidden: !item.published, description: d.description ?? '', category_ids: d.category_ids ?? [],
     image_id: d.image?.id ?? 0, allergens: d.allergens ?? [], option_groups: d.option_groups ?? [],
     limited_qty: d.limited_qty ?? '', spice: d.spice ?? '', badges: d.badges ?? '', cold: !!d.cold,
@@ -93,6 +93,7 @@ function OptionGroups({ groups, onChange, currency }) {
 }
 
 function MenuItem({ initial, config, currency, money, categories, position, onMove }) {
+  const native=config.engine==='core';
   const [item, setItem] = useState(initial);
   const [draft, setDraft] = useState(() => itemDraft(initial));
   const [image, setImage] = useState(initial.details?.image ?? null);
@@ -108,6 +109,7 @@ function MenuItem({ initial, config, currency, money, categories, position, onMo
   for (const key of changedKeys(saved, draft)) {
     if (key === 'available' && !item.availability_editable) continue;
     if ((key === 'price' || key === 'sale_price') && !item.price_editable) continue;
+    if(native&&!['name','price','description','category_slug','available','hidden','cold'].includes(key))continue;
     changes[key] = draft[key];
   }
   const change = (key, value) => { setDraft(previous => ({ ...previous, [key]: value })); if (!conflict) setNotice(null); };
@@ -161,7 +163,7 @@ function MenuItem({ initial, config, currency, money, categories, position, onMo
         </summary>
         {item.editable ? (
           <form className="tm-menu-form" aria-label={'Edit ' + item.name} onSubmit={event => { event.preventDefault(); update(); }}>
-            {position.canMove ? <div className="tm-menu-move">
+            {native?<p className="tm-help">Recipe, allergens, VAT and individual extras are managed in <a href="#ingredients">Ingredients and recipes</a>.</p>:position.canMove ? <div className="tm-menu-move">
               <button type="button" className="tm-button" disabled={!!pending || position.first} onClick={() => onMove(-1)}><ArrowUp size={16} aria-hidden="true" /> Move up</button>
               <button type="button" className="tm-button" disabled={!!pending || position.last} onClick={() => onMove(1)}><ArrowDown size={16} aria-hidden="true" /> Move down</button>
             </div> : <p className="tm-help">Clear the search or filter to change the menu order.</p>}
@@ -171,7 +173,7 @@ function MenuItem({ initial, config, currency, money, categories, position, onMo
               {item.price_editable ? (
                 <>
                   <label>Price ({currency})<input value={draft.price} inputMode="decimal" maxLength={32} {...invalid('price')} onChange={event => change('price', event.target.value)} /></label>
-                  <label>Sale price ({currency})<input value={draft.sale_price} inputMode="decimal" maxLength={32} placeholder="No sale" {...invalid('sale_price')} onChange={event => change('sale_price', event.target.value)} /></label>
+                  {!native&&<label>Sale price ({currency})<input value={draft.sale_price} inputMode="decimal" maxLength={32} placeholder="No sale" {...invalid('sale_price')} onChange={event => change('sale_price', event.target.value)} /></label>}
                 </>
               ) : <p>This item has a scheduled sale. Edit its prices in the WooCommerce product editor.</p>}
               {item.availability_editable && (
@@ -182,16 +184,16 @@ function MenuItem({ initial, config, currency, money, categories, position, onMo
                   </select>
                 </label>
               )}
-              <label>Number left<input value={draft.limited_qty} inputMode="numeric" maxLength={6} placeholder="No limit" {...invalid('limited_qty')} onChange={event => change('limited_qty', event.target.value.replace(/\D/g, ''))} /></label>
+              {!native&&<><label>Number left<input value={draft.limited_qty} inputMode="numeric" maxLength={6} placeholder="No limit" {...invalid('limited_qty')} onChange={event => change('limited_qty', event.target.value.replace(/\D/g, ''))} /></label>
               <label>Spice<select value={draft.spice} onChange={event => change('spice', event.target.value)}>{spice.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
               {config.vatRegistered === '1' && <label>VAT<select value={draft.cold ? 'cold' : 'hot'} onChange={event => change('cold', event.target.value === 'cold')} aria-describedby={'tm-vat-help-' + initial.id}>
                 <option value="hot">Hot food or any drink (20%)</option><option value="cold">Served cold (0%)</option></select>
                 <small id={'tm-vat-help-' + initial.id} className="tm-help">Cold means sold cold, like a cold sandwich, salad or cheesecake. Ice cream, sweets, crisps and all drinks are 20%.</small></label>}
               <label>Badge<input value={draft.badges} maxLength={120} placeholder="For example: New" onChange={event => change('badges', event.target.value)} /></label>
-              <label className="tm-check"><input type="checkbox" checked={draft.hidden} onChange={event => change('hidden', event.target.checked)} /> Hide from the menu</label>
+              </>}{native&&<label>Category slug<input value={draft.category_slug} required onChange={event=>change('category_slug',event.target.value)}/></label>}<label className="tm-check"><input type="checkbox" checked={draft.hidden} onChange={event => change('hidden', event.target.checked)} /> Hide from the menu</label>
               <label className="tm-span">Description<textarea rows={3} maxLength={4000} value={draft.description} onChange={event => change('description', event.target.value)} /></label>
             </fieldset>
-            <fieldset className="tm-menu-photo" disabled={!!pending}>
+            {!native&&<fieldset className="tm-menu-photo" disabled={!!pending}>
               <legend>Photo</legend>
               {image?.url ? <img src={image.url} alt="" width="96" height="96" /> : <p className="tm-help">No photo yet.</p>}
               <div className="tm-actions">
@@ -201,7 +203,7 @@ function MenuItem({ initial, config, currency, money, categories, position, onMo
                 {image && <button type="button" className="tm-button" onClick={() => { setImage(null); change('image_id', 0); }}>Remove photo</button>}
               </div>
             </fieldset>
-            {categories.length > 0 && (
+            }{categories.length > 0 && (
               <fieldset className="tm-menu-checks" disabled={!!pending} {...invalid('category_ids')}>
                 <legend>Categories</legend>
                 {categories.map(category => (
@@ -209,13 +211,13 @@ function MenuItem({ initial, config, currency, money, categories, position, onMo
                 ))}
               </fieldset>
             )}
-            <fieldset className="tm-menu-checks" disabled={!!pending}>
+            {!native&&<><fieldset className="tm-menu-checks" disabled={!!pending}>
               <legend>Allergens</legend>
               {allergens.map(([slug, label]) => (
                 <label key={slug} className="tm-check"><input type="checkbox" checked={draft.allergens.includes(slug)} onChange={() => toggleIn('allergens', slug)} /> {label}</label>
               ))}
             </fieldset>
-            <OptionGroups groups={draft.option_groups} currency={currency} onChange={groups => change('option_groups', groups)} />
+            <OptionGroups groups={draft.option_groups} currency={currency} onChange={groups => change('option_groups', groups)} /></>}{native&&!item.reviewed&&<p role="status">Recipe approval required before this dish can be ordered. <a href="#ingredients">Review recipe</a></p>}
             <div className="tm-actions">
               <button className="tm-button tm-primary" disabled={!!pending || conflict || !Object.keys(changes).length}>Save item</button>
               <button className="tm-button" type="button" disabled={!!pending} onClick={() => update(true)}>Reload saved item</button>
@@ -226,9 +228,22 @@ function MenuItem({ initial, config, currency, money, categories, position, onMo
         ) : (
           <p className="tm-menu-form">This item has variations. Edit it in the WooCommerce product editor. <a href={withParams(config.menuUrl, { product_id: item.id })}>Open the editor</a></p>
         )}
+        {native&&<DishStock key={item.id} item={item} config={config}/>}
       </details>
     </li>
   );
+}
+
+function DishStock({item,config}) {
+  const [saved,setSaved]=useState(item.inventory),[units,setUnits]=useState(item.inventory.units??''),[cost,setCost]=useState(item.inventory.cost==null?'':(item.inventory.cost/100).toFixed(2)),[reason,setReason]=useState(''),[busy,setBusy]=useState(false),[status,setStatus]=useState('');
+  const operation=useRef(null);
+  async function adjust(event){event.preventDefault();if(busy)return;setBusy(true);setStatus('');
+    const body={id:item.id,revision:saved.revision,units:units===''?null:Number(units),cost:cost===''?null:Math.round(Number(cost)*100),reason};const signature=JSON.stringify(body);
+    if(operation.current?.signature!==signature)operation.current={signature,key:crypto.randomUUID()};
+    try {const result=await managerRequest(config.inventoryEndpoint,config.nonce,{...body,operation_key:operation.current.key},new AbortController());setSaved(result);setUnits(result.units??'');setCost(result.cost==null?'':(result.cost/100).toFixed(2));setReason('');operation.current=null;setStatus('Stock and cost saved.');}
+    catch(e){setStatus(e.message+' Reload the saved item if the stock changed.');}finally{setBusy(false);}
+  }
+  return <form className="tm-menu-form" onSubmit={adjust}><fieldset className="tm-menu-fields" disabled={busy}><legend>Dish stock and cost</legend><label>Available units<input type="number" min="0" max="1000000" value={units} onChange={e=>setUnits(e.target.value)} placeholder="Unlimited"/></label><label>Unit food cost (£)<input type="number" min="0" step="0.01" value={cost} onChange={e=>setCost(e.target.value)} placeholder="Unknown"/></label><label className="tm-span">Adjustment reason<input required maxLength="256" value={reason} onChange={e=>setReason(e.target.value)}/></label><p className="tm-help tm-span">Count ready-to-sell dishes. Checkout reserves units automatically. Recipe ingredient consumption and modifier costs are pending.</p></fieldset><button className="tm-button" disabled={busy}>Save stock and cost</button><p role="status">{status}</p></form>;
 }
 
 export function Menu({ config, money }) {
@@ -238,7 +253,7 @@ export function Menu({ config, money }) {
   if (target.search) params.search = target.search;
   if (target.show !== 'all') params.show = target.show;
   const result = useManagerRead(withParams(config.menuEndpoint, params), config.nonce, target, 'GET');
-  const categoriesResult = useManagerRead(config.menuCategories || config.menuEndpoint, config.nonce, 'categories', 'GET');
+  const categoriesResult = useManagerRead(config.engine==='core'?null:(config.menuCategories || config.menuEndpoint), config.nonce, 'categories', 'GET');
   const [order, setOrder] = useState(null);
   const [orderNotice, setOrderNotice] = useState('');
   const data = result?.data;

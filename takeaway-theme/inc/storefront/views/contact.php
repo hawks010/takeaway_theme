@@ -9,7 +9,9 @@ defined('ABSPATH') || exit;
 
 $layout = TT_Layouts::choice('contact.layout', $h->str('contact.layout'));
 $form = '';
-if ($h->has_contact_form()) {
+if ($h->has_contact_form() && TT_Routes::native_core()) {
+	$form = '<div class="contact__form">' . do_shortcode('[takeaway_os_contact branch="' . (int) TOS_CORE_THEME_BRANCH . '"]') . '</div>';
+} elseif ($h->has_contact_form()) {
 	$nonce = function_exists('wp_create_nonce') ? wp_create_nonce('tt_contact_submit') : '';
 	$topics = '';
 	foreach (tt_contact_topics() as $key => list($label, $default)) {

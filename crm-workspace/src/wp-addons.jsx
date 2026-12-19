@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ArrowUpRight, CircleAlert, CircleCheck, RefreshCw } from 'lucide-react';
 import { managerRequest } from './wp-request.js';
 
-const groups = {ordering:'Ordering',growth:'Marketing & rewards',operations:'Operations',integration:'Connections'};
+const groups = {core:'Core',social:'Social and reviews',ordering:'Ordering',growth:'Marketing & rewards',operations:'Operations',integration:'Connections'};
 const panels = ['loyalty','stamp_cards','meal_deals','inventory_lite','accounting','advanced_zones','sms_updates','printer','epos_connector'];
 const links = {
   analytics_pro:['Reports','#overview'],crm_pro:['Marketing','#marketing'],promo_engine:['Marketing','#marketing'],
@@ -55,14 +55,14 @@ export function Addons({config}) {
     return ()=>{ live=false; controller.abort(); };
   },[config,attempt]);
   async function toggle(item) {
-    if (busy || !window.confirm((item.selected?'Turn off ':'Turn on ')+item.label+' for '+config.shop+'? '+(notes[item.key]||item.description))) return;
+    if (busy) return;
     setBusy(item.key);
 
     try {
       const next = await managerRequest(config.addonsEndpoint,config.nonce,{key:item.key,enabled:!item.selected,revision:data.revision},new AbortController());
       if (next.items.find(row=>row.key===item.key)?.selected !== !item.selected) throw new Error('Change could not be confirmed.');
       // Rebuild every capability-dependent link and discard stale bootstrap flags.
-      window.location.reload();
+      if(config.engine==='core'){setData(next);setBusy('');}else window.location.reload();
     } catch (e) {
       setError(e.name==='AbortError'?'The save timed out. Check the current selection before retrying.':e.message);
       setBusy('');
@@ -71,8 +71,8 @@ export function Addons({config}) {
   const active = data?.items.filter(i=>i.active).length;
   return <div className="tm-addons">
     <div className="tm-intro">
-      <div><h2>{config.featuresUrl?'Manage add-ons':'Included with your shop'}</h2>
-        <p role="status">{busy==='read'?'Checking add-ons…':data ? (data.editable
+      <div><h2>{config.engine==='core'?'Native feature readiness':config.featuresUrl?'Manage add-ons':'Included with your shop'}</h2>
+        <p role="status">{config.engine==='core'?'Every existing feature is listed. Partial features are development previews; unavailable modules are gated.':busy==='read'?'Checking add-ons…':data ? (data.editable
           ? active+' active. Changes apply to this shop immediately.'
           : 'Everything below is switched on for your shop. Each one says how to use it. To add or remove one, contact Inkfire.') : ''}</p>
         {data && data.items.some(i=>i.active && i.setup && !i.setup.ready) && <p className="tm-addon-warn"><CircleAlert size={16} aria-hidden="true"/> {(n=>n===1?'1 add-on needs setting up before it works.':n+' add-ons need setting up before they work.')(data.items.filter(i=>i.active && i.setup && !i.setup.ready).length)}</p>}
@@ -95,19 +95,19 @@ export function Addons({config}) {
           const how = howTo[item.key];
           const useHref = how && how[2] ? how[2](config) : '';
           const action = config.featuresUrl && panels.includes(item.key) ? ['Configure',config.featuresUrl+'&tool='+item.key] : links[item.key];
-          const reason = !item.switchable?'Planned':item.requires.length?'Requires '+item.requires.join(', '):item.selected!==item.active?'Overridden':'';
+          const reason = config.engine==='core'?(item.phase==='partial'?'Partial native implementation':'Pending native implementation'):!item.switchable?'Planned':item.requires.length?'Requires '+item.requires.join(', '):item.selected!==item.active?'Overridden':'';
           const ready = !item.setup || item.setup.ready;
           return <div className="tm-addon" key={item.key}>
-            <div><h3>{item.label}</h3><p>{how ? how[0] : notes[item.key]||item.description}</p>
+            <div><h3>{item.label}</h3><p>{config.engine==='core'?item.description:how ? how[0] : notes[item.key]||item.description}</p>
               {item.active && <p className="tm-addon-state" data-ready={ready}>{ready
                 ? <><CircleCheck size={15} aria-hidden="true"/> Ready to use</>
                 : <><CircleAlert size={15} aria-hidden="true"/> {item.setup.note}{!data.editable && ' Inkfire sets this up for you.'}</>}</p>}
               {reason && <strong>{reason}</strong>}</div>
             <div className="tm-actions">
-              {item.active && !data.editable && how && useHref && <a className="tm-button" href={useHref}>{how[1]} <ArrowUpRight size={14} aria-hidden="true"/></a>}
+              {config.engine==='core'&&item.route&&<a className="tm-button" href={item.route}>Open workspace</a>}{config.engine!=='core'&&item.active && !data.editable && how && useHref && <a className="tm-button" href={useHref}>{how[1]} <ArrowUpRight size={14} aria-hidden="true"/></a>}
               {item.active && data.editable && action && <a href={action[1]} aria-label={action[0]+' · '+item.label}>{action[0]} <ArrowUpRight size={14}/></a>}
               {data.editable && item.switchable ? <button className="tm-switch" role="switch" aria-label={item.label}
-                aria-checked={item.selected} disabled={!!busy||!!error||(!item.selected&&!!item.requires.length)} onClick={()=>toggle(item)}>
+                aria-checked={item.selected} aria-busy={busy===item.key} disabled={!!busy||!!error||(!item.selected&&!!item.requires.length)} onClick={()=>toggle(item)}>
                 <i aria-hidden="true"/><span aria-hidden="true">{busy===item.key?'Saving…':item.selected?'On':'Off'}</span></button> : item.switchable && <span>{item.active?'On':'Off'}</span>}
             </div>
           </div>;

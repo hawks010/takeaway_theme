@@ -29,7 +29,7 @@ final class TT_Cart {
 	}
 
 	public static function enabled(): bool {
-		return !class_exists('TTOS_Feature_Registry') || TTOS_Feature_Registry::enabled('online_ordering');
+		return !TT_Routes::native_core() && (!class_exists('TTOS_Feature_Registry') || TTOS_Feature_Registry::enabled('online_ordering'));
 	}
 
 	/** window.TT_STORE. */
@@ -44,7 +44,7 @@ final class TT_Cart {
 		) : null;
 		return array(
 			'fulfilment'  => $fulfilment,
-			'api'         => rest_url('wc/store/v1/'),
+			'api'         => TT_Routes::native_core() ? '' : rest_url('wc/store/v1/'),
 			'nonce'       => wp_create_nonce('wc_store_api'),
 			'cartUrl'     => function_exists('wc_get_cart_url') ? wc_get_cart_url() : home_url('/cart/'),
 			'checkoutUrl' => function_exists('wc_get_checkout_url') ? wc_get_checkout_url() : home_url('/checkout/'),

@@ -57,8 +57,17 @@ final class TT_Routes {
 		return $vars;
 	}
 
+	/** Explicit local native-engine opt-in; the Woo storefront remains the normal path. */
+	public static function native_core(): bool {
+		return defined('TOS_CORE_THEME_ENABLED') && TOS_CORE_THEME_ENABLED === true
+			&& defined('TOS_CORE_THEME_BRANCH') && is_int(TOS_CORE_THEME_BRANCH) && TOS_CORE_THEME_BRANCH > 0
+			&& class_exists('Inkfire\\TakeawayOS\\WordPress\\Config') && \Inkfire\TakeawayOS\WordPress\Config::coreExclusive()
+			&& shortcode_exists('takeaway_os');
+	}
+
 	/** The storefront view for this request, or '' when another template should handle it. */
 	public static function view(): string {
+		if (self::native_core() && (is_page(array('menu','account','my-account','takeaway-my-account','driver','tracker','cart','checkout')) || get_query_var('tt_view') === 'browse')) return 'native-core';
 		$view = get_query_var('tt_view');
 		if ($view === 'footer-layouts' && TT_Store::master_preview_host()) {
 			return 'footer-layouts';
@@ -228,6 +237,10 @@ final class TT_Routes {
 			return false;
 		}
 		$args = array();
+		if ($view === 'native-core') {
+			nocache_headers();
+			$args['native_screen'] = is_page('driver') ? 'driver' : (is_page(array('account','my-account','takeaway-my-account','tracker')) ? 'account' : 'menu');
+		}
 		if ($view === 'journal') {
 			$args['slug'] = sanitize_title((string) get_query_var('tt_post'));
 			if ($args['slug'] !== '' && !TT_Renderer::journal_has_post($args['slug'])) {
@@ -302,9 +315,10 @@ final class TT_Routes {
 		if ((function_exists('is_cart') && is_cart()) || (function_exists('is_checkout') && is_checkout())) {
 			wp_enqueue_style('tt-storefront-ordering', $base . 'storefront-ordering.css', array('tt-storefront-header'), (string) filemtime(get_template_directory() . '/assets/css/storefront-ordering.css'));
 		}
-		if (self::view() === 'menu') {
+		if (in_array(self::view(),array('menu','native-core'),true)) {
 			wp_enqueue_style('tt-menu-hub', $base . 'menu-hub.css', array('tt-storefront-header'), (string) filemtime(get_template_directory() . '/assets/css/menu-hub.css'));
 		}
+		if (self::native_core()) wp_enqueue_style('tt-native-core', $base . 'native-core.css', array('tt-storefront-header'), (string) filemtime(get_template_directory() . '/assets/css/native-core.css'));
 		wp_enqueue_style('tt-storefront-font', trailingslashit(get_template_directory_uri()) . 'assets/fonts/storefront/fonts.css', array(), $ver);
 	}
 }

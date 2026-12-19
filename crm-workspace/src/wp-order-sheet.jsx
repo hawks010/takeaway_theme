@@ -41,6 +41,8 @@ function Stepper({ label, value, max, onChange }) {
 
 /** Everything about one order in a side sheet: who, what, allergens, problems, money back and resends. */
 export function OrderSheet({ config, orderId, money, onClose, onChanged }) {
+  const native=config.engine==='core';
+  const operation=useRef({});
   const dialog = useRef(null);
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
@@ -48,7 +50,7 @@ export function OrderSheet({ config, orderId, money, onClose, onChanged }) {
   const [notice, setNotice] = useState(null);
   const [panel, setPanel] = useState('');
   const [issue, setIssue] = useState({ type: 'missing', text: '' });
-  const [refund, setRefund] = useState({ mode: 'items', lines: {}, custom: '', reason: '', toCard: true });
+  const [refund, setRefund] = useState({ mode: native?'all':'items', lines: {}, custom: '', reason: '', toCard: true });
   const [resend, setResend] = useState({ lines: {}, reason: '' });
   const endpoint = suffix => restChild(config.ordersEndpoint, orderId + suffix);
 
@@ -96,10 +98,10 @@ export function OrderSheet({ config, orderId, money, onClose, onChanged }) {
     const where = data.card_refund && refund.toCard ? 'back to their card' : 'as a manual refund (you give the money back)';
     if (!window.confirm(`Refund ${fmt(amount)} on order #${data.id} ${where}? This cannot be undone.`)) return;
     const lines = refund.mode === 'items' ? Object.entries(refund.lines).filter(([, qty]) => qty > 0).map(([id, qty]) => ({ id: Number(id), qty })) : [];
-    post('/refund', {
-      amount, lines, reason: refund.reason, to_card: !!(data.card_refund && refund.toCard),
-      expected_refunded: Number((data.total - data.refundable).toFixed(2)),
-    }, 'Refunding', () => setRefund(previous => ({ ...previous, lines: {}, custom: '', reason: '' })));
+    const body={amount,lines,reason:refund.reason,to_card:!!(data.card_refund&&refund.toCard),expected_refunded:Number((data.total-data.refundable).toFixed(2))};
+    if(native){const signature=JSON.stringify(body);if(operation.current.refund?.signature!==signature)operation.current.refund={signature,key:crypto.randomUUID()};
+      Object.assign(body,{amount_pence:Math.round(amount*100),expected_refunded_pence:Math.round(body.expected_refunded*100),request_key:operation.current.refund.key});}
+    post('/refund',body,'Refunding',()=>{delete operation.current.refund;setRefund(previous=>({...previous,lines:{},custom:'',reason:''}));});
   }
 
   function submitResend(event) {
@@ -111,7 +113,8 @@ export function OrderSheet({ config, orderId, money, onClose, onChanged }) {
 
   function submitIssue(event) {
     event.preventDefault();
-    post('/issue', issue, 'Saving issue', () => setIssue({ type: 'missing', text: '' }));
+    const signature=JSON.stringify(issue);if(native&&operation.current.issue?.signature!==signature)operation.current.issue={signature,key:crypto.randomUUID()};
+    post('/issue',native?{...issue,operation_key:operation.current.issue.key}:issue,'Saving issue',()=>{delete operation.current.issue;setIssue({type:'missing',text:''});});
   }
 
   return (
@@ -191,7 +194,7 @@ export function OrderSheet({ config, orderId, money, onClose, onChanged }) {
           <div className="tm-sheet-actions" role="group" aria-label="Fix a problem">
             <button type="button" className="tm-button" aria-expanded={panel === 'issue'} onClick={() => setPanel(panel === 'issue' ? '' : 'issue')}><AlertTriangle size={16} aria-hidden="true"/> Log an issue</button>
             {data.can_refund && data.refundable > 0 && <button type="button" className="tm-button" aria-expanded={panel === 'refund'} onClick={() => setPanel(panel === 'refund' ? '' : 'refund')}><RotateCcw size={16} aria-hidden="true"/> Refund</button>}
-            <button type="button" className="tm-button" aria-expanded={panel === 'resend'} onClick={() => setPanel(panel === 'resend' ? '' : 'resend')}><Send size={16} aria-hidden="true"/> Send items again</button>
+            {(!native||data.can_resend)&&<button type="button" className="tm-button" aria-expanded={panel === 'resend'} onClick={() => setPanel(panel === 'resend' ? '' : 'resend')}><Send size={16} aria-hidden="true"/> Send items again</button>}
           </div>
 
           {panel === 'issue' && <form className="tm-sheet-form" onSubmit={submitIssue}>
@@ -210,7 +213,7 @@ export function OrderSheet({ config, orderId, money, onClose, onChanged }) {
           {panel === 'refund' && <form className="tm-sheet-form" onSubmit={submitRefund}>
             <h3>Refund</h3>
             <div className="tm-chips" role="group" aria-label="What to refund">
-              {[['items', 'Some items'], ['all', 'Whole order'], ['custom', 'Another amount']].map(([key, label]) =>
+              {(native?[['all','Remaining balance'],['custom','Another amount']]:[['items', 'Some items'], ['all', 'Whole order'], ['custom', 'Another amount']]).map(([key, label]) =>
                 <button key={key} type="button" aria-pressed={refund.mode === key} onClick={() => setRefund({ ...refund, mode: key })}>{label}</button>)}
             </div>
             {refund.mode === 'items' && <ul className="tm-sheet-pick">
@@ -228,7 +231,7 @@ export function OrderSheet({ config, orderId, money, onClose, onChanged }) {
             <label>Reason (the customer may see this)
               <input maxLength={300} value={refund.reason} onChange={event => setRefund({ ...refund, reason: event.target.value })}/>
             </label>
-            {data.card_refund
+            {native?<p className="tm-sheet-help">Card refund · exact amount recorded against the native journal. Item allocation is not available yet.</p>:data.card_refund
               ? <fieldset><legend>How the money goes back</legend>
                   <label className="tm-radio"><input type="radio" checked={refund.toCard} onChange={() => setRefund({ ...refund, toCard: true })}/> Back to their card automatically</label>
                   <label className="tm-radio"><input type="radio" checked={!refund.toCard} onChange={() => setRefund({ ...refund, toCard: false })}/> I will give it back myself</label>

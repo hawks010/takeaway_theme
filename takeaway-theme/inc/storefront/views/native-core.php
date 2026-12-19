@@ -1,0 +1,30 @@
+<?php
+/** Core checkout and account inside the applied look's existing chrome and hero. */
+defined('ABSPATH') || exit;
+$screen = $h->args['native_screen'] ?? 'menu';
+$branch = (int) TOS_CORE_THEME_BRANCH;
+$photo = $h->src($h->get('menuPage.hubHero')) ?: $h->src($h->get('menuPage.hero')) ?: $h->src($h->get('home.heroBg')) ?: $h->src($h->get('home.hero'));
+if ($screen === 'menu') {
+    ob_start(); ?>
+    <div class="wrap menu-landing"><section class="menu-landing-hero native-core-hero" aria-labelledby="menu-hub-title">
+        <div class="menu-landing-hero__copy">
+            <h1 id="menu-hub-title"><?php echo $h->str('home.title') !== '' ? $h->T('home.title') : $h->e($h->brand['name']); ?></h1>
+            <?php echo $h->T('menuPage.lede', 'p', 'menu-landing-hero__lede'); ?>
+            <a class="menu-hub-cta native-core-cta" href="#native-order"><?php echo $h->U('browseAllDishes') . $h->arrow(); ?></a>
+        </div>
+        <?php if ($photo) : ?><div class="menu-landing-hero__stage"><figure class="menu-landing-hero__art"><img src="<?php echo esc_url($photo); ?>" alt="" fetchpriority="high"></figure></div><?php endif; ?>
+    </section></div>
+    <section class="wrap native-core-body" id="native-order"><?php echo do_shortcode('[takeaway_os branch="' . $branch . '"]'); ?></section>
+    <?php return $h->wrap((string) ob_get_clean(), 'site--menu-landing');
+}
+$tag = $screen === 'driver' ? 'takeaway_os_driver' : 'takeaway_os_account';
+$title = $screen === 'driver' ? __('Driver workspace', 'takeaway-theme') : __('My account', 'takeaway-theme');
+ob_start(); ?>
+<section class="wrap native-core-body">
+    <header class="tt-account-banner native-core-banner">
+        <?php if ($photo) : ?><img src="<?php echo esc_url($photo); ?>" alt="" fetchpriority="high"><?php endif; ?>
+        <div><p><?php echo $h->e($h->brand['name']); ?></p><h1><?php echo esc_html($title); ?></h1></div>
+    </header>
+    <?php echo do_shortcode('[' . $tag . ' branch="' . $branch . '"]'); ?>
+</section>
+<?php return $h->wrap((string) ob_get_clean(), 'site--sub');

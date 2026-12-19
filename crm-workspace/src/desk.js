@@ -56,6 +56,7 @@ export function changedKeys(before, after) {
 }
 
 export function orderLane(stage) {
+  if (stage === 'scheduled') return 'scheduled';
   if (stage === 'ttos-prepping') return 'cooking';
   if (stage === 'ttos-out' || stage === 'ttos-ready') return 'ready';
   return 'new';

@@ -357,6 +357,7 @@ final class TT_Renderer {
 	}
 
 	public function url(string $page = ''): string {
+		if (TT_Routes::native_core() && in_array($page,array('browse','menu','tracker','account','rewards'),true)) return home_url(in_array($page,array('tracker','account','rewards'),true)?'/account/':'/menu/');
 		if ($page === 'rewards' && is_user_logged_in() && function_exists('wc_get_account_endpoint_url')
 			&& class_exists('TTOS_Feature_Registry') && TTOS_Feature_Registry::surface_visible('account.rewards')) {
 			return wc_get_account_endpoint_url('takeaway-rewards');
