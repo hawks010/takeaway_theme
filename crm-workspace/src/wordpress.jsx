@@ -8,6 +8,7 @@ import { OrderDesk } from './wp-desk.jsx';
 import { Content } from './wp-content.jsx';
 import { Customers } from './wp-customers.jsx';
 import { Growth } from './wp-growth.jsx';
+import { ReferralProgram } from './wp-referrals.jsx';
 import { Menu } from './wp-menu.jsx';
 import { Website } from './wp-website.jsx';
 import { LaunchSetup } from './wp-launch.jsx';
@@ -150,13 +151,14 @@ function Marketing({config, go}) {
       <div><dt>Returning in 30 days</dt><dd>{data.repeat}</dd></div>
     </dl>}
     <section className="tm-widget"><h2>Marketing tools</h2>
-      <p>{config.engine==='core'?'Audience counts use current recorded preferences. Offers stay as drafts until redemption and delivery are available.':'Counts cover up to 500 customer profiles. Check permissions before contacting anyone.'}</p>
+      <p>{config.engine==='core'?'Audience counts use current recorded preferences. Issue account discounts from a customer profile or plan an offer for a group.':'Counts cover up to 500 customer profiles. Check permissions before contacting anyone.'}</p>
       <div className="tm-actions">
         {config.growthDrafts && <button className="tm-button tm-primary" onClick={()=>go('growth')}>Plan an offer</button>}
         {config.campaignUrl && <a className="tm-button" href={config.campaignUrl}>Campaign coupons</a>}
         <button className="tm-button" onClick={()=>go('audience')}>View opted-in customers</button>
       </div>
     </section>
+    {config.engine==='core'&&config.referrals&&<ReferralProgram config={config} money={money}/>}
   </div>;
 }
 
