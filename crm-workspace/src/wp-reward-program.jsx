@@ -10,7 +10,7 @@ const fields = [
   { name: 'validity_days', label: 'Reward validity (days)', min: 1, max: 365 },
 ];
 
-export function RewardProgram({ config }) {
+export function RewardProgram({ config, onCustomers }) {
   const [program, setProgram] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -59,7 +59,8 @@ export function RewardProgram({ config }) {
 
   return <section className="tm-widget" aria-label="Reward programme">
     <div className="tm-widget-heading"><h3>Reward programme</h3><button className="tm-button" disabled={busy} onClick={()=>refresh(n=>n+1)}>Refresh</button></div>
-    <p>Customers earn one point per retained pound on completed orders. Stamp eligibility is recorded when the order is completed. New settings apply to future stamps and exchanges. Issued coupons keep their original terms.</p>
+    <p>Customers earn one point per retained pound on completed orders. Stamp eligibility is recorded when the order is completed. New settings apply to future stamps and exchanges. Issued coupons keep their original terms. Inkfire controls module availability in Add-ons, and the Promo engine enables redemption.</p>
+    <button className="tm-button" onClick={onCustomers}>View customer rewards</button>
     {!program&&!error&&<p role="status">Loading reward terms…</p>}
     {program&&<form key={program.version} onSubmit={save}>
       <fieldset className="tm-growth-fields tm-account-offer-fields" disabled={busy}>
