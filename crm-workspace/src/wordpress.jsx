@@ -13,6 +13,7 @@ import { LaunchSetup } from './wp-launch.jsx';
 import { Today } from './wp-today.jsx';
 import { Wizard } from './wp-wizard.jsx';
 import { managerRequest, useManagerRead } from './wp-request.js';
+import { coreManagerViews } from './core-manager.js';
 import './wordpress.css';
 import './manager-shell.css';
 
@@ -155,7 +156,10 @@ function Marketing({config, go}) {
 }
 
 function Manager({ config }) {
-  const primary = [
+  const coreMode = config.engine === 'core';
+  const coreIcons = {orders:ClipboardList,kitchen:CookingPot,menu:MenuIcon,overview:ChartColumn,settings:Settings2};
+  const corePrimary = coreManagerViews(config).map(([id,label]) => [id,label,coreIcons[id]]);
+  const primary = coreMode ? corePrimary : [
     ['orders','Orders',ClipboardList],
     config.menuEndpoint && ['menu','Menu',MenuIcon],
     config.customerDirectory && ['customers','Customers',Users],
@@ -165,7 +169,7 @@ function Manager({ config }) {
     config.addonsEndpoint && ['addons','Add-ons',Puzzle],
     ['settings','Settings',Settings2],
   ].filter(Boolean);
-  const groups = [
+  const groups = coreMode ? [] : [
     ['Shop', [
       ['today','Trading status & pause',CalendarDays],
       config.launchFulfilmentUrl && ['delivery','Delivery & collection',Truck,config.launchFulfilmentUrl],
@@ -191,7 +195,7 @@ function Manager({ config }) {
       config.productionUrl && ['production','Production tools',Settings2,config.productionUrl],
     ]],
   ];
-  const children = [
+  const children = coreMode ? [] : [
     config.growthDrafts && ['growth','Offer drafts',Sprout,'marketing'],
     config.customerDirectory && ['audience','Opted-in customers',Users,'marketing'],
     config.kds && ['kitchen','Kitchen display',CookingPot,'orders'],
@@ -199,6 +203,11 @@ function Manager({ config }) {
   const internal = [...primary,...children,...groups.flatMap(([,items]) => items.filter(item => item && !item[3]))];
   const initial = () => internal.find(([id]) => location.hash === '#' + id)?.[0] || internal[0][0];
   const [view, setView] = useState(initial);
+  useEffect(() => {
+    if (!coreMode) return;
+    const selectedView=initial();
+    if (location.hash !== '#' + selectedView) history.replaceState(null,'','#'+selectedView);
+  }, [coreMode, view]);
   const [dark, setDark] = useState(() => matchMedia('(prefers-color-scheme: dark)').matches);
   const dialog = React.useRef(null);
   const main = React.useRef(null);
@@ -218,7 +227,7 @@ function Manager({ config }) {
   const selected = children.find(([id])=>id===view)?.[3] || (primary.some(([id])=>id===view) ? view : 'settings');
   const nav = <nav aria-label="Takeaway Manager">
     {primary.map(([id,label,Icon]) => <React.Fragment key={id}>
-      {['orders','customers','addons'].includes(id) && <p>{({orders:'Service',customers:'Business',addons:'Shop'})[id]}</p>}
+      {(coreMode ? ['orders','overview','settings'] : ['orders','customers','addons']).includes(id) && <p>{({orders:'Service',customers:'Business',overview:'Business',addons:'Shop',settings:'Shop'})[id]}</p>}
       <button type="button" aria-current={selected===id ? 'page' : undefined}
       onClick={()=>go(id)}><Icon size={18}/>{label}</button></React.Fragment>)}
   </nav>;
@@ -237,7 +246,7 @@ function Manager({ config }) {
         .then(next=>{ if (request===controller) setService(next); })
         .catch(()=>{ if (request===controller) setService(null); });
     };
-    if (view === 'today') return;
+    if (coreMode || view === 'today') return;
     load();
     const timer = setInterval(load,60000);
     document.addEventListener('visibilitychange',load);
@@ -254,7 +263,7 @@ function Manager({ config }) {
     </section>)}
   </div>;
   return (
-    <div className="tm-app" style={{'--shop': config.brand || '#253f33'}} data-theme={dark ? 'dark' : 'light'}>
+    <div className="tm-app" data-engine={coreMode?'core':'woo'} style={{'--shop': config.brand || '#253f33'}} data-theme={dark ? 'dark' : 'light'}>
        {view!=='kitchen' && <aside className="tm-side">{logo}{nav}</aside>}
       <dialog className="tm-side tm-drawer" ref={dialog} aria-label="Navigation" onClick={e=>{if(e.target===dialog.current)dialog.current.close();}}>
         <div className="tm-brand-row">{logo}<button className="tm-button" aria-label="Close navigation" onClick={()=>dialog.current.close()}><X size={19}/></button></div>{nav}
@@ -263,7 +272,7 @@ function Manager({ config }) {
         <header className="tm-top">
           <button className="tm-button tm-open" aria-label="Open navigation" aria-haspopup="dialog" onClick={()=>dialog.current.showModal()}><PanelLeft size={18}/></button>
           <div className="tm-page-title"><h1>{title}</h1><span>{[config.shop,config.town].filter(Boolean).join(' · ')}</span></div>
-          <button className="tm-trading" data-open={trading==='Taking orders'} onClick={()=>go('today')}>{trading}</button>
+          {coreMode ? <span className="tm-trading">Collection preview</span> : <button className="tm-trading" data-open={trading==='Taking orders'} onClick={()=>go('today')}>{trading}</button>}
           <a href={config.storefrontUrl} className="tm-visit" title="Back to website" aria-label="Back to website"><Globe size={17}/><span>Back to website</span></a>
           <button className="tm-button" title="Dark mode" aria-label="Dark mode" aria-pressed={dark} onClick={() => setDark(!dark)}>
             {dark ? <Sun size={17}/> : <Moon size={17}/>}
@@ -271,6 +280,7 @@ function Manager({ config }) {
           <a href={config.classicUrl||config.logoutUrl} className="tm-button" aria-label={config.classicUrl?'Exit to WordPress':'Sign out'} title={config.classicUrl?'Exit to WordPress':'Sign out'}><LogOut size={17}/><span>{config.classicUrl?'Exit':'Sign out'}</span></a>
         </header>
         <div className="tm-main" role="region" ref={main} tabIndex={-1} aria-label={internal.find(([id])=>id===view)?.[1]}>
+          {coreMode ? <takeaway-core-panel key={view} view={view}><p role="status">Loading native workspace…</p></takeaway-core-panel> : <>
           {view === 'settings' && settings}
           {view === 'addons' && <Addons config={config}/>}
           {view === 'marketing' && <Marketing config={config} go={go}/>}
@@ -292,6 +302,8 @@ function Manager({ config }) {
           {view === 'growth' && <Growth config={config} money={money} />}
           {view === 'training' && <Training links={config} />}
           {view === 'drivers' && config.driversEndpoint && <Drivers config={config} />}
+          </>}
+
         </div>
       </div>
     </div>
