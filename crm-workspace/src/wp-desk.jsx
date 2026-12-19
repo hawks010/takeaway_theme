@@ -341,7 +341,7 @@ export function OrderDesk({ config, money, service, kitchen=false, onServiceChan
           <button type="button" className="tm-icon-button" onClick={load} disabled={state.loading} aria-label="Refresh orders" title="Refresh orders (also refreshes every 20 seconds)">
             <RefreshCw size={17} aria-hidden="true" className={state.loading ? 'tm-spin' : undefined}/>
           </button>
-          <a className="tm-button tm-kitchen-link" href={kitchen?'#orders':config.kds?'#kitchen':config.kitchenUrl}><ChefHat size={17} aria-hidden="true"/> {kitchen?'Orders':'Kitchen screen'}</a>{native&&!kitchen&&config.corePayments==='1'&&<a className="tm-button" href="#cash">Counter &amp; cash shifts</a>}{native&&!kitchen&&config.corePayments==='1'&&<a className="tm-button" href="#recovery">Payment recovery</a>}
+          <a className="tm-button tm-kitchen-link" href={kitchen?'#orders':config.kds?'#kitchen':config.kitchenUrl}><ChefHat size={17} aria-hidden="true"/> {kitchen?'Orders':'Kitchen screen'}</a>{native&&<a className="tm-button" href="#printer">Print queue</a>}{native&&!kitchen&&config.corePayments==='1'&&<a className="tm-button" href="#cash">Counter &amp; cash shifts</a>}{native&&!kitchen&&config.corePayments==='1'&&<a className="tm-button" href="#recovery">Payment recovery</a>}
         </div>
       </div>
       {(!state.online || state.error === 'offline') && (
