@@ -98,6 +98,7 @@ function MenuItem({ initial, config, currency, money, categories, position, onMo
   const [draft, setDraft] = useState(() => itemDraft(initial));
   const [image, setImage] = useState(initial.details?.image ?? null);
   const [pending, setPending] = useState('');
+  const [pauseMinutes,setPauseMinutes]=useState('30');
   const [notice, setNotice] = useState(null);
   const [conflict, setConflict] = useState(false);
   const request = useRef(null);
@@ -148,7 +149,10 @@ function MenuItem({ initial, config, currency, money, categories, position, onMo
           title={saved.available ? 'Selling. Switch off to mark it sold out for today.' : 'Sold out. Switch on to sell it again.'}
           disabled={!!pending || conflict || !!Object.keys(changes).length} onClick={()=>update(false,{available:!saved.available})}>
           {saved.available?'Selling':'Sold out'}<span/>
-        </button>}
+        </button>
+        {native&&item.timed_pause_enabled&&<div className="tm-actions"><label>Pause duration<select value={pauseMinutes} onChange={event=>setPauseMinutes(event.target.value)} disabled={!!pending||conflict}><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">1 hour</option><option value="120">2 hours</option><option value="1440">24 hours</option></select></label><button type="button" className="tm-button" disabled={!!pending||conflict||!!Object.keys(changes).length} onClick={()=>update(false,{pause_minutes:Number(pauseMinutes)})}>Pause for this time</button></div>}
+        {native&&item.resume_at&&<small>Automatically resumes {new Date(item.resume_at.replace(' ','T')+'Z').toLocaleString('en-GB')}</small>}
+}
       {!item.published && item.editable &&
         <button type="button" className="tm-button tm-stock tm-show-item" disabled={!!pending || conflict || !!Object.keys(changes).length}
           onClick={()=>update(false,{hidden:false})}>Show on menu</button>}
