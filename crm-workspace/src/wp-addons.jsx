@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, CircleAlert, CircleCheck, RefreshCw } from 'lucide-react';
 import { managerRequest } from './wp-request.js';
 
@@ -39,6 +39,8 @@ const notes = {
 export function Addons({config}) {
   const [data,setData] = useState(null);
   const [busy,setBusy] = useState('read');
+  const [pendingKeys,setPendingKeys]=useState([]);
+  const latest=useRef(null),queue=useRef([]),running=useRef(false);
   const [error,setError] = useState('');
 
   const [filter,setFilter] = useState('all');
@@ -49,12 +51,27 @@ export function Addons({config}) {
     setBusy('read');
     setError('');
     managerRequest(config.addonsEndpoint,config.nonce,null,controller)
-      .then(next=>{ if(live) setData(next); })
+      .then(next=>{ if(live){latest.current=next;setData(next);} })
       .catch(e=>{ if(live) setError(e.message); })
       .finally(()=>{ if(live) setBusy(''); });
     return ()=>{ live=false; controller.abort(); };
   },[config,attempt]);
   async function toggle(item) {
+    if(config.engine==='core'){
+      if(busy==='read'||!latest.current||queue.current.some(job=>job.key===item.key)||pendingKeys.includes(item.key))return;
+      queue.current.push({key:item.key,enabled:!item.selected});setPendingKeys(keys=>[...keys,item.key]);
+      if(running.current)return;running.current=true;
+      try{
+        while(queue.current.length){
+          const job=queue.current[0];
+          const next=await managerRequest(config.addonsEndpoint,config.nonce,{...job,revision:latest.current.revision},new AbortController());
+          if(next.items.find(row=>row.key===job.key)?.selected!==job.enabled)throw new Error('Change could not be confirmed.');
+          latest.current=next;setData(next);queue.current.shift();setPendingKeys(keys=>keys.filter(key=>key!==job.key));
+        }
+      }catch(e){queue.current=[];setPendingKeys([]);setError(e.name==='AbortError'?'The save timed out. Check the current selection before retrying.':e.message);}
+      finally{running.current=false;}
+      return;
+    }
     if (busy) return;
     setBusy(item.key);
 
@@ -107,8 +124,8 @@ export function Addons({config}) {
               {config.engine==='core'&&item.route&&<a className="tm-button" href={item.route}>Open workspace</a>}{config.engine!=='core'&&item.active && !data.editable && how && useHref && <a className="tm-button" href={useHref}>{how[1]} <ArrowUpRight size={14} aria-hidden="true"/></a>}
               {item.active && data.editable && action && <a href={action[1]} aria-label={action[0]+' · '+item.label}>{action[0]} <ArrowUpRight size={14}/></a>}
               {data.editable && item.switchable ? <button className="tm-switch" role="switch" aria-label={item.label}
-                aria-checked={item.selected} aria-busy={busy===item.key} disabled={!!busy||!!error||(!item.selected&&!!item.requires.length)} onClick={()=>toggle(item)}>
-                <i aria-hidden="true"/><span aria-hidden="true">{busy===item.key?'Saving…':item.selected?'On':'Off'}</span></button> : item.switchable && <span>{item.active?'On':'Off'}</span>}
+                aria-checked={item.selected} aria-busy={busy===item.key||pendingKeys.includes(item.key)} disabled={!!busy||pendingKeys.includes(item.key)||!!error||(!item.selected&&!!item.requires.length)} onClick={()=>toggle(item)}>
+                <i aria-hidden="true"/>{(busy===item.key||pendingKeys.includes(item.key))?<RefreshCw className="tm-spin" size={14} aria-hidden="true"/>:<span aria-hidden="true">{item.selected?'On':'Off'}</span>}</button> : item.switchable && <span>{item.active?'On':'Off'}</span>}
             </div>
           </div>;
         })}
