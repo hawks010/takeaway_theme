@@ -94,6 +94,7 @@ export function OrderSheet({ config, orderId, money, onClose, onChanged }) {
 
   function submitRefund(event) {
     event.preventDefault();
+    if(native&&refund.mode==='items'&&!data.item_refunds_available)return setNotice({ok:false,text:'Item refund allocation changed. Choose the remaining balance or another amount.'});
     if (!(amount > 0)) return setNotice({ ok: false, text: 'Choose what to refund first.' });
     const where = data.card_refund && refund.toCard ? 'back to their card' : 'as a manual refund (you give the money back)';
     if (!(native&&!data.card_refund)&&!window.confirm(`Refund ${fmt(amount)} on order #${data.id} ${where}? This cannot be undone.`)) return;
@@ -221,13 +222,13 @@ export function OrderSheet({ config, orderId, money, onClose, onChanged }) {
           {panel === 'refund' && <form className="tm-sheet-form" onSubmit={submitRefund}>
             <h3>Refund</h3>
             <div className="tm-chips" role="group" aria-label="What to refund">
-              {(native?[['all','Remaining balance'],['custom','Another amount']]:[['items', 'Some items'], ['all', 'Whole order'], ['custom', 'Another amount']]).map(([key, label]) =>
+              {(native?[...(data.item_refunds_available?[['items','Some items']]:[]),['all','Remaining balance'],['custom','Another amount']]:[['items', 'Some items'], ['all', 'Whole order'], ['custom', 'Another amount']]).map(([key, label]) =>
                 <button key={key} type="button" aria-pressed={refund.mode === key} onClick={() => setRefund({ ...refund, mode: key })}>{label}</button>)}
             </div>
             {refund.mode === 'items' && <ul className="tm-sheet-pick">
               {items.map(item => {
                 const left = item.quantity - item.refunded_qty;
-                return left > 0 && <li key={item.id}><span>{item.name} <small>{fmt(item.unit)} each</small></span>
+                return left > 0 && <li key={item.id}><span>{item.name} <small>{native?fmt((item.refund_amounts_pence?.[refund.lines[item.id]||1]??0)/100)+' for selected quantity':fmt(item.unit)+' each'}</small></span>
                   <Stepper label={item.name} value={refund.lines[item.id] || 0} max={left}
                     onChange={qty => setRefund({ ...refund, lines: { ...refund.lines, [item.id]: qty } })}/></li>;
               })}
@@ -239,7 +240,7 @@ export function OrderSheet({ config, orderId, money, onClose, onChanged }) {
             <label>Reason (the customer may see this)
               <input maxLength={300} value={refund.reason} onChange={event => setRefund({ ...refund, reason: event.target.value })}/>
             </label>
-            {native?<p className="tm-sheet-help">{data.card_refund?'Card refund · amount recorded against the native journal.':'Cash refund · reserve the amount before returning money from the drawer.'}</p>:data.card_refund
+            {native?<p className="tm-sheet-help">{data.card_refund?'Card refund · amount recorded against the native journal.':'Cash refund · reserve the amount before returning money from the drawer.'}{!data.item_refunds_available&&' Item-level refunds are unavailable where a previous refund has no item allocation.'}</p>:data.card_refund
               ? <fieldset><legend>How the money goes back</legend>
                   <label className="tm-radio"><input type="radio" checked={refund.toCard} onChange={() => setRefund({ ...refund, toCard: true })}/> Back to their card automatically</label>
                   <label className="tm-radio"><input type="radio" checked={!refund.toCard} onChange={() => setRefund({ ...refund, toCard: false })}/> I will give it back myself</label>
