@@ -79,7 +79,7 @@ function OrderCard({ kitchen, order, drivers, config, money, onSaved, onConflict
     <li className="tm-desk-card" aria-labelledby={'tm-desk-' + order.id}>
       <div className="tm-desk-top">
         <h3 id={'tm-desk-' + order.id}><button type="button" className="tm-card-open" onClick={() => onOpen(order.id)} aria-label={'Order #' + order.id + ', open details'}>#{order.id}</button></h3>
-        <span className="tm-tag" data-tone={method==='collection'?'ready':'accepted'}>{method==='collection'?'Collection':'Delivery'}{order.postcode && ' · '+order.postcode}</span>
+        <span className="tm-tag" data-tone={method==='collection'?'ready':'accepted'}>{method==='collection'?'Collection':method==='counter'?'Counter':'Delivery'}{order.postcode && ' · '+order.postcode}</span>
       </div>
       {clock && !order.earlier && <p className="tm-clock" data-late={clock.late || undefined}>
         <b>{clock.label} {minutesText(clock.minutes)}</b>
@@ -321,7 +321,7 @@ export function OrderDesk({ config, money, service, kitchen=false, onServiceChan
           </button>)}
         </div>
         <div className="tm-chips" role="group" aria-label="Service">
-          {([['all','All services'],['delivery','Delivery'],['collection','Collection']]).map(([key,label])=>
+          {([['all','All services'],['delivery','Delivery'],['collection','Collection'],...(native?[['counter','Counter']]:[])]).map(([key,label])=>
             <button key={key} type="button" aria-pressed={filters.service===key} onClick={()=>updateFilter('service',key)}>{label}</button>)}
         </div>
         <form className="tm-find" role="search" onSubmit={event => { event.preventDefault(); const id = native?lookup.trim().replace(/^#/,'').toUpperCase():parseInt(lookup.replace(/\D/g, ''), 10); if (id) setOpen(id); }}>
@@ -337,7 +337,7 @@ export function OrderDesk({ config, money, service, kitchen=false, onServiceChan
           <button type="button" className="tm-icon-button" onClick={load} disabled={state.loading} aria-label="Refresh orders" title="Refresh orders (also refreshes every 20 seconds)">
             <RefreshCw size={17} aria-hidden="true" className={state.loading ? 'tm-spin' : undefined}/>
           </button>
-          <a className="tm-button tm-kitchen-link" href={kitchen?'#orders':config.kds?'#kitchen':config.kitchenUrl}><ChefHat size={17} aria-hidden="true"/> {kitchen?'Orders':'Kitchen screen'}</a>{native&&!kitchen&&config.corePayments==='1'&&<a className="tm-button" href="#recovery">Payment recovery</a>}
+          <a className="tm-button tm-kitchen-link" href={kitchen?'#orders':config.kds?'#kitchen':config.kitchenUrl}><ChefHat size={17} aria-hidden="true"/> {kitchen?'Orders':'Kitchen screen'}</a>{native&&!kitchen&&config.corePayments==='1'&&<a className="tm-button" href="#cash">Counter &amp; cash shifts</a>}{native&&!kitchen&&config.corePayments==='1'&&<a className="tm-button" href="#recovery">Payment recovery</a>}
         </div>
       </div>
       {(!state.online || state.error === 'offline') && (
@@ -365,7 +365,7 @@ export function OrderDesk({ config, money, service, kitchen=false, onServiceChan
                 {list.map(order=>done ?
                   <li key={order.id} className="tm-desk-card">
                     <div className="tm-desk-top"><button type="button" className="tm-card-open" onClick={() => setOpen(order.id)} aria-label={'Order #' + order.id + ', open details'}>#{order.id}</button><span>{order.time}</span></div>
-                    <div className="tm-desk-top">{order.method==='collection'?'Collection':'Delivery'}<b>{money(order.total,order.currency)}</b></div>
+                    <div className="tm-desk-top">{order.method==='collection'?'Collection':order.method==='counter'?'Counter':'Delivery'}<b>{money(order.total,order.currency)}</b></div>
                   </li> : card(order)
                 )}
               </ul> : <p>{!list ? 'History unavailable' : done ? 'No recent completions' : id === 'new' ? 'Nothing to accept' : 'No orders here'}</p>}

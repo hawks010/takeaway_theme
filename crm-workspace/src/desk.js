@@ -26,7 +26,7 @@ const labels = {
 };
 
 export function actionLabel(status, method = 'delivery') {
-  if (status === 'completed') return method === 'collection' ? 'Collected' : 'Delivered';
+  if (status === 'completed') return method === 'collection' ? 'Collected' : method==='counter'?'Served':'Delivered';
   return labels[status] ?? status;
 }
 

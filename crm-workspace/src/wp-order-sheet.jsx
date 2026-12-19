@@ -96,12 +96,18 @@ export function OrderSheet({ config, orderId, money, onClose, onChanged }) {
     event.preventDefault();
     if (!(amount > 0)) return setNotice({ ok: false, text: 'Choose what to refund first.' });
     const where = data.card_refund && refund.toCard ? 'back to their card' : 'as a manual refund (you give the money back)';
-    if (!window.confirm(`Refund ${fmt(amount)} on order #${data.id} ${where}? This cannot be undone.`)) return;
+    if (!(native&&!data.card_refund)&&!window.confirm(`Refund ${fmt(amount)} on order #${data.id} ${where}? This cannot be undone.`)) return;
     const lines = refund.mode === 'items' ? Object.entries(refund.lines).filter(([, qty]) => qty > 0).map(([id, qty]) => ({ id: Number(id), qty })) : [];
     const body={amount,lines,reason:refund.reason,to_card:!!(data.card_refund&&refund.toCard),expected_refunded:Number((data.total-data.refundable).toFixed(2))};
     if(native){const signature=JSON.stringify(body);if(operation.current.refund?.signature!==signature)operation.current.refund={signature,key:crypto.randomUUID()};
-      Object.assign(body,{amount_pence:Math.round(amount*100),expected_refunded_pence:Math.round(body.expected_refunded*100),request_key:operation.current.refund.key});}
+      Object.assign(body,{amount_pence:Math.round(amount*100),expected_refunded_pence:Math.round(body.expected_refunded*100),request_key:operation.current.refund.key,...(!data.card_refund?{cash_action:'reserve'}:{})});}
     post('/refund',body,'Refunding',()=>{delete operation.current.refund;setRefund(previous=>({...previous,lines:{},custom:'',reason:''}));});
+  }
+
+  function resolveCashRefund(action) {
+    const pending=data.cash_refund_pending;
+    if(!pending||!window.confirm(action==='confirm'?'Confirm the exact cash has been handed back to the customer.':'Confirm no cash has been handed back.'))return;
+    post('/refund',{to_card:false,lines:[],reason:pending.reason,amount_pence:pending.amount_pence,expected_refunded_pence:pending.expected_refunded_pence,request_key:pending.key,cash_action:action,...(action==='confirm'?{cash_returned:true}:{cash_not_returned:true})},action==='confirm'?'Recording cash refund':'Cancelling reservation');
   }
 
   function submitResend(event) {
@@ -152,6 +158,7 @@ export function OrderSheet({ config, orderId, money, onClose, onChanged }) {
             </div>
             {data.address && <p className="tm-sheet-address"><MapPin size={15} aria-hidden="true"/> {data.address} · <a href={'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(data.address)} target="_blank" rel="noopener">Map</a></p>}
             {data.driver && <p>Driver: {data.driver.name}</p>}
+            {data.driver_feedback&&<div><b>Delivery rating: {data.driver_feedback.rating}/5</b>{data.driver_feedback.comment&&<p>{data.driver_feedback.comment}</p>}</div>}
             {data.eta && <p>Arrives about {data.eta}</p>}
             {data.replacement_of && <p>This is a free replacement for order #{data.replacement_of}.</p>}
             {data.replacements?.length > 0 && <p>Replacement orders sent: {data.replacements.map(id => '#' + id).join(', ')}</p>}
@@ -210,6 +217,7 @@ export function OrderSheet({ config, orderId, money, onClose, onChanged }) {
             <button className="tm-button tm-primary" disabled={!!busy}>Save issue</button>
           </form>}
 
+          {native&&data.cash_refund_pending&&<section className="tm-sheet-block"><h3>Cash refund reserved</h3><p>{fmt(data.cash_refund_pending.amount_pence/100)} · {data.cash_refund_pending.reason}</p><p>Return this amount once, then confirm. If the cash has not been returned, cancel the reservation.</p><div className="tm-actions"><button className="tm-button tm-primary" disabled={!!busy} onClick={()=>resolveCashRefund('confirm')}>Cash returned</button><button className="tm-button" disabled={!!busy} onClick={()=>resolveCashRefund('cancel')}>Cancel reservation</button></div></section>}
           {panel === 'refund' && <form className="tm-sheet-form" onSubmit={submitRefund}>
             <h3>Refund</h3>
             <div className="tm-chips" role="group" aria-label="What to refund">
@@ -231,13 +239,13 @@ export function OrderSheet({ config, orderId, money, onClose, onChanged }) {
             <label>Reason (the customer may see this)
               <input maxLength={300} value={refund.reason} onChange={event => setRefund({ ...refund, reason: event.target.value })}/>
             </label>
-            {native?<p className="tm-sheet-help">Card refund · exact amount recorded against the native journal. Item allocation is not available yet.</p>:data.card_refund
+            {native?<p className="tm-sheet-help">{data.card_refund?'Card refund · amount recorded against the native journal.':'Cash refund · reserve the amount before returning money from the drawer.'}</p>:data.card_refund
               ? <fieldset><legend>How the money goes back</legend>
                   <label className="tm-radio"><input type="radio" checked={refund.toCard} onChange={() => setRefund({ ...refund, toCard: true })}/> Back to their card automatically</label>
                   <label className="tm-radio"><input type="radio" checked={!refund.toCard} onChange={() => setRefund({ ...refund, toCard: false })}/> I will give it back myself</label>
                 </fieldset>
               : <p className="tm-sheet-help">Paid by {data.payment || 'cash or bank transfer'}, so the money can't go back automatically. Recording the refund keeps your takings right; give the customer the money yourself.</p>}
-            <button className="tm-button tm-primary" disabled={!!busy || !(amount > 0)}>Refund {amount > 0 ? fmt(amount) : ''}</button>
+            <button className="tm-button tm-primary" disabled={!!busy || !(amount > 0)}>{native&&!data.card_refund?'Reserve':'Refund'} {amount > 0 ? fmt(amount) : ''}</button>
           </form>}
 
           {panel === 'resend' && <form className="tm-sheet-form" onSubmit={submitResend}>
