@@ -138,7 +138,7 @@ function OrderCard({ kitchen, order, drivers, config, money, onSaved, onConflict
       {order.can_assign && drivers.length > 0 && (
         <form className="tm-desk-driver" onSubmit={event => {
           event.preventDefault();
-          send({ assign_driver: true, driver_id: Number(driver || 0) }, 'Saving driver');
+          send({ assign_driver: true, driver_id: Number(driver || 0), ...(config.engine==='core'?{expected_driver_id:order.driver?.id??0}:{}) }, 'Saving driver');
         }}>
           <label>
             Driver
@@ -321,7 +321,7 @@ export function OrderDesk({ config, money, service, kitchen=false, onServiceChan
           </button>)}
         </div>
         <div className="tm-chips" role="group" aria-label="Service">
-          {(native?[['all','All services'],['collection','Collection']]:[['all','All services'],['delivery','Delivery'],['collection','Collection']]).map(([key,label])=>
+          {([['all','All services'],['delivery','Delivery'],['collection','Collection']]).map(([key,label])=>
             <button key={key} type="button" aria-pressed={filters.service===key} onClick={()=>updateFilter('service',key)}>{label}</button>)}
         </div>
         <form className="tm-find" role="search" onSubmit={event => { event.preventDefault(); const id = native?lookup.trim().replace(/^#/,'').toUpperCase():parseInt(lookup.replace(/\D/g, ''), 10); if (id) setOpen(id); }}>

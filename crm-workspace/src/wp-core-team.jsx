@@ -18,7 +18,7 @@ function AccessForm({member,roles,busy,save,cancel}) {
   function submit(e) {
     e.preventDefault();
     const contact=Object.fromEntries(new FormData(e.currentTarget));
-    save({...contact,roles:selected,...(member?{id:member.id,previous:member.roles}:{invite:true})});
+    save({...contact,roles:selected,...(member?{id:member.id,previous:member.roles,...(!selected.length?{revoke:true}:{})}:{invite:true})});
   }
   return <form className="team-form" aria-label={member?'Change access':'Invite staff'} onSubmit={submit}>
     {!member && <div className="team-fields">
@@ -35,9 +35,9 @@ function AccessForm({member,roles,busy,save,cancel}) {
       </label>)}
     </fieldset>
     <div className="team-submit">
-      <p aria-live="polite">{!selected.length?'Choose at least one role.':member?'Saving signs this person out on all devices.':link?'Send a one-time link by email or share it by text.':'WordPress will send a password setup email.'}</p>
+      <p aria-live="polite">{!selected.length?(member?'Remove all staff access and sign this person out on every device.':'Choose at least one role.'):member?'Saving signs this person out on all devices.':link?'Send a one-time link by email or share it by text.':'WordPress will send a password setup email.'}</p>
       {member&&<button type="button" className="tm-button" disabled={busy} onClick={cancel}>Cancel</button>}
-      <button className="tm-button tm-primary" disabled={busy||!selected.length||unchanged}>{busy?'Saving…':member?'Save access':link?'Create driver link':'Send invitation'}</button>
+      <button className="tm-button tm-primary" disabled={busy||(!member&&!selected.length)||unchanged}>{busy?'Saving…':member?(selected.length?'Save access':'Revoke staff access'):link?'Create driver link':'Send invitation'}</button>
     </div>
   </form>;
 }
