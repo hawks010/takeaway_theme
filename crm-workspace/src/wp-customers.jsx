@@ -111,8 +111,8 @@ function CustomerDetail({ email, config, money, close }) {
       {customer && (
         <div className="tm-customer-result">
           <dl>
-            <div><dt>Paid orders</dt><dd>{customer.orders}</dd></div>
-            <div><dt>Paid spend after refunds</dt><dd>{money(customer.paid_spend, customer.currency)}</dd></div>
+            <div><dt>{native?'Native paid orders':'Paid orders'}</dt><dd>{customer.orders}</dd></div>
+            <div><dt>{native?'Native paid spend after refunds':'Paid spend after refunds'}</dt><dd>{money(customer.paid_spend, customer.currency)}</dd></div>
             <div><dt>Last paid order</dt><dd>{customer.last_order || 'No paid orders recorded'}</dd></div>
           </dl>
           {native&&<CoreCustomerProfile data={result.data} config={config} money={money} reload={reload}/>}

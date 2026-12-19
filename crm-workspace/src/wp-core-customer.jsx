@@ -1,6 +1,7 @@
 import React, {useEffect,useState} from 'react';
 import { managerRequest } from './wp-request.js';
 import { Inbox } from './care-shared.jsx';
+import { LegacyArchivePanel } from './wp-legacy-archive.jsx';
 
 /** The native customer data uses the existing manager's profile and order sections. */
 export function CoreCustomerProfile({data,config,money,reload}) {
@@ -46,6 +47,7 @@ export function CoreCustomerProfile({data,config,money,reload}) {
       {page>1&&<button className="tm-button" onClick={()=>setPage(n=>n-1)}>Newer</button>}
       {history.more&&<button className="tm-button" onClick={()=>setPage(n=>n+1)}>Older</button>}
     </section>
+    {customer.linked&&config.legacyOrders&&<LegacyArchivePanel config={config} userId={Number(customer.id.slice(2))}/>}
     {customer.linked&&(data.coupon_enabled||data.coupons?.length>0)&&<CustomerDiscounts data={data} config={config} money={money} reload={reload}/>}
     {config.care&&customer.linked&&<Inbox config={config} email={customer.id} profileEmail={customer.email} linked staff/>}
   </div>;

@@ -1,0 +1,22 @@
+import React,{useEffect,useState} from 'react';
+import {managerRequest} from './wp-request.js';
+import {withParams} from './desk.js';
+
+/** Archived receipts have their own source totals; current order actions use native journals. */
+export function LegacyArchivePanel({config,userId}) {
+  const [page,setPage]=useState(1),[search,setSearch]=useState(''),[term,setTerm]=useState(''),[data,setData]=useState(null),[receipt,setReceipt]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
+  useEffect(()=>{
+    const controller=new AbortController();const query={page,search:term,...(userId?{user_id:userId}:{})};
+    managerRequest(withParams(config.legacyOrders,query),config.nonce,null,controller).then(value=>{if(!controller.signal.aborted){setData(value);setError('');}}).catch(e=>{if(!controller.signal.aborted)setError(e.message);});return()=>controller.abort();
+  },[config.legacyOrders,config.nonce,page,term,userId]);
+  async function open(order){setBusy(true);setError('');try{setReceipt(await managerRequest(withParams(config.legacyReceipt,{batch_id:order.batch_id,order_id:order.order_id}),config.nonce,null,new AbortController()));}catch(e){setError(e.message);}finally{setBusy(false);}}
+  if(!data?.total&&!data?.batches?.length&&!error)return null;
+  if(userId&&!data?.total&&!error)return null;
+  return <section className="tm-widget" aria-label="Archived WooCommerce receipts"><h3>Archived order receipts</h3><p>Historical WooCommerce records preserved for customer service and accounting review. Current Takeaway OS sales and refunds use the native finance journal.</p>
+    {!userId&&<><p>Archived source totals are recorded figures. Provider settlement still requires reconciliation.</p>{data?.batches?.map(b=><article key={b.id} className="tm-widget"><h4>Archive {b.id} · {b.created_at} UTC</h4><dl className="tm-metrics"><div><dt>Archived orders</dt><dd>{b.report.orders}</dd></div><div><dt>Recorded GBP paid</dt><dd>£{(b.report.totals.paid_order_pence/100).toFixed(2)}</dd></div><div><dt>Recorded GBP refunds on paid orders</dt><dd>£{(b.report.totals.paid_refund_pence/100).toFixed(2)}</dd></div><div><dt>Source review issues</dt><dd>{b.report.issue_count}</dd></div></dl></article>)}<form className="tm-note-form" onSubmit={event=>{event.preventDefault();setPage(1);setTerm(search.trim());}}><fieldset className="tm-growth-fields tm-account-offer-fields"><label>Archived order number<input value={search} onChange={e=>setSearch(e.target.value)} maxLength={100}/></label><button className="tm-button tm-primary">Search archived orders</button></fieldset></form></>}
+    {error&&<p role="alert">{error}</p>}{data?.total===0&&<p>No archived orders match.</p>}
+    {data?.orders.map(o=><article className="tm-widget" key={`${o.batch_id}:${o.order_id}`}><div className="tm-stat"><b>Order {o.number}</b><strong>{o.currency} {o.total}</strong></div><p>{o.status} · {o.created_at??'Date unavailable'} UTC · {o.payment_method||'Unknown payment method'}</p><button className="tm-button" disabled={busy} onClick={()=>void open(o)}>View archived receipt</button></article>)}
+    {page>1&&<button className="tm-button" onClick={()=>setPage(n=>n-1)}>Previous</button>}{data?.more&&<button className="tm-button" onClick={()=>setPage(n=>n+1)}>Next</button>}
+    {receipt&&<article className="tm-widget" aria-label="Historical receipt"><div className="tm-widget-heading"><h4>Order {receipt.number}</h4><button className="tm-button" onClick={()=>setReceipt(null)}>Close receipt</button></div><p>{receipt.created_at??'Date unavailable'} UTC · {receipt.status}</p><p>{receipt.payment_method||'Unknown payment method'} {receipt.details.payment_reference||''}</p>{receipt.details.lines.map(line=><div className="tm-stat" key={line.id}><span>{line.quantity} × {line.name} · tax {receipt.currency} {line.tax}</span><strong>{receipt.currency} {line.total}</strong></div>)}{receipt.details.fees?.map(fee=><p key={fee.id}>{fee.name} {receipt.currency} {fee.total} · tax {receipt.currency} {fee.tax}</p>)}<p>Shipping {receipt.currency} {receipt.details.shipping} · Discount {receipt.currency} {receipt.details.discount}</p><p>Recorded tax {receipt.currency} {receipt.tax}</p><div className="tm-stat"><strong>Original total</strong><strong>{receipt.currency} {receipt.total}</strong></div>{receipt.refunds.map(r=><p key={r.id}>Recorded refund {receipt.currency} {r.amount}</p>)}</article>}
+  </section>;
+}

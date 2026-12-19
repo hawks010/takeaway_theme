@@ -9,6 +9,7 @@ import { Content } from './wp-content.jsx';
 import { Customers } from './wp-customers.jsx';
 import { Growth } from './wp-growth.jsx';
 import { ReferralProgram } from './wp-referrals.jsx';
+import { LegacyArchivePanel } from './wp-legacy-archive.jsx';
 import { Menu } from './wp-menu.jsx';
 import { Website } from './wp-website.jsx';
 import { LaunchSetup } from './wp-launch.jsx';
@@ -134,6 +135,7 @@ function Overview({config, go}) {
         </section>
       </div>
     </>}
+    {native&&config.legacyOrders&&<LegacyArchivePanel config={config}/>}
   </div>;
 }
 
