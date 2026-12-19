@@ -175,6 +175,7 @@ export function OrderSheet({ config, orderId, money, onClose, onChanged }) {
               <h3 id="tm-sheet-time">Timings</h3>
               <ol className="tm-timeline">{rows.map(row => <li key={row.key}><b>{row.label}</b> {clock(row.at)}{row.gap != null && <small> +{minutesText(row.gap)}</small>}</li>)}</ol>
               {first && last && last.at > first && <p>{done ? 'Order to door' : 'So far'}: <b>{minutesText(Math.round((last.at - first) / 60))}</b></p>}
+              {data.truck_stop&&<p>Booked truck stop · {data.truck_stop.name} · {data.truck_stop.address}</p>}
               {data.delivery_estimate&&<p>Estimated arrival {new Date(data.delivery_estimate.earliest_utc).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})} – {new Date(data.delivery_estimate.latest_utc).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}</p>}
               {data.promised_by && <p>Promised by {clock(data.promised_by)}{done ? (done > data.promised_by ? <b className="tm-late"> · arrived {minutesText(Math.round((done - data.promised_by) / 60))} late</b> : ' · on time') : ''}</p>}
             </section>;
