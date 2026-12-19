@@ -176,8 +176,8 @@ export function Customers({ config, money, initialSegment = 'all', onOffer, go, 
               <li key={config.engine==='core'?customer.id:customer.email}>
                 <button type="button" className="tm-customer-row" onClick={event => { opener.current = event.currentTarget; setSelected(config.engine==='core'?customer.id:customer.email); }}>
                   <span><strong>{customer.name || 'Guest customer'}</strong><small>{customer.email}</small>{config.engine==='core'&&!customer.linked&&<small>Guest order · unverified</small>}</span>
-                  <span><small>Paid orders</small>{customer.orders}</span>
-                  <span><small>Paid spend after refunds</small>{money(customer.paid_spend, customer.currency)}</span>
+                  <span><small>{config.engine==='core'?'Native paid orders':'Paid orders'}</small>{customer.orders}</span>
+                  <span><small>{config.engine==='core'?'Native paid spend after refunds':'Paid spend after refunds'}</small>{money(customer.paid_spend, customer.currency)}</span>
                   <ArrowRight size={16} aria-hidden="true" />
                 </button>
               </li>
