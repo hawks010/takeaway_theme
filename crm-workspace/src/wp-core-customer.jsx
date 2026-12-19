@@ -48,6 +48,7 @@ export function CoreCustomerProfile({data,config,money,reload}) {
       {history.more&&<button className="tm-button" onClick={()=>setPage(n=>n+1)}>Older</button>}
     </section>
     {customer.linked&&config.legacyOrders&&<LegacyArchivePanel config={config} userId={Number(customer.id.slice(2))}/>}
+    {customer.linked&&data.rewards&&(data.rewards.points_enabled||data.rewards.stamps_enabled||data.rewards.exchanges.length>0)&&<section className="tm-widget"><h3>Loyalty rewards</h3><div className="tm-stat"><span>Available points</span><strong>{Math.max(0,data.rewards.points)}</strong></div><div className="tm-stat"><span>Available stamps</span><strong>{Math.max(0,data.rewards.stamps)}</strong></div>{(data.rewards.points<0||data.rewards.stamps<0)&&<p role="status">Refund adjustments still need to recover {Math.max(0,-data.rewards.points)} points and {Math.max(0,-data.rewards.stamps)} stamps.</p>}{data.rewards.exchanges.map(e=><p key={e.id}>{e.code} · {e.units} {e.kind.toLowerCase()} · {e.returned?'units returned':e.state.toLowerCase()}</p>)}</section>}
     {customer.linked&&(data.coupon_enabled||data.coupons?.length>0)&&<CustomerDiscounts data={data} config={config} money={money} reload={reload}/>}
     {config.care&&customer.linked&&<Inbox config={config} email={customer.id} profileEmail={customer.email} linked staff/>}
   </div>;
