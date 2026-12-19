@@ -278,7 +278,7 @@ function Manager({ config }) {
         <header className="tm-top">
           <button className="tm-button tm-open" aria-label="Open navigation" aria-haspopup="dialog" onClick={()=>dialog.current.showModal()}><PanelLeft size={18}/></button>
           <div className="tm-page-title"><h1>{title}</h1><span>{[config.shop,config.town].filter(Boolean).join(' · ')}</span></div>
-          {coreMode ? <span className="tm-trading">Collection preview</span> : <button className="tm-trading" data-open={trading==='Taking orders'} onClick={()=>go('today')}>{trading}</button>}
+          {coreMode ? <span className="tm-trading">Test ordering</span> : <button className="tm-trading" data-open={trading==='Taking orders'} onClick={()=>go('today')}>{trading}</button>}
           <a href={config.storefrontUrl} className="tm-visit" title="Back to website" aria-label="Back to website"><Globe size={17}/><span>Back to website</span></a>
           <button className="tm-button" title="Dark mode" aria-label="Dark mode" aria-pressed={dark} onClick={() => setDark(!dark)}>
             {dark ? <Sun size={17}/> : <Moon size={17}/>}
