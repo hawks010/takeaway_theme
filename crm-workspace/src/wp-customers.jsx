@@ -115,7 +115,7 @@ function CustomerDetail({ email, config, money, close }) {
             <div><dt>Paid spend after refunds</dt><dd>{money(customer.paid_spend, customer.currency)}</dd></div>
             <div><dt>Last paid order</dt><dd>{customer.last_order || 'No paid orders recorded'}</dd></div>
           </dl>
-          {native&&<CoreCustomerProfile data={result.data} config={config} money={money}/>}
+          {native&&<CoreCustomerProfile data={result.data} config={config} money={money} reload={reload}/>}
           <NoteEditor native={native} email={email} note={result.data.note} endpoint={config.customerNote} nonce={config.nonce} reload={reload} />
         </div>
       )}

@@ -3,7 +3,7 @@ import { managerRequest } from './wp-request.js';
 import { Inbox } from './care-shared.jsx';
 
 /** The native customer data uses the existing manager's profile and order sections. */
-export function CoreCustomerProfile({data,config,money}) {
+export function CoreCustomerProfile({data,config,money,reload}) {
   const customer=data.customer;
   const [history,setHistory]=useState(data.orders);
   const [page,setPage]=useState(1);
@@ -46,6 +46,40 @@ export function CoreCustomerProfile({data,config,money}) {
       {page>1&&<button className="tm-button" onClick={()=>setPage(n=>n-1)}>Newer</button>}
       {history.more&&<button className="tm-button" onClick={()=>setPage(n=>n+1)}>Older</button>}
     </section>
+    {customer.linked&&(data.coupon_enabled||data.coupons?.length>0)&&<CustomerDiscounts data={data} config={config} money={money} reload={reload}/>}
     {config.care&&customer.linked&&<Inbox config={config} email={customer.id} profileEmail={customer.email} linked staff/>}
   </div>;
+}
+
+function CustomerDiscounts({data,config,money,reload}) {
+  const [amount,setAmount]=useState('');
+  const [minimum,setMinimum]=useState('');
+  const [days,setDays]=useState('30');
+  const [reason,setReason]=useState('');
+  const [operation,setOperation]=useState(null);
+  const [busy,setBusy]=useState(false);
+  const [message,setMessage]=useState('');
+  const [error,setError]=useState('');
+  function pence(value) {
+    if(!/^\d{1,4}(?:\.\d{1,2})?$/.test(value))return NaN;
+    const [pounds,coins='']=value.split('.');
+    return Number(pounds)*100+Number(coins.padEnd(2,'0'));
+  }
+  async function issue(event) {
+    event.preventDefault();if(busy)return;
+    const body={customer_id:data.customer.id,amount_pence:pence(amount),minimum_pence:pence(minimum),days:Number(days),reason:reason.trim()};
+    if(!Number.isInteger(body.amount_pence)||!Number.isInteger(body.minimum_pence)||body.amount_pence<1||body.amount_pence>5000||body.minimum_pence<body.amount_pence+50){setError('Enter a discount up to £50 and a minimum at least 50p above the discount.');return;}
+    const signature=JSON.stringify(body);
+    const key=operation?.signature===signature?operation.key:crypto.randomUUID();
+    setOperation({signature,key});setBusy(true);setError('');setMessage('');
+    try {const result=await managerRequest(config.customerCoupon,config.nonce,{...body,key},new AbortController());setMessage('Discount issued: '+result.code);setOperation(null);setAmount('');setMinimum('');setReason('');reload();}
+    catch(e){setError(e.message||'Discount could not be issued. Retry the same offer.');}
+    finally{setBusy(false);}
+  }
+  return <section className="tm-widget"><h3>Account discounts</h3>
+    {!data.coupon_enabled&&<p>Discount redemption is paused.</p>}
+    {data.coupons?.map(c=><div className="tm-stat" key={c.code}><span>{c.code} · {c.state.toLowerCase()} · {money(c.amount_pence/100,'GBP')} off {money(c.minimum_pence/100,'GBP')} minimum</span><span>Expires {c.expires_at.slice(0,10)}</span></div>)}
+    {data.coupon_enabled&&config.customerCoupon&&<form onSubmit={issue}><fieldset disabled={busy}><label>Discount (£)<input value={amount} onChange={e=>setAmount(e.target.value)} inputMode="decimal" required/></label><label>Minimum food spend (£)<input value={minimum} onChange={e=>setMinimum(e.target.value)} inputMode="decimal" required/></label><label>Valid for (days)<input type="number" min="1" max="365" value={days} onChange={e=>setDays(e.target.value)} required/></label><label>Internal reason<input value={reason} onChange={e=>setReason(e.target.value)} minLength={5} maxLength={300} required/></label><button type="submit" className="tm-button tm-primary">{busy?'Issuing…':'Issue discount'}</button></fieldset></form>}
+    {error&&<p role="alert">{error}</p>}{message&&<p role="status">{message}</p>}
+  </section>;
 }

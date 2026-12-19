@@ -109,6 +109,7 @@ function OrderCard({ kitchen, order, drivers, config, money, onSaved, onConflict
         {order.phone && <a href={'tel:' + order.phone.replace(/[^\d+]/g, '')} className="tm-button tm-quiet"><Phone size={15} aria-hidden="true"/> Call</a>}
         <button type="button" className="tm-button tm-quiet" onClick={() => onOpen(order.id)}>Order details</button>
       </div>
+      {order.discount>0&&<p>Includes {money(order.discount,order.currency)} account discount.</p>}
       <div className="tm-ticket-total"><strong>{money(order.total,order.currency)}</strong> {order.pay === 'paid' || order.pay === 'cash' ? order.payment : ''}</div>
       {order.actions.length > 0 && (
         <div className="tm-desk-actions">
