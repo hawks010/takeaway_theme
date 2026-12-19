@@ -232,12 +232,22 @@ function MenuItem({ initial, config, currency, money, categories, position, onMo
         ) : (
           <p className="tm-menu-form">This item has variations. Edit it in the WooCommerce product editor. <a href={withParams(config.menuUrl, { product_id: item.id })}>Open the editor</a></p>
         )}
+        {native&&config.menuPresentation&&item.presentation&&<DishPresentation key={item.id} config={config} item={item}/>}
         {native&&<DishStock key={item.id} item={item} config={config}/>}
       </details>
     </li>
   );
 }
 
+function DishPresentation({item,config}) {
+  const [saved,setSaved]=useState(item.presentation),[attachment,setAttachment]=useState(item.presentation.attachment_id),[preview,setPreview]=useState(item.presentation.image_path),[translations,setTranslations]=useState(item.presentation.translations||{}),[busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[error,setError]=useState('');
+  useEffect(()=>{setSaved(item.presentation);setAttachment(item.presentation.attachment_id);setPreview(item.presentation.image_path);setTranslations(item.presentation.translations||{});},[item.presentation]);
+  const change=(locale,field,value)=>setTranslations(previous=>({...previous,[locale]:{...previous[locale],[field]:value}}));
+  async function save(event){event.preventDefault();if(busy)return;setBusy(true);setError('');setNotice('');try{const result=await managerRequest(config.menuPresentation,config.nonce,{catalog_id:item.id,version:saved.version,attachment_id:Number(attachment),translations:{...translations}},new AbortController());setSaved(result);setAttachment(result.attachment_id);setPreview(result.image_path);setTranslations(result.translations||{});setNotice(result.published?'Saved and published to the menu.':'Saved. Menu publication is queued for retry.');}catch(e){setError(e.message);}finally{setBusy(false);}}
+  return <form className="tm-menu-form" onSubmit={save}><fieldset className="tm-menu-fields" disabled={busy}><legend>Menu photo and translations</legend><div className="tm-span">{preview?<img src={preview} alt="Dish preview" width="120" height="90"/>:<p>No photo selected.</p>}<div className="tm-actions"><button type="button" className="tm-button" onClick={()=>{if(!pickImage(picked=>{setAttachment(picked.id);setPreview(picked.url);}))setError('Media library unavailable. Use the attachment ID below.');}}><ImagePlus size={16} aria-hidden="true"/> Choose photo</button>{attachment>0&&<button type="button" className="tm-button" onClick={()=>{setAttachment(0);setPreview('');}}>Remove photo</button>}</div><details><summary>Media attachment ID</summary><label>Image attachment ID<input type="number" min="0" value={attachment} onChange={e=>{setAttachment(e.target.value);setPreview('');}} required/></label></details></div>
+    {saved.bilingual_enabled?(['zh-CN','es'].map(locale=><div className="tm-span" key={locale}><h4>{locale==='zh-CN'?'Simplified Chinese':'Spanish'}</h4><label>Dish name ({locale})<input value={translations[locale]?.name||''} maxLength={180} onChange={e=>change(locale,'name',e.target.value)}/></label><label>Description ({locale})<textarea rows={2} value={translations[locale]?.description||''} maxLength={5000} onChange={e=>change(locale,'description',e.target.value)}/></label></div>)):<p className="tm-span">Enable Bilingual menu & website in Add-ons to edit secondary menu text.</p>}
+    </fieldset><button className="tm-button tm-primary" disabled={busy}>{busy?'Saving…':'Save menu presentation'}</button>{notice&&<p role="status">{notice}</p>}{error&&<p role="alert">{error}</p>}</form>;
+}
 function DishStock({item,config}) {
   const [saved,setSaved]=useState(item.inventory),[units,setUnits]=useState(item.inventory.units??''),[cost,setCost]=useState(item.inventory.cost==null?'':(item.inventory.cost/100).toFixed(2)),[reason,setReason]=useState(''),[busy,setBusy]=useState(false),[status,setStatus]=useState('');
   const operation=useRef(null);
