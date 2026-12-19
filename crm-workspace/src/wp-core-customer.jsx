@@ -36,6 +36,7 @@ export function CoreCustomerProfile({data,config,money,reload}) {
       {customer.email&&<p><a href={'mailto:'+customer.email}>{customer.email}</a></p>}
       {customer.phone&&<p><a href={'tel:'+customer.phone.replace(/[^\d+]/g,'')}>{customer.phone}</a></p>}
       <p>Marketing permission · {customer.marketing?'Opted in':'Not recorded'}</p>
+      {data.service_profile&&<div className="tm-widget"><h4>Customer saved service details</h4>{data.service_profile.allergy_note&&<p role="note"><strong>Saved allergy or dietary note</strong><br/>{data.service_profile.allergy_note}<br/><small>Confirm requirements for each order with the customer.</small></p>}{data.service_profile.vehicles.length>0&&<><strong>Saved vehicles</strong>{data.service_profile.vehicles.map(vehicle=><p key={vehicle.registration}>{vehicle.label||'Vehicle'} · {vehicle.registration}</p>)}</>}{data.service_profile.birth_date&&<p>Date of birth · {data.service_profile.birth_date}</p>}{!data.service_profile.allergy_note&&!data.service_profile.vehicles.length&&!data.service_profile.birth_date&&<p>No optional service details saved.</p>}</div>}
       {data.addresses.length>0&&<details><summary>Saved delivery addresses</summary>{data.addresses.map(a=><p key={a.id}>{[a.label,a.recipient,a.line1,a.line2,a.town,a.postcode].filter(Boolean).join(', ')}</p>)}</details>}
     </section>
     <section className="tm-widget"><div className="tm-widget-heading"><h3>Live orders</h3><button className="tm-button" onClick={()=>refresh(n=>n+1)}>Refresh</button></div>
