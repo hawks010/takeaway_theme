@@ -144,7 +144,7 @@ export function OrderSheet({ config, orderId, money, onClose, onChanged }) {
             <AlertTriangle size={18} aria-hidden="true"/>
             <div>
               {data.allergens?.length > 0 && <p><b>Allergy information</b> {data.allergens.join(' / ')}</p>}
-              {data.allergy_note && <p><b>Customer mentions an allergy in their note.</b> Read it before cooking.</p>}
+              {data.allergy_note && <p><b>Customer allergy requirement.</b> {data.allergy_requirement||'Read the customer note before cooking.'}</p>}
             </div>
           </section>}
           {data.note && <p className="tm-ticket-note tm-sheet-note"><b>Customer note:</b> {data.note}</p>}

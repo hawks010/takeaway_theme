@@ -38,6 +38,7 @@ function OrderCard({ kitchen, order, drivers, config, money, onSaved, onConflict
   const [busy, setBusy] = useState('');
   const [failure, setFailure] = useState(null);
   const [prep, setPrep] = useState('15');
+  const [allergyAcknowledged,setAllergyAcknowledged]=useState(false);
   const [driver, setDriver] = useState(order.driver ? String(order.driver.id) : '');
   const controller = useRef(null);
   useEffect(() => () => controller.current?.abort(), []);
@@ -71,6 +72,7 @@ function OrderCard({ kitchen, order, drivers, config, money, onSaved, onConflict
     const body = { status, expected_stage: order.stage };
     // The server refuses to accept an unpaid order unless staff confirmed it was paid another way.
     if (status === 'ttos-accepted' && (order.pay === 'awaiting' || order.pay === 'check')) body.paid_confirmed = true;
+    if (order.allergy_requirement&&status==='ttos-accepted') body.allergy_acknowledged=allergyAcknowledged;
     if (status === 'ttos-prepping') body.prep_minutes = nextPrepMinutes(prep);
     send(body, actionLabel(status, method));
   }
@@ -89,8 +91,9 @@ function OrderCard({ kitchen, order, drivers, config, money, onSaved, onConflict
       {order.earlier && <strong className="tm-ticket-note">Received before today</strong>}
       {(order.allergens?.length > 0 || order.allergy_note) && <p className="tm-allergy tm-allergy-card">
         <AlertTriangle size={16} aria-hidden="true"/>
-        <span>{order.allergens?.length > 0 && <><b>Allergy information</b> {order.allergens.join(' / ')}</>}{order.allergy_note && <>{order.allergens?.length ? '. ' : ''}<b>Allergy in note</b></>}</span>
+        <span>{order.allergens?.length > 0 && <><b>Allergy information</b> {order.allergens.join(' / ')}</>}{order.allergy_note && <>{order.allergens?.length ? '. ' : ''}<b>Customer allergy requirement</b>{order.allergy_requirement&&<span> · {order.allergy_requirement}</span>}</>}</span>
       </p>}
+      {order.allergy_requirement&&order.stage==='processing'&&<label className="tm-check"><input type="checkbox" checked={allergyAcknowledged} onChange={event=>setAllergyAcknowledged(event.target.checked)}/>Confirmed requirements with the customer and kitchen</label>}
       <div className="tm-ticket-meta"><strong>{order.customer}</strong> {order.received}</div>
       <p className="tm-pay" data-pay={order.pay || 'unknown'}><span className="tm-tag" data-tone={payTone}>{payText}</span></p>
       {awaiting && <p className="tm-pay-help">The customer has not finished paying online. Do not start this order yet.</p>}
@@ -123,7 +126,7 @@ function OrderCard({ kitchen, order, drivers, config, money, onSaved, onConflict
             const accept = status === 'ttos-accepted';
             // An unpaid online order gets no primary button: accepting it is an exception, not the next step.
             const label = awaiting && accept ? 'Paid another way? Accept' : actionLabel(status, method);
-            return <button key={status} type="button" disabled={!!busy}
+            return <button key={status} type="button" disabled={!!busy||Boolean(accept&&order.allergy_requirement&&!allergyAcknowledged)}
               className={'tm-button' + (status === 'cancelled' ? ' tm-danger' : awaiting ? ' tm-quiet' : ' tm-primary')}
               onClick={() => {
                 if (status === 'cancelled' && !window.confirm(`Cancel order #${order.id}? This does not refund the customer.`)) return;
