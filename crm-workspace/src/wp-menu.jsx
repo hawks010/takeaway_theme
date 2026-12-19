@@ -296,7 +296,7 @@ export function Menu({ config, money }) {
           <h2 id="tm-menu-title">Menu</h2>
           <p>Click a dish to change its name, price, photo, allergens or choices. Use the switch to mark a dish sold out for today. Changes show on your menu straight away.</p>
         </div>
-        <a className="tm-button tm-primary" href={config.menuUrl}><Plus size={16} aria-hidden="true" /> Add a dish or deal</a>
+        <a className="tm-button tm-primary" href={config.menuUrl}><Plus size={16} aria-hidden="true" /> {config.engine==='core'?'Add dish':'Add a dish or deal'}</a>{config.engine==='core'&&<a className="tm-button" href="#deals">Meal deals</a>}
       </div>
       <div className="tm-menu-tools">
         <form className="tm-find" role="search" onSubmit={event => { event.preventDefault(); setTarget({ ...target, page: 1, search: typed.trim() }); }}>
