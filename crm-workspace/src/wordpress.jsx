@@ -83,11 +83,11 @@ function Overview({config, go}) {
     {data && <>
       <dl className="tm-metrics" aria-label="Paid website orders today">
         {[[ChartColumn,'Sales (excl. tips)',format(data.today.gross - (data.today.tips || 0))],[ChartColumn,native?'Refunds':'Tips',format(native?data.today.refunds:data.today.tips || 0)],[ShoppingBag,'Paid orders',data.today.orders],[ClipboardList,'Average order',format((data.today.gross - (data.today.tips || 0)) / Math.max(1, data.today.orders))]].map(([Icon,label,value]) =>
-          <div key={label}><dt><Icon size={18}/>{label}{id==='customers/tickets'&&alerts?.counts?.Open>0&&<span>{alerts.counts.Open} open</span>} today</dt><dd>{value}</dd></div>)}
+          <div key={label}><dt><Icon size={18}/>{label} today</dt><dd>{value}</dd></div>)}
       </dl>
       {data.insights && <section className="tm-widget"><div className="tm-widget-heading"><h2>Last 30 days</h2>{config.closeUrl && <a href={config.closeUrl}>Daily close CSV</a>}</div>
-        <div className="tm-stat"><span>Takings after refunds</span><b>{format(data.insights.net)}</b></div>
-        <div className="tm-stat"><span>Refunds</span><b>{format(data.insights.refunds)}</b></div>
+        <div className="tm-stat"><span>{native?'Net collected after refunds':'Takings after refunds'}</span><b>{format(data.insights.net)}</b></div>
+        <div className="tm-stat"><span>{native?'Refunds recorded in this period':'Refunds'}</span><b>{format(data.insights.refunds)}</b></div>
         <div className="tm-stat"><span>Busiest hour</span><b>{native&&data.insights.peak.complete===false?'Unavailable for this period':data.insights.peak.hour==null?'No paid orders':String(data.insights.peak.hour).padStart(2,'0')+':00'}</b></div>
       </section>}
       {!data.insights && config.closeUrl && <a className="tm-button" href={config.closeUrl}>Daily close CSV</a>}
