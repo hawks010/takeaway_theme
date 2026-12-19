@@ -9,6 +9,7 @@ import { Content } from './wp-content.jsx';
 import { Customers } from './wp-customers.jsx';
 import { Growth } from './wp-growth.jsx';
 import { ReferralProgram } from './wp-referrals.jsx';
+import { RewardProgram } from './wp-reward-program.jsx';
 import { LegacyArchivePanel } from './wp-legacy-archive.jsx';
 import { Menu } from './wp-menu.jsx';
 import { Website } from './wp-website.jsx';
@@ -161,6 +162,7 @@ function Marketing({config, go}) {
       </div>
     </section>
     {config.engine==='core'&&<section className="tm-widget"><h3>Loyalty points and stamp cards</h3><p>Points earn one per £1 retained on completed orders. Fifty points or five stamps can be exchanged for £5 off a food order of £15 or more. A stamp requires at least £10 of retained spend. Discounts expire in 30 days. Inkfire controls module availability in Add-ons, and the Promo engine enables redemption.</p><button className="tm-button" onClick={()=>go('customers')}>View customer rewards</button></section>}
+    {config.engine==='core'&&config.rewardProgram&&<RewardProgram config={config}/>}
     {config.engine==='core'&&config.referrals&&<ReferralProgram config={config} money={money}/>}
   </div>;
 }
