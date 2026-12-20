@@ -20,6 +20,14 @@ final class TT_Menu_Source {
 
 	/** @return array<int, array{0:string,1:string,2:string}> [slug, name, description], categories with items only. */
 	public static function cats(): array {
+		if (TT_Routes::native_core() && !TT_Store::reviewing_recipe()) {
+			$cats = array();
+			foreach (self::items() as $dish) {
+				$slug = $dish['cat'];
+				$cats[$slug] = array($slug, ucwords(str_replace(array('-', '_'), ' ', $slug)), '');
+			}
+			return array_values($cats);
+		}
 		if (TT_Store::reviewing_recipe()) {
 			return array_map(static function (array $category): array {
 				return array((string) $category[0], (string) $category[1], (string) ($category[2] ?? ''));
@@ -42,6 +50,7 @@ final class TT_Menu_Source {
 
 	/** @return array<string, array> */
 	public static function items(): array {
+		if (TT_Routes::native_core() && !TT_Store::reviewing_recipe()) return TT_Core_Menu::read()['items'];
 		if (self::$items !== null) {
 			return self::$items;
 		}

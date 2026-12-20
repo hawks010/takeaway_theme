@@ -42,6 +42,7 @@ final class TT_Renderer {
 	public function __construct() {
 		$this->look = (array) TT_Store::look();
 		$this->site = TT_Store::site();
+		if (TT_Routes::native_core() && !TT_Store::reviewing_recipe()) $this->site = TT_Core_Menu::bind($this->site);
 		$this->brand = TT_Store::brand();
 		$this->edit = TT_Schema::can_edit() && !TT_Store::reviewing_recipe();
 		$this->designer = $this->edit && TT_Schema::can_design();

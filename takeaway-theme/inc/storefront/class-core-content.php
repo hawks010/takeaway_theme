@@ -29,7 +29,7 @@ final class TT_Core_Content {
 
 	private static function authorised(): bool {
 		return defined('TOS_CORE_THEME_BRANCH') && self::available(TOS_CORE_THEME_BRANCH)
-			&& current_user_can('manage_takeaway_management') && \Inkfire\TakeawayOS\WordPress\StaffAccess::permits(TOS_CORE_THEME_BRANCH);
+			&& \Inkfire\TakeawayOS\WordPress\StaffAccess::allows(TOS_CORE_THEME_BRANCH,'manage_takeaway_management') && \Inkfire\TakeawayOS\WordPress\StaffAccess::permits(TOS_CORE_THEME_BRANCH);
 	}
 
 	public static function permission(WP_REST_Request $request): bool {

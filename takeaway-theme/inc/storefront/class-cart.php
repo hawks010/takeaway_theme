@@ -21,6 +21,10 @@ final class TT_Cart {
 	/** open | preorder | closed. Without Takeaway OS the shop counts as open. */
 	public static function state(): array {
 		$mode = 'open';
+		if (TT_Routes::native_core() && !TT_Store::reviewing_recipe()) {
+			$paused = TT_Core_Menu::read()['paused'];
+			return array('mode' => $paused ? 'closed' : 'open', 'open' => !$paused, 'preorder' => false);
+		}
 		if (class_exists('TTOS_Operations')) {
 			$s = (array) TTOS_Operations::ordering_state('');
 			$mode = !empty($s['open']) ? 'open' : (!empty($s['preorder_required']) ? 'preorder' : 'closed');
@@ -44,6 +48,7 @@ final class TT_Cart {
 		) : null;
 		return array(
 			'fulfilment'  => $fulfilment,
+			'coreMenu'    => TT_Routes::native_core() && !TT_Store::reviewing_recipe() ? home_url('/menu/') : '',
 			'api'         => TT_Routes::native_core() ? '' : rest_url('wc/store/v1/'),
 			'nonce'       => wp_create_nonce('wc_store_api'),
 			'cartUrl'     => function_exists('wc_get_cart_url') ? wc_get_cart_url() : home_url('/cart/'),
@@ -61,6 +66,9 @@ final class TT_Cart {
 			return;
 		}
 		$assets = trailingslashit(get_template_directory_uri()) . 'assets/';
+		if (TT_Routes::native_core()) {
+			wp_enqueue_script('tt-core-dish', $assets . 'js/native-core.js', array(), (string) filemtime(get_template_directory() . '/assets/js/native-core.js'), true);
+		}
 		wp_enqueue_style('tt-storefront-basket', $assets . 'css/storefront-basket.css', array('tt-storefront'), (string) filemtime(get_template_directory() . '/assets/css/storefront-basket.css'));
 		wp_enqueue_script('tt-storefront-basket', $assets . 'js/storefront-basket.js', array('wp-element'), (string) filemtime(get_template_directory() . '/assets/js/storefront-basket.js'), array('in_footer' => true, 'strategy' => 'defer'));
 		wp_enqueue_script('tt-storefront', $assets . 'js/storefront.js', array('tt-storefront-basket'), (string) filemtime(get_template_directory() . '/assets/js/storefront.js'), array('in_footer' => true, 'strategy' => 'defer'));
