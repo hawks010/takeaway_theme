@@ -16,7 +16,7 @@ const stageTag = {
 const payLine = (order, money, method) => ({
   paid: ['Paid online', 'ready'],
   cash: ['Cash · take ' + money(order.total, order.currency) + (method === 'collection' ? ' at collection' : ' on delivery'), 'preparing'],
-  check: ['Check payment arrived · ' + (order.payment || 'manual payment'), 'preparing'],
+  check: [order.payment==='MANUAL_REVIEW' ? 'Check payment before cooking' : 'Check payment arrived · ' + (order.payment || 'manual payment'), 'preparing'],
   awaiting: ['Waiting for payment', undefined],
   replacement: ['Free replacement' + (order.replacement_of ? ' for #' + order.replacement_of : ''), 'accepted'],
 }[order.pay] ?? [order.payment || 'Payment', undefined]);
@@ -48,7 +48,7 @@ function OrderCard({ kitchen, order, drivers, config, money, onSaved, onConflict
   const [tag, tone] = stageTag[order.stage] ?? [order.woo_status, undefined];
   const [payText, payTone] = payLine(order, money, method);
   const awaiting = order.pay === 'awaiting';
-  const clock = stageClock(order, now);
+  const clock = ['awaiting','check'].includes(order.pay) ? null : stageClock(order, now);
 
   async function send(body, label) {
     if (controller.current) return;
@@ -98,7 +98,7 @@ function OrderCard({ kitchen, order, drivers, config, money, onSaved, onConflict
       <div className="tm-ticket-meta"><strong>{order.customer}</strong> {order.received}</div>
       <p className="tm-pay" data-pay={order.pay || 'unknown'}><span className="tm-tag" data-tone={payTone}>{payText}</span></p>
       {awaiting && <p className="tm-pay-help">The customer has not finished paying online. Do not start this order yet.</p>}
-      {!['processing','pending'].includes(order.stage) && <span className="tm-tag" data-tone={tone}>{tag}</span>}
+      {!['processing','pending','review'].includes(order.stage) && <span className="tm-tag" data-tone={tone}>{tag}</span>}
       {!!order.items?.length && <ul className="tm-items">
         {order.items.map(item=><li key={item.id}><b>{item.quantity} ×</b> {item.name}
           {item.choices.map(({label,value},i)=><div key={i}>{label} · {value}</div>)}
@@ -359,7 +359,8 @@ export function OrderDesk({ config, money, service, kitchen=false, onServiceChan
         </div>
         <div className="tm-stage" role="group" aria-label="Stage">
           <select className="tm-service-filter tm-stage-picker" aria-label="Order stage" value={filters.view} onChange={e=>updateFilter('view',e.target.value)}>
-            {stages.map(([key,label])=><option key={key} value={key}>{label}{key in counts ? ' ('+counts[key]+')' : ''}</option>)}
+            <option disabled value="review">Order stage</option>
+            {stages.filter(([key])=>key!=='review').map(([key,label])=><option key={key} value={key}>{label}{key in counts ? ' ('+counts[key]+')' : ''}</option>)}
           </select>
           {stages.map(([key,label])=><button key={key} className={key==='review' ? 'tm-review-tab' : 'tm-stage-tab'} type="button" data-review={key==='review' && !!counts.review || undefined} aria-pressed={filters.view===key} onClick={()=>updateFilter('view',key)}>
             {label}{key in counts && <span>{counts[key]}</span>}
