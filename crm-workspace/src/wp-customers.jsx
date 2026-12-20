@@ -126,6 +126,7 @@ function CustomerDetail({ email, config, money, close }) {
 export function Customers({ config, money, initialSegment = 'all', onOffer, go, counts, tickets=false }) {
   const [target, setTarget] = useState({ page: 1, search: '', segment: initialSegment });
   const [selected, setSelected] = useState('');
+  const [showTools,setShowTools]=useState(false);
   useEffect(()=>setSelected(''),[tickets]);
   const search = useRef(null);
   const opener = useRef(null);
@@ -154,11 +155,12 @@ export function Customers({ config, money, initialSegment = 'all', onOffer, go, 
         <div><h2 id="tm-customers-title">Customers</h2><p>Everyone who has ordered from you. Click a customer to see their orders and keep private notes.</p></div>
         {onOffer && <button type="button" className="tm-button" onClick={onOffer}>Create an offer</button>}
       </div>
-      {config.engine==='core'&&!selected&&<div className="care-tabs"><button className="tm-button" aria-pressed={!tickets} onClick={()=>go('customers')}>Directory</button><button className="tm-button" aria-pressed={tickets} onClick={()=>go('customers/tickets')}>Tickets</button></div>}
+      {config.engine==='core'&&!selected&&<div className="care-tabs"><button className="tm-button" aria-pressed={!tickets&&!showTools} onClick={()=>{setShowTools(false);go('customers');}}>Directory</button><button className="tm-button" aria-pressed={tickets} onClick={()=>{setShowTools(false);go('customers/tickets');}}>Tickets</button>{config.customerTags&&<button className="tm-button" aria-pressed={showTools&&!tickets} onClick={()=>{setShowTools(true);go('customers');}}>Import &amp; export</button>}</div>}
       {tickets&&!selected&&<div className="care-body"><Inbox config={config} staff counts={counts} openProfile={setSelected}/></div>}
-      <div hidden={Boolean(selected)||tickets}>
+      {showTools&&!tickets&&!selected&&<CustomerCsv config={config} target={target} onUpdated={()=>setTarget({...target})}/>}
+      <div hidden={Boolean(selected)||tickets||showTools}>
         <form className="tm-customer-form" onSubmit={find}>
-          <div><label htmlFor="tm-customer-search">{config.engine==='core'?'Name, email, phone, postcode or order number':'Name, email, phone or tag'}</label>
+          <div><label htmlFor="tm-customer-search">{config.engine==='core'?'Name, email, phone, postcode, tag or order number':'Name, email, phone or tag'}</label>
             <input ref={search} id="tm-customer-search" name="search" type="search" autoComplete="off" maxLength={190} /></div>
           <button type="submit" className="tm-button tm-primary">Search</button>
         </form>
@@ -175,7 +177,7 @@ export function Customers({ config, money, initialSegment = 'all', onOffer, go, 
             {data.customers.map(customer => (
               <li key={config.engine==='core'?customer.id:customer.email}>
                 <button type="button" className="tm-customer-row" onClick={event => { opener.current = event.currentTarget; setSelected(config.engine==='core'?customer.id:customer.email); }}>
-                  <span><strong>{customer.name || 'Guest customer'}</strong><small>{customer.email}</small>{config.engine==='core'&&!customer.linked&&<small>Guest order · unverified</small>}</span>
+                  <span><strong>{customer.name || 'Guest customer'}</strong><small>{customer.email}</small>{customer.tags?.length>0&&<small>{customer.tags.join(' · ')}</small>}{config.engine==='core'&&!customer.linked&&<small>Guest order · unverified</small>}</span>
                   <span><small>{config.engine==='core'?'Native paid orders':'Paid orders'}</small>{customer.orders}</span>
                   <span><small>{config.engine==='core'?'Native paid spend after refunds':'Paid spend after refunds'}</small>{money(customer.paid_spend, customer.currency)}</span>
                   <ArrowRight size={16} aria-hidden="true" />
@@ -206,4 +208,22 @@ export function Customers({ config, money, initialSegment = 'all', onOffer, go, 
       )}
     </section>
   );
+}
+
+function CustomerCsv({config,target,onUpdated}){
+  const [page,setPage]=useState(1),[busy,setBusy]=useState(false),[csv,setCsv]=useState(''),[preview,setPreview]=useState(null),[message,setMessage]=useState(''),[error,setError]=useState('');
+  async function run(body){return managerRequest(config.customerTags,config.nonce,body,new AbortController());}
+  async function download(){
+    setBusy(true);setError('');setMessage('');
+    try{const result=await run({action:'export',search:target.search,segment:target.segment,page});const link=document.createElement('a');const url=URL.createObjectURL(new Blob([result.csv],{type:'text/csv;charset=utf-8'}));link.href=url;link.download=`takeaway-customers-${result.page}.csv`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);setMessage(`Downloaded page ${result.page} of ${Math.max(1,Math.ceil(result.total/250))} (${result.total} matching records).`);}
+    catch(e){setError(e.message||'Export failed.');}finally{setBusy(false);}
+  }
+  async function read(file){
+    setPreview(null);setCsv('');setMessage('');setError('');if(!file)return;if(file.size>250000){setError('Choose a CSV up to 250 KB.');return;}
+    setBusy(true);try{const value=await file.text();const result=await run({action:'preview',csv:value});setCsv(value);setPreview(result.changes);}catch(e){setError(e.message||'CSV could not be read.');}finally{setBusy(false);}
+  }
+  async function apply(){
+    setBusy(true);setError('');setMessage('');try{const result=await run({action:'import',csv});setMessage(`Updated tags on ${result.updated} customer records.`);setPreview(null);setCsv('');onUpdated();}catch(e){setError(e.message||'Import failed.');}finally{setBusy(false);}
+  }
+  return <section className="tm-widget" aria-label="Customer CSV tools"><h3>Import &amp; export customers</h3><p>Export the current search and group in pages of up to 250 customers. Edit the tags column in the exported CSV to update existing records. Contact details and consent are read-only.</p><label>Export page <input type="number" min="1" max="100000" value={page} onChange={e=>setPage(Number(e.target.value))}/></label><button className="tm-button" onClick={download} disabled={busy||page<1||!Number.isInteger(page)}>Download CSV</button><div className="tm-widget"><label>Upload edited CSV<input type="file" accept=".csv,text/csv" disabled={busy} onChange={e=>void read(e.target.files?.[0])}/></label>{preview&&<><p>Review {preview.length} customer tag updates. Blank tags clear the saved tags.</p><ul>{preview.slice(0,10).map(row=><li key={row.customer_id}>{row.customer_id} · {row.tags.join(', ')||'Clear tags'}</li>)}</ul>{preview.length>10&&<p>Plus {preview.length-10} more records.</p>}<button className="tm-button tm-primary" disabled={busy} onClick={apply}>Apply tag updates</button></>}</div>{busy&&<p role="status">Working…</p>}{message&&<p role="status">{message}</p>}{error&&<p role="alert">{error}</p>}</section>;
 }

@@ -454,3 +454,7 @@ body:has(.tm-drawer[open]) { overflow:hidden; }
 #ttos-manager-root .tm-core-profile { display:grid; gap:16px; min-width:0; }
 #ttos-manager-root .tm-core-profile a { color:var(--tm-accent); overflow-wrap:anywhere; }
 #ttos-manager-root .tm-app[data-engine=core] .tm-overview > .tm-widget { margin-top:16px; }
+
+#ttos-manager-root .tm-location-switch { min-width:0; max-width:220px; }
+#ttos-manager-root .tm-location-switch select { width:100%; min-width:0; text-overflow:ellipsis; }
+@media(max-width:600px){#ttos-manager-root .tm-location-switch { order:5; max-width:100%; flex:1 1 140px; }}

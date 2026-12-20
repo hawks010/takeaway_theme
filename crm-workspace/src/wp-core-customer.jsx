@@ -32,6 +32,7 @@ export function CoreCustomerProfile({data,config,money,reload}) {
     <p>{o.method==='DELIVERY'?'Delivery':o.method==='COUNTER'?'Counter':'Collection'} {o.slot} UTC{ o.refunded>0?' · Refunded '+money(o.refunded,o.currency):''}</p>
   </article>;
   return <div className="tm-core-profile">
+    {config.customerTags&&<CustomerTags customer={customer} config={config} reload={reload}/>}
     <section className="tm-widget"><h3>Contact details</h3><p>{customer.linked?'Registered account':'Guest order · Contact details unverified'}</p>
       {customer.email&&<p><a href={'mailto:'+customer.email}>{customer.email}</a></p>}
       {customer.phone&&<p><a href={'tel:'+customer.phone.replace(/[^\d+]/g,'')}>{customer.phone}</a></p>}
@@ -54,6 +55,18 @@ export function CoreCustomerProfile({data,config,money,reload}) {
     {customer.linked&&(data.coupon_enabled||data.coupons?.length>0)&&<CustomerDiscounts data={data} config={config} money={money} reload={reload}/>}
     {config.care&&customer.linked&&<Inbox config={config} email={customer.id} profileEmail={customer.email} linked staff/>}
   </div>;
+}
+
+function CustomerTags({customer,config,reload}) {
+  const [tags,setTags]=useState((customer.tags||[]).join(', '));
+  const [busy,setBusy]=useState(false),[message,setMessage]=useState(''),[error,setError]=useState('');
+  useEffect(()=>setTags((customer.tags||[]).join(', ')),[customer.tags_revision]);
+  async function save(event){
+    event.preventDefault();if(busy)return;setBusy(true);setError('');setMessage('');
+    try{await managerRequest(config.customerTags,config.nonce,{action:'save',change:{customer_id:customer.id,revision:customer.tags_revision,tags:tags.split(',').map(tag=>tag.trim()).filter(Boolean)}},new AbortController());setMessage('Customer tags saved.');reload();}
+    catch(e){setError(e.message||'Tags could not be saved.');}finally{setBusy(false);}
+  }
+  return <section className="tm-widget"><h3>Customer tags</h3><form className="tm-note-form" onSubmit={save}><label>Tags (comma separated)<input value={tags} onChange={e=>setTags(e.target.value)} maxLength={840} disabled={busy}/></label><p>Use tags to quickly find customers, such as local or regular catering.</p><button className="tm-button tm-primary" disabled={busy}>{busy?'Saving…':'Save tags'}</button>{message&&<p role="status">{message}</p>}{error&&<p role="alert">{error}</p>}</form></section>;
 }
 
 function CustomerDiscounts({data,config,money,reload}) {
