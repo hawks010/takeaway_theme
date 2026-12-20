@@ -166,6 +166,17 @@ function MenuItem({ initial, config, currency, money, categories, position, onMo
         {item.editable ? (
           <form className="tm-menu-form" aria-label={'Edit ' + item.name} onSubmit={event => { event.preventDefault(); update(); }}>
         {native&&item.published&&item.timed_pause_enabled&&<div className="tm-actions"><label>Pause duration<select value={pauseMinutes} onChange={event=>setPauseMinutes(event.target.value)} disabled={!!pending||conflict}><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">1 hour</option><option value="120">2 hours</option><option value="1440">24 hours</option></select></label><button type="button" className="tm-button" disabled={!!pending||conflict||!!Object.keys(changes).length} onClick={()=>update(false,{pause_minutes:Number(pauseMinutes)})}>Pause for this time</button></div>}
+        {native&&item.published&&item.extras?.some(extra=>item.timed_pause_enabled||extra.resume_at)&&
+          <fieldset className="tm-menu-fields"><legend>Extras on this dish</legend>
+            {item.extras.filter(extra=>item.timed_pause_enabled||extra.resume_at).map(extra=>
+              <div className="tm-actions" key={extra.id}>
+                <span>{extra.name}{extra.resume_at&&' · Paused until '+new Date(extra.resume_at.replace(' ','T')+'Z').toLocaleString('en-GB')}</span>
+                <button type="button" className="tm-button" disabled={!!pending||conflict||!!Object.keys(changes).length}
+                  onClick={()=>update(false,{extra_id:extra.id,extra_resume:extra.resume_at,extra_minutes:extra.resume_at?0:Number(pauseMinutes)})}>
+                  {extra.resume_at?'Resume '+extra.name:'Pause '+extra.name+' for '+pauseMinutes+' min'}
+                </button>
+              </div>)}
+          </fieldset>}
         {native&&item.resume_at&&<small>Automatically resumes {new Date(item.resume_at.replace(' ','T')+'Z').toLocaleString('en-GB')}</small>}
             {native?<p className="tm-help">Recipe, allergens, VAT and individual extras are managed in <a href="#ingredients">Ingredients and recipes</a>.</p>:position.canMove ? <div className="tm-menu-move">
               <button type="button" className="tm-button" disabled={!!pending || position.first} onClick={() => onMove(-1)}><ArrowUp size={16} aria-hidden="true" /> Move up</button>
