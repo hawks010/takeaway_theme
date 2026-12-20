@@ -127,6 +127,7 @@ final class TT_Core_Menu {
 
 	public static function bind(array $site): array {
 		$site['home']['reviews'] = self::reviews();
+		$site['home']['reels'] = TT_Core_Content::reels($site['home']);
 		$dishes = self::read()['items'];
 		$popular = array();
 		$slides = array();

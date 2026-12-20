@@ -31,6 +31,10 @@ foreach ($explore as $l) {
 }
 if (TT_Routes::native_core() && !TT_Store::reviewing_recipe() && $h->on('show.home.reviews')) {
 	$ex .= '<li><a href="' . esc_url(home_url('/#reviews')) . '">' . esc_html__('Customer reviews', 'takeaway-theme') . '</a></li>';
+	$url = $h->str('biz.googleReviewUrl');
+	if (TT_Core_Content::review_link($url)) {
+		$ex .= '<li><a rel="noopener noreferrer" href="' . esc_url($url) . '">' . esc_html__('Review on Google', 'takeaway-theme') . '</a></li>';
+	}
 }
 $legal = '';
 foreach (array('privacy' => 'legalPrivacy', 'terms' => 'legalTerms', 'refunds' => 'legalRefunds', 'allergens' => 'legalAllergens', 'cookies' => 'legalCookies') as $page => $key) {

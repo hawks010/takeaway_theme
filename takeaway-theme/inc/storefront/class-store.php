@@ -611,6 +611,8 @@ final class TT_Store {
 	/** @return mixed|WP_Error */
 	private static function clean(string $key, array $field, $value, array $fields) {
 		$bad = new WP_Error('tt_bad_value', sprintf('That is not a valid value for %s.', $field['label']));
+		if ($key === 'biz.googleReviewUrl' && $value !== '' && !TT_Core_Content::review_link($value)) return $bad;
+		if ($key === 'home.filmCues' && (!is_string($value) || TT_Core_Content::captions($value) === null)) return $bad;
 		switch ($field['type']) {
 			case 'video':
 				if ($value === '') return '';

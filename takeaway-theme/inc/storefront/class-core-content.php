@@ -13,7 +13,7 @@ final class TT_Core_Content {
 				'methods' => 'GET,POST', 'permission_callback' => array(__CLASS__, 'permission'), 'callback' => array(__CLASS__, 'handle'),
 			));
 		});
-		add_action('template_redirect', static function () { if (self::previewing()) nocache_headers(); }, 1);
+		add_action('template_redirect', static function () { if (self::previewing() || (TT_Routes::native_core() && (TT_Store::published()['site']['home.reelSource'] ?? '') === 'connected')) nocache_headers(); }, 1);
 	}
 
 	public static function social_enabled(): bool {
@@ -21,6 +21,65 @@ final class TT_Core_Content {
 		static $visible = null;
 		if ($visible === null) $visible = (bool) apply_filters('tos_core_social_enabled', true, TOS_CORE_THEME_BRANCH);
 		return $visible;
+	}
+
+	public static function review_link($url): bool {
+		return is_string($url) && (bool) preg_match('~^https://g\.page/r/[a-zA-Z0-9_-]{1,128}/review/?$~D', $url);
+	}
+
+	/** Plain text cues only. A rejected track must never silently lose a line. */
+	public static function captions(string $value): ?array {
+		if (trim($value) === '') return array();
+		if (mb_strlen($value) > 8000) return null;
+		$stamp = static function (int $ms): string {
+			return sprintf('%02d:%02d:%02d.%03d', intdiv($ms,3600000), intdiv($ms,60000)%60, intdiv($ms,1000)%60, $ms%1000);
+		};
+		$end = 0;
+		$vtt = "WEBVTT\n\n";
+		$text = array();
+		foreach (preg_split('/\R/u', trim($value)) as $line) {
+			if (!preg_match('/^([0-9]{1,5}(?:\.[0-9]{1,3})?)\s*\|\s*([0-9]{1,5}(?:\.[0-9]{1,3})?)\s*\|\s*(.+)$/uD', trim($line), $cue)) return null;
+			$start = (int) round(1000*(float)$cue[1]);
+			$stop = (int) round(1000*(float)$cue[2]);
+			$words = trim($cue[3]);
+			if ($start < $end || $stop <= $start || $words === '' || sanitize_text_field($words) !== $words) return null;
+			$end = $stop;
+			$text[] = $words;
+			$vtt .= $stamp($start).' --> '.$stamp($end)."\n".htmlspecialchars($words, ENT_NOQUOTES, 'UTF-8')."\n\n";
+		}
+		return array('text'=>implode(' ', $text), 'track'=>'data:text/vtt;base64,'.base64_encode($vtt));
+	}
+
+	/** Only consume a branch-specific, pre-fetched public projection. No network in the page request. */
+	public static function reels(array $home): array {
+		if (!self::social_enabled()) return array();
+		$mode = $home['reelSource'] ?? 'local';
+		if ($mode === 'local') return (array) ($home['reels'] ?? array());
+		if ($mode !== 'connected') return array();
+		try {
+			$feed = apply_filters('tos_public_social_snapshot', null, TOS_CORE_THEME_BRANCH);
+			$now = time();
+			if (!is_array($feed) || ($feed['branch'] ?? null) !== TOS_CORE_THEME_BRANCH || ($feed['permitted'] ?? null) !== true
+				|| !is_int($feed['checked'] ?? null) || $feed['checked'] > $now || $feed['checked'] <= $now-300
+				|| !is_array($feed['posts'] ?? null) || count($feed['posts']) > 100) return array();
+			$cards = array();
+			foreach ($feed['posts'] as $post) {
+				if (!is_array($post) || ($post['visibility'] ?? '') !== 'public' || ($post['approved'] ?? null) !== true
+					|| ($post['deleted'] ?? null) !== false || !is_int($post['image'] ?? null) || $post['image'] < 1
+					|| !is_string($post['handle'] ?? null) || !is_string($post['caption'] ?? null)
+					|| !is_int($post['views'] ?? null) || $post['views'] < 0) continue;
+				$id = $post['image'];
+				$parent = wp_get_post_parent_id($id);
+				if ($parent && (get_post_status($parent) !== 'publish' || get_post_field('post_password', $parent) !== '')) continue;
+				if (isset($cards[$id]) || !wp_attachment_is_image($id) || get_post_status($id) !== 'publish' || get_post_field('post_password', $id) !== '') continue;
+				$cards[$id] = array('img'=>$id, 'handle'=>mb_substr(sanitize_text_field($post['handle']),0,40),
+					'caption'=>mb_substr(sanitize_text_field($post['caption']),0,160), 'views'=>(string) $post['views']);
+				if (count($cards) >= 5) break;
+			}
+			return array_values($cards);
+		} catch (Throwable $error) {
+			return array();
+		}
 	}
 
 	public static function available(int $branch): bool {
@@ -64,7 +123,8 @@ final class TT_Core_Content {
 	private static function fields(string $look): array {
 		$fields = array();
 		foreach (TT_Schema::fields($look) as $path => $field) {
-			if ((!TT_Schema::content_path($path) && !preg_match('/^biz\.social\.(instagram|facebook|tiktok)$/D',$path) && $path!=='home.openingFilm' && $path!=='biz.tripadvisor') || strpos($path, '*') !== false || !in_array($field['type'], array('text','textarea','colour','image','video','choice','url'), true)) continue;
+			$native = in_array($path, array('home.filmCues','home.filmLanguage','home.reelSource','biz.googleReviewUrl'), true);
+			if ((!$native && !TT_Schema::content_path($path) && !preg_match('/^biz\.social\.(instagram|facebook|tiktok)$/D',$path) && $path!=='home.openingFilm' && $path!=='biz.tripadvisor') || strpos($path, '*') !== false || !in_array($field['type'], array('text','textarea','colour','image','video','choice','url'), true)) continue;
 			$fields[$path] = array('path'=>$path,'label'=>$field['label'],'type'=>$field['type'],'options'=>$field['options'] ?? array(),'default'=>$field['default'] ?? '');
 		}
 		return $fields;
@@ -103,6 +163,10 @@ final class TT_Core_Content {
 				if(!is_array($changes)||count($changes)>count($fields)||!$fields)return new WP_Error('CONTENT_INVALID','Select a valid published look and website fields.',array('status'=>400));
 				$next=$draft??$published;
 				if(($next['look']??null)!==$published['look']||($draft&&($draft['base']??null)!==self::revision($published,null)))return new WP_Error('CONTENT_CHANGED','The preset changed. Discard this draft and reload.',array('status'=>409));
+				if (isset($changes['home.openingFilm']) && !isset($changes['home.filmCues'])
+					&& $changes['home.openingFilm'] !== ($next['site']['home.openingFilm'] ?? null)) {
+					$next['site']['home.filmCues'] = '';
+				}
 				foreach ($changes as $path=>$value) {
 					if(!isset($fields[$path])||(!is_string($value)&&!is_int($value))||(is_string($value)&&mb_strlen($value)>8000))return new WP_Error('CONTENT_INVALID','Invalid website field.',array('status'=>400));
 					list($part,$key)=self::part($path);$next[$part][$key]=$value;

@@ -8,6 +8,30 @@
 	const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 	const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 	const body = document.body;
+	// Playing via native controls must also clear the overlay when paused.
+	$$('video[data-film-error]').forEach(video => {
+		const button = video.parentElement.querySelector('[data-action="play-hero-film"]');
+		if (!button) return;
+		video.addEventListener('playing', () => { button.hidden = true; }, { once: true });
+		const unavailable = () => {
+			const notice = document.createElement('span');
+			notice.className = 'opening__play';
+			notice.setAttribute('role', 'status');
+			notice.textContent = video.dataset.filmError;
+			button.replaceWith(notice);
+			video.controls = false;
+			if (video.poster) {
+				const photo = document.createElement('img');
+				photo.src = video.poster;
+				photo.alt = video.getAttribute('aria-label') || '';
+				photo.className = 'opening__photo';
+				video.replaceWith(photo);
+			}
+		};
+		video.addEventListener('error', unavailable, { once: true });
+		video.querySelector('source')?.addEventListener('error', unavailable, { once: true });
+		if (video.error) unavailable();
+	});
 	const ui = (k, v = {}) => String(S.ui[k] || '').replace(/\{(\w+)\}/g, (m, n) => (n in v ? v[n] : m));
 	const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 	const money = p => '£' + (p / 100).toFixed(2);

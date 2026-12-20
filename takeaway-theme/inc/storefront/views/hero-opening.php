@@ -27,6 +27,7 @@ if ($layout === 'cinema' && TT_Core_Content::social_enabled()) {
 		$film = wp_get_attachment_url((int) $attachment);
 	}
 }
+$captions = $film ? TT_Core_Content::captions($h->str('home.filmCues')) : array();
 $poster = $h->src($h->get('home.openingPhoto'));
 if ($film && $attachment === null && $h->str('home.openingPhoto') === 'openings/parlour.webp') {
 	$poster = $h->src($h->get('home.heroBg'));
@@ -51,6 +52,9 @@ ob_start();
 				<?php if ($h->str('home.lede') !== '') echo $h->T('home.lede', 'p', 'opening__lede'); ?>
 				<p class="opening__hours"><?php echo $h->icon('clock') . $h->e($h->status_text()); ?></p>
 				<?php if (!$offer) echo $order; ?>
+				<?php if ($captions) : ?>
+					<details><summary><?php esc_html_e('Film transcript', 'takeaway-theme'); ?></summary><p><?php echo esc_html($captions['text']); ?></p></details>
+				<?php endif; ?>
 				<?php if ($available || $h->str('home.visitLink') !== '') : ?>
 					<div class="opening__links">
 						<?php if ($available) : ?><a href="<?php echo esc_url($menu); ?>"><?php echo $h->U('seeFullMenu') . $h->arrow(); ?></a><?php endif; ?>
@@ -110,8 +114,12 @@ ob_start();
 					<?php endif; ?>
 				</div>
 			<?php elseif ($film) : ?>
-				<video controls playsinline preload="none"<?php if ($poster !== '') echo ' poster="' . esc_url($poster) . '"'; ?> aria-label="<?php echo $h->a($h->str('home.filmLabel') ?: $h->brand['name']); ?>">
+				<video data-film-error="<?php echo esc_attr__('Film unavailable', 'takeaway-theme'); ?>" controls playsinline preload="none"<?php if ($poster !== '') echo ' poster="' . esc_url($poster) . '"'; ?> aria-label="<?php echo $h->a($h->str('home.filmLabel') ?: $h->brand['name']); ?>">
 					<source src="<?php echo esc_url($film); ?>" type="video/mp4">
+				<?php if ($captions) : ?>
+						<track kind="captions" default srclang="<?php echo esc_attr($h->str('home.filmLanguage') ?: 'en'); ?>" src="<?php echo esc_attr($captions['track']); ?>">
+					<?php endif; ?>
+					<a href="<?php echo esc_url($film); ?>"><?php esc_html_e('Open film', 'takeaway-theme'); ?></a>
 				</video>
 				<button type="button" class="opening__play" data-action="play-hero-film"><?php echo $h->icon('play') . ($h->str('home.filmLabel') !== '' ? $h->T('home.filmLabel') : esc_html__('Play film', 'takeaway-theme')); ?></button>
 			<?php else : ?>

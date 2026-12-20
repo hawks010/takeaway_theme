@@ -151,6 +151,12 @@ final class TT_Schema {
 		$out['home.openingPhoto'] = self::field('image', 'Opening photo or film poster', 'home', self::dig($def['site'], 'home.openingPhoto') ?? '');
 		$out['home.openingAlt'] = self::field('text', 'Photo description', 'home', self::dig($def['site'], 'home.openingAlt') ?? '');
 		$out['home.openingFilm'] = self::field('video', 'Cinema film (MP4)', 'home', '');
+		if (class_exists('TT_Routes') && TT_Routes::native_core()) {
+			$out['home.filmCues'] = self::field('textarea', 'Film captions, one line per cue (start seconds | end seconds | words)', 'home', '');
+			$out['home.filmLanguage'] = self::field('choice', 'Caption language', 'home', 'en', array('en','es','zh','ko'));
+			$out['home.reelSource'] = self::field('choice', 'Social posts', 'home', 'local', array('local','connected','hidden'));
+			$out['biz.googleReviewUrl'] = self::field('url', 'Google review link (https://g.page/r/…/review)', 'home', '');
+		}
 		$out['home.offerPhoto'] = self::field('image', 'Bento offer photo', 'home', '');
 		$out['home.offerTitle'] = self::field('text', 'Bento offer heading', 'home', '');
 		$out['home.clubTitle'] = self::field('text', 'Bento rewards heading', 'home', '');
