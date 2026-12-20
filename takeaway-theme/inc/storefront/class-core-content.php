@@ -3,6 +3,32 @@
 defined('ABSPATH') || exit;
 
 final class TT_Core_Content {
+	const COPY = array(
+		'home'=>array('title'=>'Headline', 'lede'=>'Introduction', 'aboutTitle'=>'Story heading', 'aboutText'=>'Story summary'),
+		'about'=>array('title'=>'Headline', 'lede'=>'Introduction', 'storyLede'=>'Story introduction', 'story'=>'Story', 'story2'=>'Story continuation'),
+		'contact'=>array('title'=>'Headline', 'lede'=>'Introduction'),
+	);
+
+	/** Translate only plain editorial strings. Never replace prices, controls or food declarations. */
+	public static function localise(array $site): array {
+		if (empty(TT_Core_Menu::read()['bilingual'])) return $site;
+		$locale = $_GET['tos_lang'] ?? '';
+		foreach (array('es'=>'Español','zh'=>'中文') as $code=>$label) {
+			foreach (self::COPY as $page=>$fields) {
+				foreach ($fields as $key=>$unused) {
+					$text = $site[$page]['copy'][$code][$key] ?? '';
+					if (!is_string($text) || trim($text) === '' || !is_string($site[$page][$key] ?? null)) continue;
+					$site['coreLanguages'][$code] = $label;
+					if ($locale === $code) {
+						$site['coreLanguage'] = $code;
+						$site[$page][$key] = $text;
+					}
+				}
+			}
+		}
+		return $site;
+	}
+
 	const DRAFT = 'tos_core_storefront_draft';
 	const HISTORY = 'tos_core_storefront_history';
 
@@ -124,6 +150,10 @@ final class TT_Core_Content {
 		$fields = array();
 		foreach (TT_Schema::fields($look) as $path => $field) {
 			$native = in_array($path, array('home.filmCues','home.filmLanguage','home.reelSource','biz.googleReviewUrl'), true);
+			if (preg_match('/^(home|about|contact)\.copy\.(es|zh)\.([a-zA-Z]+)$/D', $path, $parts) && isset(self::COPY[$parts[1]][$parts[3]])) {
+				if (empty(TT_Core_Menu::read()['bilingual'])) continue;
+				$native = true;
+			}
 			if ((!$native && !TT_Schema::content_path($path) && !preg_match('/^biz\.social\.(instagram|facebook|tiktok)$/D',$path) && $path!=='home.openingFilm' && $path!=='biz.tripadvisor') || strpos($path, '*') !== false || !in_array($field['type'], array('text','textarea','colour','image','video','choice','url'), true)) continue;
 			$fields[$path] = array('path'=>$path,'label'=>$field['label'],'type'=>$field['type'],'options'=>$field['options'] ?? array(),'default'=>$field['default'] ?? '');
 		}

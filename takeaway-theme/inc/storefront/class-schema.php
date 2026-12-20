@@ -152,6 +152,13 @@ final class TT_Schema {
 		$out['home.openingAlt'] = self::field('text', 'Photo description', 'home', self::dig($def['site'], 'home.openingAlt') ?? '');
 		$out['home.openingFilm'] = self::field('video', 'Cinema film (MP4)', 'home', '');
 		if (class_exists('TT_Routes') && TT_Routes::native_core()) {
+			foreach (array('es'=>'Spanish', 'zh'=>'Chinese') as $code=>$language) {
+				foreach (TT_Core_Content::COPY as $page=>$fields) {
+					foreach ($fields as $key=>$label) {
+						$out[$page.'.copy.'.$code.'.'.$key] = self::field('textarea', $language.' · '.$label.' (optional)', $page, '');
+					}
+				}
+			}
 			$out['home.filmCues'] = self::field('textarea', 'Film captions, one line per cue (start seconds | end seconds | words)', 'home', '');
 			$out['home.filmLanguage'] = self::field('choice', 'Caption language', 'home', 'en', array('en','es','zh','ko'));
 			$out['home.reelSource'] = self::field('choice', 'Social posts', 'home', 'local', array('local','connected','hidden'));

@@ -366,6 +366,14 @@ final class TT_Renderer {
 	}
 
 	public function url(string $page = ''): string {
+		$url = $this->page_url($page);
+		if (!empty($this->site['coreLanguage']) && in_array($page, array('', 'home', 'about', 'contact'), true)) {
+			return add_query_arg('tos_lang', $this->site['coreLanguage'], $url);
+		}
+		return $url;
+	}
+
+	private function page_url(string $page): string {
 		if (TT_Routes::native_core() && in_array($page, array('rewards','meal-deals'), true)) return TT_Core_Menu::page_url($page);
 		if (TT_Routes::native_core() && in_array($page,array('browse','menu','tracker','account','rewards'),true)) return home_url(in_array($page,array('tracker','account','rewards'),true)?'/account/':'/menu/');
 		if ($page === 'rewards' && is_user_logged_in() && function_exists('wc_get_account_endpoint_url')

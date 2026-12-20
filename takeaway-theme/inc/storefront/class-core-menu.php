@@ -40,7 +40,7 @@ final class TT_Core_Menu {
 			);
 		}
 		uasort($dishes, static function ($a, $b) { return $a['position'] <=> $b['position']; });
-		self::$catalogue = array('paused' => ($status['is_paused'] ?? true) !== false || $menu['branch']['is_paused'], 'items' => $dishes);
+		self::$catalogue = array('paused' => ($status['is_paused'] ?? true) !== false || $menu['branch']['is_paused'], 'items' => $dishes, 'bilingual' => ($menu['branch']['bilingual_menu'] ?? false) === true);
 		return self::$catalogue;
 	}
 
@@ -138,6 +138,6 @@ final class TT_Core_Menu {
 		}
 		$site['home']['rotator'] = $slides;
 		$site['home']['popular'] = array_slice($popular, 0, 4);
-		return $site;
+		return TT_Core_Content::localise($site);
 	}
 }
