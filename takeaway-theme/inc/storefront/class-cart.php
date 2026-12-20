@@ -48,6 +48,8 @@ final class TT_Cart {
 		) : null;
 		return array(
 			'fulfilment'  => $fulfilment,
+			'coreBranch'  => TT_Routes::native_core() ? TOS_CORE_THEME_BRANCH : 0,
+			'coreDelivery'=> TT_Routes::native_core() && TT_Routes::view() === 'home' && TT_Core_Menu::delivery_enabled(),
 			'coreMenu'    => TT_Routes::native_core() && !TT_Store::reviewing_recipe() ? home_url('/menu/') : '',
 			'api'         => TT_Routes::native_core() ? '' : rest_url('wc/store/v1/'),
 			'nonce'       => wp_create_nonce('wc_store_api'),

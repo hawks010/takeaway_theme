@@ -467,3 +467,12 @@ body:has(.tm-drawer[open]) { overflow:hidden; }
 #ttos-manager-root [aria-label="Menu CSV import"] { min-width:0; overflow-wrap:anywhere; }
 #ttos-manager-root [aria-label="Menu CSV import"] label { display:block; margin-block:8px; }
 #ttos-manager-root [aria-label="Menu CSV import"] input { display:block; width:100%; max-width:100%; min-width:0; color:var(--tm-ink); background:var(--tm-surface); border:1px solid var(--tm-line); padding:8px; border-radius:8px; }
+
+/* Keep location permissions readable in the shared desk and on the narrow staff view. */
+#ttos-manager-root .tm-locations :is(form,fieldset,.tm-location-grant) { display:grid; gap:12px; min-width:0; }
+#ttos-manager-root .tm-locations fieldset { padding:0; margin:0; border:0; }
+#ttos-manager-root .tm-locations .tm-location-grant { padding-block:12px; border-block-start:1px solid var(--tm-line,currentColor); }
+#ttos-manager-root .tm-locations label { display:grid; gap:6px; min-width:0; }
+#ttos-manager-root .tm-locations label:has(input[type=checkbox]) { display:flex; gap:10px; align-items:center; min-height:36px; }
+#ttos-manager-root .tm-locations :is(input:not([type=checkbox]),select) { box-sizing:border-box; width:100%; max-width:none; min-height:44px; padding:8px 12px; border-radius:8px; }
+#ttos-manager-root .tm-locations select { padding-inline-end:32px; }

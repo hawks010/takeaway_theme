@@ -5,6 +5,10 @@ defined('ABSPATH') || exit;
 final class TT_Core_Menu {
 	private static $catalogue = null;
 
+	private static function contents(string $file): string {
+		return is_readable($file) ? (string) file_get_contents($file) : '';
+	}
+
 	public static function read(): array {
 		if (self::$catalogue !== null) return self::$catalogue;
 		self::$catalogue = array('paused' => true, 'items' => array());
@@ -12,13 +16,13 @@ final class TT_Core_Menu {
 		$uploads = wp_get_upload_dir();
 		if (!empty($uploads['error'])) return self::$catalogue;
 		$dir = $uploads['basedir'] . '/tos-static/';
-		$manifest = json_decode((string) @file_get_contents($dir . "manifest-$branch.json"), true);
+		$manifest = json_decode(self::contents($dir . "manifest-$branch.json"), true);
 		$hash = $manifest['version_hash'] ?? '';
 		if (($manifest['branch_id'] ?? null) !== $branch || !is_string($hash) || !preg_match('/^[a-f0-9]{64}$/D', $hash)) return self::$catalogue;
-		$json = @file_get_contents($dir . "menu-$branch.v$hash.json");
+		$json = self::contents($dir . "menu-$branch.v$hash.json");
 		if (!$json || hash('sha256', $json) !== $hash) return self::$catalogue;
 		$menu = json_decode($json, true);
-		$status = json_decode((string) @file_get_contents($dir . "status-$branch.json"), true);
+		$status = json_decode(self::contents($dir . "status-$branch.json"), true);
 		if (($menu['branch']['id'] ?? null) !== $branch || ($status['branch_id'] ?? null) !== $branch
 			|| !is_array($menu['items'] ?? null) || !is_array($status['snoozed_item_ids'] ?? null)) return self::$catalogue;
 		$dishes = array();
@@ -38,6 +42,17 @@ final class TT_Core_Menu {
 		uasort($dishes, static function ($a, $b) { return $a['position'] <=> $b['position']; });
 		self::$catalogue = array('paused' => ($status['is_paused'] ?? true) !== false || $menu['branch']['is_paused'], 'items' => $dishes);
 		return self::$catalogue;
+	}
+
+	public static function delivery_enabled(): bool {
+		try {
+			$service = new \Inkfire\TakeawayOS\WordPress\Services(\Inkfire\TakeawayOS\WordPress\Config::fromConstants());
+			$service->requireSchema();
+			$delivery = new \Inkfire\TakeawayOS\Orders\Delivery($service->pdo(), $service->prefix());
+			return !empty($delivery->zones(TOS_CORE_THEME_BRANCH)['zones']);
+		} catch (Throwable $error) {
+			return false;
+		}
 	}
 
 	public static function bind(array $site): array {
