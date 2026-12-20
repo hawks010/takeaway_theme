@@ -16,6 +16,13 @@ final class TT_Core_Content {
 		add_action('template_redirect', static function () { if (self::previewing()) nocache_headers(); }, 1);
 	}
 
+	public static function social_enabled(): bool {
+		if (!TT_Routes::native_core()) return true;
+		static $visible = null;
+		if ($visible === null) $visible = (bool) apply_filters('tos_core_social_enabled', true, TOS_CORE_THEME_BRANCH);
+		return $visible;
+	}
+
 	public static function available(int $branch): bool {
 		return TT_Routes::native_core() && $branch === TOS_CORE_THEME_BRANCH && !TT_Site_Guard::is_master();
 	}
@@ -57,7 +64,7 @@ final class TT_Core_Content {
 	private static function fields(string $look): array {
 		$fields = array();
 		foreach (TT_Schema::fields($look) as $path => $field) {
-			if ((!TT_Schema::content_path($path) && !preg_match('/^biz\.social\.(instagram|facebook|tiktok)$/D',$path) && $path!=='biz.tripadvisor') || strpos($path, '*') !== false || !in_array($field['type'], array('text','textarea','colour','image','choice','url'), true)) continue;
+			if ((!TT_Schema::content_path($path) && !preg_match('/^biz\.social\.(instagram|facebook|tiktok)$/D',$path) && $path!=='home.openingFilm' && $path!=='biz.tripadvisor') || strpos($path, '*') !== false || !in_array($field['type'], array('text','textarea','colour','image','video','choice','url'), true)) continue;
 			$fields[$path] = array('path'=>$path,'label'=>$field['label'],'type'=>$field['type'],'options'=>$field['options'] ?? array(),'default'=>$field['default'] ?? '');
 		}
 		return $fields;
@@ -76,7 +83,7 @@ final class TT_Core_Content {
 			unset($fields[$path]['default']);
 		}
 		$looks=array();if(current_user_can('manage_options'))foreach(TT_Looks::all() as $key=>$item)$looks[]=array('key'=>$key,'label'=>$item['label']);
-		return array('look'=>$look,'looks'=>$looks,'fields'=>array_values($fields),'values'=>$values,'draft'=>$draft!==null,'revision'=>self::revision($published,$draft),'preview'=>add_query_arg('tos_content_preview',wp_create_nonce('tos_content_preview'),home_url('/')),'published_url'=>home_url('/'),'history'=>(get_option(self::HISTORY,array())['look']??null)===$look);
+		return array('social_enabled'=>self::social_enabled(),'look'=>$look,'looks'=>$looks,'fields'=>array_values($fields),'values'=>$values,'draft'=>$draft!==null,'revision'=>self::revision($published,$draft),'preview'=>add_query_arg('tos_content_preview',wp_create_nonce('tos_content_preview'),home_url('/')),'published_url'=>home_url('/'),'history'=>(get_option(self::HISTORY,array())['look']??null)===$look);
 	}
 
 	public static function handle(WP_REST_Request $request) {

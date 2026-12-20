@@ -19,7 +19,7 @@ $reviews = $tiles ? (string) ($view_args['grill_reviews'] ?? '') : '';
 $club = $tiles && $reviews === '' && TT_Features_Front::on('stamp_cards');
 $offer = $tiles && $h->on('show.site.promo') && $h->get('promo.on') && $h->str('promo.text') !== '';
 $film = '';
-if ($layout === 'cinema') {
+if ($layout === 'cinema' && TT_Core_Content::social_enabled()) {
 	$attachment = $h->get('home.openingFilm');
 	if ($attachment === null && $h->str('home.heroFilm') === 'approved/parlour-lifestyle.mp4') {
 		$film = $h->src($h->str('home.heroFilm'));

@@ -514,7 +514,7 @@ final class TT_Renderer {
 	}
 
 	public function socials(bool $named = false): string {
-		if (!$this->on('show.site.socials')) return '';
+		if (!$this->on('show.site.socials') || !TT_Core_Content::social_enabled()) return '';
 		$urls = (array) $this->get('biz.social');
 		$urls['tripadvisor'] = $this->str('biz.tripadvisor');
 		$out = '';
