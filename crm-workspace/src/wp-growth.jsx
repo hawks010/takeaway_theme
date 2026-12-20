@@ -136,7 +136,7 @@ function AccountCampaign({draft,config,money}) {
   const [pending,setPending]=useState(false);
   const [error,setError]=useState('');
   const issued=draft.issued_count || (preview?.issued && preview.count);
-  if(issued)return <p role="status">Issued to {issued} accounts</p>;
+  if(issued)return <p role="status">Issued to {issued} {issued===1?'account':'accounts'}</p>;
 
   async function submit(event) {
     event.preventDefault();
@@ -154,13 +154,13 @@ function AccountCampaign({draft,config,money}) {
     } finally {setPending(false);}
   }
   return <form onSubmit={submit}>
-    <fieldset disabled={pending}>
+    <fieldset className="tm-growth-fields" disabled={pending}>
       <label>Minimum food spend (£)
         <input type="number" min={draft.offer_type==='fixed'?draft.amount+0.5:0.51} max="2500" step="0.01" required
           value={minimum} onChange={event=>{setMinimum(event.target.value);setPreview(null);}}/>
       </label>
       {preview&&<p>One discount per opted-in account, up to {money(preview.cap_pence/100,'GBP')} each. Customers see it in Account discounts.</p>}
-      <button type="submit" className="tm-button">{pending?'Working…':preview?'Issue to '+preview.count+' accounts':'Preview account offer'}</button>
+      <button type="submit" className="tm-button">{pending?'Working…':preview?'Issue to '+preview.count+(preview.count===1?' account':' accounts'):'Preview account offer'}</button>
       {error&&<p role="alert">{error}</p>}
     </fieldset>
   </form>;
