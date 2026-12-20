@@ -98,7 +98,7 @@ function CustomerDiscounts({data,config,money,reload}) {
   }
   return <section className="tm-widget"><h3>Account discounts</h3>
     {!data.coupon_enabled&&<p>Discount redemption is paused.</p>}
-    {data.coupons?.map(c=><div className="tm-stat" key={c.code}><span>{c.code} · {c.state.toLowerCase()} · {money(c.amount_pence/100,'GBP')} off {money(c.minimum_pence/100,'GBP')} minimum</span><span>Expires {c.expires_at.slice(0,10)}</span></div>)}
+    {data.coupons?.map(c=><div className="tm-stat" key={c.code}><span>{c.code} · {c.state.toLowerCase()} · {c.percentage_bps?c.percentage_bps/100+'% off up to '+money(c.amount_pence/100,'GBP'):money(c.amount_pence/100,'GBP')+' off'} {money(c.minimum_pence/100,'GBP')} minimum</span><span>Expires {c.expires_at.slice(0,10)}</span></div>)}
     {data.coupon_enabled&&config.customerCoupon&&<form onSubmit={issue}><fieldset className="tm-growth-fields tm-account-offer-fields" disabled={busy}><label>Discount (£)<input value={amount} onChange={e=>setAmount(e.target.value)} inputMode="decimal" required/></label><label>Minimum food spend (£)<input value={minimum} onChange={e=>setMinimum(e.target.value)} inputMode="decimal" required/></label><label>Valid for (days)<input type="number" min="1" max="365" value={days} onChange={e=>setDays(e.target.value)} required/></label><label>Internal reason<input value={reason} onChange={e=>setReason(e.target.value)} minLength={5} maxLength={300} required/></label><button type="submit" className="tm-button tm-primary">{busy?'Issuing…':'Issue discount'}</button></fieldset></form>}
     {error&&<p role="alert">{error}</p>}{message&&<p role="status">{message}</p>}
   </section>;

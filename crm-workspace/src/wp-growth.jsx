@@ -87,7 +87,7 @@ export function Growth({ config, money }) {
           </div>
           <div>
             <label htmlFor="tm-growth-amount">Discount amount ({fixed ? config.growthCurrency : '%'})</label>
-            <input id="tm-growth-amount" name="amount" type="number" min={increment} step={increment} max={fixed ? 500 : 100} required />
+            <input id="tm-growth-amount" name="amount" type="number" min={increment} step={increment} max={fixed ? (config.growthCampaign ? 50 : 500) : 100} required />
           </div>
           <div>
             <label htmlFor="tm-growth-expiry">Offer duration in days</label>
@@ -114,6 +114,7 @@ export function Growth({ config, money }) {
               <strong>{draft.name}</strong>
               <span>{audiences[draft.segment]} · {draft.offer_type === 'fixed' ? money(draft.amount, draft.currency) : Number(draft.amount) + '%'} off · {draft.expiry_days} days</span>
               <small>{draft.eligible_at_save} eligible when saved · {new Date(draft.created * 1000).toLocaleDateString('en-GB')}</small>
+              {config.growthCampaign&&<AccountCampaign draft={draft} config={config} money={money}/>}
             </li>
           ))}</ul>
         )}
@@ -127,4 +128,40 @@ export function Growth({ config, money }) {
       </section>
     </section>
   );
+}
+
+function AccountCampaign({draft,config,money}) {
+  const [minimum,setMinimum]=useState(String(Math.max(15,draft.offer_type==='fixed'?draft.amount+1:0)));
+  const [preview,setPreview]=useState(null);
+  const [pending,setPending]=useState(false);
+  const [error,setError]=useState('');
+  const issued=draft.issued_count || (preview?.issued && preview.count);
+  if(issued)return <p role="status">Issued to {issued} accounts</p>;
+
+  async function submit(event) {
+    event.preventDefault();
+    if(pending)return;
+    setPending(true);
+    setError('');
+    try {
+      const result=await managerRequest(config.growthCampaign,config.nonce,{
+        id:draft.id,minimum_pence:Math.round(Number(minimum)*100),revision:preview?.revision
+      },new AbortController());
+      setPreview(result);
+    } catch(reason) {
+      setPreview(null);
+      setError(reason.message);
+    } finally {setPending(false);}
+  }
+  return <form onSubmit={submit}>
+    <fieldset disabled={pending}>
+      <label>Minimum food spend (£)
+        <input type="number" min={draft.offer_type==='fixed'?draft.amount+0.5:0.51} max="2500" step="0.01" required
+          value={minimum} onChange={event=>{setMinimum(event.target.value);setPreview(null);}}/>
+      </label>
+      {preview&&<p>One discount per opted-in account, up to {money(preview.cap_pence/100,'GBP')} each. Customers see it in Account discounts.</p>}
+      <button type="submit" className="tm-button">{pending?'Working…':preview?'Issue to '+preview.count+' accounts':'Preview account offer'}</button>
+      {error&&<p role="alert">{error}</p>}
+    </fieldset>
+  </form>;
 }
