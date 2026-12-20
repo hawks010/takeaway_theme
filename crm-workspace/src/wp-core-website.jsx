@@ -1,0 +1,27 @@
+import React,{useEffect,useState} from 'react';
+import {managerRequest} from './wp-request.js';
+
+const groups={brand:'Branding',home:'Home page',menuPage:'Menu page',about:'About page',contact:'Contact page',biz:'Business details',ui:'Shared page labels',promo:'Promotion',history:'History',story:'Our story'};
+export function CoreWebsite({config}){
+  const [data,setData]=useState(null),[values,setValues]=useState({}),[group,setGroup]=useState('brand'),[preset,setPreset]=useState(''),[busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[error,setError]=useState('');
+  function hydrate(result){setData(result);setValues(result.values);setPreset(result.look);}
+  async function perform(action,changes){
+    setBusy(true);setError('');setNotice('');try{const result=await managerRequest(config.coreWebsite,config.nonce,action?{action,revision:data.revision,...changes}:null,new AbortController());hydrate(result);if(action)setNotice(({save:'Website draft saved.',publish:'Website published.',discard:'Draft discarded.',restore:'Previous website restored.',preset:'Preset applied.'})[action]);}catch(e){setError(e.message||'Website settings could not be updated.');}finally{setBusy(false);}
+  }
+  useEffect(()=>{void perform(null);},[config.coreWebsite]);
+  const changes=data?Object.fromEntries(Object.entries(values).filter(([path,value])=>value!==data.values[path])):{};
+  const dirty=Object.keys(changes).length>0;
+  function pick(path){
+    if(!window.wp?.media){setError('Media library is unavailable.');return;}
+    const frame=window.wp.media({title:'Choose website photo',library:{type:'image'},multiple:false});frame.on('select',()=>{const media=frame.state().get('selection').first().toJSON();setValues(previous=>({...previous,[path]:media.id}));});frame.open();
+  }
+  const groupFields=data?.fields.filter(field=>field.path.split('.')[0]===group)||[];
+  return <section className="tm-panel" aria-label="Website content"><div className="tm-heading-row"><div><h2>Website content</h2><p>Update the applied look across the storefront, menu, contact and customer pages.</p></div><button className="tm-button" disabled={busy} onClick={()=>void perform(null)}>Reload website</button></div>
+    {data&&<><div className="tm-widget"><h3>Published look</h3><p>{data.look||'Choose a starting preset'}</p>{data.looks.length>0&&<form className="tm-note-form" onSubmit={e=>{e.preventDefault();void perform('preset',{look:preset});}}><label>Design preset<select value={preset} onChange={e=>setPreset(e.target.value)} required><option value="">Choose a look</option>{data.looks.map(look=><option key={look.key} value={look.key}>{look.label}</option>)}</select></label><button className="tm-button" disabled={busy||!preset||preset===data.look||data.draft||dirty}>Apply preset</button></form>}</div>
+      {data.fields.length>0&&<><div className="care-tabs" role="group" aria-label="Website sections">{Object.entries(groups).filter(([key])=>data.fields.some(f=>f.path.startsWith(key+'.'))).map(([key,label])=><button key={key} className="tm-button" aria-pressed={key===group} onClick={()=>setGroup(key)}>{label}</button>)}</div><form className="tm-widget tm-note-form" onSubmit={e=>{e.preventDefault();void perform('save',{changes});}}><h3>{groups[group]}</h3><fieldset className="tm-content-fields" disabled={busy}>
+      {groupFields.map(field=><div key={field.path}>{field.type==='image'?<div><strong>{field.label}</strong><p>{typeof values[field.path]==='number'?`Media #${values[field.path]}`:values[field.path]||'No photo'}</p><button type="button" className="tm-button" onClick={()=>pick(field.path)}>Choose {field.label.toLowerCase()}</button><button type="button" className="tm-button" onClick={()=>setValues(previous=>({...previous,[field.path]:''}))}>Remove</button></div>:<label>{field.label}{field.type==='textarea'?<textarea rows={4} value={values[field.path]??''} onChange={e=>setValues(previous=>({...previous,[field.path]:e.target.value}))}/>:field.type==='choice'?<select value={values[field.path]??''} onChange={e=>setValues(previous=>({...previous,[field.path]:e.target.value}))}>{field.options.map(option=><option key={option}>{option}</option>)}</select>:<input type={field.type==='colour'?'color':'text'} value={values[field.path]??''} onChange={e=>setValues(previous=>({...previous,[field.path]:e.target.value}))}/>}</label>}</div>)}
+      </fieldset><button className="tm-button tm-primary" disabled={!dirty||busy}>Save draft</button></form>
+      <section className="tm-widget"><h3>Publishing</h3><p>{data.draft?'There is a saved draft.':'Published website is current.'}{dirty?' Unsaved edits.':''}</p><div className="tm-actions"><a className="tm-button" href={data.published_url} target="_blank" rel="noreferrer">View website</a>{data.draft&&<a className="tm-button" href={data.preview} target="_blank" rel="noreferrer">Preview draft</a>}<button className="tm-button tm-primary" disabled={busy||!data.draft||dirty} onClick={()=>void perform('publish')}>Publish website</button><button className="tm-button" disabled={busy||!data.draft} onClick={()=>void perform('discard')}>Discard draft</button><button className="tm-button" disabled={busy||data.draft||dirty||!data.history} onClick={()=>void perform('restore')}>Restore previous website</button></div></section></>}
+    </>}{error&&<p role="alert">{error}</p>}{notice&&<p role="status">{notice}</p>}{busy&&<p role="status">Working…</p>}
+  </section>;
+}

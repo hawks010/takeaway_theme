@@ -57,13 +57,14 @@ export function CoreCustomerProfile({data,config,money,reload}) {
   </div>;
 }
 
-function CustomerTags({customer,config,reload}) {
+function CustomerTags({customer,config}) {
   const [tags,setTags]=useState((customer.tags||[]).join(', '));
+  const [savedRevision,setSavedRevision]=useState(customer.tags_revision);
   const [busy,setBusy]=useState(false),[message,setMessage]=useState(''),[error,setError]=useState('');
-  useEffect(()=>setTags((customer.tags||[]).join(', ')),[customer.tags_revision]);
+  useEffect(()=>{setTags((customer.tags||[]).join(', '));setSavedRevision(customer.tags_revision);},[customer.tags_revision]);
   async function save(event){
     event.preventDefault();if(busy)return;setBusy(true);setError('');setMessage('');
-    try{await managerRequest(config.customerTags,config.nonce,{action:'save',change:{customer_id:customer.id,revision:customer.tags_revision,tags:tags.split(',').map(tag=>tag.trim()).filter(Boolean)}},new AbortController());setMessage('Customer tags saved.');reload();}
+    try{const result=await managerRequest(config.customerTags,config.nonce,{action:'save',change:{customer_id:customer.id,revision:savedRevision,tags:tags.split(',').map(tag=>tag.trim()).filter(Boolean)}},new AbortController());setTags(result.records[0].tags.join(', '));setSavedRevision(result.records[0].revision);setMessage('Customer tags saved.');}
     catch(e){setError(e.message||'Tags could not be saved.');}finally{setBusy(false);}
   }
   return <section className="tm-widget"><h3>Customer tags</h3><form className="tm-note-form" onSubmit={save}><label>Tags (comma separated)<input value={tags} onChange={e=>setTags(e.target.value)} maxLength={840} disabled={busy}/></label><p>Use tags to quickly find customers, such as local or regular catering.</p><button className="tm-button tm-primary" disabled={busy}>{busy?'Saving…':'Save tags'}</button>{message&&<p role="status">{message}</p>}{error&&<p role="alert">{error}</p>}</form></section>;

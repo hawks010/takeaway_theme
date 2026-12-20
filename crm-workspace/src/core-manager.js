@@ -6,7 +6,7 @@ export function coreManagerViews(config) {
   return [
     ['orders','Orders'],
     ['kitchen','Kitchen display'],
-    ...(management ? [['menu','Menu'],['customers','Customers'],['customers/tickets','Tickets'],...(config.growthDrafts?[['marketing','Marketing']]:[]),...(config.notifications?[['notifications','Notifications']]:[])] : []),
+    ...(management ? [['menu','Menu'],['customers','Customers'],['customers/tickets','Tickets'],...(config.growthDrafts?[['marketing','Marketing']]:[]),...(config.notifications?[['notifications','Notifications']]:[]),...(config.coreWebsite?[['content','Content']]:[])] : []),
     ...(finance ? [['overview','Reports']] : []),
     ...(management ? [...(config.addonsEndpoint?[['addons','Add-ons']]:[]),['settings','Settings']] : []),
   ];

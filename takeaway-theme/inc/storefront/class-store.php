@@ -70,7 +70,7 @@ final class TT_Store {
 				$d = array('look' => $d['look']) + self::parts($draft);
 			}
 		}
-		return $d;
+		return class_exists('TT_Core_Content') ? TT_Core_Content::preview_record($d) : $d;
 	}
 
 	/** Edit parts the editor works on: the draft, else the published edits. */
