@@ -9,11 +9,14 @@ export async function managerRequest(endpoint, nonce, body, controller, timeoutM
       headers: { 'X-WP-Nonce': nonce, 'Content-Type': 'application/json', Accept: 'application/json' },
       body: managerBody(endpoint,body), signal: controller.signal,
     });
+    if (response.status === 401 || response.status === 403) {
+      const denied = new Error('Access is unavailable. Reload the page and try again.');
+      denied.status = response.status;
+      throw denied;
+    }
     const data = await response.json();
     if (!response.ok) {
-      const error = new Error(response.status === 401 || response.status === 403
-        ? 'Access is unavailable. Reload the page and try again.'
-        : data.message || 'The request could not be completed. Try again.');
+      const error = new Error(data.message || 'The request could not be completed. Try again.');
       error.status = response.status;
       error.field = data.data?.field;
       throw error;
@@ -34,7 +37,7 @@ export function useManagerRead(endpoint, nonce, query, method = 'POST') {
         if (!unmounted) setSettled({ query, data });
       })
       .catch(error => {
-        if (!unmounted) setSettled({ query, error: error.name === 'AbortError' ? 'The request timed out. Try again.' : error.message });
+        if (!unmounted) setSettled({ query, status: error.status, error: error.name === 'AbortError' ? 'The request timed out. Try again.' : error.message });
       });
     return () => {
       unmounted = true;

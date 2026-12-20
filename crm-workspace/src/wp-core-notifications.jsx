@@ -9,22 +9,29 @@ function NotificationList({config,go}) {
   const [query,refresh]=useState({action:'list'}),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
   const result=useManagerRead(config.notifications,config.nonce,query);
   const [last,setLast]=useState(null);
-  useEffect(()=>{if(result?.data)setLast(result.data);},[result]);
-  const data=result?.data??last;
-  const stale=Boolean(result?.error);
+  const denied=result?.status===401||result?.status===403;
+  const current=Array.isArray(result?.data?.items)&&Number.isInteger(result.data.unread)
+    &&result.data.items.every(item=>item&&typeof item.id==='string'&&typeof item.label==='string'&&typeof item.read==='boolean')
+    ?result.data:null;
+  useEffect(()=>{
+    if(denied)setLast(null);
+    else if(current)setLast(current);
+  },[current,denied]);
+  const data=denied?null:current??last;
+  const stale=Boolean(result&&!current);
   function retry(){
     setMessage('');
     refresh({action:'list'});
   }
   const timer=useRef(null);
   useEffect(()=>{timer.current=setInterval(()=>{if(!document.hidden&&!busy)retry();},20000);return()=>clearInterval(timer.current);},[busy]);
-  async function mark(){if(!result?.data||busy)return;setBusy(true);try{await managerRequest(config.notifications,config.nonce,{action:'read',ids:data.items.filter(i=>!i.read).map(i=>i.id)},new AbortController());refresh({action:'list'});setMessage('Notifications marked read.');}catch(e){setMessage(e.message);}finally{setBusy(false);}}
-  return <section className="tm-panel"><div className="tm-heading-row"><div><h2>Notifications</h2><p>Recent order and customer messages for this shop.</p></div><button className="tm-button" disabled={!result?.data?.unread||busy} onClick={mark}>Mark all read</button></div>
+  async function mark(){if(!current||busy)return;setBusy(true);try{await managerRequest(config.notifications,config.nonce,{action:'read',ids:data.items.filter(i=>!i.read).map(i=>i.id)},new AbortController());refresh({action:'list'});setMessage('Notifications marked read.');}catch(e){if(e.status===401||e.status===403){setLast(null);retry();}else setMessage('Could not confirm the read status. Refresh before trying again.');}finally{setBusy(false);}}
+  return <section className="tm-panel"><div className="tm-heading-row"><div><h2>Notifications</h2><p>Recent order and customer messages for this shop.</p></div><button className="tm-button" disabled={!current?.unread||busy} onClick={mark}>Mark all read</button></div>
     {stale ? <p role="alert">
-      {last ? 'Showing the last available notifications. New orders may be missing.' : 'Notifications unavailable. Check Orders for new tickets.'}
-      {' '}{result.error} <button className="tm-button" onClick={retry}>Retry</button>
+      {denied ? 'Access is unavailable. Reload the page and sign in again.' : last ? 'Showing the last available notifications. New orders may be missing.' : 'Notifications unavailable. Check Orders for new tickets.'}
+      {' '}<button className="tm-button" onClick={retry}>Retry</button>
     </p> : <p role="status">{message||(!result?'Loading notifications…':`${data.unread} unread`)}</p>}
-    {result?.data?.items.length===0&&<p className="tm-empty">No notifications.</p>}{data?.items.map(item=><div className="tm-stat" key={item.id}><div><b>{item.label}{!item.read?' · New':''}</b><p>{item.reference} · {new Date(item.time*1000).toLocaleString('en-GB')}</p></div><button className="tm-button" onClick={()=>go(item.kind==='SUPPORT_MESSAGE'?'customers/tickets':'orders')}>Open</button></div>)}</section>;
+    {current?.items.length===0&&<p className="tm-empty">No notifications.</p>}{data?.items.map(item=><div className="tm-stat" key={item.id}><div><b>{item.label}{!item.read?' · New':''}</b><p>{item.reference} · {new Date(item.time*1000).toLocaleString('en-GB')}</p></div><button className="tm-button" onClick={()=>go(item.kind==='SUPPORT_MESSAGE'?'customers/tickets':'orders')}>Open</button></div>)}</section>;
 }
 export function DishCosts({config,money}) {
   const [attempt,reload]=useState(0);const result=useManagerRead(config.dishCosts,config.nonce,attempt,'GET');
