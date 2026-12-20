@@ -263,6 +263,7 @@ function DishStock({item,config}) {
 export function Menu({ config, money }) {
   const [target, setTarget] = useState({ page: 1, search: '', show: 'all' });
   const [typed, setTyped] = useState('');
+  const [importOpen,setImportOpen]=useState(false);
   const params = { page: target.page };
   if (target.search) params.search = target.search;
   if (target.show !== 'all') params.show = target.show;
@@ -296,8 +297,9 @@ export function Menu({ config, money }) {
           <h2 id="tm-menu-title">Menu</h2>
           <p>Click a dish to change its name, price, photo, allergens or choices. Use the switch to mark a dish sold out for today. Changes show on your menu straight away.</p>
         </div>
-        <a className="tm-button tm-primary" href={config.menuUrl}><Plus size={16} aria-hidden="true" /> {config.engine==='core'?'Add dish':'Add a dish or deal'}</a>{config.engine==='core'&&<a className="tm-button" href="#deals">Meal deals</a>}
+        <a className="tm-button tm-primary" href={config.menuUrl}><Plus size={16} aria-hidden="true" /> {config.engine==='core'?'Add dish':'Add a dish or deal'}</a>{config.engine==='core'&&<a className="tm-button" href="#deals">Meal deals</a>}{config.menuImport&&<button className="tm-button" onClick={()=>setImportOpen(!importOpen)}>{importOpen?'Close import':'Import menu CSV'}</button>}
       </div>
+      {importOpen&&<MenuCsv config={config} money={money} onUpdated={()=>setTarget({...target,page:1})}/>}
       <div className="tm-menu-tools">
         <form className="tm-find" role="search" onSubmit={event => { event.preventDefault(); setTarget({ ...target, page: 1, search: typed.trim() }); }}>
           <label className="tm-visually-hidden" htmlFor="tm-find-dish">Find a dish</label>
@@ -340,4 +342,12 @@ export function Menu({ config, money }) {
       )}
     </section>
   );
+}
+
+function MenuCsv({config,money,onUpdated}){
+  const [csv,setCsv]=useState(''),[preview,setPreview]=useState(null),[result,setResult]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
+  async function read(file){setPreview(null);setResult(null);setError('');setCsv('');if(!file)return;if(file.size>250000){setError('Choose a CSV up to 250 KB.');return;}setBusy(true);try{const text=await file.text();const value=await managerRequest(config.menuImport,config.nonce,{action:'preview',csv:text},new AbortController());setCsv(text);setPreview(value.rows);}catch(e){setError(e.message);}finally{setBusy(false);}}
+  async function apply(){setBusy(true);setError('');try{const value=await managerRequest(config.menuImport,config.nonce,{action:'apply',csv},new AbortController(),60000);setResult(value);setPreview(null);onUpdated();}catch(e){setError(e.message);}finally{setBusy(false);}}
+  function template(){const url=URL.createObjectURL(new Blob(['sku,name,description,category,price_pence,vat_bps\n'],{type:'text/csv'}));const link=document.createElement('a');link.href=url;link.download='takeaway-menu-template.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+  return <section className="tm-widget" aria-label="Menu CSV import"><h3>Import menu dishes</h3><p>Upload up to 100 new dishes with unique SKUs and prices in pence. The location must be paused. Imported dishes remain hidden until reviewed and enabled; existing SKUs are skipped.</p><button className="tm-button" onClick={template}>Download template</button><label>Menu CSV<input type="file" accept=".csv,text/csv" disabled={busy} onChange={e=>void read(e.target.files?.[0])}/></label>{preview&&<><p>{preview.length} rows to review.</p><ul>{preview.slice(0,15).map(row=><li key={row.sku}>{row.name} · {money(row.price_pence/100,'GBP')} · {row.state==='EXISTING'?'Existing SKU will be skipped':'Create hidden dish'}</li>)}</ul>{preview.length>15&&<p>Plus {preview.length-15} more dishes.</p>}<button className="tm-button tm-primary" disabled={busy} onClick={apply}>Import hidden dishes</button></>}{result&&<><p role="status">Created {result.created}; skipped {result.existing}; failed {result.failed}.</p><ul>{result.rows.map(row=><li key={row.sku}>{row.name} · {row.state.toLowerCase()}</li>)}</ul></>}{busy&&<p role="status">Working…</p>}{error&&<p role="alert">{error}</p>}</section>;
 }
