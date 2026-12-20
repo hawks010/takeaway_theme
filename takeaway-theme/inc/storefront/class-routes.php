@@ -67,7 +67,7 @@ final class TT_Routes {
 
 	/** The storefront view for this request, or '' when another template should handle it. */
 	public static function view(): string {
-		if (self::native_core() && (is_page(array('menu','account','my-account','takeaway-my-account','driver','tracker','cart','checkout')) || get_query_var('tt_view') === 'browse')) return 'native-core';
+		if (self::native_core() && (TT_Core_Menu::legacy_page() || is_page(array('menu','account','my-account','takeaway-my-account','driver','tracker','cart','checkout')) || get_query_var('tt_view') === 'browse')) return 'native-core';
 		$view = get_query_var('tt_view');
 		if ($view === 'footer-layouts' && TT_Store::master_preview_host()) {
 			return 'footer-layouts';
@@ -239,7 +239,7 @@ final class TT_Routes {
 		$args = array();
 		if ($view === 'native-core') {
 			nocache_headers();
-			$args['native_screen'] = is_page('driver') ? 'driver' : (is_page(array('account','my-account','takeaway-my-account','tracker')) ? 'account' : 'menu');
+			$args['native_screen'] = TT_Core_Menu::screen();
 		}
 		if ($view === 'journal') {
 			$args['slug'] = sanitize_title((string) get_query_var('tt_post'));

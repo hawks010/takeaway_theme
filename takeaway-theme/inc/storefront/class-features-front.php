@@ -45,7 +45,7 @@ final class TT_Features_Front {
 	}
 
 	public static function meal_deals_shortcode($output, string $tag) {
-		if ($output !== false || $tag !== 'takeaway_meal_deals' || !TT_Store::look()) {
+		if (TT_Routes::native_core() || $output !== false || $tag !== 'takeaway_meal_deals' || !TT_Store::look()) {
 			return $output;
 		}
 		$renderer = new TT_Renderer();

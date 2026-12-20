@@ -39,6 +39,7 @@ if (TT_Features_Front::on('meal_deals')) {
 if (TT_Features_Front::on('loyalty') || TT_Features_Front::on('stamp_cards')) {
 	$all[] = array('rewards', 'rewardsTitle');
 }
+if (TT_Routes::native_core()) $all = array_merge($all, TT_Core_Menu::links());
 $all[] = array('tracker', 'trackOrder');
 $label = static function (string $key, int $i) use ($h): string {
 	return '<p class="navp__label" style="--i:' . $i . '"><span>' . $h->U($key) . '</span></p>';

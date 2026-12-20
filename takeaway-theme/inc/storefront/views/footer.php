@@ -20,6 +20,7 @@ if ($h->get('biz.blog')) {
 }
 $explore[] = array('contact', 'navContact');
 $explore[] = array('account', 'yourAccount');
+if (TT_Routes::native_core()) $explore = array_merge($explore, TT_Core_Menu::links());
 $tracker = is_callable(array('TTOS_Page_Manager', 'get_page_id')) ? TTOS_Page_Manager::get_page_id('tracker') : 0;
 if ($tracker && get_post_status($tracker) === 'publish') {
 	$explore[] = array('tracker', 'trackOrder');
@@ -27,6 +28,9 @@ if ($tracker && get_post_status($tracker) === 'publish') {
 $ex = '';
 foreach ($explore as $l) {
 	$ex .= '<li><a href="' . esc_url($h->url($l[0])) . '">' . $h->U($l[1]) . '</a></li>';
+}
+if (TT_Routes::native_core() && !TT_Store::reviewing_recipe() && $h->on('show.home.reviews')) {
+	$ex .= '<li><a href="' . esc_url(home_url('/#reviews')) . '">' . esc_html__('Customer reviews', 'takeaway-theme') . '</a></li>';
 }
 $legal = '';
 foreach (array('privacy' => 'legalPrivacy', 'terms' => 'legalTerms', 'refunds' => 'legalRefunds', 'allergens' => 'legalAllergens', 'cookies' => 'legalCookies') as $page => $key) {

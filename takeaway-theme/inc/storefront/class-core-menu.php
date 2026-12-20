@@ -44,6 +44,53 @@ final class TT_Core_Menu {
 		return self::$catalogue;
 	}
 
+	/** Links use actual branch switches. Never run a Woo feature renderer in exclusive mode. */
+	public static function links(): array {
+		static $links = null;
+		if ($links !== null) return $links;
+		$links = array();
+		if (!TT_Routes::native_core() || TT_Store::reviewing_recipe()) return $links;
+		try {
+			$service = new \Inkfire\TakeawayOS\WordPress\Services(\Inkfire\TakeawayOS\WordPress\Config::fromConstants());
+			$service->requireSchema();
+			$settings = (new \Inkfire\TakeawayOS\Operations\BranchSettings($service->pdo(), $service->prefix()))->get(TOS_CORE_THEME_BRANCH);
+			$modules = (new \Inkfire\TakeawayOS\Operations\Modules($service->pdo(), $service->prefix()))->states(TOS_CORE_THEME_BRANCH);
+			if (!empty($modules['meal_deals'])) $links[] = array('meal-deals', 'mealDeals');
+			if (!empty($settings['loyalty_enabled']) || !empty($modules['stamp_cards'])) $links[] = array('rewards', 'rewardsTitle');
+		} catch (Throwable $error) {
+			return array();
+		}
+		return $links;
+	}
+
+	public static function page_url(string $slug): string {
+		$tag = $slug === 'rewards' ? 'takeaway_rewards' : 'takeaway_meal_deals';
+		$page = get_page_by_path($slug);
+		if ($page && $page->post_status === 'publish' && !$page->post_password && has_shortcode($page->post_content, $tag)) {
+			return (string) get_permalink($page);
+		}
+		return add_query_arg('tos_view', $slug, home_url($slug === 'rewards' ? '/account/' : '/menu/'));
+	}
+
+	public static function screen(): string {
+		if (is_page('driver')) return 'driver';
+		$account = is_page(array('account', 'my-account', 'takeaway-my-account', 'tracker'));
+		foreach (self::links() as $link) {
+			$slug = $link[0];
+			if (is_page($slug) || (($_GET['tos_view'] ?? null) === $slug && is_page($slug === 'rewards' ? 'account' : 'menu'))) return $slug;
+		}
+		return $account || is_page('rewards') ? 'account' : 'menu';
+	}
+
+	public static function legacy_page(): bool {
+		foreach (array('rewards' => 'takeaway_rewards', 'meal-deals' => 'takeaway_meal_deals') as $slug => $tag) {
+			if (!is_page($slug) || post_password_required() || !has_shortcode((string) get_post_field('post_content', get_queried_object_id()), $tag)) continue;
+			$callback = $GLOBALS['shortcode_tags'][$tag] ?? null;
+			return is_array($callback) && ($callback[0] ?? null) instanceof \Inkfire\TakeawayOS\WordPress\Bootstrap;
+		}
+		return false;
+	}
+
 	public static function delivery_enabled(): bool {
 		try {
 			$service = new \Inkfire\TakeawayOS\WordPress\Services(\Inkfire\TakeawayOS\WordPress\Config::fromConstants());
@@ -55,7 +102,31 @@ final class TT_Core_Menu {
 		}
 	}
 
+	/** Only the same moderated, anonymous public projection used on the menu. */
+	public static function reviews(): array {
+		static $published = null;
+		if ($published !== null) return $published;
+		$published = array();
+		try {
+			$service = new \Inkfire\TakeawayOS\WordPress\Services(\Inkfire\TakeawayOS\WordPress\Config::fromConstants());
+			$service->requireSchema();
+			$source = new \Inkfire\TakeawayOS\Customer\FoodReviews($service->pdo(), $service->prefix());
+			foreach ($source->listing(TOS_CORE_THEME_BRANCH)['reviews'] as $row) {
+				$published[] = array(
+					'name' => __('Verified customer', 'takeaway-theme'),
+					'text' => (string) $row['comment'],
+					'rating' => (int) $row['rating'],
+					'src' => (int) $row['rating'] . '/5',
+				);
+			}
+		} catch (Throwable $error) {
+			$published = array();
+		}
+		return $published;
+	}
+
 	public static function bind(array $site): array {
+		$site['home']['reviews'] = self::reviews();
 		$dishes = self::read()['items'];
 		$popular = array();
 		$slides = array();

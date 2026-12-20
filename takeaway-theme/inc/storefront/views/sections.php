@@ -87,7 +87,7 @@ $parts['hero_reviews'] = static function (bool $hygiene_fallback = false) use ($
 	}
 	$rating = $h->str('biz.google.rating');
 	$count = $h->str('biz.google.count');
-	$score = $h->on('show.site.ratings') && is_numeric($rating) && (float) $rating > 0 && (float) $rating <= 5 && preg_match('/[1-9]/', $count)
+	$score = (!TT_Routes::native_core() || TT_Store::reviewing_recipe()) && $h->on('show.site.ratings') && is_numeric($rating) && (float) $rating > 0 && (float) $rating <= 5 && preg_match('/[1-9]/', $count)
 		? '<span class="hrev__score"><b>' . $h->e($rating) . '</b>' . $h->stars(5) . '<small>' . $h->e($h->ux('googleCount', array('count' => $count))) . '</small></span>'
 		: '';
 	$jump = $h->on('show.home.reviews');
@@ -240,6 +240,12 @@ $parts['reels'] = static function (string $marquee = '') use ($h): string {
 	}
 	$v_html = '';
 	foreach ($reviews as $i => $r) {
+		if (TT_Routes::native_core() && !TT_Store::reviewing_recipe()) {
+			$v_html .= '<figure class="review">' . $h->stars((int) $r['rating'])
+				. '<blockquote>' . $h->e($r['text']) . '</blockquote><figcaption>'
+				. $h->e($r['name'] . ' · ' . $r['src']) . '</figcaption></figure>';
+			continue;
+		}
 		$v_html .= '<figure class="review">' . $h->stars(5) . $h->T('home.reviews.' . $i . '.text', 'blockquote') . '<figcaption>' . $h->T('home.reviews.' . $i . '.name', 'b') . ' · ' . $h->e($r['src'] ?? '') . '</figcaption></figure>';
 	}
 	$has_shelf = $r_html !== '';

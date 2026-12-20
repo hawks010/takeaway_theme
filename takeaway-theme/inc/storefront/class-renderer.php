@@ -202,6 +202,14 @@ final class TT_Renderer {
 	/* ---------- Content helpers ---------- */
 
 	public function on(string $show_key): bool {
+		if (TT_Routes::native_core() && !TT_Store::reviewing_recipe()) {
+			if (in_array($show_key, array('show.home.reels', 'show.site.socials'), true) && !TT_Core_Content::social_enabled()) return false;
+			if ($show_key === 'show.home.reviews') {
+				$show = TT_Store::data()['show'];
+				return !empty($this->site['home']['reviews']) && ($show[$show_key] ?? $this->look['show'][$show_key] ?? true);
+			}
+			if ($show_key === 'show.home.hero_reviews' && !$this->on('show.home.reviews')) return false;
+		}
 		return TT_Store::shown($show_key);
 	}
 
@@ -339,7 +347,7 @@ final class TT_Renderer {
 	}
 
 	public function stars(int $n): string {
-		return '<span class="stars" role="img" aria-label="' . $this->a($this->ux('starsLabel', array('n' => $n))) . '">' . str_repeat($this->icon('star'), 5) . '</span>';
+		return '<span class="stars" role="img" aria-label="' . $this->a($this->ux('starsLabel', array('n' => $n))) . '">' . str_repeat($this->icon('star'), max(0, min(5, $n))) . '</span>';
 	}
 
 	public function money(int $pence): string {
@@ -358,6 +366,7 @@ final class TT_Renderer {
 	}
 
 	public function url(string $page = ''): string {
+		if (TT_Routes::native_core() && in_array($page, array('rewards','meal-deals'), true)) return TT_Core_Menu::page_url($page);
 		if (TT_Routes::native_core() && in_array($page,array('browse','menu','tracker','account','rewards'),true)) return home_url(in_array($page,array('tracker','account','rewards'),true)?'/account/':'/menu/');
 		if ($page === 'rewards' && is_user_logged_in() && function_exists('wc_get_account_endpoint_url')
 			&& class_exists('TTOS_Feature_Registry') && TTOS_Feature_Registry::surface_visible('account.rewards')) {

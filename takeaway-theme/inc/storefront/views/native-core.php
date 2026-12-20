@@ -4,7 +4,8 @@ defined('ABSPATH') || exit;
 $screen = $h->args['native_screen'] ?? 'menu';
 $branch = (int) TOS_CORE_THEME_BRANCH;
 $photo = $h->src($h->get('menuPage.hubHero')) ?: $h->src($h->get('menuPage.hero')) ?: $h->src($h->get('home.heroBg')) ?: $h->src($h->get('home.hero'));
-if ($screen === 'menu') {
+if ($screen === 'menu' || $screen === 'meal-deals') {
+    $tag = $screen === 'meal-deals' ? 'takeaway_meal_deals' : 'takeaway_os';
     ob_start(); ?>
     <div class="wrap menu-landing"><section class="menu-landing-hero native-core-hero" aria-labelledby="menu-hub-title">
         <div class="menu-landing-hero__copy">
@@ -14,11 +15,11 @@ if ($screen === 'menu') {
         </div>
         <?php if ($photo) : ?><div class="menu-landing-hero__stage"><figure class="menu-landing-hero__art"><img src="<?php echo esc_url($photo); ?>" alt="" fetchpriority="high"></figure></div><?php endif; ?>
     </section></div>
-    <section class="wrap native-core-body" id="native-order"><?php echo do_shortcode('[takeaway_os branch="' . $branch . '"]'); ?></section>
+    <section class="wrap native-core-body" id="native-order"><?php echo do_shortcode('[' . $tag . ' branch="' . $branch . '"]'); ?></section>
     <?php return $h->wrap((string) ob_get_clean(), 'site--menu-landing');
 }
-$tag = $screen === 'driver' ? 'takeaway_os_driver' : 'takeaway_os_account';
-$title = $screen === 'driver' ? __('Driver workspace', 'takeaway-theme') : __('My account', 'takeaway-theme');
+$tag = $screen === 'rewards' ? 'takeaway_rewards' : ($screen === 'driver' ? 'takeaway_os_driver' : 'takeaway_os_account');
+$title = $screen === 'rewards' ? __('Rewards', 'takeaway-theme') : ($screen === 'driver' ? __('Driver workspace', 'takeaway-theme') : __('My account', 'takeaway-theme'));
 ob_start(); ?>
 <section class="wrap native-core-body">
     <header class="tt-account-banner native-core-banner">
