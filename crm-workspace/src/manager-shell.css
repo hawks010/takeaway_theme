@@ -458,3 +458,8 @@ body:has(.tm-drawer[open]) { overflow:hidden; }
 #ttos-manager-root .tm-location-switch { min-width:0; max-width:220px; }
 #ttos-manager-root .tm-location-switch select { width:100%; min-width:0; text-overflow:ellipsis; }
 @media(max-width:600px){#ttos-manager-root .tm-location-switch { order:5; max-width:100%; flex:1 1 140px; }}
+
+#ttos-manager-root [aria-label="Customer CSV tools"] { min-width:0; overflow-wrap:anywhere; }
+#ttos-manager-root [aria-label="Customer CSV tools"] label { display:block; margin-block:8px; min-width:0; }
+#ttos-manager-root [aria-label="Customer CSV tools"] input { display:block; max-width:100%; min-width:0; width:100%; color:var(--tm-ink); background:var(--tm-surface); border:1px solid var(--tm-line); padding:8px; border-radius:8px; }
+#ttos-manager-root [aria-label="Customer CSV tools"] input[type=number] { max-width:9rem; }
