@@ -168,6 +168,7 @@ export function OrderSheet({ config, orderId, money, onClose, onChanged }) {
             </div>
             {data.address && <p className="tm-sheet-address"><MapPin size={15} aria-hidden="true"/> {data.address} · <a href={'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(data.address)} target="_blank" rel="noopener">Map</a></p>}
             {data.driver && <p>Driver: {data.driver.name}</p>}
+            {data.handoff_status&&<p><b>Delivery code</b> · {data.handoff_status==='confirmed'?'Confirmed at handover':'Required at handover'}</p>}
             {data.driver_feedback&&<div><b>Delivery rating: {data.driver_feedback.rating}/5</b>{data.driver_feedback.comment&&<p>{data.driver_feedback.comment}</p>}</div>}
             {data.eta && <p>Arrives about {data.eta}</p>}
             {data.replacement_of && <p>This is a free replacement for order #{data.replacement_of}.</p>}
