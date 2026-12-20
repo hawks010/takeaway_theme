@@ -101,7 +101,7 @@ export function OperationalHealth({config}) {
   </div>;
 }
 
-export function MigrationBenefits({config}) {
+function LegacyBenefits({config}) {
   const [revision,setRevision] = useState(0);
   const result = useManagerRead(config.migrationBenefits,config.nonce,revision,'GET');
   const data=result?.data;
@@ -116,6 +116,41 @@ export function MigrationBenefits({config}) {
       </>}
     <p>Migration acceptance requires matching outstanding benefits and payment-method ownership against the original source.</p>
   </section>;
+}
+
+function LegacyMenu({config}) {
+  const [revision,setRevision] = useState(0);
+  const result=useManagerRead(config.migrationMenu,config.nonce,revision,'GET');
+  const data=result?.data;
+  function download(batch,index) {
+    const url=URL.createObjectURL(new Blob([batch.csv],{type:'text/csv;charset=utf-8'}));
+    const link=document.createElement('a');
+    link.href=url;link.download='native-menu-batch-'+(index+1)+'.csv';
+    link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  return <section className="tm-widget">
+    <div className="tm-health-heading"><div><h2>Legacy menu assessment</h2><p>Extract supported basic dishes for review and identify products needing manual mapping.</p></div>
+      <button className="tm-button" disabled={!result} onClick={()=>setRevision(value=>value+1)}>Recheck menu</button>
+    </div>
+    {!result ? <p role="status">Scanning source menu…</p> : result.error ? <p role="alert">{result.error}</p> : !data.available ?
+      <p role="status">WooCommerce menu source unavailable. Assess the original shop before migration.</p> :
+      <><p role="status">{data.complete?'Source scan completed.':'Source scan incomplete.'} Review tax, options, images and allergens before publishing.</p>
+        <dl className="tm-health-grid">{Object.entries(data.counts).map(([key,value])=><div key={key}><dt>{key.replaceAll('_',' ')}</dt><dd>{value}</dd></div>)}</dl>
+        {!!data.issues.length&&<ul>{data.issues.map((issue,index)=><li key={index}>{issue.replaceAll('_',' ')}</li>)}</ul>}
+        {!!data.batches.length&&<div className="tm-health-downloads">
+          <p>Import these CSV batches from the native Menu page while the location is paused. Dishes remain hidden until reviewed and enabled.</p>
+          {data.batches.map((batch,index)=><button key={index} className="tm-button" onClick={()=>download(batch,index)}>Download batch {index+1} · {batch.rows} rows</button>)}
+        </div>}
+        {!!data.rows.length&&<details><summary>Product review ({data.rows.length} shown)</summary><ul className="tm-health-incidents">{data.rows.map(row=><li key={row.id}><div><strong>{row.name} · {row.sku||'No SKU'}</strong><p>{row.product_type} · {row.status} · {row.candidate?'Basic import candidate':'Manual mapping required'}</p>{row.issues.length>0&&<p>{row.issues.map(issue=>issue.replaceAll('_',' ')).join(' · ')}</p>}</div></li>)}</ul></details>}
+      </>}
+  </section>;
+}
+
+export function MigrationBenefits({config}) {
+  return <div className="tm-health">
+    {config.migrationBenefits&&<LegacyBenefits config={config}/>}
+    {config.migrationMenu&&<LegacyMenu config={config}/>}
+  </div>;
 }
 
 export class ManagerErrorBoundary extends React.Component {

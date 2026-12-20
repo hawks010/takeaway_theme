@@ -26,3 +26,5 @@
 }
 #ttos-manager-root .tm-health-report-history {margin-top:14px}
 #ttos-manager-root .tm-health-report-history summary {cursor:pointer}
+#ttos-manager-root .tm-health-downloads {display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+#ttos-manager-root .tm-health-downloads p {flex-basis:100%}
