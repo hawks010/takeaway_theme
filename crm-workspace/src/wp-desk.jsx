@@ -1,3 +1,4 @@
+import './queue.css';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertTriangle, ChefHat, Phone, RefreshCw, Search, WifiOff } from 'lucide-react';
 import { OrderSheet } from './wp-order-sheet.jsx';
@@ -5,7 +6,7 @@ import { managerRequest } from './wp-request.js';
 import { orderLane, actionLabel, classifyFailure, nextPrepMinutes, restChild, withParams, stageClock, minutesText } from './desk.js';
 
 const REFRESH_MS = 20000;
-const baseViews = [['all', 'All'], ['new', 'New'], ['cooking', 'Cooking'], ['ready', 'Ready and out']];
+const baseViews = [['all', 'Live'], ['new', 'New'], ['cooking', 'Cooking'], ['ready', 'Ready and out']];
 const stageTag = {
   scheduled: ['Scheduled', 'accepted'], pending: ['Payment pending', 'preparing'], processing: ['New', undefined], 'on-hold': ['On hold', undefined],
   'ttos-accepted': ['Accepted', 'accepted'], 'ttos-prepping': ['Cooking', 'preparing'],
@@ -234,6 +235,7 @@ export function OrderDesk({ config, money, service, kitchen=false, onServiceChan
     } catch (error) { setNotice(error.message || 'Could not change busy mode. Refresh and try again.'); }
     finally { setSavingBusy(false); }
   }
+  const [toolsOpen, setToolsOpen] = useState(false);
   const [filters, setFilters] = useState({ page: 1, service: 'all', view: 'all' });
   const [data, setData] = useState(null);
   const [state, setState] = useState({ loading: true, error: '', online: typeof navigator === 'undefined' ? true : navigator.onLine });
@@ -259,7 +261,8 @@ export function OrderDesk({ config, money, service, kitchen=false, onServiceChan
     } catch (error) {
       if (inflight.current !== controller) return;
       const kind = classifyFailure(error);
-      setState(previous => ({ ...previous, loading: false, error: kind === 'denied' ? failureText.denied : kind, online: kind === 'offline' ? false : previous.online }));
+      if (kind === 'denied') { setData(null); setOpen(null); }
+      setState(previous => ({ ...previous, loading: false, error: kind, online: kind === 'offline' ? false : previous.online }));
     } finally {
       if (inflight.current === controller) inflight.current = null;
     }
@@ -297,37 +300,45 @@ export function OrderDesk({ config, money, service, kitchen=false, onServiceChan
   const counts = data?.counts ?? {};
   const isNew = order => orderLane(order.stage) === 'new';
   const toAccept = data ? data.orders.filter(order => isNew(order) && order.pay !== 'awaiting') : [];
-  const needsAccept=native?toAccept.filter(order=>order.stage==='processing'):toAccept;
+  const waiting = data?.waiting ?? [];
+  const waitingCount = data?.waiting_count ?? (data?.waiting ? waiting.length : toAccept.length);
   const awaitingPay = data ? data.orders.filter(order => isNew(order) && order.pay === 'awaiting') : [];
-  const oldest = needsAccept.reduce((min, order) => order.placed_ts && (!min || order.placed_ts < min) ? order.placed_ts : min, 0);
+  const oldest = waiting.reduce((min,row)=>row.placed && (!min || row.placed<min) ? row.placed : min,0);
   const oldestMinutes = oldest && data?.server_ts ? Math.max(0, Math.floor((data.server_ts - oldest) / 60)) : oldest ? Math.max(0, Math.floor((Date.now() / 1000 - oldest) / 60)) : null;
   const now = data ? Math.floor(Date.now() / 1000 + offset.current) + tick * 0 : null;
   const card = order => <OrderCard now={now} kitchen={kitchen} key={order.id} order={order} drivers={data.drivers} config={config} money={money} onSaved={saved} onConflict={load} onOpen={setOpen} />;
-  const columns = filters.view === 'all' ? (native?[...views.slice(1,-1),['done','Recent history']]:[...views.slice(1), ['done','Done']]) : views.filter(([key])=>key===filters.view);
+  const review = native && !kitchen && (config.corePayments==='1' || config.coreManagement==='1');
+  const stages = review ? [...views,['review','Payment review']] : views;
+  const candidates = filters.view === 'all'
+    ? [...(native ? views.slice(1,-1) : views.slice(1)), ...(!kitchen && data?.done?.length ? [['done',native?'Recent history':'Done']] : [])]
+    : stages.filter(([key])=>key===filters.view);
+  const columns = filters.view!=='all' || !data ? candidates : candidates.filter(([id])=>
+    id==='done' ? data.done?.length : counts[id] || data.orders.some(row=>orderLane(row.stage)===id));
+  const filtered = filters.view!=='all' || filters.service!=='all' || !!filters.branch;
+  const clearFilters = () => {
+    setData(null);
+    setFilters({page:1, service:'all', view:'all'});
+  };
   const updateFilter = (name,value) => {
+    if(filters[name]===value && filters.page===1)return;
     setData(null);
     setFilters(previous=>({...previous,[name]:value,page:1}));
   };
   return (
     <section className="tm-board" aria-label="Orders">
       <dl className="tm-board-summary">
-        <div data-urgent={needsAccept.length > 0 || undefined}><dt>To accept</dt><dd>{data ? needsAccept.length : '—'}</dd></div>
-        <div><dt>Oldest waiting</dt><dd>{data ? (needsAccept.length ? waitText(oldestMinutes) : 'None') : '—'}</dd></div>
-        <div><dt>Prep time</dt><dd>{service?.prep_minutes ? service.prep_minutes + ' min' : '—'}</dd></div>
-        {config.overviewEndpoint && !native
+        <div data-urgent={waitingCount > 0 || undefined}><dt>To accept</dt><dd>{data ? waitingCount : '—'}</dd></div>
+        <div><dt>Oldest waiting</dt><dd>{data ? (waitingCount ? waitText(oldestMinutes) : 'None') : '—'}</dd></div>
+        {service && <div><dt>Prep time</dt><dd>{service?.prep_minutes ? service.prep_minutes + ' min' : '—'}</dd></div>}
+        {!kitchen && !native && (config.overviewEndpoint
           ? <div><dt>Paid web sales today</dt><dd>{service?.gross != null ? money(service.gross, service.currency) : '—'}</dd></div>
-          : <div><dt>Waiting for payment</dt><dd>{data ? awaitingPay.length : '—'}</dd></div>}
+          : <div><dt>Waiting for payment</dt><dd>{data ? awaitingPay.length : '—'}</dd></div>)}
       </dl>
       <div className="tm-board-filters">
-        <div className="tm-chips" role="group" aria-label="Stage">
-          {views.map(([key,label])=><button key={key} type="button" aria-pressed={filters.view===key} onClick={()=>updateFilter('view',key)}>
-            {label}{key in counts && <span>{key==='new' && data ? needsAccept.length : counts[key]}</span>}
-          </button>)}
-        </div>
-        <div className="tm-chips" role="group" aria-label="Service">
-          {([['all','All services'],['delivery','Delivery'],['collection','Collection'],...(native?[['counter','Counter'],['table','Table']]:[])]).map(([key,label])=>
-            <button key={key} type="button" aria-pressed={filters.service===key} onClick={()=>updateFilter('service',key)}>{label}</button>)}
-        </div>
+        <select className="tm-service-filter" aria-label="Service" value={filters.service} onChange={e=>updateFilter('service',e.target.value)}>
+          {[['all','All services'],['delivery','Delivery'],['collection','Collection'],...(native?[['counter','Counter'],['table','Table']]:[])].map(([key,label])=>
+            <option key={key} value={key}>{label}</option>)}
+        </select>
         <form className="tm-find" role="search" onSubmit={event => { event.preventDefault(); const id = native?lookup.trim().replace(/^#/,'').toUpperCase():parseInt(lookup.replace(/\D/g, ''), 10); if (id) setOpen(id); }}>
           <label className="tm-visually-hidden" htmlFor="tm-find-order">Find an order by number</label>
           <Search size={16} aria-hidden="true"/>
@@ -335,13 +346,25 @@ export function OrderDesk({ config, money, service, kitchen=false, onServiceChan
         </form>
         <div className="tm-board-tools">
           <BoardAlerts waiting={data?.waiting} serverTime={data?.server_ts}/>
-          {onServiceChange && service?.can_override && <button type="button" className="tm-button" disabled={savingBusy}
-            aria-pressed={!!service.busy_minutes} onClick={toggleBusy}>{savingBusy ? 'Saving…' : service.busy_minutes ? 'End busy mode' : 'Busy +15 min (1 hour)'}</button>}
+          <button type="button" className="tm-button" aria-expanded={toolsOpen} aria-controls="tm-shift" onClick={()=>setToolsOpen(v=>!v)}>{service?.busy_minutes ? 'Busy mode · Tools' : 'More tools'}</button>
           <span className="tm-updated" aria-live="off">{data ? 'Updated ' + data.checked_at.slice(0,5) : 'Loading'}</span>
           <button type="button" className="tm-icon-button" onClick={load} disabled={state.loading} aria-label="Refresh orders" title="Refresh orders (also refreshes every 20 seconds)">
             <RefreshCw size={17} aria-hidden="true" className={state.loading ? 'tm-spin' : undefined}/>
           </button>
+        </div>
+        <div id="tm-shift" className="tm-utilities" hidden={!toolsOpen}>
+          {onServiceChange && service?.can_override && <button type="button" className="tm-button" disabled={savingBusy}
+            aria-pressed={!!service.busy_minutes} onClick={toggleBusy}>{savingBusy ? 'Saving…' : service.busy_minutes ? 'End busy mode' : 'Busy +15 min (1 hour)'}</button>}
           <a className="tm-button tm-kitchen-link" href={kitchen?'#orders':config.kds?'#kitchen':config.kitchenUrl}><ChefHat size={17} aria-hidden="true"/> {kitchen?'Orders':'Kitchen screen'}</a>{native&&<a className="tm-button" href="#printer">Print queue</a>}{native&&!kitchen&&config.corePayments==='1'&&<a className="tm-button" href="#cash">Counter &amp; cash shifts</a>}{native&&!kitchen&&config.corePayments==='1'&&<a className="tm-button" href="#recovery">Payment recovery</a>}
+        </div>
+        <div className="tm-stage" role="group" aria-label="Stage">
+          <select className="tm-service-filter tm-stage-picker" aria-label="Order stage" value={filters.view} onChange={e=>updateFilter('view',e.target.value)}>
+            {stages.map(([key,label])=><option key={key} value={key}>{label}{key in counts ? ' ('+counts[key]+')' : ''}</option>)}
+          </select>
+          {stages.map(([key,label])=><button key={key} className={key==='review' ? 'tm-review-tab' : 'tm-stage-tab'} type="button" data-review={key==='review' && !!counts.review || undefined} aria-pressed={filters.view===key} onClick={()=>updateFilter('view',key)}>
+            {label}{key in counts && <span>{counts[key]}</span>}
+          </button>)}
+          {filtered && <button type="button" className="tm-clear" onClick={clearFilters}>Clear filters</button>}
         </div>
       </div>
       {(!state.online || state.error === 'offline') && (
@@ -354,17 +377,21 @@ export function OrderDesk({ config, money, service, kitchen=false, onServiceChan
       <p className="tm-visually-hidden" role="status">{notice}</p>
       {!data && state.loading && <p className="tm-empty" role="status">Loading orders…</p>}
       {data && <>
-        {(data.has_more || filters.page > 1) && <div className="tm-board-controls">
-          <span>{filters.view==='done'?'Order history':'Live orders'} · Page {data.page||filters.page} of {Math.max(filters.page,Math.ceil(counts[filters.view] / 25))}</span>
-          {[-1,1].map(delta=><button className="tm-button" key={delta} disabled={state.loading || (delta<0 ? filters.page===1 : !data.has_more)}
-            onClick={()=>{setData(null);setFilters(f=>({...f,page:f.page+delta}));}}>{delta<0?'Previous':'Next'}</button>)}
+        {(data.has_more || (data.page||filters.page) > 1) && <div className="tm-board-controls">
+          <span>{filters.view==='done'?'Order history':'Live orders'} · Page {data.page||filters.page} of {Math.max(data.page||filters.page,Math.ceil(counts[filters.view] / 25))}</span>
+          {[-1,1].map(delta=><button className="tm-button" key={delta} disabled={state.loading || (delta<0 ? (data.page||filters.page)===1 : !data.has_more)}
+            onClick={()=>{setData(null);setFilters(f=>({...f,page:(data.page||f.page)+delta}));}}>{delta<0?'Previous':'Next'}</button>)}
         </div>}
-        <div className="tm-lanes" data-kitchen={kitchen} data-single={columns.length===1}>
+        {!data.orders.length && !data.done?.length && !data.has_more ? <div className="tm-quiet-board" role="status">
+          <h2>{filtered ? 'No matching orders' : 'No live orders'}</h2>
+          <p>{filtered ? 'Try a different stage or service.' : 'New tickets will appear here automatically.'}</p>
+        </div> : <div className="tm-lanes" data-kitchen={kitchen} data-single={columns.length===1}>
           {columns.map(([id,label])=>{
             const done = id==='done';
-            const list = done ? data.done : id === 'new' ? toAccept : data.orders.filter(order=>orderLane(order.stage)===id);
-            return <section className="tm-lane" key={id} aria-label={label} data-empty={!list?.length && !(id === 'new' && awaitingPay.length) || undefined}>
-              <h2>{label}<span>{list?.length ?? '—'}</span></h2>
+            const list = done ? data.done : id==='review' ? data.orders : id === 'new' ? toAccept : data.orders.filter(order=>orderLane(order.stage)===id);
+            return <section className="tm-lane" key={id} aria-label={label} data-empty={!counts[id] && !list?.length && !(id === 'new' && awaitingPay.length) || undefined}>
+              <h2>{label}<span>{done && filters.view==='all' ? list?.length : counts[id] ?? list?.length ?? '—'}</span></h2>
+              {!done && filters.view==='all' && !list.length && counts[id]>0 && <button className="tm-button" onClick={()=>updateFilter('view',id)}>View {label.toLowerCase()} ({counts[id]})</button>}
               {list?.length ? <ul>
                 {list.map(order=>done ?
                   <li key={order.id} className="tm-desk-card">
@@ -372,7 +399,7 @@ export function OrderDesk({ config, money, service, kitchen=false, onServiceChan
                     <div className="tm-desk-top">{order.method==='collection'?'Collection':order.method==='counter'?'Counter':order.method==='table'?'Table '+order.table_number:'Delivery'}<b>{money(order.total,order.currency)}</b></div>
                   </li> : card(order)
                 )}
-              </ul> : <p>{!list ? 'History unavailable' : done ? 'No recent completions' : id === 'new' ? 'Nothing to accept' : 'No orders here'}</p>}
+              </ul> : <p>{!list ? 'History unavailable' : counts[id] ? 'More tickets on another page' : done ? 'No recent completions' : id === 'new' ? 'Nothing to accept' : 'No orders here'}</p>}
               {id === 'new' && awaitingPay.length > 0 && <details className="tm-awaiting">
                 <summary>Waiting for payment <span>{awaitingPay.length}</span></summary>
                 <p>Online payment not finished. These move to the top when the payment goes through.</p>
@@ -381,7 +408,7 @@ export function OrderDesk({ config, money, service, kitchen=false, onServiceChan
               {done && !!list?.length && <p>{native?(filters.view==='all'?'Six most recent historical orders':'Historical orders'):'Up to six recent completions today'}</p>}
             </section>;
           })}
-        </div>
+        </div>}
       </>}
       {open && <OrderSheet key={open} config={config} orderId={open} money={money} onClose={() => setOpen(null)} onChanged={message => { setNotice(message); load(); }}/>}
     </section>

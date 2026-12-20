@@ -49,3 +49,10 @@ test('the live board keeps accepted tickets visible until cooking starts', () =>
   assert.equal(orderLane('ttos-prepping'),'cooking');
   for (const stage of ['ttos-ready','ttos-out']) assert.equal(orderLane(stage),'ready');
 });
+
+test('scheduled tickets start the wait clock on kitchen release and retain original elapsed time', async () => {
+  const { stageClock } = await import('./desk.js');
+  const clock=stageClock({stage:'processing',times:{placed:60,released:3600}},3720);
+  assert.equal(clock.minutes,2);
+  assert.equal(clock.total,61);
+});

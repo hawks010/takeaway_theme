@@ -1,0 +1,64 @@
+/* Orders only. Keep the line of sight between the queue and the tickets clear. */
+#ttos-manager-root .tm-board {container:desk / inline-size}
+#ttos-manager-root .tm-board .tm-board-summary {display:flex;gap:0;flex-wrap:wrap;align-items:stretch;margin:0 0 16px;border-block:1px solid var(--tm-line);padding:12px 0}
+#ttos-manager-root .tm-board .tm-board-summary div {border:0;background:none;box-shadow:none;border-radius:0;padding:3px 18px;flex:1;min-width:0;border-inline-start:1px solid var(--tm-line)}
+#ttos-manager-root .tm-board .tm-board-summary div:first-child {padding-left:0;border:0}
+#ttos-manager-root .tm-board .tm-board-summary dd {font-size:22px;line-height:1.25;margin-top:3px}
+#ttos-manager-root .tm-board .tm-board-summary div[data-urgent] dd::before,
+#ttos-manager-root .tm-stage [data-review]::before {content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:#e59132;margin-right:6px;vertical-align:middle}
+#ttos-manager-root .tm-board .tm-board-filters {margin:0 0 18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#ttos-manager-root .tm-board .tm-stage {display:flex;align-items:stretch;gap:4px;flex-wrap:wrap;width:100%;order:2;border-bottom:1px solid var(--tm-line)}
+#ttos-manager-root .tm-board .tm-stage button {display:inline-flex;align-items:center;justify-content:center;gap:6px;background:none;color:var(--tm-muted);font:inherit;font-size:14px;font-weight:600;min-height:44px;padding:6px 11px;border:none;border-bottom:3px solid transparent;cursor:pointer}
+#ttos-manager-root .tm-board .tm-stage button:hover {background:var(--tm-surface);color:var(--tm-ink)}
+#ttos-manager-root .tm-board .tm-stage button[aria-pressed=true] {color:var(--tm-ink);border-color:currentColor}
+#ttos-manager-root .tm-stage button span {font-size:13px;min-width:1.6em;border-radius:6px;line-height:1.6;background:color-mix(in srgb,var(--tm-ink) 9%,transparent)}
+#ttos-manager-root .tm-stage button[aria-pressed=true] span {background:var(--tm-solid);color:var(--tm-on-solid)}
+#ttos-manager-root .tm-board .tm-find {border-radius:9px;flex:1 1 150px;max-width:260px;min-width:0}
+#ttos-manager-root .tm-board .tm-find input {width:100%;min-width:0}
+#ttos-manager-root .tm-board select.tm-service-filter {min-height:44px;max-width:100%;width:auto;padding:5px 28px 5px 12px;font:inherit;font-size:14px;background-color:var(--tm-surface);color:var(--tm-ink);border-radius:9px;border:1px solid var(--tm-line);appearance:auto}
+#ttos-manager-root .tm-board .tm-board-tools {margin-left:auto;width:auto}
+#ttos-manager-root .tm-board .tm-board-filters .tm-service {margin:0;gap:8px}
+#ttos-manager-root .tm-board .tm-utilities {display:flex;gap:8px;flex-wrap:wrap;width:100%;align-items:center}
+#ttos-manager-root .tm-board .tm-utilities[hidden] {display:none}
+#ttos-manager-root .tm-board .tm-utilities .tm-commission-summary {flex:1 1 220px;gap:8px;margin:0}
+#ttos-manager-root .tm-board .tm-clear {color:var(--tm-ink);border:0;background:none;text-decoration:underline;cursor:pointer;font-size:14px;min-height:40px}
+#ttos-manager-root .tm-board .tm-quiet-board {display:grid;place-items:center;text-align:center;gap:10px;padding:clamp(24px,4vw,64px) 16px;background:var(--tm-surface);border-radius:14px}
+#ttos-manager-root .tm-quiet-board h2 {margin:0;font-size:20px;color:var(--tm-ink)}
+#ttos-manager-root .tm-quiet-board p {color:var(--tm-muted);margin:0}
+#ttos-manager-root .tm-board :is(button,select,a):focus-visible {outline:3px solid var(--tm-focus);outline-offset:2px}
+#ttos-manager-root .tm-board .tm-lanes[data-single=false] {grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr))}
+@container desk (max-width:740px) {
+ #ttos-manager-root .tm-board .tm-stage button {padding-inline:8px;flex:1 0 auto}
+ #ttos-manager-root .tm-board .tm-board-tools {margin:0;flex:1 1 100%}
+ #ttos-manager-root .tm-board .tm-updated {margin-left:auto}
+ #ttos-manager-root .tm-board .tm-find {max-width:none}
+}
+@container desk (max-width:550px) {
+ #ttos-manager-root .tm-board .tm-board-summary {row-gap:10px}
+ #ttos-manager-root .tm-board .tm-board-summary div {flex:1 0 50%;box-sizing:border-box;padding:0 0 0 12px}
+ #ttos-manager-root .tm-board .tm-board-summary div:nth-child(odd) {border:0;padding-left:0}
+ #ttos-manager-root .tm-board .tm-board-summary dd {font-size:19px}
+ #ttos-manager-root .tm-board .tm-stage {gap:4px;border:0}
+ #ttos-manager-root .tm-board .tm-stage button {background:var(--tm-surface);border-radius:7px;flex-basis:42%;border:1px solid var(--tm-line)}
+ #ttos-manager-root .tm-board .tm-stage button[aria-pressed=true] {box-shadow:inset 0 0 0 1px currentColor}
+ #ttos-manager-root .tm-board .tm-board-tools .tm-button {font-size:13px;padding:6px 9px}
+ #ttos-manager-root .tm-board .tm-board-filters {gap:8px}
+ #ttos-manager-root .tm-board .tm-find {flex-basis:110px}
+}
+
+#ttos-manager-root .tm-board .tm-board-summary div[data-urgent] {box-shadow:none}
+#ttos-manager-root .tm-board .tm-stage button span {padding:0 5px;box-sizing:border-box}
+#ttos-manager-root .tm-board .tm-lanes[data-single=true] {grid-template-columns:minmax(0,1fr)}
+#ttos-manager-root .tm-board .tm-lanes[data-single=true] .tm-lane > ul {grid-template-columns:repeat(auto-fill,minmax(min(305px,100%),1fr))}
+
+#ttos-manager-root .tm-board .tm-stage-picker {display:none}
+@container desk (max-width:740px) {
+ #ttos-manager-root .tm-board .tm-stage {border:0;align-items:center;gap:8px}
+ #ttos-manager-root .tm-board .tm-stage .tm-stage-tab {display:none}
+ #ttos-manager-root .tm-board .tm-stage .tm-stage-picker {display:block;flex:1 1 130px;min-width:0;padding:6px}
+ #ttos-manager-root .tm-board .tm-stage .tm-review-tab {background:var(--tm-surface);border-radius:8px;border:1px solid var(--tm-line);flex:1 0 auto;padding-inline:7px}
+ #ttos-manager-root .tm-board .tm-stage .tm-review-tab[aria-pressed=true] {border-color:currentColor}
+ #ttos-manager-root .tm-board .tm-board-controls {margin:10px 0;gap:6px}
+ #ttos-manager-root .tm-board .tm-board-controls > span {width:auto;font-size:12px}
+ #ttos-manager-root .tm-board .tm-board-controls .tm-button {flex:0 0 auto}
+}

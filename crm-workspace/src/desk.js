@@ -69,7 +69,7 @@ const clockStages = {
 export function stageClock(order, now) {
   const times = order.times || {};
   const [label, key] = clockStages[order.stage] || ['Waiting', 'placed'];
-  const since = times[key] || times.placed;
+  const since = (order.stage==='processing' && times.released) || times[key] || times.placed;
   if (!since || !now) return null;
   const minutes = Math.max(0, Math.floor((now - since) / 60));
   const total = times.placed ? Math.max(0, Math.floor((now - times.placed) / 60)) : null;
