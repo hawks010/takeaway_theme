@@ -18,7 +18,7 @@ function printTicket(data) {
   doc.head.append(style);
   const line = (tag, text) => { const node = doc.createElement(tag); node.textContent = text; doc.body.append(node); };
   line('h1', 'Order #' + data.id);
-  line('p', (data.method === 'collection' ? 'Collection' : 'Delivery') + ' · ' + data.received);
+  line('p', (data.method === 'collection' ? 'Collection' : data.method==='counter'?'Counter':data.method==='table'?'Table '+data.table_number:'Delivery') + ' · ' + data.received);
   line('strong', 'Requested ' + (data.requested_time || 'ASAP').replace('T', ' '));
   if (data.note) line('strong', 'Customer note · ' + data.note);
   for (const item of data.detail_items) {
@@ -131,7 +131,7 @@ export function OrderSheet({ config, orderId, money, onClose, onChanged }) {
         <header className="tm-sheet-head">
           <div>
             <h2 id="tm-sheet-title">Order #{orderId}</h2>
-            {data && <p>{data.method === 'collection' ? 'Collection' : 'Delivery'} · {data.status_label} · {data.received}</p>}
+            {data && <p>{data.method === 'collection' ? 'Collection' : data.method==='counter'?'Counter':data.method==='table'?'Table '+data.table_number:'Delivery'} · {data.status_label} · {data.received}</p>}
           </div>
           <button type="button" className="tm-icon-button" aria-label="Close order" onClick={() => dialog.current.close()}><X size={18} aria-hidden="true"/></button>
         </header>
