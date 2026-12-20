@@ -45,7 +45,7 @@ export function CoreCustomerProfile({data,config,money,reload}) {
       {error&&<p role="alert">{error}</p>}{history.live.length?history.live.map(order):<p>No orders in progress.</p>}
       {history.live_more&&<p>Additional active orders are available in the Orders workspace.</p>}
     </section>
-    {data.bookings?.length>0&&<section className="tm-widget"><h3>Table bookings</h3>{data.bookings.map(booking=><p key={booking.id}>#{booking.id} · {booking.party_size} guests · {new Date(booking.starts_utc).toLocaleString('en-GB')} · {booking.state.toLowerCase()}</p>)}</section>}
+    {data.bookings?.length>0&&<section className="tm-widget"><h3>Table bookings</h3>{data.bookings.map(booking=><p key={booking.id}>#{booking.id} · {booking.party_size} guests · {new Date(booking.starts_utc).toLocaleString('en-GB')} · {(booking.service_state==='ASSIGNED'?booking.state:booking.service_state||booking.state).toLowerCase().replace('_',' ')}{booking.table_number?' · Table '+booking.table_number:''}</p>)}</section>}
     <section className="tm-widget"><h3>Previous orders</h3>
       {history.history.length?history.history.map(order):<p>No previous orders.</p>}
       {page>1&&<button className="tm-button" onClick={()=>setPage(n=>n-1)}>Newer</button>}
