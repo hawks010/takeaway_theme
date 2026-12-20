@@ -378,7 +378,7 @@ export function OrderDesk({ config, money, service, kitchen=false, onServiceChan
       {!data && state.loading && <p className="tm-empty" role="status">Loading orders…</p>}
       {data && <>
         {(data.has_more || (data.page||filters.page) > 1) && <div className="tm-board-controls">
-          <span>{filters.view==='done'?'Order history':'Live orders'} · Page {data.page||filters.page} of {Math.max(data.page||filters.page,Math.ceil(counts[filters.view] / 25))}</span>
+          <span>{filters.view==='all'?'Live orders':stages.find(([key])=>key===filters.view)?.[1]} · Page {data.page||filters.page} of {Math.max(data.page||filters.page,Math.ceil(counts[filters.view] / 25))}</span>
           {[-1,1].map(delta=><button className="tm-button" key={delta} disabled={state.loading || (delta<0 ? (data.page||filters.page)===1 : !data.has_more)}
             onClick={()=>{setData(null);setFilters(f=>({...f,page:(data.page||f.page)+delta}));}}>{delta<0?'Previous':'Next'}</button>)}
         </div>}
