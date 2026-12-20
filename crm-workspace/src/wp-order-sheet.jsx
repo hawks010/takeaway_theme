@@ -115,7 +115,16 @@ export function OrderSheet({ config, orderId, money, onClose, onChanged }) {
     event.preventDefault();
     const lines = Object.entries(resend.lines).filter(([, qty]) => qty > 0).map(([id, qty]) => ({ id: Number(id), qty }));
     if (!lines.length) return setNotice({ ok: false, text: 'Choose at least one dish to send again.' });
-    post('/replacement', { lines, reason: resend.reason }, 'Sending to kitchen', () => setResend({ lines: {}, reason: '' }));
+    const body = { lines, reason: resend.reason };
+    if (native) {
+      const signature=JSON.stringify([orderId,body]);
+      if(operation.current.replacement?.signature!==signature)operation.current.replacement={signature,key:crypto.randomUUID()};
+      body.operation_key=operation.current.replacement.key;
+    }
+    post('/replacement', body, 'Sending to kitchen', () => {
+      delete operation.current.replacement;
+      setResend({ lines: {}, reason: '' });
+    });
   }
 
   function submitIssue(event) {
@@ -255,11 +264,11 @@ export function OrderSheet({ config, orderId, money, onClose, onChanged }) {
             <h3>Send items again</h3>
             <p className="tm-sheet-help">Makes a free order for the same customer and address. It appears on the board as a new order.</p>
             <ul className="tm-sheet-pick">
-              {items.map(item => <li key={item.id}><span>{item.name}</span>
-                <Stepper label={item.name} value={resend.lines[item.id] || 0} max={item.quantity}
+              {items.filter(item=>!native||item.resend_left>0).map(item => <li key={item.id}><span>{item.name}</span>
+                <Stepper label={item.name} value={resend.lines[item.id] || 0} max={native?item.resend_left:item.quantity}
                   onChange={qty => setResend({ ...resend, lines: { ...resend.lines, [item.id]: qty } })}/></li>)}
             </ul>
-            <label>Note for the kitchen (optional)
+            <label>Note for the kitchen (optional){native&&<small> Included in the customer’s order record.</small>}
               <input maxLength={300} value={resend.reason} onChange={event => setResend({ ...resend, reason: event.target.value })}/>
             </label>
             <button className="tm-button tm-primary" disabled={!!busy}>Send to kitchen</button>

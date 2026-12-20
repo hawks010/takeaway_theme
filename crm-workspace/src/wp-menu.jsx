@@ -13,7 +13,7 @@ const spice = [['', 'None'], ['1', 'Mild'], ['2', 'Medium'], ['3', 'Hot']];
 function itemDraft(item) {
   const d = item.details ?? {};
   return {
-    name: item.name, category_slug:d.category_slug??'', price: item.price, sale_price: d.sale_price ?? '', available: item.stock === 'instock',
+    name: item.name, sort_order:d.sort_order??0, category_slug:d.category_slug??'', price: item.price, sale_price: d.sale_price ?? '', available: item.stock === 'instock',
     hidden: !item.published, description: d.description ?? '', category_ids: d.category_ids ?? [],
     image_id: d.image?.id ?? 0, allergens: d.allergens ?? [], option_groups: d.option_groups ?? [],
     limited_qty: d.limited_qty ?? '', spice: d.spice ?? '', badges: d.badges ?? '', cold: !!d.cold,
@@ -110,7 +110,7 @@ function MenuItem({ initial, config, currency, money, categories, position, onMo
   for (const key of changedKeys(saved, draft)) {
     if (key === 'available' && !item.availability_editable) continue;
     if ((key === 'price' || key === 'sale_price') && !item.price_editable) continue;
-    if(native&&!['name','price','description','category_slug','available','hidden','cold'].includes(key))continue;
+    if(native&&!['name','price','description','category_slug','sort_order','available','hidden','cold'].includes(key))continue;
     changes[key] = draft[key];
   }
   const change = (key, value) => { setDraft(previous => ({ ...previous, [key]: value })); if (!conflict) setNotice(null); };
@@ -205,7 +205,10 @@ function MenuItem({ initial, config, currency, money, categories, position, onMo
                 <option value="hot">Hot food or any drink (20%)</option><option value="cold">Served cold (0%)</option></select>
                 <small id={'tm-vat-help-' + initial.id} className="tm-help">Cold means sold cold, like a cold sandwich, salad or cheesecake. Ice cream, sweets, crisps and all drinks are 20%.</small></label>}
               <label>Badge<input value={draft.badges} maxLength={120} placeholder="For example: New" onChange={event => change('badges', event.target.value)} /></label>
-              </>}{native&&<label>Category slug<input value={draft.category_slug} required onChange={event=>change('category_slug',event.target.value)}/></label>}<label className="tm-check"><input type="checkbox" checked={draft.hidden} onChange={event => change('hidden', event.target.checked)} /> Hide from the menu</label>
+              </>}{native&&<label>Menu position<input type="number" min="0" max="100000" step="1" required value={draft.sort_order}
+                onChange={event=>change('sort_order',event.target.value===''?'':Number(event.target.value))}/>
+                <small className="tm-help">Lower numbers appear first. The first dish sets the category’s position.</small></label>}
+              {native&&<label>Category slug<input value={draft.category_slug} required onChange={event=>change('category_slug',event.target.value)}/></label>}<label className="tm-check"><input type="checkbox" checked={draft.hidden} onChange={event => change('hidden', event.target.checked)} /> Hide from the menu</label>
               <label className="tm-span">Description<textarea rows={3} maxLength={4000} value={draft.description} onChange={event => change('description', event.target.value)} /></label>
             </fieldset>
             {!native&&<fieldset className="tm-menu-photo" disabled={!!pending}>
