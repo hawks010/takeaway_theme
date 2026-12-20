@@ -78,7 +78,7 @@ export function OperationalHealth({config}) {
       {actionType==='report' && message && <p role="status">{message}</p>}
       {actionType==='report' && error && <p role="alert">{error}</p>}
       {!!data?.reports?.length && <details className="tm-health-report-history"><summary>Recent reports for this shop ({data.reports.length})</summary>
-        <ul className="tm-health-incidents">{data.reports.map(report=><li key={report.surface}><div>
+        <ul className="tm-health-incidents">{data.reports.map(report=><li key={report.reference}><div>
           <b>{surfaces.find(([key])=>key===report.surface)?.[1] ?? report.surface}</b>
           <p>Reference {report.reference} · {report.acknowledged?'Acknowledged':'Awaiting review'}</p><p>Last reported {report.last_seen} UTC</p>
         </div></li>)}</ul>
