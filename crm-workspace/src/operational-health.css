@@ -24,3 +24,5 @@
   #ttos-manager-root .tm-health-grid div:first-child:last-child {grid-column:1/-1}
   #ttos-manager-root .tm-health-grid div {padding:10px}
 }
+#ttos-manager-root .tm-health-report-history {margin-top:14px}
+#ttos-manager-root .tm-health-report-history summary {cursor:pointer}
