@@ -33,6 +33,8 @@ final class TT_Core_Content {
 	const HISTORY = 'tos_core_storefront_history';
 
 	public static function init(): void {
+		add_action('tos_refresh_social_snapshot', array(__CLASS__, 'refresh_social'));
+		add_action('tos_forget_social_snapshot', array(__CLASS__, 'forget_social'));
 		add_action('rest_api_init', static function () {
 			if (!TT_Routes::native_core()) return;
 			register_rest_route('takeaway-os/v1', '/manager/website', array(
@@ -76,14 +78,65 @@ final class TT_Core_Content {
 		return array('text'=>implode(' ', $text), 'track'=>'data:text/vtt;base64,'.base64_encode($vtt));
 	}
 
-	/** Only consume a branch-specific, pre-fetched public projection. No network in the page request. */
+	/** A revocation or deletion invalidates any fetch already in flight. */
+	public static function forget_social(int $branch): void {
+		if (!TT_Routes::native_core() || $branch !== TOS_CORE_THEME_BRANCH) return;
+		update_option('tos_social_epoch_'.$branch, wp_generate_uuid4(), false);
+		delete_option('tos_social_cache_'.$branch);
+		do_action('tos_social_cache_invalidated', $branch);
+	}
+
+	/** A trusted connector supplies its authorised snapshot outside the page request. */
+	public static function refresh_social(): void {
+		if (!TT_Routes::native_core()) return;
+		$branch = TOS_CORE_THEME_BRANCH;
+		$key = 'tos_social_cache_'.$branch;
+		if (!self::social_enabled() || (TT_Store::published()['site']['home.reelSource'] ?? '') !== 'connected') {
+			if (get_option($key, false) !== false) self::forget_social($branch);
+			return;
+		}
+		$epoch = wp_generate_uuid4();
+		update_option('tos_social_epoch_'.$branch, $epoch, false);
+		try {
+			$fetch = apply_filters('tos_social_source', null, $branch);
+			$feed = $fetch instanceof Closure ? $fetch($branch) : null;
+			$cards = self::public_cards($feed);
+			if (!$cards) {
+				self::forget_social($branch);
+				return;
+			}
+			$posts = array();
+			foreach ($cards as $card) {
+				$posts[] = array('visibility'=>'public','approved'=>true,'deleted'=>false,'image'=>$card['img'],
+					'caption'=>$card['caption'],'handle'=>$card['handle'],'views'=>(int)$card['views']);
+			}
+			update_option($key, array('epoch'=>$epoch,'checked'=>$feed['checked'],'branch'=>$branch,'permitted'=>true,'posts'=>$posts), false);
+			do_action('tos_social_cache_invalidated', $branch);
+		} catch (Throwable $error) {
+			self::forget_social($branch);
+			throw $error;
+		}
+	}
+
+	/** Validate attachment visibility again at render, even for cached media. */
 	public static function reels(array $home): array {
 		if (!self::social_enabled()) return array();
 		$mode = $home['reelSource'] ?? 'local';
 		if ($mode === 'local') return (array) ($home['reels'] ?? array());
-		if ($mode !== 'connected') return array();
+		if ($mode !== 'connected' || !TT_Routes::native_core()) return array();
 		try {
-			$feed = apply_filters('tos_public_social_snapshot', null, TOS_CORE_THEME_BRANCH);
+			$branch = TOS_CORE_THEME_BRANCH;
+			$feed = get_option('tos_social_cache_'.$branch, null);
+			if (!is_array($feed) || ($feed['epoch'] ?? null) !== get_option('tos_social_epoch_'.$branch, false)
+				|| !has_filter('tos_social_source')) $feed = null;
+			return self::public_cards(apply_filters('tos_public_social_snapshot', $feed, $branch));
+		} catch (Throwable $error) {
+			return array();
+		}
+	}
+
+	private static function public_cards($feed): array {
+		try {
 			$now = time();
 			if (!is_array($feed) || ($feed['branch'] ?? null) !== TOS_CORE_THEME_BRANCH || ($feed['permitted'] ?? null) !== true
 				|| !is_int($feed['checked'] ?? null) || $feed['checked'] > $now || $feed['checked'] <= $now-300
