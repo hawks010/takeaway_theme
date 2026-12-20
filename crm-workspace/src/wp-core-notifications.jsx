@@ -2,15 +2,29 @@ import React,{useEffect,useRef,useState} from 'react';
 import {managerRequest,useManagerRead} from './wp-request.js';
 
 export function Notifications({config,go}) {
+  return <NotificationList key={config.notifications} config={config} go={go}/>;
+}
+
+function NotificationList({config,go}) {
   const [query,refresh]=useState({action:'list'}),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
   const result=useManagerRead(config.notifications,config.nonce,query);
-  const data=result?.data;
+  const [last,setLast]=useState(null);
+  useEffect(()=>{if(result?.data)setLast(result.data);},[result]);
+  const data=result?.data??last;
+  const stale=Boolean(result?.error);
+  function retry(){
+    setMessage('');
+    refresh({action:'list'});
+  }
   const timer=useRef(null);
-  useEffect(()=>{timer.current=setInterval(()=>{if(!document.hidden)refresh({action:'list'});},20000);return()=>clearInterval(timer.current);},[]);
-  async function mark(){if(!data||busy)return;setBusy(true);try{await managerRequest(config.notifications,config.nonce,{action:'read',ids:data.items.filter(i=>!i.read).map(i=>i.id)},new AbortController());refresh({action:'list'});setMessage('Notifications marked read.');}catch(e){setMessage(e.message);}finally{setBusy(false);}}
-  return <section className="tm-panel"><div className="tm-heading-row"><div><h2>Notifications</h2><p>Recent order and customer messages for this shop.</p></div><button className="tm-button" disabled={!data?.unread||busy} onClick={mark}>Mark all read</button></div>
-    <p role="status">{message||(!result?'Loading notifications…':`${data?.unread??0} unread`)}</p>{result?.error&&<p role="alert">{result.error} <button className="tm-button" onClick={()=>refresh({action:'list'})}>Retry</button></p>}
-    {data?.items.length===0&&<p className="tm-empty">No notifications.</p>}{data?.items.map(item=><div className="tm-stat" key={item.id}><div><b>{item.label}{!item.read?' · New':''}</b><p>{item.reference} · {new Date(item.time*1000).toLocaleString('en-GB')}</p></div><button className="tm-button" onClick={()=>go(item.kind==='SUPPORT_MESSAGE'?'customers/tickets':'orders')}>Open</button></div>)}</section>;
+  useEffect(()=>{timer.current=setInterval(()=>{if(!document.hidden&&!busy)retry();},20000);return()=>clearInterval(timer.current);},[busy]);
+  async function mark(){if(!result?.data||busy)return;setBusy(true);try{await managerRequest(config.notifications,config.nonce,{action:'read',ids:data.items.filter(i=>!i.read).map(i=>i.id)},new AbortController());refresh({action:'list'});setMessage('Notifications marked read.');}catch(e){setMessage(e.message);}finally{setBusy(false);}}
+  return <section className="tm-panel"><div className="tm-heading-row"><div><h2>Notifications</h2><p>Recent order and customer messages for this shop.</p></div><button className="tm-button" disabled={!result?.data?.unread||busy} onClick={mark}>Mark all read</button></div>
+    {stale ? <p role="alert">
+      {last ? 'Showing the last available notifications. New orders may be missing.' : 'Notifications unavailable. Check Orders for new tickets.'}
+      {' '}{result.error} <button className="tm-button" onClick={retry}>Retry</button>
+    </p> : <p role="status">{message||(!result?'Loading notifications…':`${data.unread} unread`)}</p>}
+    {result?.data?.items.length===0&&<p className="tm-empty">No notifications.</p>}{data?.items.map(item=><div className="tm-stat" key={item.id}><div><b>{item.label}{!item.read?' · New':''}</b><p>{item.reference} · {new Date(item.time*1000).toLocaleString('en-GB')}</p></div><button className="tm-button" onClick={()=>go(item.kind==='SUPPORT_MESSAGE'?'customers/tickets':'orders')}>Open</button></div>)}</section>;
 }
 export function DishCosts({config,money}) {
   const [attempt,reload]=useState(0);const result=useManagerRead(config.dishCosts,config.nonce,attempt,'GET');
