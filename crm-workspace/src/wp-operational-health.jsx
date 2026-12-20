@@ -30,8 +30,10 @@ export function OperationalHealth({config}) {
   const [pending,setPending] = useState(false);
   const [message,setMessage] = useState('');
   const [error,setError] = useState('');
+  const [actionType,setActionType] = useState('report');
   const branch = Number(config.coreBranch);
   async function act(endpoint,body,success) {
+    setActionType(endpoint===config.incidentAck?'ack':'report');
     setPending(true);
     setMessage('');
     setError('');
@@ -47,7 +49,7 @@ export function OperationalHealth({config}) {
   return <div className="tm-health">
     <section className="tm-widget">
       <div className="tm-health-heading">
-        <div><h2>Operational health</h2><p>Monitor background work and check whether the shop needs attention.</p></div>
+        <div><h2>System activity</h2><p>Monitor background work and check whether the shop needs attention.</p></div>
         <button className="tm-button" disabled={!state || pending} onClick={()=>setRevision(value=>value+1)}>Refresh</button>
       </div>
       {!state ? <p role="status">Checking the system…</p> : state.error ? <p role="alert">{state.error}</p> : <>
@@ -55,7 +57,7 @@ export function OperationalHealth({config}) {
         <dl className="tm-health-grid">
           <div><dt>Last run</dt><dd>{utc(data.maintenance.last_run)}</dd></div>
           <div><dt>Last successful run</dt><dd>{utc(data.maintenance.last_success)}</dd></div>
-          <div><dt>Software version</dt><dd>{data.version} · schema {data.schema}</dd></div>
+          <div><dt>Software version</dt><dd>{data.version} · schema {data.schema}</dd>{data.manager_ref&&<details><summary>Manager revision</summary><code>{data.manager_ref}</code></details>}</div>
         </dl>
         {data.maintenance.recovered_interrupted && <p role="status">The last maintenance run recovered an interrupted invocation.</p>}
         {!!data.maintenance.failed.length && <p role="alert">Steps to investigate: {data.maintenance.failed.map(v=>v.replaceAll('_',' ')).join(', ')}.</p>}
@@ -73,11 +75,12 @@ export function OperationalHealth({config}) {
         <label>Where is the problem?<select value={surface} onChange={e=>setSurface(e.target.value)}>{surfaces.map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>
         <button type="submit" className="tm-button tm-primary" disabled={pending}>Record report</button>
       </form>
-      {message && <p role="status">{message}</p>}
-      {error && <p role="alert">{error}</p>}
+      {actionType==='report' && message && <p role="status">{message}</p>}
+      {actionType==='report' && error && <p role="alert">{error}</p>}
     </section>
     {data?.incidents && <section className="tm-widget">
       <div className="tm-health-heading"><div><h2>Inkfire diagnostics</h2><p>{data.incidents.open} open groups · last 50 recent groups across this installation.</p></div></div>
+      {actionType==='ack' && message && <p role="status">{message}</p>}{actionType==='ack' && error && <p role="alert">{error}</p>}
       {!data.incidents.recent.length ? <p role="status">No recorded incidents.</p> : <ul className="tm-health-incidents">
         {data.incidents.recent.map(item=><li key={item.fingerprint}>
           <div><b>{item.category === 'reported' ? 'Reported issue' : item.category === 'browser' ? 'Browser failure' : item.category+' error'} · {item.operation}</b>
