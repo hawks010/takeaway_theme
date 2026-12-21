@@ -76,8 +76,9 @@ export function OperationalHealth({config}) {
         {data.database_connections && <details>
           <summary>Database connection pressure</summary>
           <p>Recorded Core PDO handshakes for this installation.</p>
+          {data.database_connections.admission_mode==='shared_bootstrap_experimental'&&<p>Bootstrap admission is {data.database_connections.wordpress_bootstrap_admitted?'active for this check':'unavailable for this check'}. Other sites may use the same hosting connection allowance.</p>}
           <dl className="tm-health-grid">
-            <div><dt>Connection admission</dt><dd>{data.database_connections.admission_enabled?data.database_connections.admission_rate+' new connections / sec':'Standard connection handling'}</dd></div>
+            <div><dt>Connection admission</dt><dd>{data.database_connections.admission_mode==='shared_bootstrap_experimental'?'Shared bootstrap (experimental) · '+data.database_connections.admission_rate+' permits / sec':data.database_connections.admission_enabled?'Core only · '+data.database_connections.admission_rate+' permits / sec':'Standard connection handling'}</dd></div>
             {data.database_connections.window && <>
               <div><dt>Observation window</dt><dd>{utc(data.database_connections.window.started_at)}</dd></div>
               <div><dt>Connection attempts</dt><dd>{data.database_connections.window.attempts}</dd></div>
