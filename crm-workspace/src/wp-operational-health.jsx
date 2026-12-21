@@ -12,6 +12,7 @@ const labels = {
 };
 const queueLabels = {
   outbox_due:'Background tasks due',
+  outbox_oldest_due_seconds:'Oldest due background task (seconds)',
   outbox_review:'Communications and publication review',
   outbox_interrupted:'Interrupted background tasks',
   printer_review:'Print jobs to review',
