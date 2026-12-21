@@ -21,6 +21,13 @@ const issueLabels = {
   sealed_source_changed:'The frozen source differs from the sealed reconciliation. Review the discrepancy manually.',
   no_verified_opening_records:'No verified opening records are available.',
 };
+const addressLabels={
+  address_accounts_assessed:'Local customer accounts assessed',address_copy_candidates:'Potential reusable delivery addresses',address_candidate_accounts:'Customers with potential addresses',
+  address_native_preserved:'Existing native address books preserved',address_deleted_history_preserved:'Prior address deletions preserved',
+  address_privacy_review:'Personal data request history',address_invalid_or_unrepresentable:'Addresses with unsupported or invalid fields',
+  address_duplicate_candidates:'Duplicate addresses found',address_billing_only_review:'Distinct billing addresses requiring review',
+  address_over_limit_review:'Address books beyond native capacity',address_source_review:'Ambiguous legacy address metadata',address_accounts_requiring_review:'Accounts with manual review items',
+};
 
 export function LegacyReconciliation({config}) {
   const [revision,setRevision] = useState(0);
@@ -45,6 +52,10 @@ export function LegacyReconciliation({config}) {
     <div className="tm-health-heading"><div><h2>Customer opening reconciliation</h2><p>Match outstanding reward units to verified local customer accounts and carry forward marketing suppressions.</p></div><button className="tm-button" disabled={pending} onClick={reload}>Recheck source</button></div>
     {!result?<p role="status">Matching customer identities…</p>:result.error?<p role="alert">{result.error}</p>:<>
       <dl className="tm-health-grid">{Object.entries(countLabels).map(([key,label])=><div key={key}><dt>{label}</dt><dd>{data.counts[key]??0}</dd></div>)}</dl>
+      {data.address_review&&<section aria-label="Saved address migration review"><h3>Saved address migration review</h3>
+        {data.address_review.limited?<p role="alert">The source exceeds the preview limit or could not be read. Review the complete address source before cutover.</p>:<dl className="tm-health-grid">{Object.entries(addressLabels).map(([key,label])=><div key={key}><dt>{label}</dt><dd>{data.address_review.counts[key]??0}</dd></div>)}</dl>}
+        <p>Address review leaves the source and native address books intact. Customers can confirm their current delivery addresses in their account. Existing addresses, past deletions, privacy requests and distinct billing details require individual review before any transfer.</p>
+      </section>}
       {data.issues.length>0&&<ul>{data.issues.map(issue=><li key={issue}>{issueLabels[issue]||issue.replaceAll('_',' ')}</li>)}</ul>}
       {data.applied?<p role="status">Opening reconciliation sealed. Batch {data.batch_id}.</p>:<form className="tm-health-form" onSubmit={apply}>
         <label><input type="checkbox" checked={frozen} disabled={!data.can_apply||pending} onChange={e=>setFrozen(e.target.checked)}/> I have verified that the legacy source is complete and frozen, with outstanding coupon and referral obligations recorded separately.</label>
