@@ -15,6 +15,7 @@ final class TT_Set_Wizard {
 	}
 
 	private static function eligible(): bool {
+		if (ttheme_native_setup_selected()) return false;
 		if (is_wp_error(TT_Site_Guard::check()) || !class_exists('TTOS_Lock') || !class_exists('TTOS_Settings')) return false;
 		$state = TT_Provisioning::state();
 		if ($state) return TT_Provisioning::pending() && ($state['host'] ?? '') === TT_Site_Guard::home_host();

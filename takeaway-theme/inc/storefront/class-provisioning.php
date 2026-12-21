@@ -36,6 +36,9 @@ final class TT_Provisioning {
 	}
 
 	private static function permitted() {
+		if (ttheme_native_setup_selected()) {
+			return new WP_Error('tt_setup_native', 'Use takeaway-os/setup-overview and Core commissioning for native locations.');
+		}
 		if (!current_user_can('manage_options') || (!(defined('WP_CLI') && WP_CLI) && !current_user_can('ttos_design_storefront'))) {
 			return new WP_Error('tt_setup_cap', 'Only the site administrator can provision the storefront.');
 		}
