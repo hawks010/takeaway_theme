@@ -6,7 +6,7 @@ const events = {
   ORDER_READY: 'Ready for collection or dispatch', ORDER_DISPATCHED: 'Out for delivery',
   ORDER_COMPLETED: 'Order completed', ORDER_REFUNDED: 'Refund confirmed',
   REFUND_FAILED: 'Refund needs attention', TICKET_REPLY: 'Ticket reply',
-  KITCHEN_MISSED: 'Kitchen reminder', RETENTION_EMAIL: 'Win-back offer', SHOP_ORDER_PAID: 'New paid order – shop', SHOP_PAYMENT_REVIEW: 'Payment review – shop', SHOP_REFUND_FAILED: 'Refund review – shop',
+  KITCHEN_MISSED: 'Kitchen reminder', KITCHEN_PAUSED: 'Ordering paused after unanswered ticket', KITCHEN_PAUSED_BACKUP: 'Ordering pause backup email', RETENTION_EMAIL: 'Win-back offer', SHOP_ORDER_PAID: 'New paid order – shop', SHOP_PAYMENT_REVIEW: 'Payment review – shop', SHOP_REFUND_FAILED: 'Refund review – shop',
 };
 
 const checkboxStyle = { width: 18, height: 18, minHeight: 18, margin: 0, padding: 0, flexShrink: 0, appearance: 'auto' };
