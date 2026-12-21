@@ -15,6 +15,7 @@ const issueLabels = {
   identity_not_uniquely_verified:'One or more identities could not be verified against exactly one local customer account.',
   negative_opening_balance:'One or more loyalty balances are negative and require manual reconciliation.',
   both_order_engines_must_be_offline:'Retire the old order engine, disable new native checkout and pause this location before applying.',
+  native_orders_require_manual_review:'Native orders already exist, including possible unsettled orders. Reconcile their historical reward obligations manually before migration.',
   native_reward_activity_requires_manual_review:'Native reward movements exist. Verify that opening units cannot duplicate them.',
   source_already_reconciled_to_another_branch:'This installation already has a sealed opening reconciliation for another location.',
   sealed_source_changed:'The frozen source differs from the sealed reconciliation. Review the discrepancy manually.',

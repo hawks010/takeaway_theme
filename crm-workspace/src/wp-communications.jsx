@@ -9,6 +9,9 @@ const events = {
   KITCHEN_MISSED: 'Kitchen reminder', RETENTION_EMAIL: 'Win-back offer', SHOP_ORDER_PAID: 'New paid order – shop', SHOP_PAYMENT_REVIEW: 'Payment review – shop', SHOP_REFUND_FAILED: 'Refund review – shop',
 };
 
+const checkboxStyle = { width: 18, height: 18, minHeight: 18, margin: 0, padding: 0, flexShrink: 0, appearance: 'auto' };
+const checkboxLabel = { display: 'flex', alignItems: 'center', gap: 10, alignContent: 'center' };
+
 const stateNames = {
   QUEUED: 'Queued', SENDING: 'Sending', HANDED_OFF: 'Accepted by mail transport',
   ACCEPTED: 'Accepted by mail transport', DELIVERED: 'Delivered', PENDING: 'Awaiting transport result',
@@ -108,23 +111,23 @@ export function CommunicationsPanel({ config }) {
           <label>Email brand colour<input name="accent" type="color" defaultValue={settings.accent}/></label>
           <label>Registered trading name<input name="legal_name" maxLength={160} defaultValue={settings.legal_name}/></label>
           <label>Trading address<input name="trading_address" maxLength={500} defaultValue={settings.trading_address}/></label>
-          <label>VAT registration number<input readOnly value={settings.vat_number || 'Not registered or not provided'}/></label>
-          <label><input type="checkbox" name="retention_enabled" defaultChecked={settings.retention_enabled}/> Send win-back reminders to customers who have opted into marketing</label>
+          <label>VAT registration number<input readOnly value={settings.vat_number || 'Not provided'}/></label>
+          <label style={checkboxLabel}><input style={checkboxStyle} type="checkbox" name="retention_enabled" defaultChecked={settings.retention_enabled}/> Send win-back reminders to customers who have opted into marketing</label>
           <label>Remind after (days)<input name="retention_days" type="number" min="7" max="180" defaultValue={settings.retention_days} required/></label>
-          <label><input type="checkbox" name="retention_offer" defaultChecked={settings.retention_offer}/> Include a 10% coupon, capped at £5, on a minimum £10 food spend for 14 days</label>
+          <label style={checkboxLabel}><input style={checkboxStyle} type="checkbox" name="retention_offer" defaultChecked={settings.retention_offer}/> Include a 10% coupon, capped at £5, on a minimum £10 food spend for 14 days</label>
           <button className="tm-button tm-primary">{busy === 'settings' ? 'Saving…' : 'Save communication settings'}</button>
         </fieldset>
       </form>
       <p>SMTP2GO credentials and webhook authentication are {settings.smtp2go_configured ? 'configured' : 'awaiting commissioning'}. Saved seller details apply to newly created orders.</p>
       <div className="tm-widget-heading"><h4>Email preview</h4></div>
       <div className="tm-actions">
-        <label>Template <select value={event} onChange={e => { setEvent(e.target.value); setPreview(null); }}>{Object.entries(events).map(([key, label]) => <option value={key} key={key}>{label}</option>)}</select></label>
+        <label>Template <select style={{ maxWidth: "100%", color: "var(--tm-ink)", background: "var(--tm-surface)", borderColor: "var(--tm-line)" }} value={event} onChange={e => { setEvent(e.target.value); setPreview(null); }}>{Object.entries(events).map(([key, label]) => <option value={key} key={key}>{label}</option>)}</select></label>
         <button className="tm-button" onClick={showPreview} disabled={!!busy}>{busy === 'preview' ? 'Loading…' : 'Preview saved template'}</button>
       </div>
       {errors.preview && <p role="alert">{errors.preview}</p>}
       {preview && <>
         <p>Example data · {preview.subject}</p>
-        <iframe title="Example customer email" sandbox="" srcDoc={preview.html} style={{ width: '100%', minHeight: 360, border: '1px solid currentColor', borderRadius: 8 }}/>
+        <iframe title="Example customer email" sandbox="" srcDoc={preview.html} loading="eager" style={{ width: '100%', height: 550, background: '#f2f3f5', border: '1px solid currentColor', borderRadius: 8 }}/>
       </>}
     </>}
     <div className="tm-widget-heading"><h4>Delivery queue</h4>{queue && <p>{queue.total} messages</p>}</div>
