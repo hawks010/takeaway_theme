@@ -73,8 +73,8 @@ final class TT_Core_Menu {
 	}
 
 	public static function screen(): string {
-		if (is_page('driver')) return 'driver';
-		$account = is_page(array('account', 'my-account', 'takeaway-my-account', 'tracker'));
+		if (is_page('driver') || TT_Routes::native_path()==='driver') return 'driver';
+		$account = is_page(array('account', 'my-account', 'takeaway-my-account', 'tracker')) || in_array(TT_Routes::native_path(),array('account','tracker'),true);
 		foreach (self::links() as $link) {
 			$slug = $link[0];
 			if (is_page($slug) || (($_GET['tos_view'] ?? null) === $slug && is_page($slug === 'rewards' ? 'account' : 'menu'))) return $slug;

@@ -20,6 +20,7 @@ final class TT_Routes {
 		add_filter('woocommerce_checkout_coupon_message', array(__CLASS__, 'coupon_message'));
 		add_action('woocommerce_login_form_end', array(__CLASS__, 'checkout_login_return_field'));
 		add_filter('woocommerce_registration_redirect', array(__CLASS__, 'account_registration_return'));
+		add_action('template_redirect', array(__CLASS__, 'native_legacy_redirect'), 5);
 		add_action('template_redirect', array(__CLASS__, 'template_redirect'), 20);
 		add_action('wp_enqueue_scripts', array(__CLASS__, 'enqueue'), 20);
 		add_action('after_switch_theme', 'flush_rewrite_rules');
@@ -38,6 +39,7 @@ final class TT_Routes {
 	}
 
 	public static function browse_canonical($redirect) {
+		if (self::native_core() && self::native_path() !== '') return false;
 		$view = get_query_var('tt_view');
 		return (($view === 'browse' && TT_Store::look()) || ($view === 'footer-layouts' && TT_Store::master_preview_host())) ? false : $redirect;
 	}
@@ -65,9 +67,16 @@ final class TT_Routes {
 			&& shortcode_exists('takeaway_os');
 	}
 
+	/** Core-owned public aliases also work before a replacement WP page is provisioned. */
+	public static function native_path(): string {
+		global $wp;
+		$path = trim((string) ($wp->request ?? ''), '/');
+		return in_array($path,array('account','menu','cart','checkout','driver','tracker'),true) ? $path : '';
+	}
+
 	/** The storefront view for this request, or '' when another template should handle it. */
 	public static function view(): string {
-		if (self::native_core() && (TT_Core_Menu::legacy_page() || is_page(array('menu','account','my-account','takeaway-my-account','driver','tracker','cart','checkout')) || get_query_var('tt_view') === 'browse')) return 'native-core';
+		if (self::native_core() && (self::native_path() !== '' || TT_Core_Menu::legacy_page() || is_page(array('menu','account','my-account','takeaway-my-account','driver','tracker','cart','checkout')) || get_query_var('tt_view') === 'browse')) return 'native-core';
 		$view = get_query_var('tt_view');
 		if ($view === 'footer-layouts' && TT_Store::master_preview_host()) {
 			return 'footer-layouts';
@@ -104,6 +113,60 @@ final class TT_Routes {
 			}
 		}
 		return is_home() ? 'journal' : '';
+	}
+
+	/** Retired commerce links are handled only when Core owns checkout. */
+	public static function native_legacy_redirect(): void {
+		if (!self::native_core() || !in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', array('GET', 'HEAD'), true)) return;
+		global $wp;
+		$request = trim((string) ($wp->request ?? ''), '/');
+		$paths = array('myaccount'=>array('my-account','takeaway-my-account','account'),'checkout'=>array('checkout'),'shop'=>array('shop','menu/browse'));
+		foreach ($paths as $key => $defaults) {
+			$id = (int) get_option('woocommerce_' . $key . '_page_id');
+			if ($id > 0 && get_post_status($id) === 'publish' && ($path = get_page_uri($id))) $paths[$key][] = trim($path, '/');
+		}
+		$destination = '';
+		foreach (array_unique($paths['myaccount']) as $base) {
+			if ($request === $base && $base !== 'account') {$destination = home_url('/account/'); break;}
+			if (!str_starts_with($request, $base . '/')) continue;
+			$endpoint = substr($request, strlen($base) + 1);
+			$sections = array('orders'=>'tos-orders','downloads'=>'tos-orders','payment-methods'=>'tos-payment-methods','add-payment-method'=>'tos-payment-methods','edit-account'=>'tos-contact-details','edit-address'=>'tos-addresses','tt-address-book'=>'tos-addresses','tt-preferences'=>'tos-contact-details','lost-password'=>'','customer-logout'=>'');
+			foreach ($sections as $name => $anchor) {
+				$custom = get_option('woocommerce_myaccount_' . str_replace('-', '_', $name) . '_endpoint', $name);
+				$aliases = array($name);
+				if (is_string($custom) && preg_match('/^[a-z0-9-]+$/D',$custom)) $aliases[] = $custom;
+				if ($name === 'edit-address') foreach ($aliases as $alias) {$aliases[] = $alias . '/billing'; $aliases[] = $alias . '/shipping';}
+				if (in_array($endpoint,$aliases,true)) {
+					$destination = home_url('/account/') . ($anchor ? '#' . $anchor : '');
+					if ($name === 'lost-password') $destination = wp_lostpassword_url();
+					if ($name === 'customer-logout' && is_user_logged_in() && is_string($_GET['_wpnonce']??null) && wp_verify_nonce($_GET['_wpnonce'],'customer-logout')) $destination = wp_logout_url(home_url('/'));
+					break 2;
+				}
+			}
+			$view = get_option('woocommerce_myaccount_view_order_endpoint', 'view-order');
+			foreach (array_unique(array('view-order', is_string($view) ? $view : 'view-order')) as $slug) {
+				if (preg_match('~^'.preg_quote($slug,'~').'/([1-9][0-9]{0,14})$~D',$endpoint,$match)) {
+					$destination = add_query_arg('legacy_order',$match[1],home_url('/account/')) . '#tos-archived-orders';
+					break 2;
+				}
+			}
+		}
+		foreach (array_unique($paths['checkout']) as $base) {
+			if (preg_match('~^'.preg_quote($base,'~').'/(?:order-pay|order-received)/[1-9][0-9]*$~D',$request)) {
+				$destination = add_query_arg('legacy_payment','review',home_url('/account/')) . '#tos-orders';
+				break;
+			}
+		}
+		if ($destination === '' && in_array($request,array_unique($paths['shop']),true) && $request !== 'menu') $destination = home_url('/menu/');
+		if ($destination !== '') {
+			$look = $_GET['tt_look'] ?? null;
+			if (is_string($look) && current_user_can('manage_options') && TT_Looks::get(sanitize_key(wp_unslash($look))) && !str_contains($destination,'wp-login.php')) {
+				$destination = add_query_arg('tt_look',sanitize_key(wp_unslash($look)),$destination);
+			}
+			nocache_headers();
+			wp_safe_redirect($destination,302);
+			exit;
+		}
 	}
 
 	public static function template_redirect(): void {
@@ -238,6 +301,7 @@ final class TT_Routes {
 		}
 		$args = array();
 		if ($view === 'native-core') {
+			if (self::native_path() !== '') {global $wp_query; $wp_query->is_404 = false; status_header(200);}
 			nocache_headers();
 			$args['native_screen'] = TT_Core_Menu::screen();
 		}

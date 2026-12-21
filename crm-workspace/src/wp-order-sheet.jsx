@@ -150,6 +150,7 @@ export function OrderSheet({ config, orderId, money, onClose, onChanged }) {
         <p role="status" className={'tm-sheet-notice' + (notice && !notice.ok ? ' is-error' : '')}>{busy ? busy + '…' : notice?.text}</p>
 
         {data && <>
+          {data.commercial_terms&&<p className="tm-updated">Terms accepted · {data.commercial_terms.title} · {data.commercial_terms.accepted_at} UTC</p>}
           {(data.allergens?.length > 0 || data.allergy_note) && <section className="tm-allergy" aria-label="Allergens">
             <AlertTriangle size={18} aria-hidden="true"/>
             <div>
