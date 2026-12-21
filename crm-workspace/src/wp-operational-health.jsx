@@ -73,6 +73,24 @@ export function OperationalHealth({config}) {
             })}
           </dl>
         </details>}
+        {data.database_connections && <details>
+          <summary>Database connection pressure</summary>
+          <p>Recorded Core PDO handshakes for this installation.</p>
+          <dl className="tm-health-grid">
+            <div><dt>Connection admission</dt><dd>{data.database_connections.admission_enabled?data.database_connections.admission_rate+' new connections / sec':'Standard connection handling'}</dd></div>
+            {data.database_connections.window && <>
+              <div><dt>Observation window</dt><dd>{utc(data.database_connections.window.started_at)}</dd></div>
+              <div><dt>Connection attempts</dt><dd>{data.database_connections.window.attempts}</dd></div>
+              <div><dt>Successful handshakes</dt><dd>{data.database_connections.window.connected}</dd></div>
+              <div><dt>Host connection refusals</dt><dd>{data.database_connections.window.refusals}</dd></div>
+              <div><dt>Other handshake failures</dt><dd>{data.database_connections.window.failures}</dd></div>
+              <div><dt>Bounded retries</dt><dd>{data.database_connections.window.retries}</dd></div>
+              <div><dt>Local admission denials</dt><dd>{data.database_connections.window.admission_denied}</dd></div>
+              <div><dt>Recorded peak attempts / sec</dt><dd>{data.database_connections.window.peak_attempts_per_second}</dd></div>
+            </>}
+          </dl>
+          <p className="tm-tip">{data.database_connections.configured?'Current 15-minute window. Idle time and busy telemetry locks may reduce recorded counts.':'Shared connection diagnostics await private storage configuration.'}</p>
+        </details>}
         <h3>Queues for this location</h3>
         <dl className="tm-health-grid">
           {Object.entries(queueLabels).map(([key,label])=><div key={key}><dt>{label}</dt><dd>{data.queues[key] ?? 'Unknown'}</dd></div>)}
