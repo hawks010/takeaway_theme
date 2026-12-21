@@ -265,7 +265,7 @@
 	const favs = () => new Set(JSON.parse(localStorage.getItem('tt-favs') || '[]'));
 	const F = { cat: 'all', diet: '', fav: false, q: '', allergens: [] };
 	const DIETS = { veggie: ['Vegetarian', 'Vegan'], vegan: ['Vegan'], halal: ['Halal'], spicy: ['Spicy'] };
-	const containsAvoidedAllergen = item => (item.dataset.allergens || '').split(' ').some(id => F.allergens.includes(id));
+	const containsAvoidedAllergen = item => F.allergens.length > 0 && (item.dataset.allergenKnown === '0' || (item.dataset.allergens || '').split(' ').some(id => F.allergens.includes(id)));
 	const filterMenu = () => {
 		const fv = favs();
 		$$('.menu__sec').forEach(sec => {

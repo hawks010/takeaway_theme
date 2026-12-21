@@ -147,7 +147,7 @@ final class TT_Renderer {
 		return array(
 			'class'         => $cls,
 			'data-preset'   => (string) $look['key'],
-			'data-skin'     => (string) $look['skin'],
+			'data-skin'     => (string) ($look['skin'] ?? ''),
 			'data-mood'     => (string) $b['mood'],
 			'data-hero-ink' => TT_Brand_Roles::on_color((string) $vars['--accent']) === '#ffffff' ? 'light' : 'dark',
 			'style'         => TT_Brand_Roles::style_attr(array_merge($vars, $skin)),
@@ -196,7 +196,7 @@ final class TT_Renderer {
 
 	/** The page wrapper: the look's site div, the view, then the footer. */
 	public function wrap(string $inner, string $cls = ''): string {
-		return '<div class="site site--' . $this->a($this->look['skin']) . ($cls !== '' ? ' ' . $this->a($cls) : '') . '">' . $inner . $this->view_file('footer') . '</div>';
+		return '<div class="site site--' . $this->a((string) ($this->look['skin'] ?? '')) . ($cls !== '' ? ' ' . $this->a($cls) : '') . '">' . $inner . $this->view_file('footer') . '</div>';
 	}
 
 	/* ---------- Content helpers ---------- */
