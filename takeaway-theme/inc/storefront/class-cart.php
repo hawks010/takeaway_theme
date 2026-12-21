@@ -22,8 +22,8 @@ final class TT_Cart {
 	public static function state(): array {
 		$mode = 'open';
 		if (TT_Routes::native_core() && !TT_Store::reviewing_recipe()) {
-			$paused = TT_Core_Menu::read()['paused'];
-			return array('mode' => $paused ? 'closed' : 'open', 'open' => !$paused, 'preorder' => false);
+			$mode = TT_Core_Menu::ordering_mode();
+			return array('mode' => $mode, 'open' => $mode === 'open', 'preorder' => $mode === 'preorder');
 		}
 		if (class_exists('TTOS_Operations')) {
 			$s = (array) TTOS_Operations::ordering_state('');
@@ -39,6 +39,8 @@ final class TT_Cart {
 	/** window.TT_STORE. */
 	public static function config(): array {
 		$s = self::state();
+		$native = TT_Routes::native_core();
+		$native_menu = home_url('/menu/#native-order');
 		$fulfilment = class_exists('TTOS_Operations') && method_exists('TTOS_Operations', 'available_fulfilment_methods') ? array(
 			'url' => home_url('/'),
 			'nonce' => wp_create_nonce('ttos_select_fulfilment'),
@@ -49,12 +51,12 @@ final class TT_Cart {
 		return array(
 			'fulfilment'  => $fulfilment,
 			'coreBranch'  => TT_Routes::native_core() ? TOS_CORE_THEME_BRANCH : 0,
-			'coreDelivery'=> TT_Routes::native_core() && TT_Routes::view() === 'home' && TT_Core_Menu::delivery_enabled(),
+			'coreDelivery'=> $native && !TT_Store::reviewing_recipe() && TT_Core_Menu::delivery_enabled(),
 			'coreMenu'    => TT_Routes::native_core() && !TT_Store::reviewing_recipe() ? home_url('/menu/') : '',
 			'api'         => TT_Routes::native_core() ? '' : rest_url('wc/store/v1/'),
-			'nonce'       => wp_create_nonce('wc_store_api'),
-			'cartUrl'     => function_exists('wc_get_cart_url') ? wc_get_cart_url() : home_url('/cart/'),
-			'checkoutUrl' => function_exists('wc_get_checkout_url') ? wc_get_checkout_url() : home_url('/checkout/'),
+			'nonce'       => $native ? '' : wp_create_nonce('wc_store_api'),
+			'cartUrl'     => $native ? $native_menu : (function_exists('wc_get_cart_url') ? wc_get_cart_url() : home_url('/cart/')),
+			'checkoutUrl' => $native ? $native_menu : (function_exists('wc_get_checkout_url') ? wc_get_checkout_url() : home_url('/checkout/')),
 			'contact'     => admin_url('admin-ajax.php'),
 			'state'       => array('open' => $s['open'], 'preorder' => $s['preorder']),
 			'items'       => array_column(TT_Menu_Source::items(), 'pid', 'id'),
@@ -70,6 +72,11 @@ final class TT_Cart {
 		$assets = trailingslashit(get_template_directory_uri()) . 'assets/';
 		if (TT_Routes::native_core()) {
 			wp_enqueue_script('tt-core-dish', $assets . 'js/native-core.js', array(), (string) filemtime(get_template_directory() . '/assets/js/native-core.js'), true);
+		}
+		if (TT_Routes::native_core()) {
+			wp_enqueue_script('tt-storefront', $assets . 'js/storefront.js', array('tt-core-dish'), (string) filemtime(get_template_directory() . '/assets/js/storefront.js'), array('in_footer' => true, 'strategy' => 'defer'));
+			wp_add_inline_script('tt-storefront', 'window.TT_STORE=' . wp_json_encode(self::config(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . ';', 'before');
+			return;
 		}
 		wp_enqueue_style('tt-storefront-basket', $assets . 'css/storefront-basket.css', array('tt-storefront'), (string) filemtime(get_template_directory() . '/assets/css/storefront-basket.css'));
 		wp_enqueue_script('tt-storefront-basket', $assets . 'js/storefront-basket.js', array('wp-element'), (string) filemtime(get_template_directory() . '/assets/js/storefront-basket.js'), array('in_footer' => true, 'strategy' => 'defer'));

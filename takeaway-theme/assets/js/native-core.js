@@ -21,7 +21,7 @@ document.addEventListener('DOMContentLoaded', () => {
 	for (const picker of document.querySelectorAll('form[data-form="postcode"]')) {
 		const delivery = picker.querySelector('[data-mode="delivery"]');
 		const collection = picker.querySelector('[data-mode="collection"]');
-		const field = picker.querySelector('[name="ttos_postcode"]');
+		const field = picker.querySelector('[data-core-postcode]');
 		if (!collection || !delivery || !field) continue;
 		field.removeAttribute('name');
 		if (!config.coreDelivery) {

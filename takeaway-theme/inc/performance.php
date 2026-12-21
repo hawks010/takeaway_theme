@@ -10,13 +10,10 @@ add_action('wp_head', 'ttheme_preload_home_hero_image', 1);
 
 function ttheme_resource_hints(array $urls, string $relation_type): array {
     if ($relation_type === 'preconnect') {
-        if (ttheme_accessibility_loads_fontawesome()) {
+        if (ttheme_accessibility_loads_fontawesome() && function_exists('inkfire_enqueue_sitewide_fontawesome') && !(class_exists('TT_Routes') && TT_Routes::native_core())) {
             $urls[] = array('href' => 'https://cdnjs.cloudflare.com', 'crossorigin' => 'anonymous');
         }
 
-        if (ttheme_accessibility_enabled()) {
-            $urls[] = array('href' => 'https://cdn.jsdelivr.net', 'crossorigin' => 'anonymous');
-        }
 
         if (ttheme_home_uses_google_maps()) {
             $urls[] = 'https://maps.google.com';

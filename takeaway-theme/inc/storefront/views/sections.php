@@ -20,10 +20,12 @@ $parts['pc_block'] = static function (bool $live = true, string $input_id = 'pcI
 	$preference = $context === 'catalogue';
 	$entry = $context === 'order-entry';
 	$has_service = class_exists('TTOS_Operations');
-	$method = $has_service ? TTOS_Operations::current_checkout_method() : 'delivery';
+	$native = TT_Routes::native_core() && !TT_Store::reviewing_recipe();
+	$delivery = !$native || TT_Core_Menu::delivery_enabled();
+	$method = $has_service ? TTOS_Operations::current_checkout_method() : ($delivery ? 'delivery' : 'collection');
 	$tabs = '';
 	foreach (array('delivery' => array('bike', 'delivery'), 'collection' => array('store', 'collection')) as $mode => $m) {
-		$tabs .= '<button type="button" data-action="pc-mode" data-mode="' . $mode . '" aria-pressed="' . ($mode === $method ? 'true' : 'false') . '">' . $h->icon($m[0]) . $h->U($m[1]) . '</button>';
+		$tabs .= '<button type="button" data-action="pc-mode" data-mode="' . $mode . '"' . ($mode === 'delivery' && !$delivery ? ' hidden disabled' : '') . ' aria-pressed="' . ($mode === $method ? 'true' : 'false') . '">' . $h->icon($m[0]) . $h->U($m[1]) . '</button>';
 	}
 	if (!$preference && !$h->can_add() && !TT_Store::reviewing_recipe()) {
 		return '<a class="sbtn sbtn--accent" href="' . esc_url($h->url('menu')) . '">' . $h->U('seeFullMenu') . '</a>';
@@ -45,10 +47,10 @@ $parts['pc_block'] = static function (bool $live = true, string $input_id = 'pcI
 	if ($entry && $fields !== '') $fields .= '<input type="hidden" name="ttos_menu_entry" value="1">';
 	return '<form class="pc' . ($preference ? ' pc--catalogue' : '') . '" ' . ($review ? '' : 'data-form="postcode" ')
 		. ($preference ? 'data-menu-fulfilment ' : '') . 'method="' . ($has_service && !$review ? 'post' : 'get') . '" action="' . esc_url($destination) . '">' . $fields . '<div class="pc__tabs" role="group" aria-label="' . $h->a($h->ux('orderMethod')) . '">' . $tabs . '</div>'
-		. '<div class="pc__row"' . ($preference && $method === 'collection' ? ' hidden' : '') . '><label class="sr" for="' . $h->a($input_id) . '">' . $h->U('yourPostcode') . '</label><input id="' . $h->a($input_id) . '" name="ttos_postcode" placeholder="' . $h->a($h->ux('enterPostcode')) . '" value="' . $h->a($postcode) . '" autocomplete="postal-code" maxlength="12"' . ($preference ? ($method === 'delivery' ? ' required' : ' disabled') : '') . '><button type="submit" class="sbtn sbtn--accent">' . $button . '</button></div>'
+		. '<div class="pc__row"' . ($preference && $method === 'collection' ? ' hidden' : '') . '><label class="sr" for="' . $h->a($input_id) . '">' . $h->U('yourPostcode') . '</label><input id="' . $h->a($input_id) . '" ' . ($native ? 'data-core-postcode' : 'name="ttos_postcode"') . ' placeholder="' . $h->a($h->ux('enterPostcode')) . '" value="' . $h->a($postcode) . '" autocomplete="postal-code" maxlength="12"' . ($native && !$delivery ? ' hidden disabled' : ($preference ? ($method === 'delivery' ? ' required' : ' disabled') : '')) . '><button type="submit" class="sbtn sbtn--accent">' . $button . '</button></div>'
 		. '<p class="pc__error" role="status" hidden></p>'
 		. ($preference ? '<p class="pc__saved" role="status" hidden>' . $h->U('postcodeSaved') . '</p>' : '')
-		. ($live ? '<p class="pc__live"><i></i>' . $h->e($h->ux('times', array('pickup' => $h->range('pickup'), 'delivery' => $h->range('delivery')))) . '</p>' : '')
+		. ($live ? '<p class="pc__live"><i></i>' . $h->e($native ? ($delivery ? __('Delivery and collection', 'takeaway-theme') : __('Collection', 'takeaway-theme')) : $h->ux('times', array('pickup' => $h->range('pickup'), 'delivery' => $h->range('delivery')))) . '</p>' : '')
 		. ($details ? '<div class="pc__details"><span class="hh__status"><i></i>' . $h->e($h->status_text()) . '</span>' . $h->part('proof') . '</div>' : '')
 		. '</form>';
 };
@@ -346,11 +348,11 @@ $hours_summary = static function () use ($h): string {
 	$n = count($hs);
 	for ($i = 0; $i < $n; $i++) {
 		$j = $i;
-		while ($j < $n - 1 && ($hs[$j + 1][1] ?? '') === ($hs[$i][1] ?? '') && ($hs[$j + 1][2] ?? '') === ($hs[$i][2] ?? '')) {
+		while ($j < $n - 1 && ($hs[$j + 1][1] ?? '') === ($hs[$i][1] ?? '') && ($hs[$j + 1][2] ?? '') === ($hs[$i][2] ?? '') && ($hs[$j + 1][3] ?? array()) === ($hs[$i][3] ?? array())) {
 			$j++;
 		}
 		$span = $j > $i ? $days[$i] . ' ' . $h->ux($j > $i + 1 ? 'dayRangeTo' : 'dayRangeAnd') . ' ' . $days[$j] : $days[$i];
-		$out[] = $span . ' ' . (!empty($hs[$i][1]) ? $hs[$i][1] . '–' . ($hs[$i][2] ?? '') : $h->ux('closedLower'));
+		$out[] = $span . ' ' . (!empty($hs[$i][1]) ? $h->hours_text($hs[$i]) : $h->ux('closedLower'));
 		$i = $j;
 	}
 	return implode(', ', $out) . '.';
@@ -361,7 +363,9 @@ $parts['faq'] = static function () use ($h, $name, $hours_summary): string {
 	$fee = $h->money((int) $h->order('fee'));
 	$min = $h->money((int) $h->order('min'));
 	$auto = array();
-	if ($z) {
+	if ($z && TT_Routes::native_core() && !TT_Store::reviewing_recipe()) {
+		$auto[] = array($h->ux('faqAreasQ'), sprintf(__('We deliver to %s. Check your full postcode for delivery availability, fees and minimum order.', 'takeaway-theme'), implode(', ', $z)));
+	} elseif ($z) {
 		$auto[] = array($h->ux('faqAreasQ'), $h->ux('faqAreasA', array('street' => $h->str('biz.street'), 'town' => $h->str('biz.town'), 'zones' => implode(', ', $z), 'fee' => $fee, 'min' => $min, 'delivery' => $h->range('delivery'))));
 	}
 	$auto[] = array($h->ux('faqHoursQ'), $hours_summary());
@@ -395,7 +399,7 @@ $parts['faq'] = static function () use ($h, $name, $hours_summary): string {
 	$facts = array(
 		array('factCuisine', implode(', ', $cuisine)),
 		array('factPrice', $h->str('biz.price') . ($mains ? ' · ' . $h->ux('mainsFrom', array('price' => $h->money(min($mains)))) : '')),
-		array('factDelivery', implode(', ', $z) . ' · ' . $h->ux('minutes', array('range' => $h->range('delivery')))),
+		array('factDelivery', TT_Routes::native_core() && !TT_Store::reviewing_recipe() ? ($z ? implode(', ', $z) : __('Collection only', 'takeaway-theme')) : implode(', ', $z) . ' · ' . $h->ux('minutes', array('range' => $h->range('delivery')))),
 		array('factCollection', $h->ux('readyIn', array('range' => $h->range('pickup')))),
 		array('today', $t[1] !== '' ? $h->hours_text($t) : $h->ux('closed')),
 		array('factRating', $h->ux('ratingFact', array('rating' => $h->str('biz.google.rating'), 'count' => $h->str('biz.google.count')))),

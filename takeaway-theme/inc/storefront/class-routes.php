@@ -20,7 +20,11 @@ final class TT_Routes {
 		add_filter('woocommerce_checkout_coupon_message', array(__CLASS__, 'coupon_message'));
 		add_action('woocommerce_login_form_end', array(__CLASS__, 'checkout_login_return_field'));
 		add_filter('woocommerce_registration_redirect', array(__CLASS__, 'account_registration_return'));
+		add_action('template_redirect', array(__CLASS__, 'native_cache_policy'), 1);
 		add_action('template_redirect', array(__CLASS__, 'native_legacy_redirect'), 5);
+		add_filter('document_title_parts', array(__CLASS__, 'native_title'));
+		add_filter('wp_inline_script_attributes', array(__CLASS__, 'native_inline_script_attributes'));
+		add_filter('script_loader_tag', array(__CLASS__, 'native_script_tag'), 10, 2);
 		add_action('template_redirect', array(__CLASS__, 'template_redirect'), 20);
 		add_action('wp_enqueue_scripts', array(__CLASS__, 'enqueue'), 20);
 		add_action('after_switch_theme', 'flush_rewrite_rules');
@@ -113,6 +117,48 @@ final class TT_Routes {
 			}
 		}
 		return is_home() ? 'journal' : '';
+	}
+
+	/** These PHP-rendered pages include current trading, delivery and account state. */
+	public static function native_cache_policy(): void {
+		if (!self::native_core() || self::view() === '' || !TT_Store::look()) return;
+		nocache_headers();
+		do_action('litespeed_control_set_nocache', 'Native Takeaway storefront trading and account state');
+	}
+
+	public static function native_title(array $parts): array {
+		if (!self::native_core() || self::view() !== 'native-core') return $parts;
+		$titles = array('menu' => __('Menu', 'takeaway-theme'), 'account' => __('My account', 'takeaway-theme'), 'driver' => __('Driver workspace', 'takeaway-theme'), 'rewards' => __('Rewards', 'takeaway-theme'), 'meal-deals' => __('Meal deals', 'takeaway-theme'));
+		$parts['title'] = $titles[TT_Core_Menu::screen()] ?? $parts['title'];
+		unset($parts['tagline']);
+		return $parts;
+	}
+
+	private static function bridge_handles(): array {
+		return array('tt-core-dish', 'tt-storefront-basket', 'tt-storefront', 'takeaway-theme');
+	}
+
+	/** Keep inline boot configuration synchronous before the dependency-ordered scripts. */
+	public static function native_inline_script_attributes(array $attributes): array {
+		if (!self::native_core()) return $attributes;
+		foreach (self::bridge_handles() as $handle) {
+			if (str_starts_with((string) ($attributes['id'] ?? ''), $handle . '-js-')) {
+				$attributes['data-no-optimize'] = '1';
+				$attributes['data-no-defer'] = '1';
+				break;
+			}
+		}
+		return $attributes;
+	}
+
+	public static function native_script_tag(string $tag, string $handle): string {
+		if (!self::native_core() || !in_array($handle, self::bridge_handles(), true)) return $tag;
+		$html = new WP_HTML_Tag_Processor($tag);
+		while ($html->next_tag('SCRIPT')) {
+			$html->set_attribute('data-no-optimize', '1');
+			$html->set_attribute('data-no-defer', '1');
+		}
+		return $html->get_updated_html();
 	}
 
 	/** Retired commerce links are handled only when Core owns checkout. */
@@ -379,7 +425,7 @@ final class TT_Routes {
 		if ((function_exists('is_cart') && is_cart()) || (function_exists('is_checkout') && is_checkout())) {
 			wp_enqueue_style('tt-storefront-ordering', $base . 'storefront-ordering.css', array('tt-storefront-header'), (string) filemtime(get_template_directory() . '/assets/css/storefront-ordering.css'));
 		}
-		if (in_array(self::view(),array('menu','native-core'),true)) {
+		if (self::view() === 'menu' || (self::view() === 'native-core' && in_array(TT_Core_Menu::screen(), array('menu','meal-deals'), true))) {
 			wp_enqueue_style('tt-menu-hub', $base . 'menu-hub.css', array('tt-storefront-header'), (string) filemtime(get_template_directory() . '/assets/css/menu-hub.css'));
 		}
 		if (self::native_core()) wp_enqueue_style('tt-native-core', $base . 'native-core.css', array('tt-storefront-header'), (string) filemtime(get_template_directory() . '/assets/css/native-core.css'));

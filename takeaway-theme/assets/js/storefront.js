@@ -392,13 +392,13 @@
 		const label = methods.find(b => modeValue(b) === mode)?.textContent.trim();
 		if (label) $$('[data-method-label]').forEach(el => { el.textContent = label; });
 	};
-	let mode = S.fulfilment?.method || 'delivery';
+	let mode = S.fulfilment?.method || (S.coreMenu && !S.coreDelivery ? 'collection' : 'delivery');
 	let modeSave = ready;
 	let modePending = false;
 	let confirmed = S.fulfilment?.confirmed || '';
 	updateMode(mode);
 	const chooseMode = next => {
-		if (S.fulfilment && !S.fulfilment.allowed.includes(next)) return;
+		if ((S.coreMenu && !S.coreDelivery && next === 'delivery') || (S.fulfilment && !S.fulfilment.allowed.includes(next))) return;
 		mode = next;
 		updateMode(mode);
 	};
