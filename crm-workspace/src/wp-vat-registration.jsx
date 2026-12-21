@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { managerRequest, useManagerRead } from './wp-request.js';
+import { NativeSetupReadiness } from './wp-legacy-reconciliation.jsx';
 
 function RegistrationForm({config, data, reload}) {
   const [registered,setRegistered]=useState(data.registered);
@@ -33,11 +34,11 @@ function RegistrationForm({config, data, reload}) {
   </>;
 }
 
-export function VatRegistration({config}) {
+function VatRegistration({config,onSaved}) {
   const [revision,setRevision]=useState(0);
   const [notice,setNotice]=useState('');
   const state=useManagerRead(config.vatRegistration,config.nonce,revision,'GET');
-  function reload(message='') { setNotice(message);setRevision(value=>value+1); }
+  function reload(message='') { setNotice(message);setRevision(value=>value+1);if(message) onSaved(); }
   return <section className="tm-widget" aria-label="VAT registration">
     <div className="tm-widget-heading"><h3>VAT registration</h3><button className="tm-button" onClick={()=>reload()}>Refresh</button></div>
     {notice&&<p role="status">{notice}</p>}
@@ -45,4 +46,12 @@ export function VatRegistration({config}) {
     {state?.error&&<p role="alert">{state.error}</p>}
     {state?.data&&<RegistrationForm key={`${state.data.revision}:${state.data.paused}`} config={config} data={state.data} reload={reload}/>}
   </section>;
+}
+
+export function VatAndSetupSettings({config}) {
+  const [revision,setRevision]=useState(0);
+  return <>
+    {config.vatRegistration&&<VatRegistration config={config} onSaved={()=>setRevision(value=>value+1)}/>}
+    {config.nativeSetupReadiness&&<NativeSetupReadiness key={revision} config={config}/>}
+  </>;
 }
