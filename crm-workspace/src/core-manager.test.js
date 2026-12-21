@@ -17,3 +17,8 @@ test('Native manager writes use the selected server branch, legacy writes retain
   assert.deepEqual(JSON.parse(managerBody('https://shop.test/?rest_route=%2Ftakeaway-os%2Fv1%2Fmanager%2Fcustomer&branch_id=2',{customer_id:'u:10'})),{customer_id:'u:10',branch_id:2});
   assert.equal(managerBody('https://shop.test/wp-json/ttos/v1/manager/customer',{email:'test@example.invalid'}),'{"email":"test@example.invalid"}');
 });
+
+test('VAT settings bind the authorized location for both REST URL forms',()=>{
+  const payload={registered:true,vat_number:'GB 123456789',branch_id:99};
+  for(const url of ['https://shop.test/wp-json/takeaway-os/v1/management/vat-registration?branch_id=2','https://shop.test/?rest_route=%2Ftakeaway-os%2Fv1%2Fmanagement%2Fvat-registration&branch_id=2']) assert.deepEqual(JSON.parse(managerBody(url,payload)),{...payload,branch_id:2});
+});

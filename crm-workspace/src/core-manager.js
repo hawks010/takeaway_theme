@@ -18,7 +18,7 @@ export function managerBody(endpoint,body) {
   if(body===null)return undefined;
   const url=new URL(endpoint,globalThis.location?.href);
   const route=url.searchParams.get('rest_route') || url.pathname;
-  if(!route.includes('/takeaway-os/v1/manager/')&&!/\/takeaway-os\/v1\/(?:communications\/(?:settings|preview)|management\/(?:gratuities|migration-reconciliation|migration-menu-mapping|migration-menu\/photo|outbox\/retry))\/?$/.test(route))return JSON.stringify(body);
+  if(!route.includes('/takeaway-os/v1/manager/')&&!/\/takeaway-os\/v1\/(?:communications\/(?:settings|preview)|management\/(?:vat-registration|gratuities|migration-reconciliation|migration-menu-mapping|migration-menu\/photo|outbox\/retry))\/?$/.test(route))return JSON.stringify(body);
   const branch=Number(url.searchParams.get('branch_id'));
   if(!Number.isSafeInteger(branch)||branch<1)throw new Error('Select a valid branch.');
   return JSON.stringify({...body,branch_id:branch});
