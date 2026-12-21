@@ -64,11 +64,11 @@ function Thread({row,staff,config,refresh,openProfile}) {
     <Feedback message={message}/>
   </details>;
 }
-export function useAlerts(config) {
+export function useAlerts(config,visible=true) {
   const [alerts,update]=useState(null);
   React.useEffect(()=>{
-    if (!config.care || config.ticketsOnly) return;
-    let current;
+    if (!config.care || config.ticketsOnly || !visible) return;
+    let current, scheduled;
     function load() {
       if (document.hidden) return;
       current?.abort();
@@ -77,16 +77,24 @@ export function useAlerts(config) {
         .then(data=>{if(current===request)update(data);})
         .catch(()=>{if(current===request)update(null);});
     }
-    load();
-    const timer=setInterval(load,30000);
-    document.addEventListener('visibilitychange',load);
-    window.addEventListener('ttos-ticket-change',load);
-    return ()=>{
-      clearInterval(timer);current?.abort();current=null;
-      document.removeEventListener('visibilitychange',load);
-      window.removeEventListener('ttos-ticket-change',load);
+    // On Core, keep optional support polling off the initial request burst and
+    // offset its 30s cadence from the order desk's 20s freshness challenge.
+    // The kitchen screen never displays these alerts and needs no extra poll.
+    const schedule=()=>{
+      clearTimeout(scheduled);
+      if(config.engine==='core')scheduled=setTimeout(load,5000);
+      else load();
     };
-  },[config.care,config.nonce,config.ticketsOnly]);
+    schedule();
+    const timer=setInterval(schedule,30000);
+    document.addEventListener('visibilitychange',schedule);
+    window.addEventListener('ttos-ticket-change',schedule);
+    return ()=>{
+      clearInterval(timer);clearTimeout(scheduled);current?.abort();current=null;
+      document.removeEventListener('visibilitychange',schedule);
+      window.removeEventListener('ttos-ticket-change',schedule);
+    };
+  },[config.care,config.nonce,config.ticketsOnly,config.engine,visible]);
   return alerts;
 }
 

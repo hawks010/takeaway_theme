@@ -176,7 +176,6 @@ function Marketing({config, go}) {
 }
 
 function Manager({ config }) {
-  const alerts=useAlerts(config);
   const coreMode = config.engine === 'core';
   const coreIcons = {orders:ClipboardList,kitchen:CookingPot,menu:MenuIcon,overview:ChartColumn,customers:Users,'customers/tickets':MessagesSquare,marketing:Sprout,notifications:MessagesSquare,addons:Puzzle,content:FilePenLine,settings:Settings2};
   const corePrimary = coreManagerViews(config).map(([id,label]) => [id,label,coreIcons[id]]);
@@ -224,6 +223,7 @@ function Manager({ config }) {
   const internal = [...primary,...children,...groups.flatMap(([,items]) => items.filter(item => item && !item[3]))];
   const initial = () => internal.find(([id]) => location.hash === '#' + id)?.[0] || internal[0][0];
   const [view, setView] = useState(initial);
+  const alerts=useAlerts(config,!coreMode||view!=='kitchen');
   useEffect(() => {
     if (!coreMode) return;
     const selectedView=initial();
