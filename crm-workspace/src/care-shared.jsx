@@ -1,5 +1,6 @@
 import React,{useState} from 'react';
 import {managerRequest,useManagerRead} from './wp-request.js';
+import { schedulePolling } from './polling.js';
 import './care.css';
 
 export function Feedback({message}) {
@@ -68,31 +69,25 @@ export function useAlerts(config,visible=true) {
   const [alerts,update]=useState(null);
   React.useEffect(()=>{
     if (!config.care || config.ticketsOnly || !visible) return;
-    let current, scheduled;
-    function load() {
-      if (document.hidden) return;
+    let current;
+    function load(force=false) {
+      if (document.hidden || (current&&!force)) return;
       current?.abort();
       const request=current=new AbortController();
       managerRequest(config.care,config.nonce,{action:'alerts'},request)
         .then(data=>{if(current===request)update(data);})
-        .catch(()=>{if(current===request)update(null);});
+        .catch(()=>{if(current===request)update(null);})
+        .finally(()=>{if(current===request)current=null;});
     }
-    // On Core, keep optional support polling off the initial request burst and
-    // offset its 30s cadence from the order desk's 20s freshness challenge.
-    // The kitchen screen never displays these alerts and needs no extra poll.
-    const schedule=()=>{
-      clearTimeout(scheduled);
-      if(config.engine==='core')scheduled=setTimeout(load,5000);
-      else load();
-    };
-    schedule();
-    const timer=setInterval(schedule,30000);
-    document.addEventListener('visibilitychange',schedule);
-    window.addEventListener('ttos-ticket-change',schedule);
+    // Support badges have lower urgency than the order desk. Delay Core's
+    // initial read, spread recurring reads, and suspend them while hidden.
+    const core=config.engine==='core';
+    const stop=schedulePolling(config.care,core?60000:30000,()=>load(),{initialDelay:core?5000:0});
+    const changed=()=>load(true);
+    window.addEventListener('ttos-ticket-change',changed);
     return ()=>{
-      clearInterval(timer);clearTimeout(scheduled);current?.abort();current=null;
-      document.removeEventListener('visibilitychange',schedule);
-      window.removeEventListener('ttos-ticket-change',schedule);
+      stop();current?.abort();current=null;
+      window.removeEventListener('ttos-ticket-change',changed);
     };
   },[config.care,config.nonce,config.ticketsOnly,config.engine,visible]);
   return alerts;

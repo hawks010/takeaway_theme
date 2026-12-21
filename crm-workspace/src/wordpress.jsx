@@ -4,6 +4,7 @@ import { MenuSuggestions,TipPolicy } from './wp-menu-suggestions.jsx';
 import { LegacyReconciliation } from './wp-legacy-reconciliation.jsx';
 import { OperationalHealth, MigrationBenefits, ManagerErrorBoundary } from './wp-operational-health.jsx';
 import {useAlerts} from './care-shared.jsx';
+import { schedulePolling } from './polling.js';
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Addons } from './wp-addons.jsx';
@@ -260,18 +261,16 @@ function Manager({ config }) {
   useEffect(()=>{
     let controller;
     const load = () => {
-      if (document.hidden) return;
-      controller?.abort();
+      if (document.hidden || controller) return;
       const request = controller = new AbortController();
       managerRequest(config.todayEndpoint,config.nonce,null,request)
         .then(next=>{ if (request===controller) setService(next); })
-        .catch(()=>{ if (request===controller) setService(null); });
+        .catch(()=>{ if (request===controller) setService(null); })
+        .finally(()=>{ if (request===controller) controller=null; });
     };
     if (coreMode || view === 'today') return;
-    load();
-    const timer = setInterval(load,60000);
-    document.addEventListener('visibilitychange',load);
-    return ()=>{clearInterval(timer);document.removeEventListener('visibilitychange',load);controller?.abort();controller=null;};
+    const stop=schedulePolling(config.todayEndpoint,60000,load);
+    return ()=>{stop();controller?.abort();controller=null;};
   },[config,view]);
   const states = Object.values(service?.services || {}).map(s=>s.state);
   const trading = service === undefined ? 'Checking…' : !service ? 'Status unavailable' : service.paused ? 'Paused' : states.includes('open') ? 'Taking orders' : states.includes('preorder') ? 'Preorders' : 'Closed';

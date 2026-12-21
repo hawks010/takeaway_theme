@@ -1,5 +1,6 @@
 import React, {useEffect,useState} from 'react';
 import { managerRequest } from './wp-request.js';
+import { schedulePolling } from './polling.js';
 import { Inbox } from './care-shared.jsx';
 import { LegacyArchivePanel } from './wp-legacy-archive.jsx';
 
@@ -22,9 +23,8 @@ export function CoreCustomerProfile({data,config,money,reload}) {
       } catch(e){if(!controller.signal.aborted)setError('Customer orders could not be refreshed.');}
       finally{busy=false;}
     };
-    load();
-    const timer=setInterval(()=>{if(!document.hidden)load();},15000);
-    return()=>{controller.abort();clearInterval(timer);};
+    const stop=schedulePolling(config.customerOrders,60000,load);
+    return()=>{controller.abort();stop();};
   },[config.customerOrders,config.nonce,customer.id,page,revision]);
   const order=o=><article className="tm-widget" key={o.public_id}>
     <div className="tm-stat"><b>{o.number}</b><strong>{money(o.total,o.currency)}</strong></div>

@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertTriangle, ChefHat, Phone, RefreshCw, Search, WifiOff } from 'lucide-react';
 import { OrderSheet } from './wp-order-sheet.jsx';
 import { managerRequest } from './wp-request.js';
+import { schedulePolling } from './polling.js';
 import { orderLane, actionLabel, classifyFailure, nextPrepMinutes, restChild, withParams, stageClock, minutesText, verifiedBoard, boardIsStale } from './desk.js';
 
 const REFRESH_MS = 20000;
@@ -305,22 +306,22 @@ export function OrderDesk({ config, money, service, kitchen=false, onServiceChan
   }, [config.ordersEndpoint, config.nonce, filters, native]);
 
   useEffect(() => {
-    load();
-    const refreshVisible = () => { if (!document.hidden) load(); };
-    const timer = setInterval(load, REFRESH_MS);
-    const online = () => { setState(previous => ({ ...previous, online: true })); load(); };
+    // An active order desk is a dedicated alert surface even in a hidden tab.
+    // Keep its urgent cadence and watchdog; skip overlapping scheduled reads.
+    const poll = () => { if (!inflight.current && navigator.onLine !== false) void load(); };
+    const stop = schedulePolling(config.ordersEndpoint, REFRESH_MS, poll, { visibleOnly: false });
+    const online = () => { setState(previous => ({ ...previous, online: true })); poll(); };
     const offline = () => setState(previous => ({ ...previous, online: false }));
     addEventListener('online', online);
     addEventListener('offline', offline);
-    document.addEventListener('visibilitychange', refreshVisible);
     return () => {
-      clearInterval(timer);
+      stop();
       removeEventListener('online', online);
       removeEventListener('offline', offline);
-      document.removeEventListener('visibilitychange', refreshVisible);
       inflight.current?.abort();
+      inflight.current = null;
     };
-  }, [load]);
+  }, [load,config.ordersEndpoint]);
 
   function saved(order, message) {
     setNotice(message);
@@ -384,7 +385,7 @@ export function OrderDesk({ config, money, service, kitchen=false, onServiceChan
           <BoardAlerts waiting={data?.waiting} serverTime={data?.server_ts} stale={stale}/>
           <button type="button" className="tm-button" aria-expanded={toolsOpen} aria-controls="tm-shift" onClick={()=>setToolsOpen(v=>!v)}>{service?.busy_minutes ? 'Busy mode · Tools' : 'More tools'}</button>
           <span className="tm-updated" aria-live="off">{data ? 'Updated ' + data.checked_at.slice(0,5) : 'Loading'}</span>
-          <button type="button" className="tm-icon-button" onClick={load} disabled={state.loading} aria-label="Refresh orders" title="Refresh orders (also refreshes every 20 seconds)">
+          <button type="button" className="tm-icon-button" onClick={load} disabled={state.loading} aria-label="Refresh orders" title="Refresh orders (also refreshes about every 20 seconds)">
             <RefreshCw size={17} aria-hidden="true" className={state.loading ? 'tm-spin' : undefined}/>
           </button>
         </div>

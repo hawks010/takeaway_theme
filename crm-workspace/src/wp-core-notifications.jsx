@@ -1,4 +1,5 @@
-import React,{useEffect,useRef,useState} from 'react';
+import React,{useEffect,useState} from 'react';
+import { schedulePolling } from './polling.js';
 import {managerRequest,useManagerRead} from './wp-request.js';
 
 export function Notifications({config,go}) {
@@ -23,8 +24,7 @@ function NotificationList({config,go}) {
     setMessage('');
     refresh({action:'list'});
   }
-  const timer=useRef(null);
-  useEffect(()=>{timer.current=setInterval(()=>{if(!document.hidden&&!busy)retry();},20000);return()=>clearInterval(timer.current);},[busy]);
+  useEffect(()=>schedulePolling(config.notifications,30000,()=>{if(!busy)retry();},{immediate:false}),[busy,config.notifications]);
   async function mark(){if(!current||busy)return;setBusy(true);try{await managerRequest(config.notifications,config.nonce,{action:'read',ids:data.items.filter(i=>!i.read).map(i=>i.id)},new AbortController());refresh({action:'list'});setMessage('Notifications marked read.');}catch(e){if(e.status===401||e.status===403){setLast(null);retry();}else setMessage('Could not confirm the read status. Refresh before trying again.');}finally{setBusy(false);}}
   return <section className="tm-panel"><div className="tm-heading-row"><div><h2>Notifications</h2><p>Recent order and customer messages for this shop.</p></div><button className="tm-button" disabled={!current?.unread||busy} onClick={mark}>Mark all read</button></div>
     {stale ? <p role="alert">
