@@ -62,6 +62,17 @@ export function OperationalHealth({config}) {
         </dl>
         {data.maintenance.recovered_interrupted && <p role="status">The last maintenance run recovered an interrupted invocation.</p>}
         {!!data.maintenance.failed.length && <p role="alert">Steps to investigate: {data.maintenance.failed.map(v=>v.replaceAll('_',' ')).join(', ')}.</p>}
+        {data.maintenance_lanes && <details>
+          <summary>Maintenance work</summary>
+          <dl className="tm-health-grid">
+            {Object.entries({critical:'Orders and kitchen',recovery:'Payment recovery',background:'Background services'}).map(([key,label])=>{
+              const lane=data.maintenance_lanes[key];
+              return lane&&<div key={key}><dt>{label}</dt><dd>{labels[lane.state]||'Health unknown'}</dd><dd>{utc(lane.last_run)}</dd>
+                {!!lane.failed.length&&<dd role="alert">{lane.failed.map(v=>v.replaceAll('_',' ')).join(', ')}</dd>}
+              </div>;
+            })}
+          </dl>
+        </details>}
         <h3>Queues for this location</h3>
         <dl className="tm-health-grid">
           {Object.entries(queueLabels).map(([key,label])=><div key={key}><dt>{label}</dt><dd>{data.queues[key] ?? 'Unknown'}</dd></div>)}

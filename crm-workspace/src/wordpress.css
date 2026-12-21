@@ -206,6 +206,8 @@
 #ttos-manager-root .tm-filter button[aria-pressed="true"] { background: var(--tm-solid); color: var(--tm-on-solid); border-color: var(--tm-solid); }
 #ttos-manager-root .tm-filter button[aria-pressed="true"] .tm-count { background: var(--tm-on-solid); color: var(--tm-solid); }
 #ttos-manager-root .tm-offline { display: flex; align-items: center; gap: 8px; }
+#ttos-manager-root .tm-connection-lost { border: 2px solid currentColor; border-radius: 8px; }
+#ttos-manager-root .tm-connection-lost svg { flex-shrink: 0; }
 
 /* ---------- Order Desk ---------- */
 #ttos-manager-root .tm-desk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 12px; list-style: none; margin: 0; padding: 16px 20px 20px; }

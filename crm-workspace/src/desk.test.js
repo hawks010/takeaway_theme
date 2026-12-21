@@ -56,3 +56,22 @@ test('scheduled tickets start the wait clock on kitchen release and retain origi
   assert.equal(clock.minutes,2);
   assert.equal(clock.total,61);
 });
+
+test('only a matching native poll challenge confirms the board is fresh', async () => {
+  const {verifiedBoard}=await import('./desk.js');
+  const board={orders:[],server_ts:1700000000,poll_key:'previous'};
+  assert.equal(verifiedBoard(board,'current'),false);
+  assert.equal(verifiedBoard({...board,poll_key:'current'},'current'),true);
+  assert.equal(verifiedBoard({...board,server_ts:undefined},'current'),false);
+  assert.equal(verifiedBoard({...board,orders:null},'previous'),false);
+  assert.equal(verifiedBoard(board),true);
+});
+
+test('watchdog expires at 60 elapsed seconds including device sleep and clock shifts', async () => {
+  const {boardIsStale}=await import('./desk.js');
+  const last={wall:1000000,monotonic:1000};
+  assert.equal(boardIsStale(last,1059999,60999),false);
+  assert.equal(boardIsStale(last,1060000,1200),true);
+  assert.equal(boardIsStale(last,999000,61000),true);
+  assert.equal(boardIsStale({wall:1060000,monotonic:61000},1061000,62000),false);
+});

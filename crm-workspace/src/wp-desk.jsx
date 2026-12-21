@@ -3,9 +3,11 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertTriangle, ChefHat, Phone, RefreshCw, Search, WifiOff } from 'lucide-react';
 import { OrderSheet } from './wp-order-sheet.jsx';
 import { managerRequest } from './wp-request.js';
-import { orderLane, actionLabel, classifyFailure, nextPrepMinutes, restChild, withParams, stageClock, minutesText } from './desk.js';
+import { orderLane, actionLabel, classifyFailure, nextPrepMinutes, restChild, withParams, stageClock, minutesText, verifiedBoard, boardIsStale } from './desk.js';
 
 const REFRESH_MS = 20000;
+const observationTime = () => ({ wall: Date.now(), monotonic: performance.now() });
+const pollChallenge = () => Array.from(crypto.getRandomValues(new Uint8Array(16)),byte=>byte.toString(16).padStart(2,'0')).join('');
 const baseViews = [['all', 'Live'], ['new', 'New'], ['cooking', 'Cooking'], ['ready', 'Ready and out']];
 const stageTag = {
   scheduled: ['Scheduled', 'accepted'], pending: ['Payment pending', 'preparing'], processing: ['New', undefined], 'on-hold': ['On hold', undefined],
@@ -35,7 +37,7 @@ const failureText = {
   denied: 'Access expired. Reload the page and sign in again.',
 };
 
-function OrderCard({ kitchen, order, drivers, config, money, onSaved, onConflict, onOpen, now }) {
+function OrderCard({ kitchen, order, drivers, config, money, onSaved, onConflict, onOpen, now, blocked }) {
   const [busy, setBusy] = useState('');
   const [failure, setFailure] = useState(null);
   const [prep, setPrep] = useState('15');
@@ -51,7 +53,7 @@ function OrderCard({ kitchen, order, drivers, config, money, onSaved, onConflict
   const clock = ['awaiting','check'].includes(order.pay) ? null : stageClock(order, now);
 
   async function send(body, label) {
-    if (controller.current) return;
+    if (blocked || controller.current) return;
     const current = new AbortController();
     controller.current = current;
     setBusy(label);
@@ -81,7 +83,7 @@ function OrderCard({ kitchen, order, drivers, config, money, onSaved, onConflict
   return (
     <li className="tm-desk-card" aria-labelledby={'tm-desk-' + order.id}>
       <div className="tm-desk-top">
-        <h3 id={'tm-desk-' + order.id}><button type="button" className="tm-card-open" onClick={() => onOpen(order.id)} aria-label={'Order #' + order.id + ', open details'}>#{order.id}</button></h3>
+        <h3 id={'tm-desk-' + order.id}><button type="button" className="tm-card-open" disabled={blocked} onClick={() => onOpen(order.id)} aria-label={'Order #' + order.id + ', open details'}>#{order.id}</button></h3>
         <span className="tm-tag" data-tone={method==='collection'?'ready':'accepted'}>{method==='collection'?'Collection':method==='counter'?'Counter':method==='table'?'Table '+order.table_number:'Delivery'}{order.postcode && ' · '+order.postcode}</span>
       </div>
       {clock && !order.earlier && <p className="tm-clock" data-late={clock.late || undefined}>
@@ -111,7 +113,7 @@ function OrderCard({ kitchen, order, drivers, config, money, onSaved, onConflict
       {(order.issues > 0 || order.refunded > 0) && <span className="tm-card-flags">{order.issues > 0 && <>{order.issues} issue{order.issues > 1 ? 's' : ''} logged</>}{order.issues > 0 && order.refunded > 0 && ' · '}{order.refunded > 0 && <>{money(order.refunded, order.currency)} refunded</>}</span>}
       <div className="tm-card-links">
         {order.phone && <a href={'tel:' + order.phone.replace(/[^\d+]/g, '')} className="tm-button tm-quiet"><Phone size={15} aria-hidden="true"/> Call</a>}
-        <button type="button" className="tm-button tm-quiet" onClick={() => onOpen(order.id)}>Order details</button>
+        <button type="button" className="tm-button tm-quiet" disabled={blocked} onClick={() => onOpen(order.id)}>Order details</button>
       </div>
       {order.discount>0&&<p>Includes {money(order.discount,order.currency)} account discount.</p>}
       <div className="tm-ticket-total"><strong>{money(order.total,order.currency)}</strong> {order.pay === 'paid' || order.pay === 'cash' ? order.payment : ''}</div>
@@ -127,7 +129,7 @@ function OrderCard({ kitchen, order, drivers, config, money, onSaved, onConflict
             const accept = status === 'ttos-accepted';
             // An unpaid online order gets no primary button: accepting it is an exception, not the next step.
             const label = awaiting && accept ? 'Paid another way? Accept' : actionLabel(status, method);
-            return <button key={status} type="button" disabled={!!busy||Boolean(accept&&order.allergy_requirement&&!allergyAcknowledged)}
+            return <button key={status} type="button" disabled={blocked||!!busy||Boolean(accept&&order.allergy_requirement&&!allergyAcknowledged)}
               className={'tm-button' + (status === 'cancelled' ? ' tm-danger' : awaiting ? ' tm-quiet' : ' tm-primary')}
               onClick={() => {
                 if (status === 'cancelled' && !window.confirm(`Cancel order #${order.id}? This does not refund the customer.`)) return;
@@ -147,12 +149,12 @@ function OrderCard({ kitchen, order, drivers, config, money, onSaved, onConflict
         }}>
           <label>
             Driver
-            <select value={driver} onChange={event => setDriver(event.target.value)} disabled={!!busy}>
+            <select value={driver} onChange={event => setDriver(event.target.value)} disabled={blocked||!!busy}>
               <option value="">No driver</option>
               {drivers.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
             </select>
           </label>
-          <button className="tm-button" disabled={!!busy || driver === (order.driver ? String(order.driver.id) : '')}>Save driver</button>
+          <button className="tm-button" disabled={blocked||!!busy || driver === (order.driver ? String(order.driver.id) : '')}>Save driver</button>
         </form>
       )}
       <p role="status" className="tm-desk-status">{busy && `${busy}…`}</p>
@@ -160,7 +162,7 @@ function OrderCard({ kitchen, order, drivers, config, money, onSaved, onConflict
         <div role="alert" className="tm-desk-failure">
           <p>{failure.message}</p>
           {failure.kind === 'offline' || failure.kind === 'busy' ? (
-            <button type="button" className="tm-button" onClick={() => send(failure.body, failure.label)}>Retry {failure.label}</button>
+            <button type="button" className="tm-button" disabled={blocked} onClick={() => send(failure.body, failure.label)}>Retry {failure.label}</button>
           ) : null}
         </div>
       )}
@@ -168,7 +170,7 @@ function OrderCard({ kitchen, order, drivers, config, money, onSaved, onConflict
   );
 }
 
-function BoardAlerts({ waiting, serverTime }) {
+function BoardAlerts({ waiting, serverTime, stale }) {
   const audio = useRef(null);
   const [enabled, setEnabled] = useState(false);
   const [error, setError] = useState('');
@@ -180,10 +182,10 @@ function BoardAlerts({ waiting, serverTime }) {
     return () => { document.title = title.current; };
   }, [count]);
   useEffect(() => () => { audio.current?.close(); }, []);
-  function ring(urgent) {
+  function ring(urgent,connectionLost=false) {
     const ctx = audio.current;
     if (!ctx || ctx.state !== 'running') return;
-    [740, 988].forEach((hz, i) => {
+    (connectionLost?[440,330,220]:[740,988]).forEach((hz, i) => {
       const tone = ctx.createOscillator(), volume = ctx.createGain(), at = ctx.currentTime + i * 0.21;
       tone.frequency.value = hz;
       volume.gain.setValueAtTime(0.001, at);
@@ -207,7 +209,7 @@ function BoardAlerts({ waiting, serverTime }) {
     } catch { setError('Sound unavailable. Check this browser’s audio permissions.'); }
   }
   useEffect(() => {
-    if (!enabled || !waiting) return;
+    if (!enabled || stale || !waiting) return;
     const ids = waiting.map(row => row.id);
     const urgent = waiting.some(row => row.placed && serverTime - row.placed >= 180);
     if (ids.length && (ids.some(id => !last.current.ids.includes(id)) || serverTime - last.current.at >= (urgent ? 20 : 40))) {
@@ -215,7 +217,13 @@ function BoardAlerts({ waiting, serverTime }) {
       last.current.at = serverTime;
     }
     last.current.ids = ids;
-  }, [enabled, waiting, serverTime]);
+  }, [enabled, waiting, serverTime, stale]);
+  useEffect(()=>{
+    if (!enabled || !stale) return;
+    ring(true,true);
+    const timer=setInterval(()=>ring(true,true),30000);
+    return ()=>clearInterval(timer);
+  },[enabled,stale]);
   return <>
     <button className="tm-button" type="button" aria-pressed={enabled} onClick={toggle}>Sound {enabled ? 'on' : 'off'}</button>
     {error && <span role="alert">{error}</span>}
@@ -246,6 +254,25 @@ export function OrderDesk({ config, money, service, kitchen=false, onServiceChan
   useEffect(() => { const timer = setInterval(() => setTick(value => value + 1), 30000); return () => clearInterval(timer); }, []);
   const offset = useRef(0);
   const inflight = useRef(null);
+  const lastVerified=useRef(observationTime());
+  const lastLegacyServerTime=useRef(0);
+  const [stale,setStale]=useState(false);
+  const blocked=stale||!state.online||!!state.error;
+  useEffect(()=>{
+    const check=()=>{
+      const current=observationTime();
+      setStale(boardIsStale(lastVerified.current,current.wall,current.monotonic));
+    };
+    const timer=setInterval(check,1000);
+    document.addEventListener('visibilitychange',check);
+    window.addEventListener('pageshow',check);
+    return ()=>{
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange',check);
+      window.removeEventListener('pageshow',check);
+    };
+  },[]);
+  useEffect(()=>{if(blocked)setOpen(null);},[blocked]);
 
   const load = useCallback(async () => {
     inflight.current?.abort();
@@ -253,9 +280,18 @@ export function OrderDesk({ config, money, service, kitchen=false, onServiceChan
     inflight.current = controller;
     setState(previous => ({ ...previous, loading: true }));
     try {
-      const next = await managerRequest(withParams(config.ordersEndpoint, { board: true, ...filters }), config.nonce, null, controller);
+      const challenge=native?pollChallenge():null;
+      const next = await managerRequest(withParams(config.ordersEndpoint, { board: true, ...filters, ...(challenge?{poll_key:challenge}:{}) }), config.nonce, null, controller);
       if (inflight.current !== controller) return;
-      if (next.server_ts) offset.current = next.server_ts - Date.now() / 1000;
+      if (!verifiedBoard(next,challenge)) throw new Error('Unable to verify the latest board.');
+      // Native responses must echo the unpredictable challenge. A legacy
+      // response can only advance the freshness clock as its timestamp moves.
+      if (native || next.server_ts>lastLegacyServerTime.current) {
+        lastVerified.current=observationTime();
+        lastLegacyServerTime.current=next.server_ts;
+        setStale(false);
+      }
+      offset.current = next.server_ts - Date.now() / 1000;
       setData(next);
       setState(previous => ({ ...previous, loading: false, error: '', online: true }));
     } catch (error) {
@@ -266,7 +302,7 @@ export function OrderDesk({ config, money, service, kitchen=false, onServiceChan
     } finally {
       if (inflight.current === controller) inflight.current = null;
     }
-  }, [config.ordersEndpoint, config.nonce, filters]);
+  }, [config.ordersEndpoint, config.nonce, filters, native]);
 
   useEffect(() => {
     load();
@@ -306,7 +342,7 @@ export function OrderDesk({ config, money, service, kitchen=false, onServiceChan
   const oldest = waiting.reduce((min,row)=>row.placed && (!min || row.placed<min) ? row.placed : min,0);
   const oldestMinutes = oldest && data?.server_ts ? Math.max(0, Math.floor((data.server_ts - oldest) / 60)) : oldest ? Math.max(0, Math.floor((Date.now() / 1000 - oldest) / 60)) : null;
   const now = data ? Math.floor(Date.now() / 1000 + offset.current) + tick * 0 : null;
-  const card = order => <OrderCard now={now} kitchen={kitchen} key={order.id} order={order} drivers={data.drivers} config={config} money={money} onSaved={saved} onConflict={load} onOpen={setOpen} />;
+  const card = order => <OrderCard now={now} kitchen={kitchen} key={order.id} order={order} drivers={data.drivers} config={config} money={money} onSaved={saved} onConflict={load} onOpen={setOpen} blocked={blocked}/>;
   const review = native && !kitchen && (config.corePayments==='1' || config.coreManagement==='1');
   const stages = review ? [...views,['review','Payment review']] : views;
   const candidates = filters.view === 'all'
@@ -339,13 +375,13 @@ export function OrderDesk({ config, money, service, kitchen=false, onServiceChan
           {[['all','All services'],['delivery','Delivery'],['collection','Collection'],...(native?[['counter','Counter'],['table','Table']]:[])].map(([key,label])=>
             <option key={key} value={key}>{label}</option>)}
         </select>
-        <form className="tm-find" role="search" onSubmit={event => { event.preventDefault(); const id = native?lookup.trim().replace(/^#/,'').toUpperCase():parseInt(lookup.replace(/\D/g, ''), 10); if (id) setOpen(id); }}>
+        <form className="tm-find" role="search" onSubmit={event => { event.preventDefault(); const id = native?lookup.trim().replace(/^#/,'').toUpperCase():parseInt(lookup.replace(/\D/g, ''), 10); if (id&&!blocked) setOpen(id); }}>
           <label className="tm-visually-hidden" htmlFor="tm-find-order">Find an order by number</label>
           <Search size={16} aria-hidden="true"/>
           <input id="tm-find-order" inputMode={native?"text":"numeric"} placeholder="Find order #" value={lookup} onChange={event => setLookup(event.target.value)}/>
         </form>
         <div className="tm-board-tools">
-          <BoardAlerts waiting={data?.waiting} serverTime={data?.server_ts}/>
+          <BoardAlerts waiting={data?.waiting} serverTime={data?.server_ts} stale={stale}/>
           <button type="button" className="tm-button" aria-expanded={toolsOpen} aria-controls="tm-shift" onClick={()=>setToolsOpen(v=>!v)}>{service?.busy_minutes ? 'Busy mode · Tools' : 'More tools'}</button>
           <span className="tm-updated" aria-live="off">{data ? 'Updated ' + data.checked_at.slice(0,5) : 'Loading'}</span>
           <button type="button" className="tm-icon-button" onClick={load} disabled={state.loading} aria-label="Refresh orders" title="Refresh orders (also refreshes every 20 seconds)">
@@ -353,7 +389,7 @@ export function OrderDesk({ config, money, service, kitchen=false, onServiceChan
           </button>
         </div>
         <div id="tm-shift" className="tm-utilities" hidden={!toolsOpen}>
-          {onServiceChange && service?.can_override && <button type="button" className="tm-button" disabled={savingBusy}
+          {onServiceChange && service?.can_override && <button type="button" className="tm-button" disabled={blocked||savingBusy}
             aria-pressed={!!service.busy_minutes} onClick={toggleBusy}>{savingBusy ? 'Saving…' : service.busy_minutes ? 'End busy mode' : 'Busy +15 min (1 hour)'}</button>}
           <a className="tm-button tm-kitchen-link" href={kitchen?'#orders':config.kds?'#kitchen':config.kitchenUrl}><ChefHat size={17} aria-hidden="true"/> {kitchen?'Orders':'Kitchen screen'}</a>{native&&<a className="tm-button" href="#printer">Print queue</a>}{native&&!kitchen&&config.corePayments==='1'&&<a className="tm-button" href="#cash">Counter &amp; cash shifts</a>}{native&&!kitchen&&config.corePayments==='1'&&<a className="tm-button" href="#recovery">Payment recovery</a>}
         </div>
@@ -368,13 +404,17 @@ export function OrderDesk({ config, money, service, kitchen=false, onServiceChan
           {filtered && <button type="button" className="tm-clear" onClick={clearFilters}>Clear filters</button>}
         </div>
       </div>
-      {(!state.online || state.error === 'offline') && (
+      {stale && <div className="tm-message tm-offline tm-connection-lost" role="alert">
+        <WifiOff size={20} aria-hidden="true"/>
+        <div><strong>Connection lost — orders are out of date.</strong> {data ? 'Last verified at '+data.checked_at+'. ' : ''}Check Wi-Fi or call support. Order controls will unlock after a fresh response.</div>
+      </div>}
+      {!stale&&(!state.online || state.error === 'offline') && (
         <div className="tm-message tm-offline" role="alert">
           <WifiOff size={16} aria-hidden="true" />
           {data ? `Offline. These orders were last updated at ${data.checked_at} and may be out of date. The desk reconnects by itself.` : 'Offline. The desk will load when the connection is back.'}
         </div>
       )}
-      {state.error && state.error !== 'offline' && <div className="tm-message" role="alert">{failureText[state.error] ?? 'Could not refresh the desk. Try again.'} {data && 'Previous orders shown.'}</div>}
+      {!stale && state.error && state.error !== 'offline' && <div className="tm-message" role="alert">{failureText[state.error] ?? 'Could not refresh the desk. Try again.'} {data && 'Previous orders shown.'}</div>}
       <p className="tm-visually-hidden" role="status">{notice}</p>
       {!data && state.loading && <p className="tm-empty" role="status">Loading orders…</p>}
       {data && <>
@@ -384,8 +424,8 @@ export function OrderDesk({ config, money, service, kitchen=false, onServiceChan
             onClick={()=>{setData(null);setFilters(f=>({...f,page:(data.page||f.page)+delta}));}}>{delta<0?'Previous':'Next'}</button>)}
         </div>}
         {!data.orders.length && !data.done?.length && !data.has_more ? <div className="tm-quiet-board" role="status">
-          <h2>{filtered ? 'No matching orders' : 'No live orders'}</h2>
-          <p>{filtered ? 'Try a different stage or service.' : 'New tickets will appear here automatically.'}</p>
+          <h2>{blocked ? 'Last known board' : filtered ? 'No matching orders' : 'No live orders'}</h2>
+          <p>{blocked ? 'New orders may be waiting. Reconnect to check.' : filtered ? 'Try a different stage or service.' : 'New tickets will appear here automatically.'}</p>
         </div> : <div className="tm-lanes" data-kitchen={kitchen} data-single={columns.length===1}>
           {columns.map(([id,label])=>{
             const done = id==='done';
@@ -396,7 +436,7 @@ export function OrderDesk({ config, money, service, kitchen=false, onServiceChan
               {list?.length ? <ul>
                 {list.map(order=>done ?
                   <li key={order.id} className="tm-desk-card">
-                    <div className="tm-desk-top"><button type="button" className="tm-card-open" onClick={() => setOpen(order.id)} aria-label={'Order #' + order.id + ', open details'}>#{order.id}</button><span>{order.time}</span></div>
+                    <div className="tm-desk-top"><button type="button" className="tm-card-open" disabled={blocked} onClick={() => setOpen(order.id)} aria-label={'Order #' + order.id + ', open details'}>#{order.id}</button><span>{order.time}</span></div>
                     <div className="tm-desk-top">{order.method==='collection'?'Collection':order.method==='counter'?'Counter':order.method==='table'?'Table '+order.table_number:'Delivery'}<b>{money(order.total,order.currency)}</b></div>
                   </li> : card(order)
                 )}
@@ -411,7 +451,7 @@ export function OrderDesk({ config, money, service, kitchen=false, onServiceChan
           })}
         </div>}
       </>}
-      {open && <OrderSheet key={open} config={config} orderId={open} money={money} onClose={() => setOpen(null)} onChanged={message => { setNotice(message); load(); }}/>}
+      {open && !blocked && <OrderSheet key={open} config={config} orderId={open} money={money} onClose={() => setOpen(null)} onChanged={message => { setNotice(message); load(); }}/>}
     </section>
   );
 }

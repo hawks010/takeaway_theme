@@ -94,3 +94,15 @@ export function timeline(times) {
   }
   return rows;
 }
+
+// Server challenge prevents an HTTP cache from refreshing a native kitchen
+// desk with a previous response. Legacy boards still require a valid clock.
+export function verifiedBoard(response, pollKey = null) {
+  return Boolean(response && Array.isArray(response.orders) && Number.isSafeInteger(response.server_ts)
+    && response.server_ts > 0 && (pollKey === null || response.poll_key === pollKey));
+}
+
+export const BOARD_STALE_MS = 60000;
+export function boardIsStale(last, wallNow, monotonicNow) {
+  return Math.max(wallNow-last.wall, monotonicNow-last.monotonic) >= BOARD_STALE_MS;
+}
