@@ -19,8 +19,8 @@ $parts = array();
 $parts['pc_block'] = static function (bool $live = true, string $input_id = 'pcIn', bool $details = false, string $context = '') use ($h): string {
 	$preference = $context === 'catalogue';
 	$entry = $context === 'order-entry';
-	$has_service = class_exists('TTOS_Operations');
 	$native = TT_Routes::native_core() && !TT_Store::reviewing_recipe();
+	$has_service = !$native && class_exists('TTOS_Operations');
 	$delivery = !$native || TT_Core_Menu::delivery_enabled();
 	$method = $has_service ? TTOS_Operations::current_checkout_method() : ($delivery ? 'delivery' : 'collection');
 	$tabs = '';
@@ -33,7 +33,7 @@ $parts['pc_block'] = static function (bool $live = true, string $input_id = 'pcI
 	$review = TT_Store::reviewing_recipe();
 	$destination = $h->url($h->view === 'menu-landing' ? 'browse' : 'menu');
 	$button = $h->str('home.orderButton');
-	$button = $button !== '' ? $h->e($button) : $h->U($review ? 'orderNow' : $h->cta_key());
+	$button = $button !== '' && !TT_Routes::public_shell() ? $h->e($button) : $h->U($review ? 'orderNow' : $h->cta_key());
 	$postcode = ($preference || $entry) && $has_service && function_exists('WC') && WC()->session
 		? (string) WC()->session->get('ttos_order_postcode', '') : '';
 	if ($preference) $button = $h->U('checkOrderPostcode');

@@ -46,6 +46,7 @@ final class TT_Core_Content {
 
 	public static function social_enabled(): bool {
 		if (!TT_Routes::native_core()) return true;
+		if (TT_Routes::public_shell()) return TT_Core_Menu::discovery()['social_enabled'];
 		static $visible = null;
 		if ($visible === null) $visible = (bool) apply_filters('tos_core_social_enabled', true, TOS_CORE_THEME_BRANCH);
 		return $visible;

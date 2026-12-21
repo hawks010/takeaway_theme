@@ -119,11 +119,60 @@ final class TT_Routes {
 		return is_home() ? 'journal' : '';
 	}
 
-	/** These PHP-rendered pages include current trading, delivery and account state. */
+	/** Only anonymous editorial pages can opt in to the public, bounded shell. */
+	public static function public_shell(): bool {
+		static $eligible = null;
+		if ($eligible !== null) return $eligible;
+		$eligible = false;
+		if (!defined('TOS_CORE_PUBLIC_CACHE_ENABLED') || TOS_CORE_PUBLIC_CACHE_ENABLED !== true
+			|| !self::native_core() || !in_array(self::view(), array('home','about','journal'), true)
+			|| TT_Store::master_preview_host() || !TT_Store::look() || is_user_logged_in()
+			|| is_preview() || is_404() || post_password_required()
+			|| ($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET' || !empty($_SERVER['QUERY_STRING'])
+			|| !empty($_SERVER['HTTP_COOKIE']) || !empty($_COOKIE) || !empty($_SERVER['HTTP_AUTHORIZATION'])
+			|| !empty($_SERVER['REDIRECT_HTTP_AUTHORIZATION']) || !empty($_SERVER['PHP_AUTH_USER'])
+			|| !empty($_SERVER['HTTP_X_WP_NONCE']) || !empty($_SERVER['HTTP_X_TOS_CSRF'])
+			|| (defined('DONOTCACHEPAGE') && DONOTCACHEPAGE)
+			|| class_exists('WooCommerce') || class_exists('TTOS_Operations')) return false;
+		$metadata = TT_Core_Menu::discovery();
+		if ($metadata === null) return false;
+		// Moderated review text and connected social media can be withdrawn. Their
+		// home pages keep the live rendering path, even when cache is commissioned.
+		if (self::view() === 'home' && ($metadata['reviews_enabled'] || (TT_Store::site()['home']['reelSource'] ?? '') === 'connected')) return false;
+		return $eligible = true;
+	}
+
 	public static function native_cache_policy(): void {
-		if (!self::native_core() || self::view() === '' || !TT_Store::look()) return;
+		if (!self::native_core() || self::view() === '' || !TT_Store::look() || self::public_shell()) return;
+		self::native_no_cache();
+	}
+
+	private static function native_no_cache(): void {
 		nocache_headers();
 		do_action('litespeed_control_set_nocache', 'Native Takeaway storefront trading and account state');
+	}
+
+	/** Respect later plugin privacy signals, even after the editorial shell has rendered. */
+	private static function finish_public_shell(string $html): void {
+		$private = headers_sent() || (defined('DONOTCACHEPAGE') && DONOTCACHEPAGE) || http_response_code() !== 200;
+		foreach (headers_list() as $header) {
+			if (stripos($header, 'Set-Cookie:') === 0
+				|| (stripos($header, 'Cache-Control:') === 0 && preg_match('/private|no-store|no-cache/i', $header))) $private = true;
+		}
+		// Abort on any third-party CSRF token/nonce in the finished document. Empty
+		// configuration fields do not contain a token; any nonempty value is private.
+		if (preg_match('/(?:[?&]|&amp;)[a-z0-9_-]*(?:nonce|csrf)[a-z0-9_-]*=[a-z0-9_-]+|\b(?:data-)?(?:nonce|csrf)=["\'][^"\']+|name=["\'][^"\']*(?:nonce|csrf)[^"\']*["\']|["\'][^"\']*(?:nonce|csrf)[^"\']*["\']\s*:\s*["\'][^"\']+/i', $html)) $private = true;
+		if ($private) {
+			self::native_no_cache();
+		} else {
+			header('Cache-Control: public, max-age=0, s-maxage=60, must-revalidate');
+			header('Vary: Cookie, Authorization, X-WP-Nonce, X-TOS-CSRF', false);
+			// LiteSpeed keeps its own normal exclusions for signed-in cookies and
+			// private pages. Do not use force-public or force-cacheable.
+			do_action('litespeed_control_set_cacheable', 'Anonymous Takeaway editorial shell');
+			do_action('litespeed_control_set_ttl', 60);
+		}
+		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- completed escaped document.
 	}
 
 	public static function native_title(array $parts): array {
@@ -395,6 +444,11 @@ final class TT_Routes {
 		foreach (array('data-preset', 'data-skin', 'data-mood', 'data-hero-ink', 'style') as $k) {
 			$attrs .= ' ' . $k . '="' . esc_attr((string) $b[$k]) . '"';
 		}
+		$public_shell = self::public_shell();
+		if ($public_shell) {
+			$attrs .= ' data-public-shell="true"';
+			ob_start();
+		}
 		echo '<!doctype html><html ';
 		language_attributes();
 		echo '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="' . esc_attr((string) $b['theme-color']) . '">';
@@ -404,6 +458,7 @@ final class TT_Routes {
 		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every view escapes its own output.
 		wp_footer();
 		echo '</body></html>';
+		if ($public_shell) self::finish_public_shell((string) ob_get_clean());
 		return true;
 	}
 

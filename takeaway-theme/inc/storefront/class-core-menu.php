@@ -54,7 +54,20 @@ final class TT_Core_Menu {
 		}
 		uasort($dishes, static function ($a, $b) { return $a['position'] <=> $b['position']; });
 		self::$catalogue = array('paused' => ($status['is_paused'] ?? true) !== false || $menu['branch']['is_paused'], 'items' => $dishes, 'timezone' => $menu['branch']['timezone'] ?? '', 'hours' => $menu['branch']['ordering_hours'] ?? array(), 'preorders' => ($menu['branch']['preorders_when_closed'] ?? false) === true, 'bilingual' => ($menu['branch']['bilingual_menu'] ?? false) === true);
+		// Old or incomplete snapshots fall back to the existing live discovery reads.
+		$flags = array('meal_deals', 'loyalty_enabled', 'stamp_cards', 'reviews_enabled', 'social_enabled');
+		$metadata = array_intersect_key($menu['branch'], array_fill_keys($flags, true));
+		$codes = $menu['branch']['delivery_outward_codes'] ?? null;
+		if (count($metadata) === count($flags) && count(array_filter($metadata, 'is_bool')) === count($flags)
+			&& is_array($codes) && array_is_list($codes) && count($codes) <= 200
+			&& count(array_filter($codes, static fn($code) => is_string($code) && preg_match('/^[A-Z]{1,2}[0-9][0-9A-Z]?$|^GIR$/D', $code))) === count($codes)) {
+			self::$catalogue['discovery'] = $metadata + array('delivery_outward_codes' => $codes);
+		}
 		return self::$catalogue;
+	}
+
+	public static function discovery(): ?array {
+		return self::read()['discovery'] ?? null;
 	}
 
 	/** Links use actual branch switches. Never run a Woo feature renderer in exclusive mode. */
@@ -63,6 +76,12 @@ final class TT_Core_Menu {
 		if ($links !== null) return $links;
 		$links = array();
 		if (!TT_Routes::native_core() || TT_Store::reviewing_recipe()) return $links;
+		if (TT_Routes::public_shell()) {
+			$metadata = self::discovery();
+			if ($metadata['meal_deals']) $links[] = array('meal-deals', 'mealDeals');
+			if ($metadata['loyalty_enabled'] || $metadata['stamp_cards']) $links[] = array('rewards', 'rewardsTitle');
+			return $links;
+		}
 		try {
 			$service = self::service();
 			$settings = (new \Inkfire\TakeawayOS\Operations\BranchSettings($service->pdo(), $service->prefix()))->get(TOS_CORE_THEME_BRANCH);
@@ -107,6 +126,9 @@ final class TT_Core_Menu {
 		static $zones = null;
 		if ($zones !== null) return $zones;
 		$zones = array();
+		if (TT_Routes::public_shell()) {
+			return $zones = array_map(static fn($code) => array('outward_code' => $code), self::discovery()['delivery_outward_codes']);
+		}
 		try {
 			$service = self::service();
 			$delivery = new \Inkfire\TakeawayOS\Orders\Delivery($service->pdo(), $service->prefix());
@@ -173,8 +195,10 @@ final class TT_Core_Menu {
 	public static function bind(array $site): array {
 		$site['biz']['hours'] = self::hours();
 		$site['biz']['zones'] = implode(', ', array_column(self::delivery_zones(), 'outward_code'));
-		$site['home']['reviews'] = self::reviews();
-		$site['home']['reels'] = TT_Core_Content::reels($site['home']);
+		// Editorial subpages do not display the home review carousel or social feed.
+		$home = TT_Routes::view() === 'home';
+		$site['home']['reviews'] = $home && !TT_Routes::public_shell() ? self::reviews() : array();
+		$site['home']['reels'] = $home ? TT_Core_Content::reels($site['home']) : array();
 		$dishes = self::read()['items'];
 		$popular = array();
 		$slides = array();

@@ -22,7 +22,7 @@ final class TT_Cart {
 	public static function state(): array {
 		$mode = 'open';
 		if (TT_Routes::native_core() && !TT_Store::reviewing_recipe()) {
-			$mode = TT_Core_Menu::ordering_mode();
+			$mode = TT_Routes::public_shell() ? 'browse' : TT_Core_Menu::ordering_mode();
 			return array('mode' => $mode, 'open' => $mode === 'open', 'preorder' => $mode === 'preorder');
 		}
 		if (class_exists('TTOS_Operations')) {
@@ -41,7 +41,7 @@ final class TT_Cart {
 		$s = self::state();
 		$native = TT_Routes::native_core();
 		$native_menu = home_url('/menu/#native-order');
-		$fulfilment = class_exists('TTOS_Operations') && method_exists('TTOS_Operations', 'available_fulfilment_methods') ? array(
+		$fulfilment = !$native && class_exists('TTOS_Operations') && method_exists('TTOS_Operations', 'available_fulfilment_methods') ? array(
 			'url' => home_url('/'),
 			'nonce' => wp_create_nonce('ttos_select_fulfilment'),
 			'method' => TTOS_Operations::current_checkout_method(),

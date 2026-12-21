@@ -442,6 +442,7 @@ final class TT_Renderer {
 	public function status_text(): string {
 		$t = $this->today_hours();
 		if (TT_Routes::native_core() && !TT_Store::reviewing_recipe()) {
+			if (TT_Routes::public_shell()) return __('Check ordering availability in the menu', 'takeaway-theme');
 			if (TT_Core_Menu::read()['paused']) return __('Online ordering temporarily paused', 'takeaway-theme');
 			if ($this->ordering['open']) return $this->ux('openToday') . ' ' . $this->hours_text($t);
 			if ($t[1] !== '') return sprintf(__('Closed now · Today %s', 'takeaway-theme'), $this->hours_text($t));
@@ -596,6 +597,7 @@ final class TT_Renderer {
 
 	/** The ui key for the main order call to action. */
 	public function cta_key(): string {
+		if (TT_Routes::public_shell()) return 'seeFullMenu';
 		return $this->can_add() ? ($this->ordering['preorder'] ? 'preorderNow' : 'orderNow') : 'seeFullMenu';
 	}
 
