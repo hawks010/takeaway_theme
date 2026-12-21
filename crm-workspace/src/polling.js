@@ -11,7 +11,9 @@ export function pollPhase(key, windowMs = 4000) {
 const tabPhase = Math.floor(Math.random() * 2000);
 export function schedulePolling(key, interval, load, { visibleOnly = true, immediate = true, initialDelay = 0 } = {}) {
   let timer, stopped = false, last = -Infinity;
-  const phase = pollPhase(key) + tabPhase;
+  // The first scheduled read is spread across almost the entire interval.
+  // An immediate urgent read is still performed; callers skip overlaps.
+  const phase = 2000 + ((pollPhase(key, interval) + tabPhase) % (interval - 2000));
   function run() {
     if (stopped || (visibleOnly && document.hidden)) return;
     last = Date.now();
@@ -27,10 +29,10 @@ export function schedulePolling(key, interval, load, { visibleOnly = true, immed
   function visible() {
     if (document.hidden || stopped || Date.now() - last < 2000) return;
     run();
-    schedule(interval + phase);
+    schedule(phase);
   }
   if (immediate && initialDelay === 0) run();
-  schedule(immediate && initialDelay > 0 ? initialDelay + phase : interval + phase);
+  schedule(immediate && initialDelay > 0 ? initialDelay + pollPhase(key) + tabPhase : phase);
   document.addEventListener('visibilitychange', visible);
   return () => {
     stopped = true;

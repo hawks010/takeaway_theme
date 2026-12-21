@@ -26,7 +26,7 @@ test('optional polling pauses while hidden, refreshes on return and cleans up',t
     assert.equal(calls,2);
     document.dispatchEvent(new Event('visibilitychange'));
     assert.equal(calls,2);
-    t.mock.timers.tick(36000);
+    t.mock.timers.tick(30000);
     assert.equal(calls,3);
     stop();
     t.mock.timers.tick(90000);
@@ -42,7 +42,7 @@ test('dedicated order board continues urgent reads while hidden',t=>{
   const stop=schedulePolling('shop:orders',20000,()=>{calls++;},{visibleOnly:false});
   try {
     assert.equal(calls,1);
-    t.mock.timers.tick(26000);
+    t.mock.timers.tick(20000);
     assert.equal(calls,2);
     t.mock.timers.tick(20000);
     assert.equal(calls,3);
