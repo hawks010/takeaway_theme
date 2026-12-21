@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronDown, ImagePlus, Plus, Search, Trash2 } from 'lucide-react';
 import { managerRequest, useManagerRead } from './wp-request.js';
 import { changedKeys, classifyFailure, withParams } from './desk.js';
+import { selectedMenuUpdates, selectAllMenuUpdates } from './menu-csv.js';
 
 const allergens = [
   ['celery', 'Celery'], ['cereals-gluten', 'Gluten'], ['crustaceans', 'Crustaceans'], ['eggs', 'Eggs'], ['fish', 'Fish'],
@@ -358,10 +359,39 @@ export function Menu({ config, money }) {
   );
 }
 
-function MenuCsv({config,money,onUpdated}){
+export function MenuCsv({config,money,onUpdated}){
   const [csv,setCsv]=useState(''),[preview,setPreview]=useState(null),[result,setResult]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
-  async function read(file){setPreview(null);setResult(null);setError('');setCsv('');if(!file)return;if(file.size>250000){setError('Choose a CSV up to 250 KB.');return;}setBusy(true);try{const text=await file.text();const value=await managerRequest(config.menuImport,config.nonce,{action:'preview',csv:text},new AbortController());setCsv(text);setPreview(value.rows);}catch(e){setError(e.message);}finally{setBusy(false);}}
-  async function apply(){setBusy(true);setError('');try{const value=await managerRequest(config.menuImport,config.nonce,{action:'apply',csv},new AbortController(),60000);setResult(value);setPreview(null);onUpdated();}catch(e){setError(e.message);}finally{setBusy(false);}}
+  const [includeUpdates,setIncludeUpdates]=useState(false),[selection,setSelection]=useState({}),[confirmed,setConfirmed]=useState(false);
+  const updates=selectedMenuUpdates(preview,selection);
+  const labels={name:'Dish name',description:'Description',category_slug:'Category',base_price_pence:'Price',vat_takeaway_bps:'Takeaway VAT'};
+  const formatField=(field,value)=>field==='base_price_pence'?money(value/100,'GBP'):field==='vat_takeaway_bps'?`${value/100}%`:String(value||'—');
+  async function inspect(text,updateMode){
+    setPreview(null);setResult(null);setError('');setSelection({});setConfirmed(false);setBusy(true);
+    try{const value=await managerRequest(config.menuImport,config.nonce,{action:'preview',csv:text,include_updates:updateMode},new AbortController());setPreview(value.rows);}
+    catch(e){setError(e.message);}finally{setBusy(false);}
+  }
+  async function read(file){
+    setPreview(null);setResult(null);setError('');setCsv('');setSelection({});setConfirmed(false);
+    if(!file)return;if(file.size>250000){setError('Choose a CSV up to 250 KB.');return;}
+    setBusy(true);try{const text=await file.text();setCsv(text);await inspect(text,includeUpdates);}catch(e){setError(e.message);setBusy(false);}
+  }
+  async function apply(){
+    if(updates.length&&!confirmed)return;setBusy(true);setError('');
+    try{const value=await managerRequest(config.menuImport,config.nonce,{action:'apply',csv,updates,confirmed},new AbortController(),60000);setResult(value);setPreview(null);setSelection({});setConfirmed(false);onUpdated();}
+    catch(e){setError(e.message);}finally{setBusy(false);}
+  }
   function template(){const url=URL.createObjectURL(new Blob(['sku,name,description,category,price_pence,vat_bps\n'],{type:'text/csv'}));const link=document.createElement('a');link.href=url;link.download='takeaway-menu-template.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-  return <section className="tm-widget" aria-label="Menu CSV import"><h3>Import menu dishes</h3><p>Upload up to 100 new dishes with unique SKUs and prices in pence. The location must be paused. Imported dishes remain hidden until reviewed and enabled; existing SKUs are skipped.</p><button className="tm-button" onClick={template}>Download template</button><label>Menu CSV<input type="file" accept=".csv,text/csv" disabled={busy} onChange={e=>void read(e.target.files?.[0])}/></label>{preview&&<><p>{preview.length} rows to review.</p><ul>{preview.slice(0,15).map(row=><li key={row.sku}>{row.name} · {money(row.price_pence/100,'GBP')} · {row.state==='EXISTING'?'Existing SKU will be skipped':'Create hidden dish'}</li>)}</ul>{preview.length>15&&<p>Plus {preview.length-15} more dishes.</p>}<button className="tm-button tm-primary" disabled={busy} onClick={apply}>Import hidden dishes</button></>}{result&&<><p role="status">Created {result.created}; skipped {result.existing}; failed {result.failed}.</p><ul>{result.rows.map(row=><li key={row.sku}>{row.name} · {row.state.toLowerCase()}</li>)}</ul></>}{busy&&<p role="status">Working…</p>}{error&&<p role="alert">{error}</p>}</section>;
+  function toggleField(sku,field,checked){setSelection(previous=>({...previous,[sku]:checked?[...(previous[sku]??[]),field]:(previous[sku]??[]).filter(key=>key!==field)}));setConfirmed(false);}
+  return <section className="tm-widget" aria-label="Menu CSV import"><h3>Import menu dishes</h3><p>Upload up to 100 dishes with unique SKUs and prices in pence. The location must be paused. New and updated dishes are hidden until reviewed and enabled.</p><button className="tm-button" onClick={template}>Download template</button>
+    <label className="tm-check"><input type="checkbox" checked={includeUpdates} disabled={busy} onChange={e=>{const enabled=e.target.checked;setIncludeUpdates(enabled);if(csv)void inspect(csv,enabled);}}/> Review changes to existing SKUs</label>
+    {includeUpdates&&<p>Choose which CSV fields to update. Recipe allergens, modifiers, costs, media and dine-in VAT are preserved. Existing dishes are skipped unless you select their changes and confirm.</p>}
+    <label>Menu CSV<input type="file" accept=".csv,text/csv" disabled={busy} onChange={e=>void read(e.target.files?.[0])}/></label>
+    {preview&&<><p>{preview.length} rows to review.</p>{preview.some(row=>row.state==='UPDATE')&&<div><button type="button" className="tm-button" disabled={busy} onClick={()=>{setSelection(selectAllMenuUpdates(preview));setConfirmed(false);}}>Select all proposed fields</button> <button type="button" className="tm-button" disabled={busy} onClick={()=>{setSelection({});setConfirmed(false);}}>Clear selection</button></div>}
+      <ul>{preview.map(row=><li key={row.sku}><strong>{row.sku} · {row.name}</strong> · {money(row.price_pence/100,'GBP')} {row.state==='CREATE'?' · Create hidden dish':row.state==='EXISTING'?' · Existing SKU will be skipped':''}
+        {row.reason&&<p>{row.reason}</p>}{row.state==='UPDATE'&&<details open><summary>{(selection[row.sku]??[]).length} of {Object.keys(row.changes).length} changed fields selected</summary>{row.currently_visible&&<p>This dish is currently published and will be hidden if updated.</p>}<fieldset disabled={busy}><legend>Existing SKU fields</legend>{Object.entries(row.changes).map(([field,change])=><label key={field} className="tm-check" style={{overflowWrap:'anywhere'}}><input type="checkbox" checked={(selection[row.sku]??[]).includes(field)} onChange={e=>toggleField(row.sku,field,e.target.checked)}/> {labels[field]??field}: {formatField(field,change.before)} → {formatField(field,change.after)}</label>)}</fieldset></details>}
+      </li>)}</ul>
+      {updates.length>0&&<label className="tm-check"><input type="checkbox" checked={confirmed} disabled={busy} onChange={e=>setConfirmed(e.target.checked)}/> Confirm the selected changes to {updates.length} existing dishes. Updated dishes will be hidden until they have been reviewed and enabled.</label>}
+      <button className="tm-button tm-primary" disabled={busy||(updates.length>0&&!confirmed)} onClick={apply}>{updates.length?'Apply reviewed menu changes':'Import hidden dishes'}</button></>}
+    {result&&<><p role="status">Created {result.created}; updated {result.updated??0}; skipped {result.existing}; failed {result.failed}.</p><ul>{result.rows.map(row=><li key={row.sku}>{row.sku} · {row.name} · {row.state.toLowerCase()} {row.reason&&` · ${row.reason}`}</li>)}</ul>{csv&&<button className="tm-button" disabled={busy} onClick={()=>void inspect(csv,includeUpdates)}>Preview file again</button>}</>}
+    {busy&&<p role="status">Working…</p>}{error&&<p role="alert">{error}</p>}</section>;
 }

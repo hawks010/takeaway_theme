@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { managerRequest, useManagerRead } from './wp-request.js';
+import { DownloadMenuMapping, LegacyMenuMapping } from './wp-legacy-menu-mapping.jsx';
 import './operational-health.css';
 
 const labels = {
@@ -118,9 +119,40 @@ function LegacyBenefits({config}) {
   </section>;
 }
 
+const photoStates={READY:'Ready for photo review',EXISTING_PHOTO:'Current photo preserved',SKU_REVIEW:'Check native SKU',SOURCE_REVIEW:'Source product requires review',NO_FEATURED_PHOTO:'No featured photo',MEDIA_REVIEW:'Local image requires manual review',NOT_DRAFT:'Current dish requires review'};
+
+function LegacyPhotoReview({config,review,setPage,recheck}) {
+  const [selected,setSelected]=useState(null),[confirmed,setConfirmed]=useState(false),[pending,setPending]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
+  function reset(){setSelected(null);setConfirmed(false);setError('');}
+  async function apply(row){
+    if(!confirmed||pending||!review.can_apply||row.state!=='READY')return;
+    setPending(true);setError('');setNotice('');
+    try{
+      const result=await managerRequest(config.mappingPhoto,config.nonce,{branch_id:Number(config.coreBranch),catalog_id:row.catalog_id,sku:row.sku,revision:row.revision,confirmed:true,confirm_source_frozen:true},new AbortController(),30000);
+      setNotice(result.published?'Reviewed photo saved.':'Reviewed photo saved. Menu publication is queued.');reset();recheck();
+    } catch(failure){setError(failure.message||'Recheck the current draft and source photo before retrying.');}
+    finally{setPending(false);}
+  }
+  return <section aria-label="Legacy featured photo review" className="tm-widget">
+    <div className="tm-health-heading"><div><h3>Legacy featured photo review</h3><p>Match an imported draft SKU to an existing local product photo. Review the dish and image before saving.</p></div></div>
+    {!review.can_apply&&<p>Pause this location, retire WooCommerce and disable native checkout before copying a reviewed image.</p>}
+    {notice&&<p role="status">{notice}</p>}{error&&<p role="alert">{error}</p>}
+    {review.rows.length===0?<p>Import your reviewed draft menu to find matching local featured photos.</p>:<ul className="tm-health-incidents">{review.rows.map(row=><li key={row.catalog_id}>
+      <div><strong>{row.name} · {row.sku||'Missing SKU'}</strong>{row.source_name&&<p>Legacy source: {row.source_name}</p>}<p>{photoStates[row.state]||row.state}</p>
+        {row.image_path&&<img src={row.image_path} alt={'Legacy featured photo for '+row.source_name} width="120" height="90" style={{objectFit:'contain',maxWidth:'100%',borderRadius:8}}/>}
+        {row.state==='READY'&&review.can_apply&&<div>{selected===row.catalog_id?<><label><input type="checkbox" checked={confirmed} disabled={pending} onChange={e=>setConfirmed(e.target.checked)}/> I have checked the dish, SKU and photo, and confirmed the legacy source is frozen.</label><div className="tm-actions"><button className="tm-button tm-primary" disabled={!confirmed||pending} onClick={()=>apply(row)}>Use reviewed photo</button><button className="tm-button" disabled={pending} onClick={reset}>Cancel</button></div></>:<button className="tm-button" disabled={pending} onClick={()=>{setSelected(row.catalog_id);setConfirmed(false);setError('');}}>Review photo</button>}</div>}
+      </div>
+    </li>)}</ul>}
+    {review.total>review.page_size&&<div className="tm-actions"><button className="tm-button" disabled={pending||review.page<=1} onClick={()=>{reset();setPage(review.page-1);}}>Previous</button><span>Page {review.page} of {Math.ceil(review.total/review.page_size)}</span><button className="tm-button" disabled={pending||review.page>=Math.ceil(review.total/review.page_size)} onClick={()=>{reset();setPage(review.page+1);}}>Next</button></div>}
+  </section>;
+}
+
 function LegacyMenu({config}) {
   const [revision,setRevision] = useState(0);
-  const result=useManagerRead(config.migrationMenu,config.nonce,revision,'GET');
+  const [photoPage,setPhotoPage]=useState(1);
+  const endpoint=new URL(config.migrationMenu,window.location.href);
+  if(config.mappingPhoto)endpoint.searchParams.set('photo_page',String(photoPage));
+  const result=useManagerRead(endpoint.href,config.nonce,revision,'GET');
   const data=result?.data;
   function download(batch,index) {
     const url=URL.createObjectURL(new Blob([batch.csv],{type:'text/csv;charset=utf-8'}));
@@ -141,8 +173,10 @@ function LegacyMenu({config}) {
           <p>Import these CSV batches from the native Menu page while the location is paused. Dishes remain hidden until reviewed and enabled.</p>
           {data.batches.map((batch,index)=><button key={index} className="tm-button" onClick={()=>download(batch,index)}>Download batch {index+1} · {batch.rows} rows</button>)}
         </div>}
+        {data.complete&&data.mapping_manifest&&<DownloadMenuMapping manifest={data.mapping_manifest}/>}
         {!!data.rows.length&&<details><summary>Product review ({data.rows.length} shown)</summary><ul className="tm-health-incidents">{data.rows.map(row=><li key={row.id}><div><strong>{row.name} · {row.sku||'No SKU'}</strong><p>{row.product_type} · {row.status} · {row.candidate?'Basic import candidate':'Manual mapping required'}</p>{row.issues.length>0&&<p>{row.issues.map(issue=>issue.replaceAll('_',' ')).join(' · ')}</p>}</div></li>)}</ul></details>}
       </>}
+    {config.mappingPhoto&&data?.photo_review&&<LegacyPhotoReview config={config} review={data.photo_review} setPage={setPhotoPage} recheck={()=>setRevision(value=>value+1)}/>}
   </section>;
 }
 
@@ -150,6 +184,7 @@ export function MigrationBenefits({config}) {
   return <div className="tm-health">
     {config.migrationBenefits&&<LegacyBenefits config={config}/>}
     {config.migrationMenu&&<LegacyMenu config={config}/>}
+    {config.migrationMenuMapping&&<LegacyMenuMapping config={config}/>}
   </div>;
 }
 

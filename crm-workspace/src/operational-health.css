@@ -28,3 +28,11 @@
 #ttos-manager-root .tm-health-report-history summary {cursor:pointer}
 #ttos-manager-root .tm-health-downloads {display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
 #ttos-manager-root .tm-health-downloads p {flex-basis:100%}
+
+#ttos-manager-root .tm-suggestion-form {display:grid;gap:16px;min-width:0}
+#ttos-manager-root .tm-suggestion-form > p {margin:0}
+#ttos-manager-root .tm-suggestion-form > label:not(.tm-check) {display:grid;gap:6px;font-weight:650}
+#ttos-manager-root .tm-suggestion-form :is(input:not([type=checkbox]),textarea) {width:100%;max-width:100%;color:inherit;background:var(--tm-surface);border:1px solid var(--tm-line);border-radius:8px;padding:10px}
+#ttos-manager-root .tm-suggestion-form fieldset {min-width:0;border:1px solid var(--tm-line);border-radius:8px;padding:12px}
+#ttos-manager-root .tm-suggestion-form > .tm-button {justify-self:start}
+#ttos-manager-root .tm-suggestion-form .tm-health-heading {align-items:center;padding:4px 0}
