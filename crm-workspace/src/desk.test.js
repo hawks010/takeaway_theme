@@ -29,6 +29,7 @@ test('classifyFailure tells offline from conflict, busy and access problems', ()
   assert.equal(classifyFailure({ name: 'AbortError' }), 'offline');
   assert.equal(classifyFailure(new TypeError('Failed to fetch')), 'offline');
   assert.equal(classifyFailure({ status: 409 }), 'conflict');
+  assert.equal(classifyFailure({status:502,code:'OUTCOME_UNKNOWN'}),'unknown');
   assert.equal(classifyFailure({ status: 423 }), 'busy');
   assert.equal(classifyFailure({ status: 403 }), 'denied');
   assert.equal(classifyFailure({ status: 400 }), 'invalid');

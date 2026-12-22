@@ -19,6 +19,7 @@ export async function managerRequest(endpoint, nonce, body, controller, timeoutM
       const reference = typeof data.data?.reference === 'string' && /^[a-f0-9]{16}$/.test(data.data.reference) ? ' Support reference '+data.data.reference+'.' : '';
       const error = new Error((data.message || 'The request could not be completed. Try again.')+reference);
       error.status = response.status;
+      error.code = data.code;
       error.field = data.data?.field;
       throw error;
     }

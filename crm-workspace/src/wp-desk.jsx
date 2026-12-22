@@ -34,6 +34,7 @@ export function waitText(minutes) {
 const failureText = {
   offline: 'Not sent. The connection dropped. Retry when you are back online. A retry is safe.',
   conflict: 'This order changed on another screen. The desk has been refreshed.',
+  unknown: 'The order update may have been received. Check the refreshed order before trying again.',
   busy: 'Someone else is updating this order. Try again in a moment.',
   denied: 'Access expired. Reload the page and sign in again.',
 };
@@ -63,9 +64,10 @@ function OrderCard({ kitchen, order, drivers, config, money, onSaved, onConflict
       const data = await managerRequest(restChild(config.ordersEndpoint, order.id), config.nonce, body, current);
       onSaved(data.order, data.message);
     } catch (error) {
-      const kind = classifyFailure(error);
+      const classification = classifyFailure(error);
+      const kind = config.engine==='core' && classification==='offline' ? 'unknown' : classification;
       setFailure({ kind, body, label, message: failureText[kind] ?? error.message });
-      if (kind === 'conflict') onConflict();
+      if (kind === 'conflict' || kind === 'unknown') onConflict();
     } finally {
       controller.current = null;
       setBusy('');
@@ -164,7 +166,7 @@ function OrderCard({ kitchen, order, drivers, config, money, onSaved, onConflict
           <p>{failure.message}</p>
           {failure.kind === 'offline' || failure.kind === 'busy' ? (
             <button type="button" className="tm-button" disabled={blocked} onClick={() => send(failure.body, failure.label)}>Retry {failure.label}</button>
-          ) : null}
+          ) : failure.kind==='unknown' ? <button type="button" className="tm-button" onClick={onConflict}>Refresh order</button> : null}
         </div>
       )}
     </li>

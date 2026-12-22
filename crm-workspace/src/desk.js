@@ -31,6 +31,7 @@ export function actionLabel(status, method = 'delivery') {
 }
 
 export function classifyFailure(error) {
+  if (error?.code === 'OUTCOME_UNKNOWN') return 'unknown';
   if (!error || error.name === 'AbortError' || error instanceof TypeError || error.status === undefined) return 'offline';
   if (error.status === 409) return 'conflict';
   if (error.status === 423) return 'busy';
