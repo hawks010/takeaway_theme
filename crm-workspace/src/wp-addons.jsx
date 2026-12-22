@@ -23,6 +23,7 @@ const howTo = {
   sms_updates:['Customers who agree get a text when their order is accepted, ready or on its way.','',null],
   printer:['New orders print as kitchen tickets.','',null],
   epos_connector:['Orders are sent to your till as they arrive.','',null],
+  truck:['Publish stops, set van status and share location only while serving or travelling to a published stop.','Food truck stops',()=> '#truck'],
   kds_pro:['A large kitchen screen with timers and filters, for a tablet or TV in the kitchen.','Open display',c=>c.kds?'#kitchen':c.kitchenUrl],
 };
 const notes = {
@@ -36,7 +37,7 @@ const notes = {
   kds_pro:'Open a large kitchen board with elapsed times, stage and service filters.',
   accounting:'Download daily takings and order CSV files.',
 };
-export function Addons({config}) {
+export function Addons({config,onTruckChange}) {
   const [data,setData] = useState(null);
   const [busy,setBusy] = useState('read');
   const [pendingKeys,setPendingKeys]=useState([]);
@@ -51,11 +52,11 @@ export function Addons({config}) {
     setBusy('read');
     setError('');
     managerRequest(config.addonsEndpoint,config.nonce,null,controller)
-      .then(next=>{ if(live){latest.current=next;setData(next);} })
+      .then(next=>{ if(live){latest.current=next;setData(next);onTruckChange?.(next.items.some(row=>row.key==='truck'&&row.selected));} })
       .catch(e=>{ if(live) setError(e.message); })
       .finally(()=>{ if(live) setBusy(''); });
     return ()=>{ live=false; controller.abort(); };
-  },[config,attempt]);
+  },[config,attempt,onTruckChange]);
   async function toggle(item) {
     if(config.engine==='core'){
       if(busy==='read'||!latest.current||queue.current.some(job=>job.key===item.key)||pendingKeys.includes(item.key))return;
@@ -66,7 +67,7 @@ export function Addons({config}) {
           const job=queue.current[0];
           const next=await managerRequest(config.addonsEndpoint,config.nonce,{...job,revision:latest.current.revision},new AbortController());
           if(next.items.find(row=>row.key===job.key)?.selected!==job.enabled)throw new Error('Change could not be confirmed.');
-          latest.current=next;setData(next);queue.current.shift();setPendingKeys(keys=>keys.filter(key=>key!==job.key));
+          latest.current=next;setData(next);if(job.key==='truck')onTruckChange?.(job.enabled);queue.current.shift();setPendingKeys(keys=>keys.filter(key=>key!==job.key));
         }
       }catch(e){queue.current=[];setPendingKeys([]);setError(e.name==='AbortError'?'The save timed out. Check the current selection before retrying.':e.message);}
       finally{running.current=false;}

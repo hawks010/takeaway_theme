@@ -2,10 +2,12 @@
 export function coreManagerViews(config) {
   const finance=config.corePayments === '1';
   const management=config.coreManagement === '1';
-  if (!finance && !management) return [['kitchen','Kitchen tickets']];
+  const truck=config.coreTruck==='1'?[['truck-status','Van status']]:[];
+  if (!finance && !management) return [['kitchen','Kitchen tickets'],...truck];
   return [
     ['orders','Orders'],
     ['kitchen','Kitchen display'],
+    ...truck,
     ...(management ? [['menu','Menu'],['customers','Customers'],['customers/tickets','Tickets'],...(config.growthDrafts?[['marketing','Marketing']]:[]),...(config.notifications?[['notifications','Notifications']]:[]),...(config.coreWebsite?[['content','Content']]:[])] : []),
     ...(finance ? [['overview','Reports']] : []),
     ...(management ? [...(config.addonsEndpoint?[['addons','Add-ons']]:[]),['settings','Settings']] : []),

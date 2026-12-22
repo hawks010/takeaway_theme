@@ -22,3 +22,9 @@ test('VAT settings bind the authorized location for both REST URL forms',()=>{
   const payload={registered:true,vat_number:'GB 123456789',branch_id:99};
   for(const url of ['https://shop.test/wp-json/takeaway-os/v1/management/vat-registration?branch_id=2','https://shop.test/?rest_route=%2Ftakeaway-os%2Fv1%2Fmanagement%2Fvat-registration&branch_id=2']) assert.deepEqual(JSON.parse(managerBody(url,payload)),{...payload,branch_id:2});
 });
+
+test('Van status is available to permitted kitchen staff only when Food truck is enabled',()=>{
+  assert.deepEqual(coreManagerViews({corePayments:'0',coreManagement:'',coreTruck:'1'}),[['kitchen','Kitchen tickets'],['truck-status','Van status']]);
+  assert.ok(coreManagerViews({corePayments:'1',coreManagement:'1',coreTruck:'1'}).some(([id])=>id==='truck-status'));
+  assert.ok(!coreManagerViews({corePayments:'1',coreManagement:'1',coreTruck:''}).some(([id])=>id==='truck-status'));
+});

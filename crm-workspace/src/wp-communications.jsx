@@ -6,7 +6,7 @@ const events = {
   ORDER_READY: 'Ready for collection or dispatch', ORDER_DISPATCHED: 'Out for delivery',
   ORDER_COMPLETED: 'Order completed', ORDER_REFUNDED: 'Refund confirmed',
   REFUND_FAILED: 'Refund needs attention', TICKET_REPLY: 'Ticket reply',
-  KITCHEN_MISSED: 'Kitchen reminder', KITCHEN_PAUSED: 'Ordering paused after unanswered ticket', KITCHEN_PAUSED_BACKUP: 'Ordering pause backup email', RETENTION_EMAIL: 'Win-back offer', SHOP_ORDER_PAID: 'New paid order – shop', SHOP_PAYMENT_REVIEW: 'Payment review – shop', SHOP_REFUND_FAILED: 'Refund review – shop',
+  KITCHEN_MISSED: 'Kitchen reminder', KITCHEN_PAUSED: 'Ordering paused after unanswered ticket', KITCHEN_PAUSED_BACKUP: 'Ordering pause backup email', RETENTION_EMAIL: 'Win-back offer', SHOP_ORDER_PAID: 'New paid order – shop', SHOP_PAYMENT_REVIEW: 'Payment review – shop', SHOP_REFUND_FAILED: 'Refund review – shop', TRUCK_CONFIRM:'Van alert confirmation', TRUCK_ARRIVAL:'Van arrival alert',
 };
 
 const checkboxStyle = { width: 18, height: 18, minHeight: 18, margin: 0, padding: 0, flexShrink: 0, appearance: 'auto' };
@@ -121,7 +121,7 @@ export function CommunicationsPanel({ config }) {
       <p>SMTP2GO credentials and webhook authentication are {settings.smtp2go_configured ? 'configured' : 'awaiting commissioning'}. Saved seller details apply to newly created orders.</p>
       <div className="tm-widget-heading"><h4>Email preview</h4></div>
       <div className="tm-actions">
-        <label>Template <select style={{ maxWidth: "100%", color: "var(--tm-ink)", background: "var(--tm-surface)", borderColor: "var(--tm-line)" }} value={event} onChange={e => { setEvent(e.target.value); setPreview(null); }}>{Object.entries(events).map(([key, label]) => <option value={key} key={key}>{label}</option>)}</select></label>
+        <label>Template <select style={{ maxWidth: "100%", color: "var(--tm-ink)", background: "var(--tm-surface)", borderColor: "var(--tm-line)" }} value={event} onChange={e => { setEvent(e.target.value); setPreview(null); }}>{Object.entries(events).filter(([key])=>config.engine==='core'||!key.startsWith('TRUCK_')).map(([key, label]) => <option value={key} key={key}>{label}</option>)}</select></label>
         <button className="tm-button" onClick={showPreview} disabled={!!busy}>{busy === 'preview' ? 'Loading…' : 'Preview saved template'}</button>
       </div>
       {errors.preview && <p role="alert">{errors.preview}</p>}
