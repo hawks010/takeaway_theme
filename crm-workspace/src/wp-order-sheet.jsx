@@ -46,6 +46,7 @@ export function OrderSheet({ config, orderId, money, onClose, onChanged }) {
   const inFlight=useRef(false);
   const pendingKey='tos-order-review:'+config.ordersEndpoint+':'+orderId;
   const [uncertain,setUncertain]=useState(()=>{try{return native&&localStorage.getItem(pendingKey)==='1';}catch{return false;}});
+  const [pendingAction,setPendingAction]=useState(()=>{try{const value=JSON.parse(sessionStorage.getItem(pendingKey)||'null');return native&&value&&['/refund','/replacement','/issue'].includes(value.suffix)&&value.body&&typeof value.label==='string'?value:null;}catch{return null;}});
   const [reviewed,setReviewed]=useState(false);
   const dialog = useRef(null);
   const [data, setData] = useState(null);
@@ -75,6 +76,12 @@ export function OrderSheet({ config, orderId, money, onClose, onChanged }) {
     load();
   }, [orderId]);
 
+  function storeAction(action) {
+    if(!native)return;
+    setPendingAction(action);
+    try {if(action)sessionStorage.setItem(pendingKey,JSON.stringify(action));else sessionStorage.removeItem(pendingKey);}catch { /* Retain the action in this running sheet. */ }
+  }
+
   function rememberReview(required) {
     if(!native)return;
     setUncertain(required);
@@ -93,21 +100,22 @@ export function OrderSheet({ config, orderId, money, onClose, onChanged }) {
     } finally {setBusy('');}
   }
 
-  async function post(suffix, body, label, after) {
-    if (inFlight.current||busy||uncertain) return;
-    if(native) {try {if(localStorage.getItem(pendingKey)==='1'){setUncertain(true);return;}}catch{ /* Continue with the in-memory guard. */ }}
+  async function post(suffix, body, label, after, retry=false) {
+    if (inFlight.current||busy||(uncertain&&!retry)) return;
+    if(native&&!retry) {try {if(localStorage.getItem(pendingKey)==='1'){setUncertain(true);return;}}catch{ /* Continue with the in-memory guard. */ }}
     inFlight.current=true;
     setBusy(label);
     setNotice(null);
     // Mark the operation before dispatch so closing or reloading cannot silently
     // turn an interrupted response into a new refund or replacement.
+    storeAction({suffix,body,label});
     rememberReview(true);
     try {
       const result = await managerRequest(endpoint(suffix), config.nonce, body, new AbortController(), 20000);
       setNotice({ ok: true, text: result.message });
       after?.();
       setPanel('');
-      rememberReview(false);
+      storeAction(null);rememberReview(false);
       await load();
       onChanged?.(result.message);
     } catch (failure) {
@@ -119,7 +127,7 @@ export function OrderSheet({ config, orderId, money, onClose, onChanged }) {
         setNotice({ok:false,text:'The result is uncertain. Check the latest order and payment history before making another change.'});
         await load();
       } else {
-        rememberReview(false);
+        storeAction(null);rememberReview(false);
         setNotice({ ok: false, text: failure.message || 'That did not save. Try again.' });
         if (failure.status === 409) load();
       }
@@ -161,6 +169,7 @@ export function OrderSheet({ config, orderId, money, onClose, onChanged }) {
       const signature=JSON.stringify([orderId,body]);
       if(operation.current.replacement?.signature!==signature)operation.current.replacement={signature,key:crypto.randomUUID()};
       body.operation_key=operation.current.replacement.key;
+      body.expected_replacements=data.replacements?.length??0;
     }
     post('/replacement', body, 'Sending to kitchen', () => {
       delete operation.current.replacement;
@@ -190,7 +199,7 @@ export function OrderSheet({ config, orderId, money, onClose, onChanged }) {
         {!data && !error && <p className="tm-empty" role="status">Loading order…</p>}
         <p role="status" className={'tm-sheet-notice' + (notice && !notice.ok ? ' is-error' : '')}>{busy ? busy + '…' : notice?.text}</p>
 
-        {uncertain&&!busy&&<section className="tm-message" role="alert"><p>A previous action may have completed. Check the current refund and replacement history before making another change.</p><button type="button" className="tm-button" onClick={reviewLatest}>Refresh and review order</button>{reviewed&&<button type="button" className="tm-button" onClick={()=>{operation.current={};rememberReview(false);}}>I have checked the latest history</button>}</section>}
+        {uncertain&&!busy&&<section className="tm-message" role="alert"><p>A previous action may have completed. Check the current refund and replacement history before making another change.</p><button type="button" className="tm-button" onClick={reviewLatest}>Refresh and review order</button>{pendingAction&&<button type="button" className="tm-button" onClick={()=>post(pendingAction.suffix,pendingAction.body,pendingAction.label,()=>{operation.current={};},true)}>Retry original action</button>}{reviewed&&<button type="button" className="tm-button" onClick={()=>{operation.current={};storeAction(null);rememberReview(false);}}>I have checked the latest history</button>}</section>}
         {data && <>
           {data.commercial_terms&&<p className="tm-updated">Terms accepted · {data.commercial_terms.title} · {data.commercial_terms.accepted_at} UTC</p>}
           {(data.allergens?.length > 0 || data.allergy_note) && <section className="tm-allergy" aria-label="Allergens">
