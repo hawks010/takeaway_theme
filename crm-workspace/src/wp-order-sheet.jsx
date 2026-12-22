@@ -120,11 +120,11 @@ export function OrderSheet({ config, orderId, money, onClose, onChanged }) {
       onChanged?.(result.message);
     } catch (failure) {
       const unknown=failure.code==='OUTCOME_UNKNOWN'||failure.status===undefined||failure.status>=500;
-      if(native&&unknown) {
+      if(native&&(unknown||retry)) {
         setPanel('');
         setRefund(previous=>({...previous,lines:{},custom:'',reason:''}));
         setResend({lines:{},reason:''});
-        setNotice({ok:false,text:'The result is uncertain. Check the latest order and payment history before making another change.'});
+        setNotice({ok:false,text:unknown?'The result is uncertain. Check the latest order and payment history before making another change.':'The original action could not be confirmed. Refresh and review the order before making another change.'});
         await load();
       } else {
         storeAction(null);rememberReview(false);
