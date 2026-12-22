@@ -296,6 +296,7 @@ export function OrderDesk({ config, money, service, kitchen=false, onServiceChan
       }
       offset.current = next.server_ts - Date.now() / 1000;
       setData(next);
+      if(native&&next.page===1&&filters.page>1)setFilters(previous=>({...previous,page:1}));
       setState(previous => ({ ...previous, loading: false, error: '', online: true }));
     } catch (error) {
       if (inflight.current !== controller) return;
