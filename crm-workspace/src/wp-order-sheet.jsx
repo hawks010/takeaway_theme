@@ -45,7 +45,7 @@ export function OrderSheet({ config, orderId, money, onClose, onChanged }) {
   const operation=useRef({});
   const inFlight=useRef(false);
   const pendingKey='tos-order-review:'+config.ordersEndpoint+':'+orderId;
-  const [uncertain,setUncertain]=useState(()=>{try{return native&&localStorage.getItem(pendingKey)==='1';}catch{return false;}});
+  const [uncertain,setUncertain]=useState(()=>{if(!native)return false;try{if(sessionStorage.getItem(pendingKey))return true;}catch{}try{return localStorage.getItem(pendingKey)==='1';}catch{return false;}});
   const [pendingAction,setPendingAction]=useState(()=>{try{const value=JSON.parse(sessionStorage.getItem(pendingKey)||'null');return native&&value&&['/refund','/replacement','/issue'].includes(value.suffix)&&value.body&&typeof value.label==='string'?value:null;}catch{return null;}});
   const [reviewed,setReviewed]=useState(false);
   const dialog = useRef(null);
