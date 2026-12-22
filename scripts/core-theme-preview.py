@@ -30,7 +30,8 @@ def combine(relative, design, tmp):
         return result.stdout
     # Both branches inserted lines at the same seam. Accept only pure additions.
     seams = {"bootstrap.php": ("class-preview-bar.php", "class-core-content.php"),
-             "class-routes.php": ("tt-preset-pages", "tt-native-core")}
+             "class-routes.php": ("tt-preset-pages", "tt-native-core"),
+                 "class-cart.php": ("$preorders = false;", "TT_Routes::native_core()") }
     if result.returncode == 1 and ours.name in seams:
         before, _, conflict = result.stdout.partition(b"<<<<<<< ")
         incoming, _, rest = conflict.partition(b"||||||| ")

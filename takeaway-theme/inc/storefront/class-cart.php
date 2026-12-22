@@ -23,7 +23,7 @@ final class TT_Cart {
 		$mode = 'open';
 		if (TT_Routes::native_core() && !TT_Store::reviewing_recipe()) {
 			$paused = TT_Core_Menu::read()['paused'];
-			return array('mode' => $paused ? 'closed' : 'open', 'open' => !$paused, 'preorder' => false);
+			return array('mode' => $paused ? 'closed' : 'open', 'open' => !$paused, 'preorder' => false, 'signin' => false);
 		}
 		if (class_exists('TTOS_Operations')) {
 			$s = (array) TTOS_Operations::ordering_state('');
