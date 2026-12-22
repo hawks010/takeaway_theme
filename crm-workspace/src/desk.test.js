@@ -42,6 +42,18 @@ test('an empty error response to a staff mutation preserves an unknown outcome',
     await assert.rejects(managerRequest('http://127.0.0.1/wp-json/takeaway-os/v1/manager/orders/T-DUMMY?branch_id=1','fixture',{status:'ttos-accepted'},new AbortController()),error=>error.code==='OUTCOME_UNKNOWN'&&classifyFailure(error)==='unknown');
   } finally {globalThis.fetch=original;}
 });
+test('all ambiguous mutation replies require checking the latest server state',async()=>{
+  const original=globalThis.fetch;
+  const endpoint='http://127.0.0.1/wp-json/takeaway-os/v1/manager/orders/T-DUMMY/refund?branch_id=1';
+  try {
+    for(const reply of [()=>new Response(JSON.stringify({code:'INTERNAL_ERROR'}),{status:500}),()=>new Response('truncated',{status:200}),()=>{throw new TypeError('Connection lost');}]) {
+      globalThis.fetch=async()=>reply();
+      await assert.rejects(managerRequest(endpoint,'fixture',{amount_pence:200,request_key:'fixture'},new AbortController()),error=>error.code==='OUTCOME_UNKNOWN');
+    }
+    globalThis.fetch=async()=>new Response(JSON.stringify({code:'ORDER_CHANGED'}),{status:409});
+    await assert.rejects(managerRequest(endpoint,'fixture',{amount_pence:200},new AbortController()),error=>error.code==='ORDER_CHANGED'&&error.status===409);
+  } finally {globalThis.fetch=original;}
+});
 test('nextPrepMinutes keeps a sensible default and bounds', () => {
   assert.equal(nextPrepMinutes(''), 15);
   assert.equal(nextPrepMinutes('0'), 1);

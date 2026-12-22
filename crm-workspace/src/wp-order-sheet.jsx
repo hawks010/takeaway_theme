@@ -43,6 +43,10 @@ function Stepper({ label, value, max, onChange }) {
 export function OrderSheet({ config, orderId, money, onClose, onChanged }) {
   const native=config.engine==='core';
   const operation=useRef({});
+  const inFlight=useRef(false);
+  const pendingKey='tos-order-review:'+config.ordersEndpoint+':'+orderId;
+  const [uncertain,setUncertain]=useState(()=>{try{return native&&localStorage.getItem(pendingKey)==='1';}catch{return false;}});
+  const [reviewed,setReviewed]=useState(false);
   const dialog = useRef(null);
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
@@ -59,8 +63,10 @@ export function OrderSheet({ config, orderId, money, onClose, onChanged }) {
     try {
       setData(await managerRequest(endpoint('/detail'), config.nonce, null, controller));
       setError('');
+      return true;
     } catch (failure) {
       setError(failure.message || 'Could not load this order.');
+      return false;
     }
   }
 
@@ -69,21 +75,56 @@ export function OrderSheet({ config, orderId, money, onClose, onChanged }) {
     load();
   }, [orderId]);
 
+  function rememberReview(required) {
+    if(!native)return;
+    setUncertain(required);
+    setReviewed(false);
+    try { if(required)localStorage.setItem(pendingKey,'1');else localStorage.removeItem(pendingKey); } catch { /* In-memory guard remains active. */ }
+  }
+
+  async function reviewLatest() {
+    if(inFlight.current)return;
+    setBusy('Checking order');
+    try {
+      if(await load()) {
+        setReviewed(true);
+        setNotice({ok:true,text:'Order refreshed. Review the latest refund and replacement history before making another change.'});
+      }
+    } finally {setBusy('');}
+  }
+
   async function post(suffix, body, label, after) {
-    if (busy) return;
+    if (inFlight.current||busy||uncertain) return;
+    if(native) {try {if(localStorage.getItem(pendingKey)==='1'){setUncertain(true);return;}}catch{ /* Continue with the in-memory guard. */ }}
+    inFlight.current=true;
     setBusy(label);
     setNotice(null);
+    // Mark the operation before dispatch so closing or reloading cannot silently
+    // turn an interrupted response into a new refund or replacement.
+    rememberReview(true);
     try {
       const result = await managerRequest(endpoint(suffix), config.nonce, body, new AbortController(), 20000);
       setNotice({ ok: true, text: result.message });
       after?.();
       setPanel('');
+      rememberReview(false);
       await load();
       onChanged?.(result.message);
     } catch (failure) {
-      setNotice({ ok: false, text: failure.message || 'That did not save. Try again.' });
-      if (failure.status === 409) load();
+      const unknown=failure.code==='OUTCOME_UNKNOWN'||failure.status===undefined||failure.status>=500;
+      if(native&&unknown) {
+        setPanel('');
+        setRefund(previous=>({...previous,lines:{},custom:'',reason:''}));
+        setResend({lines:{},reason:''});
+        setNotice({ok:false,text:'The result is uncertain. Check the latest order and payment history before making another change.'});
+        await load();
+      } else {
+        rememberReview(false);
+        setNotice({ ok: false, text: failure.message || 'That did not save. Try again.' });
+        if (failure.status === 409) load();
+      }
     } finally {
+      inFlight.current=false;
       setBusy('');
     }
   }
@@ -149,6 +190,7 @@ export function OrderSheet({ config, orderId, money, onClose, onChanged }) {
         {!data && !error && <p className="tm-empty" role="status">Loading order…</p>}
         <p role="status" className={'tm-sheet-notice' + (notice && !notice.ok ? ' is-error' : '')}>{busy ? busy + '…' : notice?.text}</p>
 
+        {uncertain&&!busy&&<section className="tm-message" role="alert"><p>A previous action may have completed. Check the current refund and replacement history before making another change.</p><button type="button" className="tm-button" onClick={reviewLatest}>Refresh and review order</button>{reviewed&&<button type="button" className="tm-button" onClick={()=>{operation.current={};rememberReview(false);}}>I have checked the latest history</button>}</section>}
         {data && <>
           {data.commercial_terms&&<p className="tm-updated">Terms accepted · {data.commercial_terms.title} · {data.commercial_terms.accepted_at} UTC</p>}
           {(data.allergens?.length > 0 || data.allergy_note) && <section className="tm-allergy" aria-label="Allergens">
@@ -213,9 +255,9 @@ export function OrderSheet({ config, orderId, money, onClose, onChanged }) {
           </section>
 
           <div className="tm-sheet-actions" role="group" aria-label="Fix a problem">
-            <button type="button" className="tm-button" aria-expanded={panel === 'issue'} onClick={() => setPanel(panel === 'issue' ? '' : 'issue')}><AlertTriangle size={16} aria-hidden="true"/> Log an issue</button>
-            {data.can_refund && data.refundable > 0 && <button type="button" className="tm-button" aria-expanded={panel === 'refund'} onClick={() => setPanel(panel === 'refund' ? '' : 'refund')}><RotateCcw size={16} aria-hidden="true"/> Refund</button>}
-            {(!native||data.can_resend)&&<button type="button" className="tm-button" aria-expanded={panel === 'resend'} onClick={() => setPanel(panel === 'resend' ? '' : 'resend')}><Send size={16} aria-hidden="true"/> Send items again</button>}
+            <button type="button" className="tm-button" disabled={uncertain||!!busy} aria-expanded={panel === 'issue'} onClick={() => setPanel(panel === 'issue' ? '' : 'issue')}><AlertTriangle size={16} aria-hidden="true"/> Log an issue</button>
+            {data.can_refund && data.refundable > 0 && <button type="button" className="tm-button" disabled={uncertain||!!busy} aria-expanded={panel === 'refund'} onClick={() => setPanel(panel === 'refund' ? '' : 'refund')}><RotateCcw size={16} aria-hidden="true"/> Refund</button>}
+            {(!native||data.can_resend)&&<button type="button" className="tm-button" disabled={uncertain||!!busy} aria-expanded={panel === 'resend'} onClick={() => setPanel(panel === 'resend' ? '' : 'resend')}><Send size={16} aria-hidden="true"/> Send items again</button>}
           </div>
 
           {panel === 'issue' && <form className="tm-sheet-form" onSubmit={submitIssue}>
@@ -231,7 +273,7 @@ export function OrderSheet({ config, orderId, money, onClose, onChanged }) {
             <button className="tm-button tm-primary" disabled={!!busy}>Save issue</button>
           </form>}
 
-          {native&&data.cash_refund_pending&&<section className="tm-sheet-block"><h3>Cash refund reserved</h3><p>{fmt(data.cash_refund_pending.amount_pence/100)} · {data.cash_refund_pending.reason}</p><p>Return this amount once, then confirm. If the cash has not been returned, cancel the reservation.</p><div className="tm-actions"><button className="tm-button tm-primary" disabled={!!busy} onClick={()=>resolveCashRefund('confirm')}>Cash returned</button><button className="tm-button" disabled={!!busy} onClick={()=>resolveCashRefund('cancel')}>Cancel reservation</button></div></section>}
+          {native&&data.cash_refund_pending&&<section className="tm-sheet-block"><h3>Cash refund reserved</h3><p>{fmt(data.cash_refund_pending.amount_pence/100)} · {data.cash_refund_pending.reason}</p><p>Return this amount once, then confirm. If the cash has not been returned, cancel the reservation.</p><div className="tm-actions"><button className="tm-button tm-primary" disabled={uncertain||!!busy} onClick={()=>resolveCashRefund('confirm')}>Cash returned</button><button className="tm-button" disabled={uncertain||!!busy} onClick={()=>resolveCashRefund('cancel')}>Cancel reservation</button></div></section>}
           {panel === 'refund' && <form className="tm-sheet-form" onSubmit={submitRefund}>
             <h3>Refund</h3>
             <div className="tm-chips" role="group" aria-label="What to refund">
