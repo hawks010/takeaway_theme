@@ -152,7 +152,7 @@ function Overview({config, go}) {
 
 function Marketing({config, go}) {
   const [attempt,retry]=useState(0);
-  const result=useManagerRead(config.overviewEndpoint,config.nonce,attempt,'GET');
+  const result=useManagerRead(config.overviewEndpoint,config.nonce,attempt,'GET',config.engine==='core'?25000:10000);
   const data=result?.data;
   return <div className="tm-overview">
     <div className="tm-intro"><div><h2>Customer offers</h2><p>Only customers who opted in are included. No messages are sent here.</p></div></div>

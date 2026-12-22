@@ -47,22 +47,22 @@ export async function managerRequest(endpoint, nonce, body, controller, timeoutM
   }
 }
 
-export function useManagerRead(endpoint, nonce, query, method = 'POST') {
+export function useManagerRead(endpoint, nonce, query, method = 'POST', timeoutMs = 10000) {
   const [settled, setSettled] = useState(null);
   useEffect(() => {
     const controller = new AbortController();
     let unmounted = false;
-    managerRequest(endpoint, nonce, method === 'GET' ? null : query, controller)
+    managerRequest(endpoint, nonce, method === 'GET' ? null : query, controller, timeoutMs)
       .then(data => {
         if (!unmounted) setSettled({ query, data });
       })
       .catch(error => {
-        if (!unmounted) setSettled({ query, status: error.status, error: error.name === 'AbortError' ? 'The request timed out. Try again.' : error.message });
+        if (!unmounted) setSettled({ query, status: error.status, error: error.name === 'AbortError' || error.code === 'OUTCOME_UNKNOWN' ? 'The request was interrupted. Try again.' : error.message });
       });
     return () => {
       unmounted = true;
       controller.abort();
     };
-  }, [endpoint, nonce, query, method]);
+  }, [endpoint, nonce, query, method, timeoutMs]);
   return settled?.query === query ? settled : null;
 }

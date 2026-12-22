@@ -90,7 +90,7 @@ function CustomerDetail({ email, config, money, close }) {
   const native=config.engine==='core';
   const identity=native?{customer_id:email}:{email};
   const [query, setQuery] = useState(() => identity);
-  const result = useManagerRead(config.customersEndpoint, config.nonce, query);
+  const result = useManagerRead(config.customersEndpoint, config.nonce, query, 'POST', native ? 25000 : 10000);
   const heading = useRef(null);
   useEffect(() => { heading.current?.focus(); }, []);
   const customer = result?.data?.customer;
@@ -130,7 +130,7 @@ export function Customers({ config, money, initialSegment = 'all', onOffer, go, 
   useEffect(()=>setSelected(''),[tickets]);
   const search = useRef(null);
   const opener = useRef(null);
-  const result = useManagerRead(config.customerDirectory, config.nonce, target);
+  const result = useManagerRead(config.customerDirectory, config.nonce, target, 'POST', config.engine === 'core' ? 25000 : 10000);
   const data = result?.data;
   useEffect(() => {
     if (selected || !opener.current) return;
