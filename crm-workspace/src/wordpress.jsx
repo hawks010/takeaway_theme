@@ -76,9 +76,9 @@ function Overview({config, go}) {
     let active = true;
     setBusy(true);
     setError('');
-    managerRequest(config.overviewEndpoint, config.nonce, null, controller)
+    managerRequest(config.overviewEndpoint, config.nonce, null, controller, config.engine === 'core' ? 25000 : 10000)
       .then(result => { if (active) setData(result); })
-      .catch(err => { if (active) setError(navigator.onLine ? err.message : 'Offline. Reconnect to check your sales.'); })
+      .catch(err => { if (active) setError(navigator.onLine ? (err.name === 'AbortError' ? 'The request was interrupted.' : err.message) : 'Offline. Reconnect to check your sales.'); })
       .finally(() => { if (active) setBusy(false); });
     return () => { active = false; controller.abort(); };
   }, [attempt, config]);
