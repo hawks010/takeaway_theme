@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { managerRequest } from './wp-request.js';
 import { orderLane, restChild, withParams, actionLabel, classifyFailure, nextPrepMinutes, changedKeys } from './desk.js';
 
 test('restChild extends a pretty REST path', () => {
@@ -33,6 +34,13 @@ test('classifyFailure tells offline from conflict, busy and access problems', ()
   assert.equal(classifyFailure({ status: 423 }), 'busy');
   assert.equal(classifyFailure({ status: 403 }), 'denied');
   assert.equal(classifyFailure({ status: 400 }), 'invalid');
+});
+test('an empty error response to a staff mutation preserves an unknown outcome',async()=>{
+  const original=globalThis.fetch;
+  globalThis.fetch=async()=>new Response('',{status:500});
+  try {
+    await assert.rejects(managerRequest('http://127.0.0.1/wp-json/takeaway-os/v1/manager/orders/T-DUMMY?branch_id=1','fixture',{status:'ttos-accepted'},new AbortController()),error=>error.code==='OUTCOME_UNKNOWN'&&classifyFailure(error)==='unknown');
+  } finally {globalThis.fetch=original;}
 });
 test('nextPrepMinutes keeps a sensible default and bounds', () => {
   assert.equal(nextPrepMinutes(''), 15);

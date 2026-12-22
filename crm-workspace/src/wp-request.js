@@ -14,7 +14,15 @@ export async function managerRequest(endpoint, nonce, body, controller, timeoutM
       denied.status = response.status;
       throw denied;
     }
-    const data = await response.json();
+    let data;
+    try { data = await response.json(); }
+    catch (parseError) {
+      if(response.status<500) throw parseError;
+      const error = new Error(body===null?'The service is temporarily unavailable. Refresh and try again.':'The response was interrupted. Check the latest order or payment status before trying again.');
+      error.status=response.status;
+      error.code=body===null?'UPSTREAM_UNAVAILABLE':'OUTCOME_UNKNOWN';
+      throw error;
+    }
     if (!response.ok) {
       const reference = typeof data.data?.reference === 'string' && /^[a-f0-9]{16}$/.test(data.data.reference) ? ' Support reference '+data.data.reference+'.' : '';
       const error = new Error((data.message || 'The request could not be completed. Try again.')+reference);
