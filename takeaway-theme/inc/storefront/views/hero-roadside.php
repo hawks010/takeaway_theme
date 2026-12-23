@@ -97,10 +97,7 @@ $hero = '<section class="hh hh--toy hh--roadside is-intro" style="--sky-a:' . $h
 // arrival alert and enquiry components. Sample stops and simulated forms are
 // confined to recipe previews; no position is embedded in cacheable theme HTML.
 if ($connected) {
-    if (TT_Routes::public_shell()) return $hero;
-    return $hero . '<section class="sec kv-sec" id="kv-find"><div class="wrap">'
-        . do_shortcode('[takeaway_os_contact branch="' . (int) TOS_CORE_THEME_BRANCH . '"]')
-        . '</div></section>';
+    return $hero;
 }
 
 /* ---------- find the van ---------- */

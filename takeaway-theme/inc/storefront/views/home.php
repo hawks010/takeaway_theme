@@ -72,4 +72,12 @@ foreach (TT_Store::order('home', $section_order) as $key) {
 	}
 }
 
-return $h->wrap($hero . ($placement === 'after-hero' || ($placement === 'reviews' && $sections['reels'] === '') ? $marquee : '') . $body, $bom ? 'site--bom-home' : '');
+// Native Roadside service data belongs to the page, not the optional animated hero.
+$truck = '';
+if ($h->look['key'] === 'van' && TT_Routes::native_core() && !TT_Store::reviewing_recipe() && !TT_Routes::public_shell()) {
+    $truck = '<section class="sec kv-sec" id="kv-find"><div class="wrap">'
+        . do_shortcode('[takeaway_os_contact branch="' . (int) TOS_CORE_THEME_BRANCH . '"]')
+        . '</div></section>';
+}
+
+return $h->wrap($hero . $truck . ($placement === 'after-hero' || ($placement === 'reviews' && $sections['reels'] === '') ? $marquee : '') . $body, $bom ? 'site--bom-home' : '');
