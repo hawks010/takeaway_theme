@@ -146,6 +146,9 @@ final class TT_Routes {
 			|| !empty($_SERVER['HTTP_X_WP_NONCE']) || !empty($_SERVER['HTTP_X_TOS_CSRF'])
 			|| (defined('DONOTCACHEPAGE') && DONOTCACHEPAGE)
 			|| class_exists('WooCommerce') || class_exists('TTOS_Operations')) return false;
+		// The van home embeds the live Core stop/alert workspace. Keep this route private
+		// even for anonymous visits; static map artwork and all other editorial screens retain normal caching.
+		if (self::view() === 'home' && (TT_Store::look()['key'] ?? '') === 'van') return false;
 		$metadata = TT_Core_Menu::discovery();
 		if ($metadata === null) return false;
 		// Moderated review text and connected social media can be withdrawn. Their
