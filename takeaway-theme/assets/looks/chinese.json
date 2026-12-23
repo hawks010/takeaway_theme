@@ -129,7 +129,7 @@
 			"word": "Salt & Pepper",
 			"title": "Cantonese cooking from Chinatown since 1972.",
 			"lede": "Wok-fired salt and pepper chicken, aromatic duck roasted in house and dim sum steamed to order. Three generations on Nelson Street.",
-			"hero": "chinese-a-cut.webp",
+			"hero": "fresh/chinese-chicken-cut.webp",
 			"rotator": [
 				{
 					"id": "saltpepper",
@@ -150,7 +150,7 @@
 			],
 			"sticker": "Best seller · £8.95",
 			"heroStyle": "photo",
-			"heroBg": "chinese-bg.jpg",
+			"heroBg": "fresh/chinese-bg.jpg",
 			"marquee": "Duck roasted in house ✦ Dim sum steamed to order ✦ Real wok hei ✦ Order direct, no app fees",
 			"tasterTitle": "Tonight’s favourites",
 			"tasterLede": "The ones people order again and again.",
@@ -176,7 +176,7 @@
 			],
 			"aboutTitle": "Three generations on Nelson Street.",
 			"aboutText": "Grandad Lau opened Golden Lantern in Liverpool’s Chinatown in 1972. His grandson Danny runs the woks now, and the duck still roasts in the same oven.",
-			"aboutImg": "chinese-bg.jpg",
+			"aboutImg": "fresh/chinese-bg.jpg",
 			"aboutImg2": "",
 			"locTitle": "Come and see us.",
 			"popular": [
@@ -189,7 +189,7 @@
 		"about": {
 			"title": "The same roast oven since 1972.",
 			"lede": "Lau Wing opened Golden Lantern on Nelson Street in 1972, a few doors from the Chinatown arch.",
-			"img": "chinese-bg.jpg",
+			"img": "fresh/chinese-bg.jpg",
 			"story": "His grandson Danny runs the kitchen now. The duck still roasts in the original oven and the woks still run hot enough to singe your eyebrows.",
 			"story2": "Real Cantonese cooking is about heat and timing. We’ve had fifty years of practice.",
 			"values": [
@@ -254,7 +254,7 @@
 		"menuPage": {
 			"lede": "Wok-fired salt and pepper chicken, aromatic duck roasted in house and dim sum steamed to order. Three generations on Nelson Street.",
 			"area": "L1",
-			"hero": "chinese-a-cut"
+			"hero": "fresh/chinese-chicken-cut"
 		},
 		"order": {
 			"fee": 250,
@@ -307,7 +307,7 @@
 					"Gluten",
 					"Soya"
 				],
-				"img": "chinese-a",
+				"img": "fresh/chinese-chicken",
 				"tag": "Best seller",
 				"extras": [
 					[
@@ -332,7 +332,7 @@
 					"Soya",
 					"Sesame"
 				],
-				"img": "chinese-b",
+				"img": "fresh/chinese-duck",
 				"tag": "House favourite",
 				"extras": [
 					[
@@ -357,7 +357,7 @@
 					"Egg",
 					"Soya"
 				],
-				"img": "chinese-c",
+				"img": "fresh/chinese-chowmein",
 				"extras": [
 					[
 						"Add a side",
@@ -381,7 +381,7 @@
 					"Crustaceans",
 					"Soya"
 				],
-				"img": "chinese-d",
+				"img": "fresh/chinese-dimsum",
 				"extras": [
 					[
 						"Add a side",

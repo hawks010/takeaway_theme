@@ -456,6 +456,7 @@
 	const footerPanel = () => {
 		const options = footerOptions;
 		const settings = '<fieldset class="tte-footer-settings"><legend>Footer content</legend>' +
+			'<label>Footer colour<select name="tone">' + Object.entries({ surface: 'Page colour', tint: 'Soft tint', brand: 'Main brand colour', bright: 'Second brand colour', ink: 'Black' }).map(([key, label]) => '<option value="' + key + '"' + (key === options.tone ? ' selected' : '') + '>' + label + '</option>').join('') + '</select></label>' +
 			locationField(options.locations) +
 			'<label class="tte-footer-check"><input type="checkbox" name="orderCta"' + (options.orderCta ? ' checked' : '') + '> Show the “Hungry yet?” order banner</label>' +
 			'<label class="tte-footer-check"><input type="checkbox" name="newsletterOn"' + (options.newsletterOn ? ' checked' : '') + '> Show the offers signup</label>' +
@@ -468,6 +469,7 @@
 			const newsletterUrl = String(data.get('newsletterUrl')).trim();
 			const newsletterOn = data.has('newsletterOn');
 			return [
+				[data.get('tone'), options.tone, 'footer.tone'],
 				[locations, options.locations, 'footer.locations'],
 				[newsletterUrl, options.newsletterUrl, 'footer.newsletterUrl'],
 				[String(data.get('senderAccount')).trim(), options.senderAccount, 'footer.senderAccount'],

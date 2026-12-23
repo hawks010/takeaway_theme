@@ -1,4 +1,5 @@
 import {Inbox} from './care-shared.jsx';
+import {Tools} from './wp-care.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { managerRequest, useManagerRead } from './wp-request.js';
@@ -131,6 +132,12 @@ export function Customers({ config, money, initialSegment = 'all', onOffer, go, 
   const search = useRef(null);
   const opener = useRef(null);
   const result = useManagerRead(config.customerDirectory, config.nonce, target, 'POST', config.engine === 'core' ? 25000 : 10000);
+  const timer=useRef(null);
+  useEffect(()=>()=>clearTimeout(timer.current),[]);
+  function lookup(value) {
+    clearTimeout(timer.current);
+    timer.current=setTimeout(()=>setTarget(old=>({...old,page:1,search:value.trim()})),350);
+  }
   const data = result?.data;
   useEffect(() => {
     if (selected || !opener.current) return;
@@ -141,6 +148,7 @@ export function Customers({ config, money, initialSegment = 'all', onOffer, go, 
 
   function find(event) {
     event.preventDefault();
+    clearTimeout(timer.current);
     const fields = new FormData(event.currentTarget);
     setTarget({ page: 1, search: fields.get('search').trim(), segment: target.segment });
   }
@@ -155,13 +163,13 @@ export function Customers({ config, money, initialSegment = 'all', onOffer, go, 
         <div><h2 id="tm-customers-title">Customers</h2><p>Everyone who has ordered from you. Click a customer to see their orders and keep private notes.</p></div>
         {onOffer && <button type="button" className="tm-button" onClick={onOffer}>Create an offer</button>}
       </div>
-      {config.engine==='core'&&!selected&&<div className="care-tabs"><button className="tm-button" aria-pressed={!tickets&&!showTools} onClick={()=>{setShowTools(false);go('customers');}}>Directory</button><button className="tm-button" aria-pressed={tickets} onClick={()=>{setShowTools(false);go('customers/tickets');}}>Tickets</button>{config.customerTags&&<button className="tm-button" aria-pressed={showTools&&!tickets} onClick={()=>{setShowTools(true);go('customers');}}>Import &amp; export</button>}</div>}
+      {(config.engine==='core'||config.care)&&!selected&&go&&<div className="care-tabs"><button className="tm-button" aria-pressed={!tickets&&!showTools} onClick={()=>{setShowTools(false);go('customers');}}>Directory</button><button className="tm-button" aria-pressed={tickets} onClick={()=>{setShowTools(false);go('customers/tickets');}}>Tickets</button>{(config.customerTags||config.customersUrl)&&<button className="tm-button" aria-pressed={showTools&&!tickets} onClick={()=>{setShowTools(true);go('customers');}}>Import &amp; export</button>}</div>}
       {tickets&&!selected&&<div className="care-body"><Inbox config={config} staff counts={counts} openProfile={setSelected}/></div>}
-      {showTools&&!tickets&&!selected&&<CustomerCsv config={config} target={target} onUpdated={()=>setTarget({...target})}/>}
+      {showTools&&!tickets&&!selected&&(config.engine==='core'?<CustomerCsv config={config} target={target} onUpdated={()=>setTarget({...target})}/>:<Tools config={config}/>)}
       <div hidden={Boolean(selected)||tickets||showTools}>
         <form className="tm-customer-form" onSubmit={find}>
           <div><label htmlFor="tm-customer-search">{config.engine==='core'?'Name, email, phone, postcode, tag or order number':'Name, email, phone or tag'}</label>
-            <input ref={search} id="tm-customer-search" name="search" type="search" autoComplete="off" maxLength={190} /></div>
+            <input ref={search} id="tm-customer-search" name="search" onChange={e=>lookup(e.target.value)} type="search" autoComplete="off" maxLength={190} /></div>
           <button type="submit" className="tm-button tm-primary">Search</button>
         </form>
         <div className="tm-segments" role="group" aria-label="Customer groups">
@@ -177,7 +185,7 @@ export function Customers({ config, money, initialSegment = 'all', onOffer, go, 
             {data.customers.map(customer => (
               <li key={config.engine==='core'?customer.id:customer.email}>
                 <button type="button" className="tm-customer-row" onClick={event => { opener.current = event.currentTarget; setSelected(config.engine==='core'?customer.id:customer.email); }}>
-                  <span><strong>{customer.name || 'Guest customer'}</strong><small>{customer.email}</small>{customer.tags?.length>0&&<small>{customer.tags.join(' · ')}</small>}{config.engine==='core'&&!customer.linked&&<small>Guest order · unverified</small>}</span>
+                  <span><strong>{customer.name || 'Guest customer'}</strong><small>{customer.email}</small>{customer.phone&&<small>{customer.phone} {customer.postcode}</small>}{customer.tags?.length>0&&<small>{customer.tags.join(' · ')}</small>}{config.engine==='core'&&!customer.linked&&<small>Guest order · unverified</small>}</span>
                   <span><small>{config.engine==='core'?'Native paid orders':'Paid orders'}</small>{customer.orders}</span>
                   <span><small>{config.engine==='core'?'Native paid spend after refunds':'Paid spend after refunds'}</small>{money(customer.paid_spend, customer.currency)}</span>
                   <ArrowRight size={16} aria-hidden="true" />
@@ -197,7 +205,7 @@ export function Customers({ config, money, initialSegment = 'all', onOffer, go, 
         )}
       </div>
       {selected && <CustomerDetail key={selected} email={selected} config={config} money={money} close={close} />}
-      {!selected && config.customersUrl && (
+      {!selected && config.customersUrl && !config.care && (
         <aside className="tm-more-tools" aria-labelledby="tm-more-customers">
           <div>
             <h3 id="tm-more-customers">More customer tools</h3>

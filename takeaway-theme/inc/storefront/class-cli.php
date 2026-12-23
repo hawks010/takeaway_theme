@@ -94,23 +94,23 @@ final class TT_Setup {
 		$add('showroom', !in_array('takeaway-showroom/takeaway-showroom.php', $plugins, true), 'Showroom plugin is off.', 'Deactivate and delete the Takeaway Showroom plugin; it belongs on the master only.');
 
 		$orders = function_exists('wc_get_orders') ? (array) wc_get_orders(array('limit' => 1, 'return' => 'ids', 'status' => array_keys(function_exists('wc_get_order_statuses') ? wc_get_order_statuses() : array()) ?: null)) : array();
-		$add('orders', !$orders, 'No orders copied from the master.', 'Orders were copied from the master. Delete them before launch.');
+		$add('orders', !$orders, 'No orders copied from the master.', 'Orders found. Check their origin and provision a clean installation if copied.');
 
 		$leads = get_posts(array('post_type' => 'tsr_lead', 'post_status' => 'any', 'numberposts' => 1, 'fields' => 'ids'));
-		$add('leads', !$leads, 'No showroom leads on this copy.', 'Showroom leads were copied from the master. Delete every Lead (they hold other people’s details).');
+		$add('leads', !$leads, 'No showroom leads on this copy.', 'Showroom enquiries found. Isolate this copy and provision a clean installation.');
 
 		$starter = get_posts(array('post_type' => 'product', 'post_status' => 'any', 'numberposts' => 1, 'fields' => 'ids', 'meta_key' => '_tt_starter'));
 		$add('starter', !$starter, 'No demo dishes left.', 'Demo dishes from the look are still on the menu. Run `wp takeaway menu import <file> --replace-starter`.');
 
 		$site = strtolower((string) wp_parse_url((string) get_option('siteurl', ''), PHP_URL_HOST));
-		$add('siteurl', $site !== '' && !in_array($site, TT_Site_Guard::masters(), true), 'Site address is ' . $site . '.', 'siteurl still points at the master. Run a search-replace of the old domain.');
+		$add('siteurl', !is_wp_error(TT_Site_Guard::check()), 'Site address is ' . $site . '.', 'siteurl still points at the master. Run a search-replace of the old domain.');
 
-		$smtp = (array) get_option('fluentmail-settings', array());
-		$add('smtp', !empty($smtp['connections']), 'FluentSMTP has a connection.', 'Set up FluentSMTP so order emails are delivered.');
+		$smtp = is_callable(array('TTOS_Setup_Health', 'smtp2go_ready')) && TTOS_Setup_Health::smtp2go_ready() && TTOS_Setup_Health::mail_transport_ready();
+		$add('smtp', $smtp, 'SMTP2GO configured. Verify receipt separately.', 'Configure SMTP2GO and verify the sender and delivery.');
 
 		$stripe = (array) get_option('woocommerce_stripe_settings', array());
 		$live = ($stripe['enabled'] ?? 'no') === 'yes' && ($stripe['testmode'] ?? 'yes') === 'no' && strpos((string) ($stripe['publishable_key'] ?? ''), 'pk_live_') === 0;
-		$add('stripe', $live, 'Stripe takes live payments.', 'Stripe is off or in test mode. Connect the client’s live Stripe account.');
+		$add('stripe', $live, 'Live Stripe configuration detected. Verify payment and refund separately.', 'Stripe is off or in test mode. Connect the client’s live Stripe account.');
 
 		$missing = array();
 		$policies = array('privacy-policy' => 'policy_privacy', 'terms-and-conditions' => 'policy_terms', 'refunds-cancellations' => 'policy_refunds', 'allergen-information' => 'allergens', 'cookie-policy' => 'policy_cookies');
@@ -150,8 +150,8 @@ if (defined('WP_CLI') && WP_CLI && class_exists('WP_CLI_Command')) {
 			if (is_wp_error($ok)) {
 				WP_CLI::error($ok->get_error_message());
 			}
-			if (!current_user_can('manage_options')) {
-				WP_CLI::error('Run as an administrator: wp --user=<admin> takeaway ...');
+			if (!current_user_can('manage_options') || !current_user_can('ttos_design_storefront')) {
+				WP_CLI::error('Run as a designated Inkfire administrator: wp --user=<admin> takeaway ...');
 			}
 		}
 
@@ -578,11 +578,14 @@ if (defined('WP_CLI') && WP_CLI && class_exists('WP_CLI_Command')) {
 				}
 				$user = get_userdata($id);
 			} else {
-				$user->set_role('takeaway_owner');
+				if (array_values($user->roles) !== array('takeaway_owner')) WP_CLI::error('This email belongs to another role. Review it before handover.');
 				if (!empty($assoc['name'])) {
 					wp_update_user(array('ID' => $user->ID, 'display_name' => (string) $assoc['name']));
 				}
 			}
+			TTOS_Operations::update_section('handover', array_replace(TTOS_Operations::get('handover'), array(
+				'client_mode' => '1', 'hide_wordpress_menus' => '1', 'show_woo_to_owner' => '1', 'owner_editor' => '1',
+			)));
 			$key_note = '';
 			if ((string) get_option('ttos_module_lock_hash', '') === '') {
 				$k = wp_generate_password(20, false, false);

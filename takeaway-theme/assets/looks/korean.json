@@ -146,15 +146,31 @@
 			"marquee": "Hot stone bowls ✦ Charcoal-grilled galbi ✦ Kimchi made in house ✦ Order direct, no app fees",
 			"tasterTitle": "Korean favourites",
 			"tasterLede": "A short list of Korea’s most loved dishes, cooked the traditional way with a modern twist.",
-			"reelsTitle": "What people are saying",
-			"reelsLede": "Real reviews from real regulars.",
+			"reelsTitle": "Word gets round",
+			"reelsLede": "Mostly by text, usually with a photo.",
 			"reels": [],
-			"reviews": [],
+			"reviews": [
+				{
+					"name": "Hana W.",
+					"src": "Google",
+					"text": "The bibimbap was still crackling when it reached the table. Get the crispy rice off the bottom."
+				},
+				{
+					"name": "Tom R.",
+					"src": "Google",
+					"text": "Came for the galbi, left with two tubs of kimchi. No regrets."
+				},
+				{
+					"name": "Aisha K.",
+					"src": "Tripadvisor",
+					"text": "Six of us, one long table, everything in the middle. Best birthday in ages."
+				}
+			],
 			"aboutTitle": "Chef Min-jun",
 			"aboutText": "Chef Min-jun has cooked for 12 years, from his grandmother’s kitchen in Jeonju to Seoul and now Leeds. He keeps the old recipes and gives them a modern room.",
 			"aboutImg": "korean-bg.jpg",
 			"aboutImg2": "",
-			"locTitle": "Come and see us.",
+			"locTitle": "Under the red lanterns.",
 			"popular": [
 				"bibimbap",
 				"bulgogi",
@@ -168,7 +184,7 @@
 			"feature": {
 				"title": "Modern Korean dining",
 				"img": "korean-bg.jpg",
-				"text": "A stylish, lively room for family dinners, friends and special occasions. Big tables, sharing plates and a charcoal grill."
+				"text": "A stylish, lively room for family dinners, friends and special occasions. Share galbi from the charcoal grill, pass the banchan round and finish with a yuzu soda. Big tables are welcome."
 			},
 			"people": {
 				"title": "Chef Min-jun",
@@ -187,7 +203,19 @@
 			"bookHeading": "Book your table",
 			"bookIntro": "Come to Call Lane for sizzling stone bowls, charcoal-grilled galbi and plates made for sharing. To request a table, tell us your preferred date, time and how many people are coming.",
 			"inverseLogo": "openings/korean-inverse.webp",
-			"marqueePosition": "hidden"
+			"marqueePosition": "after-favourites",
+			"shelf": [
+				"kfc",
+				"japchae",
+				"kimchi",
+				"yuzu"
+			],
+			"shelfPhotos": {
+				"kfc": "shelf/korean-kfc.webp",
+				"japchae": "shelf/korean-japchae.webp",
+				"kimchi": "shelf/korean-kimchi.webp",
+				"yuzu": "shelf/korean-yuzu.webp"
+			}
 		},
 		"about": {
 			"title": "Grandma’s recipes, a modern room.",
@@ -231,6 +259,10 @@
 			[
 				"Is the food very spicy?",
 				"Dishes marked Spicy have gochujang heat. Everything else is mild, and we can make most dishes milder."
+			],
+			[
+				"Do you use sesame?",
+				"Yes, in most dishes. Every dish on the menu lists its allergens, and you can call us if you are unsure."
 			]
 		],
 		"contact": {
@@ -259,7 +291,8 @@
 			"cap": "Galbi, straight off the charcoal"
 		},
 		"footer": {
-			"layout": "directory"
+			"layout": "directory",
+			"tone": "surface"
 		},
 		"menuPage": {
 			"lede": "Traditional flavours, a modern room. Stone-bowl bibimbap, charcoal galbi and street food from Seoul on Call Lane, Leeds.",
@@ -461,7 +494,8 @@
 						"Extra sauce",
 						75
 					]
-				]
+				],
+				"img": "dishes/korean-kfc.webp"
 			},
 			{
 				"id": "japchae",
@@ -484,7 +518,8 @@
 						"Extra sauce",
 						75
 					]
-				]
+				],
+				"img": "dishes/korean-japchae.webp"
 			},
 			{
 				"id": "kimchi",
@@ -494,7 +529,8 @@
 				"desc": "Napa cabbage fermented for three weeks in the restaurant.",
 				"allergens": [],
 				"tag": "Vegan",
-				"extras": []
+				"extras": [],
+				"img": "dishes/korean-kimchi.webp"
 			},
 			{
 				"id": "yuzu",
@@ -503,7 +539,8 @@
 				"price": 350,
 				"desc": "Sparkling Korean citron.",
 				"allergens": [],
-				"extras": []
+				"extras": [],
+				"img": "dishes/korean-yuzu.webp"
 			}
 		],
 		"fee": 250,
@@ -521,11 +558,9 @@
 	},
 	"recipeVersion": "2026-12-11",
 	"show": {
-		"show.home.story": false,
-		"show.home.reviews": false,
-		"show.home.reels": false,
-		"show.home.location": false,
-		"show.home.faq": false,
-		"show.home.cta": false
+		"show.home.story": false
+	},
+	"ui": {
+		"ctaTitle": "Table or takeaway?"
 	}
 }

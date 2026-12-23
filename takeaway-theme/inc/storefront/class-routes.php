@@ -116,6 +116,13 @@ final class TT_Routes {
 				return $view;
 			}
 		}
+		if (is_404()) {
+			return TT_Store::look() ? 'not-found' : '';
+		}
+		// Any other WordPress page keeps its own content inside the preset's header, type and footer.
+		if (is_page() && TT_Store::look() && get_page_template_slug() === '' && !post_password_required()) {
+			return 'woo';
+		}
 		return is_home() ? 'journal' : '';
 	}
 
@@ -475,6 +482,14 @@ final class TT_Routes {
 		wp_enqueue_style('tt-storefront-layouts', $base . 'storefront-layouts.css', array('tt-storefront'), (string) filemtime(get_template_directory() . '/assets/css/storefront-layouts.css'));
 		wp_enqueue_style('tt-storefront-header', $base . 'storefront-header.css', array('tt-storefront-layouts'), (string) filemtime(get_template_directory() . '/assets/css/storefront-header.css'));
 		if (self::view() === 'home') {
+			$preset = TT_Store::look()['key'];
+			if (in_array($preset, array('crispy-wok', 'hot-fold'), true)) {
+				$sheet = $preset . '.css';
+				wp_enqueue_style('tt-' . $preset, $base . $sheet, array('tt-home-openings'), (string) filemtime(get_template_directory() . '/assets/css/' . $sheet));
+			}
+			if ($preset === 'chippy') {
+				wp_enqueue_style('tt-golden-haddock', $base . 'golden-haddock.css', array('tt-home-openings'), (string) filemtime(get_template_directory() . '/assets/css/golden-haddock.css'));
+			}
 			wp_enqueue_style('tt-home-openings', $base . 'home-openings.css', array('tt-storefront-header'), (string) filemtime(get_template_directory() . '/assets/css/home-openings.css'));
 		}
 		if ((function_exists('is_cart') && is_cart()) || (function_exists('is_checkout') && is_checkout())) {
@@ -484,6 +499,21 @@ final class TT_Routes {
 			wp_enqueue_style('tt-menu-hub', $base . 'menu-hub.css', array('tt-storefront-header'), (string) filemtime(get_template_directory() . '/assets/css/menu-hub.css'));
 		}
 		if (self::native_core()) wp_enqueue_style('tt-native-core', $base . 'native-core.css', array('tt-storefront-header'), (string) filemtime(get_template_directory() . '/assets/css/native-core.css'));
+		// Newer looks carry their own sheet, and a hero toy for the home page.
+		$look_key = sanitize_key(TT_Store::look()['key']);
+		$own = get_template_directory() . '/assets/css/looks/' . $look_key . '.css';
+		if (is_file($own)) {
+			wp_enqueue_style('tt-look-' . $look_key, $base . 'looks/' . $look_key . '.css', array(self::view() === 'home' ? 'tt-home-openings' : 'tt-storefront-header'), (string) filemtime($own));
+		}
+		$toy = get_template_directory() . '/assets/js/looks/' . $look_key . '.js';
+		if (self::view() === 'home' && is_file($toy)) {
+			wp_enqueue_script('tt-look-' . $look_key, trailingslashit(get_template_directory_uri()) . 'assets/js/looks/' . $look_key . '.js', array(), (string) filemtime($toy), array('in_footer' => true, 'strategy' => 'defer'));
+		}
+		// Every page shares one set of preset treatments. Home has its own sheets, except Hot Fold.
+		if (self::view() !== 'home' || TT_Store::look()['key'] === 'hot-fold') {
+			$pages = 'preset-pages.css';
+			wp_enqueue_style('tt-preset-pages', $base . $pages, array('tt-storefront-header'), (string) filemtime(get_template_directory() . '/assets/css/' . $pages));
+		}
 		wp_enqueue_style('tt-storefront-font', trailingslashit(get_template_directory_uri()) . 'assets/fonts/storefront/fonts.css', array(), $ver);
 	}
 }

@@ -1,0 +1,708 @@
+{
+	"key": "hotdog",
+	"label": "Hot dog shop",
+	"skin": "hotdog",
+	"brand": {
+		"name": "Frankie Long’s",
+		"logo": "wordmarks/hotdog.webp",
+		"brand": "#e0301e",
+		"pop": "#ffc21a",
+		"mood": "pop",
+		"font": "archivo",
+		"overrides": {
+			"--surface": "#fff6e0",
+			"--surface-2": "#ffffff",
+			"--text": "#14245e",
+			"--text-2": "#44507d",
+			"--on-accent": "#ffffff",
+			"--on-pop": "#14245e"
+		}
+	},
+	"heroStyle": "footlong",
+	"skinVars": {
+		"--motif": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22200%22%20viewBox%3D%220%200%20200%20200%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M24%2070L78%2030a14%2014%200%200%201%2016%2022L40%2092a14%2014%200%200%201-16-22zM34%2078l8-12%204%208%208-14%204%208%208-14%204%208%208-12M150%20118l5%2014%2015-4-8%2013%2013%208-15%203%202%2015-12-9-11%2010%201-15-15-2%2013-8-9-13%2015%203z%22%2F%3E%3C%2Fsvg%3E\")",
+		"--motif-size": "200px",
+		"--strip": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2020%2020%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2210%22%20r%3D%223.5%22%20fill%3D%22black%22%20stroke%3D%22none%22%2F%3E%3C%2Fsvg%3E\")",
+		"--strip-size": "20px 20px",
+		"--strip-h": "20px"
+	},
+	"flags": {
+		"sparks": false,
+		"playful": false
+	},
+	"site": {
+		"biz": {
+			"street": "41 Bold Street",
+			"town": "Liverpool",
+			"postcode": "L1 4EU",
+			"phone": "0151 000 0000",
+			"email": "hey@frankielongs.example",
+			"map": {
+				"lat": 53.4028,
+				"lng": -2.9777
+			},
+			"hours": [
+				[
+					"Monday",
+					"11:30",
+					"22:00"
+				],
+				[
+					"Tuesday",
+					"11:30",
+					"22:00"
+				],
+				[
+					"Wednesday",
+					"11:30",
+					"22:00"
+				],
+				[
+					"Thursday",
+					"11:30",
+					"22:00"
+				],
+				[
+					"Friday",
+					"11:30",
+					"01:00"
+				],
+				[
+					"Saturday",
+					"11:30",
+					"01:00"
+				],
+				[
+					"Sunday",
+					"12:00",
+					"21:00"
+				]
+			],
+			"zones": "L1, L2, L3, L8",
+			"social": {
+				"instagram": "https://www.instagram.com/",
+				"tiktok": "https://www.tiktok.com/",
+				"facebook": "https://www.facebook.com/"
+			},
+			"tripadvisor": "https://www.tripadvisor.co.uk/",
+			"apps": {
+				"ios": "https://apps.apple.com/",
+				"android": "https://play.google.com/"
+			},
+			"partners": {
+				"deliveroo": "https://deliveroo.co.uk/",
+				"justeat": "",
+				"ubereats": "https://www.ubereats.com/"
+			},
+			"google": {
+				"rating": "4.8",
+				"count": "1,870"
+			},
+			"ta": {
+				"rating": "4.5",
+				"count": "133"
+			},
+			"hygiene": "5",
+			"cuisine": [
+				"Hot dogs",
+				"Loaded fries",
+				"Floats"
+			],
+			"price": "£",
+			"since": "2018",
+			"diet": [
+				"Vegetarian options",
+				"Vegan options"
+			],
+			"blog": false,
+			"facilities": [
+				"Step-free access",
+				"Card, cash and contactless",
+				"Collection counter",
+				"Dog friendly",
+				"Seats for 24"
+			],
+			"company": {
+				"legal": "Frankie Long Ltd",
+				"no": "39204482",
+				"vat": "GB 903 1193 18",
+				"office": "41 Bold Street, Liverpool L1 4EU"
+			},
+			"shopImg": "hotdog-shop"
+		},
+		"home": {
+			"word": "The Frankie",
+			"title": "New York, by the foot.",
+			"lede": "Twelve inches of snappy beef frank in a butter-toasted roll. Loaded like it’s 1994.",
+			"hero": "hotdog/classic-long-cut.webp",
+			"rotator": [
+				{
+					"id": "classic",
+					"word": "The Frankie",
+					"img": "hotdog/classic-long-cut.webp"
+				},
+				{
+					"id": "chili",
+					"word": "Chilli Cheese",
+					"img": "fresh/hotdog-chili-long-cut.webp"
+				},
+				{
+					"id": "kraut",
+					"word": "Brooklyn Kraut",
+					"img": "hotdog/kraut-long-cut.webp"
+				},
+				{
+					"id": "slaw",
+					"word": "Slaw & Order",
+					"img": "fresh/hotdog-slaw-long-cut.webp"
+				}
+			],
+			"sticker": "Best seller · £8.50",
+			"heroStyle": "footlong",
+			"heroBg": "hotdog-bg.jpg",
+			"marquee": "Twelve inches or nothing ★ Grilled on the flat-top ★ Sauce it how you like ★ Order direct, no app fees",
+			"tasterTitle": "Go long",
+			"tasterLede": "The five that built the queue. Tap one to load it up.",
+			"reelsTitle": "Word on the street",
+			"reelsLede": "Real reviews from real regulars.",
+			"reels": [],
+			"reviews": [
+				{
+					"name": "Marcus D.",
+					"src": "Google",
+					"text": "The snap on that sausage. Best hot dog I’ve had this side of Coney Island."
+				},
+				{
+					"name": "Holly P.",
+					"src": "Google",
+					"text": "Ordered one to share. We did not share. Chilli cheese is ridiculous."
+				},
+				{
+					"name": "Sam K.",
+					"src": "Tripadvisor",
+					"text": "Arrived hot, bun still soft, sauce on the side. They think about this stuff."
+				}
+			],
+			"aboutTitle": "One cart. One foot. No shortcuts.",
+			"aboutText": "Frankie fell for footlongs on a corner in Queens in 1994, and spent twenty years moaning about the ones back home. In 2018 he bought a cart and fixed it himself.",
+			"aboutImg": "hotdog/table.webp",
+			"aboutImg2": "hotdog/hand-cut.webp",
+			"locTitle": "Find the red door.",
+			"popular": [
+				"classic",
+				"chili",
+				"kraut",
+				"slaw",
+				"honey"
+			],
+			"marqueePosition": "reviews",
+			"feature": {
+				"title": "Feed the whole block.",
+				"img": "hotdog/counter.webp",
+				"text": "Ten, twenty or fifty footlongs, loaded however you like, with fries and floats to match. Made for game nights, birthdays and offices that deserve better than sandwiches. Order a day ahead.",
+				"linkLabel": "See the party packs", "anchor": "cat-dogs",
+				"target": "menu"
+			},
+			"shelf": [
+				"mac",
+				"veggie",
+				"corn",
+				"fries",
+				"pretzel"
+			],
+			"mascot": "hotdog/mascot1.webp",
+			"mascotCta": "hotdog/mascot2.webp",
+			"display": {
+				"title": "Anatomy of a footlong",
+				"img": "hotdog/classic-long-cut.webp",
+				"notes": [
+					[
+						"The roll",
+						"Potato bread, buttered and toasted on the flat-top."
+					],
+					[
+						"The onions",
+						"White, sharp and chopped this morning."
+					],
+					[
+						"The frank",
+						"All beef, natural casing. It snaps, or we bin it."
+					],
+					[
+						"The sauce",
+						"That bit’s on you."
+					]
+				],
+				"linkLabel": "Build yours", "anchor": "dish-classic"
+			},
+			"shelfPhotos": {
+				"mac": "shelf/hotdog-mac.webp",
+				"veggie": "shelf/hotdog-veggie.webp",
+				"corn": "shelf/hotdog-corn.webp",
+				"fries": "shelf/hotdog-fries.webp",
+				"pretzel": "shelf/hotdog-pretzel.webp"
+			}
+		},
+		"about": {
+			"title": "From a Queens corner to Bold Street.",
+			"lede": "One man, one cart and a very strong opinion about mustard.",
+			"img": "hotdog/grill.webp",
+			"story": "We buy all-beef franks with a natural casing, because that’s where the snap comes from. They go on a screaming hot flat-top until they blister.",
+			"story2": "The rolls are baked for us every morning, then buttered and toasted to order. Toppings go end to end, so your last bite is as good as your first.",
+			"values": [
+				[
+					"All beef",
+					"Natural casing, proper snap."
+				],
+				[
+					"Toasted to order",
+					"Every roll, every time."
+				],
+				[
+					"Order direct",
+					"Same dog, no app fees for you."
+				]
+			],
+			"quote": "If it doesn’t snap, it doesn’t leave the shop.",
+			"quoteBy": "Frankie, founder"
+		},
+		"promo": {
+			"on": true,
+			"text": "Any two footlongs and fries, £20",
+			"code": "GOLONG",
+			"link": "#/menu",
+			"cta": "Order now"
+		},
+		"faq": [
+			[
+				"Do you have a vegetarian dog?",
+				"Yes. The Green Line is a plant-based frank with relish and pickled onions, and it’s vegan too."
+			],
+			[
+				"Is your beef halal?",
+				"Not at the moment. The Green Line, pretzel and fries without bacon are all meat free."
+			],
+			[
+				"Can I get the sauce on the side?",
+				"Of course. Pick sauce on the side when you add your dog to the basket."
+			]
+		],
+		"contact": {
+			"title": "Say hello.",
+			"lede": "Feeding a crowd, asking about allergens or starting an argument about ketchup? We’re listening."
+		},
+		"posts": [],
+		"story": {
+			"steps": [
+				[
+					"1994",
+					"Frankie’s first footlong, Queens"
+				],
+				[
+					"2018",
+					"One cart outside Lime Street"
+				],
+				[
+					"Today",
+					"A red door and a flat-top on Bold Street"
+				]
+			],
+			"quote": "If it doesn’t snap, it doesn’t leave the shop.",
+			"by": "Frankie",
+			"dish": "classic",
+			"cap": "The Frankie, two hands needed",
+			"more": "New here? Start with The Frankie. Mustard first, onions second, and eat it standing up if you want the full experience.",
+			"points": [
+				[
+					"Loaded end to end",
+					"Toppings run the full twelve inches. No sad, empty last bite."
+				],
+				[
+					"Meat-free frank",
+					"The Green Line is vegan and gets its own side of the grill."
+				],
+				[
+					"Feeding a crowd?",
+					"Party packs of 10, 20 or 50 with a day’s notice."
+				]
+			]
+		},
+		"menuPage": {
+			"lede": "All-beef footlongs, loaded fries and root beer floats. New York street food, at your door in 30 minutes.",
+			"area": "L1",
+			"hero": "fresh/hotdog-chili-cut.webp"
+		},
+		"order": {
+			"fee": 250,
+			"min": 1200,
+			"pickup": [
+				10,
+				15
+			],
+			"delivery": [
+				25,
+				40
+			],
+			"stamp": "hotdog"
+		},
+		"footer": {
+			"layout": "compact",
+			"tone": "ink",
+			"logoGround": "bare"
+		}
+	},
+	"menu": {
+		"categories": [
+			[
+				"dogs",
+				"Footlongs",
+				"Twelve inches, loaded end to end."
+			],
+			[
+				"sides",
+				"On the side"
+			],
+			[
+				"drinks",
+				"Floats and drinks"
+			]
+		],
+		"popular": [
+			"classic",
+			"chili",
+			"kraut",
+			"slaw",
+			"honey"
+		],
+		"items": [
+			{
+				"id": "classic",
+				"name": "The Frankie",
+				"cat": "dogs",
+				"price": 850,
+				"desc": "All-beef footlong, chopped white onion and your choice of sauce.",
+				"allergens": [
+					"Gluten",
+					"Milk"
+				],
+				"img": "hotdog/classic-cut.webp",
+				"taster": "hotdog/classic-tall-cut.webp",
+				"tag": "Best seller",
+				"extras": [
+					[
+						"Sauce on the side",
+						0
+					],
+					[
+						"Crispy onions",
+						80
+					],
+					[
+						"Extra cheese",
+						120
+					],
+					[
+						"Make it a meal",
+						450,
+						"Crinkle fries and a lemonade"
+					]
+				]
+			},
+			{
+				"id": "chili",
+				"name": "Chilli Cheese",
+				"cat": "dogs",
+				"price": 1050,
+				"desc": "Slow-cooked beef chilli, melted cheddar, red onion and jalapeños.",
+				"allergens": [
+					"Gluten",
+					"Milk"
+				],
+				"img": "fresh/hotdog-chili-cut.webp",
+				"taster": "fresh/hotdog-chili-tall-cut.webp",
+				"extras": [
+					[
+						"Sauce on the side",
+						0
+					],
+					[
+						"Crispy onions",
+						80
+					],
+					[
+						"Extra cheese",
+						120
+					],
+					[
+						"Make it a meal",
+						450,
+						"Crinkle fries and a lemonade"
+					]
+				]
+			},
+			{
+				"id": "kraut",
+				"name": "Brooklyn Kraut",
+				"cat": "dogs",
+				"price": 950,
+				"desc": "Sauerkraut, gherkins and a proper zigzag of yellow mustard.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Mustard"
+				],
+				"img": "hotdog/kraut-cut.webp",
+				"taster": "hotdog/kraut-tall-cut.webp",
+				"extras": [
+					[
+						"Sauce on the side",
+						0
+					],
+					[
+						"Crispy onions",
+						80
+					],
+					[
+						"Extra cheese",
+						120
+					],
+					[
+						"Make it a meal",
+						450,
+						"Crinkle fries and a lemonade"
+					]
+				]
+			},
+			{
+				"id": "slaw",
+				"name": "Slaw & Order",
+				"cat": "dogs",
+				"price": 995,
+				"desc": "Crunchy red slaw, crispy onions, burger sauce and chives.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg",
+					"Mustard"
+				],
+				"img": "fresh/hotdog-slaw-cut.webp",
+				"taster": "fresh/hotdog-slaw-tall-cut.webp",
+				"extras": [
+					[
+						"Sauce on the side",
+						0
+					],
+					[
+						"Crispy onions",
+						80
+					],
+					[
+						"Extra cheese",
+						120
+					],
+					[
+						"Make it a meal",
+						450,
+						"Crinkle fries and a lemonade"
+					]
+				]
+			},
+			{
+				"id": "honey",
+				"name": "Hot Honey Bacon",
+				"cat": "dogs",
+				"price": 1095,
+				"desc": "Crispy bacon, hot honey, red chilli and spring onion.",
+				"allergens": [
+					"Gluten",
+					"Milk"
+				],
+				"img": "fresh/hotdog-honey-cut.webp",
+				"taster": "fresh/hotdog-honey-tall-cut.webp",
+				"tag": "Hot",
+				"extras": [
+					[
+						"Sauce on the side",
+						0
+					],
+					[
+						"Crispy onions",
+						80
+					],
+					[
+						"Extra cheese",
+						120
+					],
+					[
+						"Make it a meal",
+						450,
+						"Crinkle fries and a lemonade"
+					]
+				]
+			},
+			{
+				"id": "mac",
+				"name": "Mac Daddy",
+				"cat": "dogs",
+				"price": 1095,
+				"desc": "Buried in macaroni cheese, toasted crumbs and BBQ sauce.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Mustard"
+				],
+				"img": "fresh/hotdog-mac-cut.webp",
+				"extras": [
+					[
+						"Sauce on the side",
+						0
+					],
+					[
+						"Crispy onions",
+						80
+					],
+					[
+						"Extra cheese",
+						120
+					],
+					[
+						"Make it a meal",
+						450,
+						"Crinkle fries and a lemonade"
+					]
+				]
+			},
+			{
+				"id": "veggie",
+				"name": "The Green Line",
+				"cat": "dogs",
+				"price": 950,
+				"desc": "Plant-based frank, green relish, pickled pink onions and mustard.",
+				"allergens": [
+					"Gluten",
+					"Soya",
+					"Mustard"
+				],
+				"img": "hotdog/veggie-cut.webp",
+				"tag": "Vegan",
+				"extras": [
+					[
+						"Sauce on the side",
+						0
+					],
+					[
+						"Crispy onions",
+						80
+					],
+					[
+						"Extra cheese",
+						120
+					],
+					[
+						"Make it a meal",
+						450,
+						"Crinkle fries and a lemonade"
+					]
+				]
+			},
+			{
+				"id": "corn",
+				"name": "Corn Dogs",
+				"cat": "sides",
+				"price": 650,
+				"desc": "Two on sticks, golden and crisp, with ketchup and mustard.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg",
+					"Mustard"
+				],
+				"img": "fresh/hotdog-corn-cut.webp",
+				"extras": [
+					[
+						"Extra dip",
+						60
+					]
+				]
+			},
+			{
+				"id": "fries",
+				"name": "Loaded Crinkle Fries",
+				"cat": "sides",
+				"price": 695,
+				"desc": "Cheese sauce, crispy bacon and spring onion.",
+				"allergens": [
+					"Milk"
+				],
+				"img": "hotdog/fries-cut.webp",
+				"extras": [
+					[
+						"Swap bacon for jalapeños",
+						0
+					],
+					[
+						"Add chilli",
+						200
+					]
+				]
+			},
+			{
+				"id": "pretzel",
+				"name": "Big Salt Pretzel",
+				"cat": "sides",
+				"price": 495,
+				"desc": "Warm, shiny and the size of your face. Comes with cheese dip.",
+				"allergens": [
+					"Gluten",
+					"Milk"
+				],
+				"img": "hotdog/pretzel-cut.webp",
+				"extras": [
+					[
+						"Extra cheese dip",
+						120
+					]
+				]
+			},
+			{
+				"id": "lemonade",
+				"name": "Cloudy Lemonade",
+				"cat": "drinks",
+				"price": 350,
+				"desc": "Squeezed in the shop, over plenty of ice.",
+				"allergens": [],
+				"img": "hotdog/lemonade-cut.webp"
+			},
+			{
+				"id": "float",
+				"name": "Root Beer Float",
+				"cat": "drinks",
+				"price": 550,
+				"desc": "Ice-cold root beer, vanilla ice cream and a cherry on top.",
+				"allergens": [
+					"Milk"
+				],
+				"img": "hotdog/float-cut.webp"
+			}
+		],
+		"fee": 250,
+		"min": 1200,
+		"pickup": [
+			5,
+			10
+		],
+		"delivery": [
+			25,
+			40
+		],
+		"prefix": "FL",
+		"stamp": "hotdog"
+	},
+	"recipeVersion": "2026-12-20",
+	"ui": {
+		"ctaTitle": "Get it while it’s hot, dog.",
+		"ctaText": "Order direct for the best price. No app fees, ever.",
+		"chooseDish": "Pick your dog",
+		"fromKitchen": "Off the flat-top"
+	}
+}

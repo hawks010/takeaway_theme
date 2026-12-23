@@ -1,0 +1,736 @@
+{
+	"key": "sandwich",
+	"label": "Sandwich shop",
+	"skin": "sandwich",
+	"brand": {
+		"name": "Doorstep",
+		"logo": "wordmarks/sandwich.webp",
+		"brand": "#1746d1",
+		"pop": "#ffe81a",
+		"mood": "pop",
+		"font": "bagel",
+		"overrides": {
+			"--surface": "#f4faff",
+			"--surface-2": "#ffffff",
+			"--text": "#0b1f66",
+			"--text-2": "#3f4f85",
+			"--on-accent": "#ffffff",
+			"--on-pop": "#0b1f66"
+		}
+	},
+	"heroStyle": "stacker",
+	"skinVars": {
+		"--motif": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22200%22%20viewBox%3D%220%200%20200%20200%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M30%2044c0-22%2062-22%2062%200v8H30zM28%2060c8%208%2012-4%2020%204s12-4%2020%204%2012-4%2026-4M32%2076h58v10H32zM122%20140a13%2013%200%200%201%204-25%2021%2021%200%200%201%2039-6%2016%2016%200%200%201%2023%2013%209%209%200%200%201-1%2018z%22%2F%3E%3C%2Fsvg%3E\")",
+		"--motif-size": "200px",
+		"--strip": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2020%2020%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2210%22%20r%3D%223.5%22%20fill%3D%22black%22%20stroke%3D%22none%22%2F%3E%3C%2Fsvg%3E\")",
+		"--strip-size": "20px 20px",
+		"--strip-h": "20px"
+	},
+	"flags": {
+		"sparks": false,
+		"playful": false
+	},
+	"site": {
+		"biz": {
+			"street": "8 Finkle Street",
+			"town": "Leeds",
+			"postcode": "LS1 2AB",
+			"phone": "0113 000 0000",
+			"email": "hey@doorstepleeds.example",
+			"map": {
+				"lat": 53.7965,
+				"lng": -1.5478
+			},
+			"hours": [
+				[
+					"Monday",
+					"07:30",
+					"17:00"
+				],
+				[
+					"Tuesday",
+					"07:30",
+					"17:00"
+				],
+				[
+					"Wednesday",
+					"07:30",
+					"17:00"
+				],
+				[
+					"Thursday",
+					"07:30",
+					"17:00"
+				],
+				[
+					"Friday",
+					"07:30",
+					"17:00"
+				],
+				[
+					"Saturday",
+					"09:00",
+					"17:00"
+				],
+				[
+					"Sunday",
+					"10:00",
+					"16:00"
+				]
+			],
+			"zones": "LS1, LS2, LS3, LS6",
+			"social": {
+				"instagram": "https://www.instagram.com/",
+				"tiktok": "https://www.tiktok.com/",
+				"facebook": "https://www.facebook.com/"
+			},
+			"tripadvisor": "https://www.tripadvisor.co.uk/",
+			"apps": {
+				"ios": "https://apps.apple.com/",
+				"android": "https://play.google.com/"
+			},
+			"partners": {
+				"deliveroo": "https://deliveroo.co.uk/",
+				"justeat": "",
+				"ubereats": "https://www.ubereats.com/"
+			},
+			"google": {
+				"rating": "4.9",
+				"count": "3,140"
+			},
+			"ta": {
+				"rating": "4.5",
+				"count": "288"
+			},
+			"hygiene": "5",
+			"cuisine": [
+				"Sandwiches",
+				"Toasties",
+				"Soup"
+			],
+			"price": "£",
+			"since": "2016",
+			"diet": [
+				"Vegetarian options",
+				"Vegan options",
+				"Gluten-free bread"
+			],
+			"blog": false,
+			"facilities": [
+				"Step-free access",
+				"Card and contactless",
+				"Click and collect",
+				"Office platters",
+				"Seats for 18"
+			],
+			"company": {
+				"legal": "Doorstep Sandwiches Ltd",
+				"no": "39204517",
+				"vat": "GB 903 2207 41",
+				"office": "8 Finkle Street, Leeds LS1 2AB"
+			},
+			"shopImg": "sandwich-shop"
+		},
+		"home": {
+			"word": "The Big Doorstep",
+			"title": "Stack it up.",
+			"lede": "Sandwiches as thick as your front step. Pile yours high, then we’ll build it for real.",
+			"hero": "sandwich/stack-cut.webp",
+			"rotator": [
+				{
+					"id": "stack",
+					"word": "The Big Doorstep",
+					"img": "sandwich/stack-cut.webp"
+				}
+			],
+			"sticker": "Best seller · £8.95",
+			"heroStyle": "stacker",
+			"heroBg": "sandwich-bg.jpg",
+			"marquee": "Two hands required ★ Bread baked this morning ★ Cut thick, filled thicker ★ Napkins are free ★ You’ll need them",
+			"tasterTitle": "Big bites",
+			"tasterLede": "The sandwiches people cross town for. Tap one to make it yours.",
+			"reelsTitle": "Good things, big portions",
+			"reelsLede": "What Leeds says with its mouth full.",
+			"reels": [],
+			"reviews": [
+				{
+					"name": "Aisha R.",
+					"src": "Google",
+					"text": "Bigger than my head. Finished it anyway. No regrets."
+				},
+				{
+					"name": "Tom W.",
+					"src": "Google",
+					"text": "The salt beef is the best thing to happen to my lunch break in years."
+				},
+				{
+					"name": "Jo L.",
+					"src": "Tripadvisor",
+					"text": "Ordered platters for forty people and every single one went. Fresh, huge, on time."
+				}
+			],
+			"aboutTitle": "We measured our own front step.",
+			"aboutText": "It’s seven centimetres. So that’s how thick we cut the bread. Doorstep started in 2016 with one loaf, one knife and a promise that nobody would ever leave peckish.",
+			"aboutImg": "sandwich/table.webp",
+			"aboutImg2": "sandwich/beef-cut.webp",
+			"locTitle": "Yellow door, can’t miss it.",
+			"popular": [
+				"stack",
+				"beef",
+				"prawn",
+				"toastie",
+				"egg"
+			],
+			"marqueePosition": "reviews",
+			"feature": {
+				"title": "Lunch for the whole office.",
+				"img": "sandwich/counter.webp",
+				"text": "Platters of eight, sixteen or forty halves, with crisps, brownies and something for the vegans that isn’t an afterthought. Order by 4pm and it lands before your meeting does.",
+				"linkLabel": "See the platters", "anchor": "cat-doorsteps",
+				"target": "menu"
+			},
+			"shelf": [
+				"breakfast",
+				"falafel",
+				"caprese",
+				"soup",
+				"brownie"
+			],
+			"display": {
+				"title": "What’s in a Doorstep?",
+				"img": "sandwich/stack-cut.webp",
+				"notes": [
+					[
+						"The bloomer",
+						"Baked at 5am, cut as thick as a front step."
+					],
+					[
+						"The egg",
+						"Free range and still a bit jammy."
+					],
+					[
+						"The bacon",
+						"Dry cured, cooked until it crackles."
+					],
+					[
+						"The chicken",
+						"Roasted here every morning, pulled by hand."
+					]
+				],
+				"linkLabel": "Order a Big Doorstep", "anchor": "dish-stack",
+				"layout": "side"
+			},
+			"layers": {
+				"top": "sandwich/layer-top.webp",
+				"base": "sandwich/layer-base.webp",
+				"fillings": [
+					{
+						"name": "Lettuce",
+						"img": "sandwich/layer-lettuce.webp",
+						"cm": 2,
+						"on": 1
+					},
+					{
+						"name": "Tomato",
+						"img": "sandwich/layer-tomato.webp",
+						"cm": 2,
+						"on": 0
+					},
+					{
+						"name": "Egg",
+						"img": "sandwich/layer-egg.webp",
+						"cm": 3,
+						"on": 1
+					},
+					{
+						"name": "Bacon",
+						"img": "sandwich/layer-bacon.webp",
+						"cm": 3,
+						"on": 1
+					},
+					{
+						"name": "Cheese",
+						"img": "sandwich/layer-cheese.webp",
+						"cm": 2,
+						"on": 1
+					},
+					{
+						"name": "Chicken",
+						"img": "sandwich/layer-chicken.webp",
+						"cm": 4,
+						"on": 1
+					}
+				]
+			},
+			"mascotCta": "sandwich/hand-cut.webp",
+			"shelfPhotos": {
+				"breakfast": "shelf/sandwich-breakfast.webp",
+				"falafel": "shelf/sandwich-falafel.webp",
+				"caprese": "shelf/sandwich-caprese.webp",
+				"soup": "shelf/sandwich-soup.webp",
+				"brownie": "shelf/sandwich-brownie.webp"
+			}
+		},
+		"about": {
+			"title": "Proper bread. Silly amounts of filling.",
+			"lede": "No sad triangles. Everything’s cut, stacked and wrapped while you wait.",
+			"img": "sandwich/maker.webp",
+			"story": "Our bloomers come out of the oven at 5am. By 7am we’re roasting chickens, and by 8am there’s a queue for the breakfast one.",
+			"story2": "We don’t weigh fillings. We stack until it looks generous, and then we add a bit more. That’s the whole method.",
+			"values": [
+				[
+					"Baked at 5am",
+					"Cut thick on the day, never the day after."
+				],
+				[
+					"Roasted here",
+					"Chicken, beef and ham, all done in our own oven."
+				],
+				[
+					"Built to order",
+					"Nothing sits in a fridge waiting for you."
+				]
+			],
+			"quote": "If you can close your mouth around it, we’ve done it wrong.",
+			"quoteBy": "Priya, founder"
+		},
+		"promo": {
+			"on": true,
+			"text": "Any Doorstep, crisps and a drink, £11",
+			"code": "BIGLUNCH",
+			"link": "#/menu",
+			"cta": "Order now"
+		},
+		"faq": [
+			[
+				"Can I get it on gluten-free bread?",
+				"Yes, any sandwich can be made on a gluten-free roll. Our kitchen does use flour, so tell us if you have coeliac disease."
+			],
+			[
+				"Do you do office lunches?",
+				"We do. Platters start at eight halves. Order by 4pm the day before."
+			],
+			[
+				"Are there vegan sandwiches?",
+				"The Falafel Stack is fully vegan, and there’s a vegan mayo for everything else."
+			]
+		],
+		"contact": {
+			"title": "Say hello.",
+			"lede": "Platters, allergies or a heated debate about crusts. We’re all ears."
+		},
+		"posts": [],
+		"story": {
+			"steps": [
+				[
+					"2016",
+					"One loaf, one knife, one stall"
+				],
+				[
+					"2019",
+					"Our own oven, at last"
+				],
+				[
+					"Today",
+					"Three hundred loaves a week on Finkle Street"
+				]
+			],
+			"quote": "If you can close your mouth around it, we’ve done it wrong.",
+			"by": "Priya",
+			"dish": "beef",
+			"cap": "Salt Beef on Rye, dripping as intended",
+			"more": "First visit? Go for The Big Doorstep. Get extra napkins. Wear something you don’t love.",
+			"points": [
+				[
+					"Seven centimetres",
+					"That’s the slice. We have a ruler."
+				],
+				[
+					"Plants, stacked properly",
+					"The Falafel Stack is as tall as everything else."
+				],
+				[
+					"Cut in half, always",
+					"Easier to hold, easier to share, easier to show off."
+				]
+			]
+		},
+		"menuPage": {
+			"lede": "Towering sandwiches, toasties, soup and brownies, built to order in the middle of Leeds.",
+			"area": "LS1",
+			"hero": "sandwich/beef-cut.webp"
+		},
+		"order": {
+			"fee": 199,
+			"min": 1000,
+			"pickup": [
+				10,
+				15
+			],
+			"delivery": [
+				20,
+				35
+			],
+			"stamp": "sandwich"
+		},
+		"footer": {
+			"layout": "columns",
+			"tone": "brand",
+			"logoGround": "bare"
+		}
+	},
+	"menu": {
+		"categories": [
+			[
+				"doorsteps",
+				"Doorsteps",
+				"Seven centimetres of bread. Roughly the same again in filling."
+			],
+			[
+				"toasties",
+				"Hot and toasted"
+			],
+			[
+				"sides",
+				"Sides and sweets"
+			],
+			[
+				"drinks",
+				"Drinks"
+			]
+		],
+		"popular": [
+			"stack",
+			"beef",
+			"prawn",
+			"toastie",
+			"egg"
+		],
+		"items": [
+			{
+				"id": "stack",
+				"name": "The Big Doorstep",
+				"cat": "doorsteps",
+				"price": 895,
+				"desc": "Roast chicken, bacon, egg, melted cheddar, tomato, lettuce and mayo on thick bloomer.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg",
+					"Mustard"
+				],
+				"img": "sandwich/stack-cut.webp",
+				"tag": "Best seller",
+				"extras": [
+					[
+						"Gluten-free roll",
+						100
+					],
+					[
+						"Extra bacon",
+						180
+					],
+					[
+						"Extra cheese",
+						120
+					],
+					[
+						"Make it a meal",
+						350,
+						"Crisps and a pink lemonade"
+					]
+				]
+			},
+			{
+				"id": "beef",
+				"name": "Salt Beef on Rye",
+				"cat": "doorsteps",
+				"price": 995,
+				"desc": "A daft pile of salt beef, Swiss cheese, gherkins and yellow mustard.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Mustard"
+				],
+				"img": "sandwich/beef-cut.webp",
+				"extras": [
+					[
+						"Gluten-free roll",
+						100
+					],
+					[
+						"Extra bacon",
+						180
+					],
+					[
+						"Extra cheese",
+						120
+					],
+					[
+						"Make it a meal",
+						350,
+						"Crisps and a pink lemonade"
+					]
+				]
+			},
+			{
+				"id": "prawn",
+				"name": "Prawn & Avo",
+				"cat": "doorsteps",
+				"price": 950,
+				"desc": "Juicy prawns in marie rose, avocado, cucumber and lettuce on malted bread.",
+				"allergens": [
+					"Gluten",
+					"Egg",
+					"Mustard",
+					"Crustaceans"
+				],
+				"img": "sandwich/prawn-cut.webp",
+				"extras": [
+					[
+						"Gluten-free roll",
+						100
+					],
+					[
+						"Extra bacon",
+						180
+					],
+					[
+						"Extra cheese",
+						120
+					],
+					[
+						"Make it a meal",
+						350,
+						"Crisps and a pink lemonade"
+					]
+				]
+			},
+			{
+				"id": "toastie",
+				"name": "Triple Cheese Toastie",
+				"cat": "toasties",
+				"price": 795,
+				"desc": "Cheddar, mozzarella and red Leicester, stacked and toasted until it stretches.",
+				"allergens": [
+					"Gluten",
+					"Milk"
+				],
+				"img": "sandwich/toastie-cut.webp",
+				"extras": [
+					[
+						"Gluten-free roll",
+						100
+					],
+					[
+						"Extra bacon",
+						180
+					],
+					[
+						"Extra cheese",
+						120
+					],
+					[
+						"Make it a meal",
+						350,
+						"Crisps and a pink lemonade"
+					]
+				]
+			},
+			{
+				"id": "egg",
+				"name": "Jammy Egg Mayo",
+				"cat": "doorsteps",
+				"price": 695,
+				"desc": "Soft eggs, proper mayo and a fistful of watercress.",
+				"allergens": [
+					"Gluten",
+					"Egg",
+					"Mustard"
+				],
+				"img": "sandwich/egg-cut.webp",
+				"tag": "Veggie",
+				"extras": [
+					[
+						"Gluten-free roll",
+						100
+					],
+					[
+						"Extra bacon",
+						180
+					],
+					[
+						"Extra cheese",
+						120
+					],
+					[
+						"Make it a meal",
+						350,
+						"Crisps and a pink lemonade"
+					]
+				]
+			},
+			{
+				"id": "breakfast",
+				"name": "The Early Doorstep",
+				"cat": "doorsteps",
+				"price": 850,
+				"desc": "Sausage, bacon, hash brown and a runny egg, with brown sauce.",
+				"allergens": [
+					"Gluten",
+					"Egg",
+					"Mustard"
+				],
+				"img": "sandwich/breakfast-cut.webp",
+				"extras": [
+					[
+						"Gluten-free roll",
+						100
+					],
+					[
+						"Extra bacon",
+						180
+					],
+					[
+						"Extra cheese",
+						120
+					],
+					[
+						"Make it a meal",
+						350,
+						"Crisps and a pink lemonade"
+					]
+				]
+			},
+			{
+				"id": "falafel",
+				"name": "Falafel Stack",
+				"cat": "doorsteps",
+				"price": 825,
+				"desc": "Falafel, hummus, pink cabbage, carrot, courgette and spinach on seeds.",
+				"allergens": [
+					"Gluten",
+					"Sesame"
+				],
+				"img": "sandwich/falafel-cut.webp",
+				"tag": "Vegan",
+				"extras": [
+					[
+						"Gluten-free roll",
+						100
+					],
+					[
+						"Extra bacon",
+						180
+					],
+					[
+						"Extra cheese",
+						120
+					],
+					[
+						"Make it a meal",
+						350,
+						"Crisps and a pink lemonade"
+					]
+				]
+			},
+			{
+				"id": "caprese",
+				"name": "Pesto Mozzarella",
+				"cat": "toasties",
+				"price": 825,
+				"desc": "Thick mozzarella, tomato, rocket and green pesto in hot ciabatta.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Nuts"
+				],
+				"img": "sandwich/caprese-cut.webp",
+				"tag": "Veggie",
+				"extras": [
+					[
+						"Gluten-free roll",
+						100
+					],
+					[
+						"Extra bacon",
+						180
+					],
+					[
+						"Extra cheese",
+						120
+					],
+					[
+						"Make it a meal",
+						350,
+						"Crisps and a pink lemonade"
+					]
+				]
+			},
+			{
+				"id": "soup",
+				"name": "Tomato Soup & Dunker",
+				"cat": "sides",
+				"price": 595,
+				"desc": "Roast tomato soup with a cheese toastie finger for dunking.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Celery"
+				],
+				"img": "sandwich/soup-cut.webp",
+				"tag": "Veggie"
+			},
+			{
+				"id": "crisps",
+				"name": "Hand-cooked Crisps",
+				"cat": "sides",
+				"price": 250,
+				"desc": "Thick cut, sea salted, dangerously moreish.",
+				"allergens": [],
+				"img": "sandwich/crisps-cut.webp"
+			},
+			{
+				"id": "brownie",
+				"name": "Salted Brownies",
+				"cat": "sides",
+				"price": 395,
+				"desc": "Three squares, gooey in the middle.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg"
+				],
+				"img": "sandwich/brownie-cut.webp"
+			},
+			{
+				"id": "lemonade",
+				"name": "Pink Lemonade",
+				"cat": "drinks",
+				"price": 350,
+				"desc": "Raspberry, lemon and mint over ice.",
+				"allergens": [],
+				"img": "sandwich/lemonade-cut.webp"
+			}
+		],
+		"fee": 199,
+		"min": 1000,
+		"pickup": [
+			5,
+			10
+		],
+		"delivery": [
+			20,
+			35
+		],
+		"prefix": "DS",
+		"stamp": "sandwich"
+	},
+	"recipeVersion": "2026-12-20",
+	"ui": {
+		"ctaTitle": "Hungry? Open wide.",
+		"ctaText": "Order direct for the best price. No app fees, ever.",
+		"chooseDish": "Pick your sandwich",
+		"fromKitchen": "Also worth the mess"
+	}
+}

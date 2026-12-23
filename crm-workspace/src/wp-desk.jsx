@@ -338,7 +338,7 @@ export function OrderDesk({ config, money, service, kitchen=false, onServiceChan
   }
 
   const counts = data?.counts ?? {};
-  const isNew = order => orderLane(order.stage) === 'new';
+  const isNew = order => orderLane(order.stage,native) === 'new';
   const toAccept = data ? data.orders.filter(order => isNew(order) && order.pay !== 'awaiting') : [];
   const waiting = data?.waiting ?? [];
   const waitingCount = data?.waiting_count ?? (data?.waiting ? waiting.length : toAccept.length);
@@ -353,7 +353,7 @@ export function OrderDesk({ config, money, service, kitchen=false, onServiceChan
     ? [...(native ? views.slice(1,-1) : views.slice(1)), ...(!kitchen && data?.done?.length ? [['done',native?'Recent history':'Done']] : [])]
     : stages.filter(([key])=>key===filters.view);
   const columns = filters.view!=='all' || !data ? candidates : candidates.filter(([id])=>
-    id==='done' ? data.done?.length : counts[id] || data.orders.some(row=>orderLane(row.stage)===id));
+    id==='done' ? data.done?.length : counts[id] || data.orders.some(row=>orderLane(row.stage,native)===id));
   const filtered = filters.view!=='all' || filters.service!=='all' || !!filters.branch;
   const clearFilters = () => {
     setData(null);
@@ -433,7 +433,7 @@ export function OrderDesk({ config, money, service, kitchen=false, onServiceChan
         </div> : <div className="tm-lanes" data-kitchen={kitchen} data-single={columns.length===1}>
           {columns.map(([id,label])=>{
             const done = id==='done';
-            const list = done ? data.done : id==='review' ? data.orders : id === 'new' ? toAccept : data.orders.filter(order=>orderLane(order.stage)===id);
+            const list = done ? data.done : id==='review' ? data.orders : id === 'new' ? toAccept : data.orders.filter(order=>orderLane(order.stage,native)===id);
             return <section className="tm-lane" key={id} aria-label={label} data-empty={!counts[id] && !list?.length && !(id === 'new' && awaitingPay.length) || undefined}>
               <h2>{label}<span>{done && filters.view==='all' ? list?.length : counts[id] ?? list?.length ?? '—'}</span></h2>
               {!done && filters.view==='all' && !list.length && counts[id]>0 && <button className="tm-button" onClick={()=>updateFilter('view',id)}>View {label.toLowerCase()} ({counts[id]})</button>}

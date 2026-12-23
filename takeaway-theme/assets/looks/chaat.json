@@ -1,0 +1,611 @@
+{
+	"key": "chaat",
+	"label": "Modern Indian",
+	"skin": "chaat",
+	"brand": {
+		"name": "Jhatpat",
+		"logo": "wordmarks/chaat.webp",
+		"brand": "#1437c8",
+		"pop": "#ffc400",
+		"mood": "pop",
+		"font": "anton",
+		"overrides": {
+			"--surface": "#fff3dc",
+			"--surface-2": "#ffffff",
+			"--text": "#101b5c",
+			"--text-2": "#3f4a80",
+			"--on-accent": "#ffffff",
+			"--on-pop": "#101b5c",
+			"--accent-text": "#1437c8"
+		}
+	},
+	"heroStyle": "snatch",
+	"skinVars": {
+		"--motif": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22200%22%20viewBox%3D%220%200%20200%20200%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20transform%3D%22rotate%280.0%2050%2050%29%22%20d%3D%22M50%2036.8q9%20-15.399999999999999%200%20-30.799999999999997q-9%2015.399999999999999%200%2030.799999999999997z%22%2F%3E%3Cpath%20transform%3D%22rotate%2830.0%2050%2050%29%22%20d%3D%22M50%2036.8q9%20-15.399999999999999%200%20-30.799999999999997q-9%2015.399999999999999%200%2030.799999999999997z%22%2F%3E%3Cpath%20transform%3D%22rotate%2860.0%2050%2050%29%22%20d%3D%22M50%2036.8q9%20-15.399999999999999%200%20-30.799999999999997q-9%2015.399999999999999%200%2030.799999999999997z%22%2F%3E%3Cpath%20transform%3D%22rotate%2890.0%2050%2050%29%22%20d%3D%22M50%2036.8q9%20-15.399999999999999%200%20-30.799999999999997q-9%2015.399999999999999%200%2030.799999999999997z%22%2F%3E%3Cpath%20transform%3D%22rotate%28120.0%2050%2050%29%22%20d%3D%22M50%2036.8q9%20-15.399999999999999%200%20-30.799999999999997q-9%2015.399999999999999%200%2030.799999999999997z%22%2F%3E%3Cpath%20transform%3D%22rotate%28150.0%2050%2050%29%22%20d%3D%22M50%2036.8q9%20-15.399999999999999%200%20-30.799999999999997q-9%2015.399999999999999%200%2030.799999999999997z%22%2F%3E%3Cpath%20transform%3D%22rotate%28180.0%2050%2050%29%22%20d%3D%22M50%2036.8q9%20-15.399999999999999%200%20-30.799999999999997q-9%2015.399999999999999%200%2030.799999999999997z%22%2F%3E%3Cpath%20transform%3D%22rotate%28210.0%2050%2050%29%22%20d%3D%22M50%2036.8q9%20-15.399999999999999%200%20-30.799999999999997q-9%2015.399999999999999%200%2030.799999999999997z%22%2F%3E%3Cpath%20transform%3D%22rotate%28240.0%2050%2050%29%22%20d%3D%22M50%2036.8q9%20-15.399999999999999%200%20-30.799999999999997q-9%2015.399999999999999%200%2030.799999999999997z%22%2F%3E%3Cpath%20transform%3D%22rotate%28270.0%2050%2050%29%22%20d%3D%22M50%2036.8q9%20-15.399999999999999%200%20-30.799999999999997q-9%2015.399999999999999%200%2030.799999999999997z%22%2F%3E%3Cpath%20transform%3D%22rotate%28300.0%2050%2050%29%22%20d%3D%22M50%2036.8q9%20-15.399999999999999%200%20-30.799999999999997q-9%2015.399999999999999%200%2030.799999999999997z%22%2F%3E%3Cpath%20transform%3D%22rotate%28330.0%2050%2050%29%22%20d%3D%22M50%2036.8q9%20-15.399999999999999%200%20-30.799999999999997q-9%2015.399999999999999%200%2030.799999999999997z%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%228.8%22%2F%3E%3Cpath%20transform%3D%22rotate%280.0%20150%20150%29%22%20d%3D%22M150%20141.0q9%20-10.5%200%20-21.0q-9%2010.5%200%2021.0z%22%2F%3E%3Cpath%20transform%3D%22rotate%2845.0%20150%20150%29%22%20d%3D%22M150%20141.0q9%20-10.5%200%20-21.0q-9%2010.5%200%2021.0z%22%2F%3E%3Cpath%20transform%3D%22rotate%2890.0%20150%20150%29%22%20d%3D%22M150%20141.0q9%20-10.5%200%20-21.0q-9%2010.5%200%2021.0z%22%2F%3E%3Cpath%20transform%3D%22rotate%28135.0%20150%20150%29%22%20d%3D%22M150%20141.0q9%20-10.5%200%20-21.0q-9%2010.5%200%2021.0z%22%2F%3E%3Cpath%20transform%3D%22rotate%28180.0%20150%20150%29%22%20d%3D%22M150%20141.0q9%20-10.5%200%20-21.0q-9%2010.5%200%2021.0z%22%2F%3E%3Cpath%20transform%3D%22rotate%28225.0%20150%20150%29%22%20d%3D%22M150%20141.0q9%20-10.5%200%20-21.0q-9%2010.5%200%2021.0z%22%2F%3E%3Cpath%20transform%3D%22rotate%28270.0%20150%20150%29%22%20d%3D%22M150%20141.0q9%20-10.5%200%20-21.0q-9%2010.5%200%2021.0z%22%2F%3E%3Cpath%20transform%3D%22rotate%28315.0%20150%20150%29%22%20d%3D%22M150%20141.0q9%20-10.5%200%20-21.0q-9%2010.5%200%2021.0z%22%2F%3E%3Ccircle%20cx%3D%22150%22%20cy%3D%22150%22%20r%3D%226.0%22%2F%3E%3Ccircle%20cx%3D%22150%22%20cy%3D%2250%22%20r%3D%225%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%22150%22%20r%3D%225%22%2F%3E%3C%2Fsvg%3E\")",
+		"--motif-size": "200px",
+		"--strip": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2020%2020%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2210%22%20r%3D%223.5%22%20fill%3D%22black%22%20stroke%3D%22none%22%2F%3E%3C%2Fsvg%3E\")",
+		"--strip-size": "20px 20px",
+		"--strip-h": "20px"
+	},
+	"flags": {
+		"sparks": false,
+		"playful": false
+	},
+	"site": {
+		"biz": {
+			"street": "9 Signal Street",
+			"town": "Leicester",
+			"postcode": "LE1 4AA",
+			"phone": "0116 000 0000",
+			"email": "hello@jhatpat.example",
+			"map": {
+				"lat": 52.637,
+				"lng": -1.133
+			},
+			"hours": [
+				[
+					"Monday",
+					"11:30",
+					"22:00"
+				],
+				[
+					"Tuesday",
+					"11:30",
+					"22:00"
+				],
+				[
+					"Wednesday",
+					"11:30",
+					"22:00"
+				],
+				[
+					"Thursday",
+					"11:30",
+					"22:00"
+				],
+				[
+					"Friday",
+					"11:30",
+					"23:00"
+				],
+				[
+					"Saturday",
+					"11:30",
+					"23:00"
+				],
+				[
+					"Sunday",
+					"11:30",
+					"21:00"
+				]
+			],
+			"zones": "LE1, LE2, LE3",
+			"social": {
+				"instagram": "https://www.instagram.com/",
+				"tiktok": "https://www.tiktok.com/",
+				"facebook": "https://www.facebook.com/"
+			},
+			"tripadvisor": "https://www.tripadvisor.co.uk/",
+			"apps": {
+				"ios": "https://apps.apple.com/",
+				"android": "https://play.google.com/"
+			},
+			"partners": {
+				"deliveroo": "https://deliveroo.co.uk/",
+				"justeat": "",
+				"ubereats": "https://www.ubereats.com/"
+			},
+			"google": {
+				"rating": "4.8",
+				"count": "1,870"
+			},
+			"ta": {
+				"rating": "4.5",
+				"count": "264"
+			},
+			"hygiene": "5",
+			"cuisine": [
+				"Indian street food",
+				"Vegetarian",
+				"Chai"
+			],
+			"price": "£",
+			"since": "2021",
+			"diet": [
+				"Vegetarian options",
+				"Vegan options",
+				"Halal chicken"
+			],
+			"blog": false,
+			"facilities": [
+				"Serving hatch",
+				"Card and contactless",
+				"Step-free access",
+				"Vegetarian fryer",
+				"Outdoor stools"
+			],
+			"company": {
+				"legal": "Jhatpat Snacks Ltd",
+				"no": "39204561",
+				"vat": "GB 903 5512 61",
+				"office": "9 Signal Street, Leicester LE1 4AA"
+			},
+			"shopImg": "chaat-shop"
+		},
+		"home": {
+			"word": "Jhatpat",
+			"title": "Hands off",
+			"lede": "Bombay street snacks, fried to order and gone in seconds. Jhatpat means “in a jiffy”.",
+			"hero": "chaat/samosa-cut.webp",
+			"rotator": [
+				{
+					"id": "samosa",
+					"word": "Samosa",
+					"img": "chaat/samosa-cut.webp"
+				},
+				{
+					"id": "vada",
+					"word": "Vada pav",
+					"img": "chaat/vada-cut.webp"
+				},
+				{
+					"id": "kathi",
+					"word": "Kathi roll",
+					"img": "chaat/kathi-cut.webp"
+				},
+				{
+					"id": "bhaji",
+					"word": "Onion bhaji",
+					"img": "chaat/bhaji-cut.webp"
+				}
+			],
+			"sticker": "Just fried · £4.95",
+			"heroStyle": "snatch",
+			"heroBg": "chaat-bg.jpg",
+			"marquee": "Ready in a jiffy ★ Fried when you order ★ Chai on all day ★ Chutneys made this morning",
+			"tasterTitle": "Order two. Trust us.",
+			"tasterLede": "One to eat now and one to defend on the way home.",
+			"reelsTitle": "Caught red-handed",
+			"reelsLede": "Reviews from people with chutney on their sleeves.",
+			"reels": [],
+			"reviews": [
+				{
+					"name": "Priya N.",
+					"src": "Google",
+					"text": "Samosas with actual crunch and a chutney that fights back. My office orders every Thursday."
+				},
+				{
+					"name": "Dan W.",
+					"src": "Google",
+					"text": "Had the vada pav on the bench outside, then went straight back in for another one."
+				},
+				{
+					"name": "Aisha K.",
+					"src": "Tripadvisor",
+					"text": "The chai tastes like my auntie’s. I have not told my auntie."
+				}
+			],
+			"aboutTitle": "One fryer, one hatch, no waiting about.",
+			"aboutText": "Meera and Kabir grew up arguing over the last samosa. In 2021 they opened a hatch on Signal Street so nobody had to. Everything is folded by hand in the morning and fried when you ask for it.",
+			"aboutImg": "chaat/table.webp",
+			"aboutImg2": "chaat/samosa-cut.webp",
+			"locTitle": "Find the yellow hatch.",
+			"popular": [
+				"samosa",
+				"vada",
+				"kathi",
+				"bhaji",
+				"pani"
+			],
+			"marqueePosition": "reviews",
+			"feature": {
+				"title": "Feed the whole office",
+				"img": "chaat/party.webp",
+				"text": "A big yellow box of samosas, bhajis and kathi rolls with every chutney we make. Feeds eight politely, or four honestly.",
+				"linkLabel": "See the snack boxes", "anchor": "dish-box",
+				"target": "menu"
+			},
+			"shelf": [
+				"fries",
+				"chutney",
+				"chai",
+				"samosa",
+				"bhaji"
+			],
+			"display": {
+				"layout": "side",
+				"title": "Why it crunches",
+				"img": "chaat/samosa-cut.webp",
+				"notes": [
+					[
+						"The pastry",
+						"Rolled thin, rested and folded by hand every morning."
+					],
+					[
+						"The bubbles",
+						"A slow first fry makes the blisters. A hot second fry makes the noise."
+					],
+					[
+						"The filling",
+						"Potato, peas, cumin, ginger and green chilli."
+					],
+					[
+						"The dip",
+						"Mint on one side, tamarind on the other. Use both."
+					]
+				],
+				"linkLabel": "Order the samosas", "anchor": "dish-samosa"
+			},
+			"shelfPhotos": {
+				"fries": "shelf/chaat-fries.webp",
+				"chutney": "shelf/chaat-chutney.webp",
+				"chai": "shelf/chaat-chai.webp",
+				"samosa": "shelf/chaat-samosa.webp",
+				"bhaji": "shelf/chaat-bhaji.webp"
+			}
+		},
+		"about": {
+			"title": "Fast food, done slowly.",
+			"lede": "A bright blue hatch with a very busy fryer.",
+			"img": "chaat/maker.webp",
+			"story": "We make the snacks you would buy on a street corner in Bombay: hot, crunchy, a bit messy and best eaten standing up.",
+			"story2": "The folding starts at seven. The chutneys are blended at ten. After that, nothing gets fried until you order it. Our vegetarian food has its own fryer and its own corner of the kitchen.",
+			"values": [
+				[
+					"Fried to order",
+					"Nothing sits under a lamp."
+				],
+				[
+					"Two fryers",
+					"One for vegetarian food. One for everything else."
+				],
+				[
+					"Four chutneys",
+					"Mint, tamarind, garlic and one that comes with a warning."
+				]
+			],
+			"quote": "If there’s one left, we didn’t make enough.",
+			"quoteBy": "Meera, co-founder"
+		},
+		"promo": {
+			"on": true,
+			"link": "#/menu",
+			"cta": "Order now",
+			"text": "Any two snacks and a chai for £10, until 5pm",
+			"code": "JIFFY"
+		},
+		"faq": [
+			[
+				"Is the vegetarian food kept separate?",
+				"Yes. It has its own fryer, its own oil and its own prep bench."
+			],
+			[
+				"How hot is it?",
+				"Most things are gentle. The red garlic chutney is not, so it comes in its own pot."
+			],
+			[
+				"Do you do big orders?",
+				"Yes. Snack boxes feed four to forty. Give us a day’s notice for more than two boxes."
+			]
+		],
+		"contact": {
+			"title": "Give us a shout.",
+			"lede": "Office lunches, big family days or a left-behind umbrella. We reply quickly, of course."
+		},
+		"posts": [],
+		"story": {
+			"steps": [
+				[
+					"2021",
+					"One hatch and one fryer"
+				],
+				[
+					"2023",
+					"A second fryer, just for vegetarian food"
+				],
+				[
+					"Today",
+					"Nine hundred samosas on a Friday"
+				]
+			],
+			"quote": "If there’s one left, we didn’t make enough.",
+			"by": "Meera",
+			"dish": "samosa",
+			"cap": "Folded at seven, fried when you ask",
+			"more": "First visit? Get the samosas and the vada pav. Share neither.",
+			"points": [
+				[
+					"Fried to order",
+					"From dough to bag in minutes."
+				],
+				[
+					"Chutneys made daily",
+					"Blended at ten every morning."
+				],
+				[
+					"Own veggie fryer",
+					"Separate oil and separate bench."
+				]
+			]
+		},
+		"menuPage": {
+			"lede": "Samosas, vada pav, kathi rolls and chai, made in Leicester and ready in a jiffy.",
+			"area": "LE1",
+			"hero": "chaat/vada-cut.webp"
+		},
+		"order": {
+			"fee": 200,
+			"min": 1000,
+			"pickup": [
+				10,
+				15
+			],
+			"delivery": [
+				20,
+				35
+			],
+			"stamp": "curry"
+		},
+		"footer": {
+			"layout": "wordmark",
+			"tone": "brand",
+			"logoGround": "bare"
+		}
+	},
+	"menu": {
+		"categories": [
+			[
+				"snacks",
+				"Street snacks",
+				"Fried when you order."
+			],
+			[
+				"rolls",
+				"Rolls & buns"
+			],
+			[
+				"sides",
+				"Sides & dips"
+			],
+			[
+				"boxes",
+				"Snack boxes"
+			],
+			[
+				"drinks",
+				"Chai & coolers"
+			]
+		],
+		"popular": [
+			"samosa",
+			"vada",
+			"kathi",
+			"bhaji",
+			"pani"
+		],
+		"prefix": "JP",
+		"items": [
+			{
+				"id": "samosa",
+				"name": "Punjabi Samosas",
+				"cat": "snacks",
+				"price": 495,
+				"desc": "Two big hand-folded samosas with potato, peas and green chilli.",
+				"allergens": [
+					"Gluten"
+				],
+				"img": "chaat/samosa-cut.webp",
+				"tag": "Best seller",
+				"extras": [
+					[
+						"Extra green chutney",
+						50
+					],
+					[
+						"Extra tamarind",
+						50
+					],
+					[
+						"Make it extra hot",
+						0
+					]
+				]
+			},
+			{
+				"id": "bhaji",
+				"name": "Onion Bhajis",
+				"cat": "snacks",
+				"price": 450,
+				"desc": "A tangle of crispy onions, curry leaf and gram flour.",
+				"allergens": [
+					"Mustard"
+				],
+				"img": "chaat/bhaji-cut.webp",
+				"tag": "Vegan",
+				"extras": [
+					[
+						"Extra green chutney",
+						50
+					],
+					[
+						"Extra tamarind",
+						50
+					],
+					[
+						"Make it extra hot",
+						0
+					]
+				]
+			},
+			{
+				"id": "pani",
+				"name": "Pani Puri",
+				"cat": "snacks",
+				"price": 595,
+				"desc": "Six crisp shells with chickpeas, pomegranate and mint water. Pour, then eat in one go.",
+				"allergens": [
+					"Gluten"
+				],
+				"img": "chaat/pani-cut.webp",
+				"extras": [
+					[
+						"Extra green chutney",
+						50
+					],
+					[
+						"Extra tamarind",
+						50
+					],
+					[
+						"Make it extra hot",
+						0
+					]
+				]
+			},
+			{
+				"id": "vada",
+				"name": "Vada Pav",
+				"cat": "rolls",
+				"price": 550,
+				"desc": "Spiced potato fritter in a soft bun with green and red garlic chutney.",
+				"allergens": [
+					"Gluten",
+					"Milk"
+				],
+				"img": "chaat/vada-cut.webp",
+				"tag": "Hot",
+				"extras": [
+					[
+						"Extra green chutney",
+						50
+					],
+					[
+						"Extra tamarind",
+						50
+					],
+					[
+						"Make it extra hot",
+						0
+					]
+				]
+			},
+			{
+				"id": "kathi",
+				"name": "Chicken Kathi Roll",
+				"cat": "rolls",
+				"price": 795,
+				"desc": "Charred chicken tikka, pink onions and mint chutney in a flaky paratha.",
+				"allergens": [
+					"Gluten",
+					"Milk"
+				],
+				"img": "chaat/kathi-cut.webp",
+				"tag": "Halal",
+				"extras": [
+					[
+						"Extra green chutney",
+						50
+					],
+					[
+						"Extra tamarind",
+						50
+					],
+					[
+						"Make it extra hot",
+						0
+					]
+				]
+			},
+			{
+				"id": "fries",
+				"name": "Masala Fries",
+				"cat": "sides",
+				"price": 425,
+				"desc": "Thick chips, red masala, yoghurt and tamarind.",
+				"allergens": [
+					"Milk"
+				],
+				"img": "chaat/fries-cut.webp",
+				"extras": [
+					[
+						"Extra green chutney",
+						50
+					],
+					[
+						"Extra tamarind",
+						50
+					],
+					[
+						"Make it extra hot",
+						0
+					]
+				]
+			},
+			{
+				"id": "chutney",
+				"name": "Chutney Pair",
+				"cat": "sides",
+				"price": 150,
+				"desc": "A pot of mint and a pot of tamarind.",
+				"allergens": [],
+				"img": "chaat/chutney-cut.webp",
+				"tag": "Vegan"
+			},
+			{
+				"id": "box",
+				"name": "The Office Box",
+				"cat": "boxes",
+				"price": 3495,
+				"desc": "Eight samosas, eight bhajis, four kathi rolls and all the chutneys.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Mustard"
+				],
+				"img": "chaat/party.webp",
+				"tag": "Feeds eight"
+			},
+			{
+				"id": "chai",
+				"name": "Cutting Chai",
+				"cat": "drinks",
+				"price": 250,
+				"desc": "Strong, sweet and simmered with ginger and cardamom.",
+				"allergens": [
+					"Milk"
+				],
+				"img": "chaat/chai-cut.webp",
+				"extras": [
+					[
+						"Oat milk",
+						40
+					],
+					[
+						"Less sugar",
+						0
+					]
+				]
+			}
+		],
+		"fee": 200,
+		"min": 1000,
+		"pickup": [
+			10,
+			15
+		],
+		"delivery": [
+			20,
+			35
+		],
+		"stamp": "curry"
+	},
+	"recipeVersion": "2026-12-20",
+	"ui": {
+		"ctaTitle": "Be quick.",
+		"ctaText": "Order direct for the best price. No app fees, ever.",
+		"chooseDish": "What are we fighting over?",
+		"fromKitchen": "Dips and things",
+		"clubName": "The {name} Club",
+		"heroPull": "Grab it"
+	}
+}

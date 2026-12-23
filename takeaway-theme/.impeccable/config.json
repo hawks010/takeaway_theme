@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "assets/css/looks/noodle.css"
+        ],
+        "createdAt": "2026-12-22T21:41:37.608Z",
+        "reason": "Agent: line 70 clips a solid colour, not a gradient, to outlined letters so contrast tools read the outline as their ground; nothing visible changes"
+      }
+    ]
+  }
+}

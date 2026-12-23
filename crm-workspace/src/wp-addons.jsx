@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
+import Languages from './wp-languages.jsx';
+import React, { useEffect, useState } from 'react';
 import { ArrowUpRight, CircleAlert, CircleCheck, RefreshCw } from 'lucide-react';
 import { managerRequest } from './wp-request.js';
 
@@ -37,55 +38,73 @@ const notes = {
   kds_pro:'Open a large kitchen board with elapsed times, stage and service filters.',
   accounting:'Download daily takings and order CSV files.',
 };
-export function Addons({config,onTruckChange}) {
+// Keep the write queue in Manager so switching CRM tabs cannot abandon a queued save.
+// Each POST needs the revision returned by the previous one.
+export function useAddons(endpoint, nonce, setConfig, native, onTruckChange) {
   const [data,setData] = useState(null);
-  const [busy,setBusy] = useState('read');
-  const [pendingKeys,setPendingKeys]=useState([]);
-  const latest=useRef(null),queue=useRef([]),running=useRef(false);
+  const [pending,setPending] = useState([]);
   const [error,setError] = useState('');
+  const [reading,setReading] = useState(false);
+  const queue = React.useRef([]);
+  const read = React.useRef(null);
 
-  const [filter,setFilter] = useState('all');
-  const [attempt,reload] = useState(0);
-  useEffect(()=>{
-    const controller = new AbortController();
-    let live = true;
-    setBusy('read');
+  const apply = React.useCallback(next => {
+    if ((!native && !next?.manager) || next?.revision == null || !Array.isArray(next.items)) throw new Error('Incomplete response. Refresh the add-ons.');
+    if (!native) setConfig(previous => ({...previous,...next.manager}));
+    else onTruckChange(next.items.some(row=>row.key==='truck'&&row.selected));
+    setData(next);
+  },[setConfig,native,onTruckChange]);
+
+  const refresh = React.useCallback(async () => {
+    if (!endpoint || queue.current.length) return;
+    read.current?.abort();
+    const controller = read.current = new AbortController();
+    setReading(true);
     setError('');
-    managerRequest(config.addonsEndpoint,config.nonce,null,controller)
-      .then(next=>{ if(live){latest.current=next;setData(next);onTruckChange?.(next.items.some(row=>row.key==='truck'&&row.selected));} })
-      .catch(e=>{ if(live) setError(e.message); })
-      .finally(()=>{ if(live) setBusy(''); });
-    return ()=>{ live=false; controller.abort(); };
-  },[config,attempt,onTruckChange]);
-  async function toggle(item) {
-    if(config.engine==='core'){
-      if(busy==='read'||!latest.current||queue.current.some(job=>job.key===item.key)||pendingKeys.includes(item.key))return;
-      queue.current.push({key:item.key,enabled:!item.selected});setPendingKeys(keys=>[...keys,item.key]);
-      if(running.current)return;running.current=true;
-      try{
-        while(queue.current.length){
-          const job=queue.current[0];
-          const next=await managerRequest(config.addonsEndpoint,config.nonce,{...job,revision:latest.current.revision},new AbortController());
-          if(next.items.find(row=>row.key===job.key)?.selected!==job.enabled)throw new Error('Change could not be confirmed.');
-          latest.current=next;setData(next);if(job.key==='truck')onTruckChange?.(job.enabled);queue.current.shift();setPendingKeys(keys=>keys.filter(key=>key!==job.key));
-        }
-      }catch(e){queue.current=[];setPendingKeys([]);setError(e.name==='AbortError'?'The save timed out. Check the current selection before retrying.':e.message);}
-      finally{running.current=false;}
-      return;
-    }
-    if (busy) return;
-    setBusy(item.key);
-
     try {
-      const next = await managerRequest(config.addonsEndpoint,config.nonce,{key:item.key,enabled:!item.selected,revision:data.revision},new AbortController());
-      if (next.items.find(row=>row.key===item.key)?.selected !== !item.selected) throw new Error('Change could not be confirmed.');
-      // Rebuild every capability-dependent link and discard stale bootstrap flags.
-      if(config.engine==='core'){setData(next);setBusy('');}else window.location.reload();
+      const next = await managerRequest(endpoint,nonce,null,controller);
+      if (read.current === controller) apply(next);
     } catch (e) {
-      setError(e.name==='AbortError'?'The save timed out. Check the current selection before retrying.':e.message);
-      setBusy('');
+      if (read.current === controller) setError(e.message);
+    } finally {
+      if (read.current === controller) {
+        read.current = null;
+        setReading(false);
+      }
+    }
+  },[endpoint,nonce,apply]);
+
+  async function enqueue(item) {
+    if (!data || read.current || error || queue.current.some(change=>change.key===item.key)) return;
+    queue.current.push({key:item.key,enabled:!item.selected,label:item.label});
+    setPending(queue.current.map(change=>change.key));
+    if (queue.current.length > 1) return;
+
+    let current = data;
+    while (queue.current.length) {
+      const {key,enabled,label} = queue.current[0];
+      try {
+        const next = await managerRequest(endpoint,nonce,{key,enabled,revision:current.revision},new AbortController());
+        if (next.items?.find(row=>row.key===key)?.selected !== enabled) throw new Error('Change could not be confirmed.');
+        apply(next);
+        current = next;
+        queue.current.shift();
+      } catch (e) {
+        const reason = e.name==='AbortError' ? 'Save timed out. Refresh to check the result.' : e.message;
+        setError(label+' — '+reason+(queue.current.length>1?' Remaining changes were not sent.':''));
+        queue.current.length = 0;
+      }
+      setPending(queue.current.map(change=>change.key));
     }
   }
+  return {data,pending,error,reading,refresh,enqueue};
+}
+
+export function Addons({config,addons}) {
+  const {data,pending:pendingKeys,error,reading,refresh,enqueue:toggle}=addons;
+  const busy=reading?'read':'';
+  const [filter,setFilter]=useState('all');
+  useEffect(()=>{refresh();},[refresh]);
   const active = data?.items.filter(i=>i.active).length;
   return <div className="tm-addons">
     <div className="tm-intro">
@@ -103,7 +122,7 @@ export function Addons({config,onTruckChange}) {
       </label>}
     </div>
     {config.presetsUrl && data && !data.editable && <a className="tm-button" href={config.presetsUrl}>Unlock add-ons</a>}
-    {error && <p role="alert" className="tm-message">{error} <button className="tm-button" onClick={()=>reload(n=>n+1)}><RefreshCw size={15}/> Refresh</button></p>}
+    {error && <p role="alert" className="tm-message">{error} <button className="tm-button" onClick={refresh}><RefreshCw size={15}/> Refresh</button></p>}
     {data && !active && (!config.featuresUrl || filter==='active') && <p className="tm-empty">No add-ons are active for this shop.</p>}
     {data && Object.entries(groups).map(([group,label])=>{
       const items=data.items.filter(item=>item.group===group && (filter==='all'||filter===group||(filter==='active' && item.active)));
@@ -113,9 +132,9 @@ export function Addons({config,onTruckChange}) {
           const how = howTo[item.key];
           const useHref = how && how[2] ? how[2](config) : '';
           const action = config.featuresUrl && panels.includes(item.key) ? ['Configure',config.featuresUrl+'&tool='+item.key] : links[item.key];
-          const reason = config.engine==='core'?(item.phase==='partial'?'Partial native implementation':'Pending native implementation'):!item.switchable?'Planned':item.requires.length?'Requires '+item.requires.join(', '):item.selected!==item.active?'Overridden':'';
+          const reason = config.engine==='core'?(item.phase==='partial'?'Partial native implementation':item.phase==='pending'?'Pending native implementation':''):!item.switchable?'Planned':item.requires.length?'Requires '+item.requires.join(', '):item.selected!==item.active?'Overridden':'';
           const ready = !item.setup || item.setup.ready;
-          return <div className="tm-addon" key={item.key}>
+          return <React.Fragment key={item.key}><div className="tm-addon">
             <div><h3>{item.label}</h3><p>{config.engine==='core'?item.description:how ? how[0] : notes[item.key]||item.description}</p>
               {item.active && <p className="tm-addon-state" data-ready={ready}>{ready
                 ? <><CircleCheck size={15} aria-hidden="true"/> Ready to use</>
@@ -128,7 +147,7 @@ export function Addons({config,onTruckChange}) {
                 aria-checked={item.selected} aria-busy={busy===item.key||pendingKeys.includes(item.key)} disabled={!!busy||pendingKeys.includes(item.key)||!!error||(!item.selected&&!!item.requires.length)} onClick={()=>toggle(item)}>
                 <i aria-hidden="true"/>{(busy===item.key||pendingKeys.includes(item.key))?<RefreshCw className="tm-spin" size={14} aria-hidden="true"/>:<span aria-hidden="true">{item.selected?'On':'Off'}</span>}</button> : item.switchable && <span>{item.active?'On':'Off'}</span>}
             </div>
-          </div>;
+          </div>{config.engine!=='core'&&item.active&&item.key==='bilingual_menu'&&<Languages config={config}/>}</React.Fragment>;
         })}
       </section>;
     })}

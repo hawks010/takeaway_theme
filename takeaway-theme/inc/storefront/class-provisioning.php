@@ -49,10 +49,16 @@ final class TT_Provisioning {
 		return TT_Site_Guard::check();
 	}
 
+	public static function has_client_data(): bool {
+		return get_option('ttos_customer_profiles') || get_option('ttos_client_intake_index')
+			|| (function_exists('get_users') && get_users(array('role'=>'customer','number'=>1,'fields'=>'ID')));
+	}
+
 	/** A deliberate clean-install action. Never resets a configured storefront. */
 	public static function start() {
 		$allowed = self::permitted();
 		if (is_wp_error($allowed)) return $allowed;
+		if (self::has_client_data()) return new WP_Error('tt_setup_customers', 'Customer or intake data detected. Start with a clean installation.');
 		if (self::pending()) return true;
 		if (self::state() || TT_Store::published()['look'] !== '' || !class_exists('WooCommerce') || !class_exists('TTOS_Page_Manager')) {
 			return new WP_Error('tt_setup_start', 'A clean WordPress install with WooCommerce and Takeaway OS is required.');
@@ -147,18 +153,33 @@ final class TT_Provisioning {
 			if (in_array(0, $pages, true)) {
 				return new WP_Error('tt_setup_pages', 'Some storefront pages could not be generated. Retry after checking Setup Health.');
 			}
-			// Only the guarded, one-time client finish step opts into guest checkout.
-			$guest_option = 'woocommerce_enable_guest_checkout';
-			$previous_guest = get_option($guest_option, 'no');
-			update_option($guest_option, 'yes');
-			if ('yes' !== get_option($guest_option)) {
-				return new WP_Error('tt_setup_guest', 'Guest checkout could not be enabled. Check WooCommerce settings.');
-			}
-			flush_rewrite_rules(false);
+			// Require accounts, with email-only registration available before checkout.
+            $account_options = array(
+                'woocommerce_enable_guest_checkout' => 'no',
+                'woocommerce_enable_myaccount_registration' => 'yes',
+                'woocommerce_registration_generate_username' => 'yes',
+                'woocommerce_registration_generate_password' => 'yes',
+            );
+            $previous = array();
+            $restore = static function () use (&$previous) {
+                foreach ($previous as $option => $value) {
+                    if ($value === null) delete_option($option);
+                    else update_option($option, $value);
+                }
+            };
+            foreach ($account_options as $option => $value) {
+                $previous[$option] = get_option($option, null);
+                update_option($option, $value);
+                if ($value !== get_option($option)) {
+                    $restore();
+                    return new WP_Error('tt_setup_account', 'Check WooCommerce account settings and retry setup.');
+                }
+            }
+            flush_rewrite_rules(false);
 			$state['completed'] = gmdate('c');
 			$state['pages'] = $pages;
 			if (!update_option(self::OPTION, $state, false)) {
-				update_option($guest_option, $previous_guest);
+				$restore();
 				return new WP_Error('tt_setup_save', 'Unable to mark setup complete. Check the database.');
 			}
 		} finally {

@@ -7,7 +7,7 @@ import {useAlerts} from './care-shared.jsx';
 import { schedulePolling } from './polling.js';
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Addons } from './wp-addons.jsx';
+import { Addons, useAddons } from './wp-addons.jsx';
 import { Drivers } from './wp-drivers.jsx';
 import { LogOut, Puzzle, PanelsTopLeft, CookingPot, Store, PanelLeft, ArrowUpRight, WandSparkles, ChevronRight, Truck, ShoppingBag, ChartColumn, Settings2, MessagesSquare, RefreshCw, X, ArrowRight, Bike, BookOpen, CalendarDays, ClipboardCheck, ClipboardList, FilePenLine, Globe, Menu as MenuIcon, Moon, Sprout, Sun, Users } from 'lucide-react';
 import { OrderDesk } from './wp-desk.jsx';
@@ -25,6 +25,9 @@ import { Wizard } from './wp-wizard.jsx';
 import { managerRequest, useManagerRead } from './wp-request.js';
 import { Notifications,DishCosts } from './wp-core-notifications.jsx';
 import { Team } from './wp-core-team.jsx';
+import { Team as LegacyTeam } from './wp-care.jsx';
+import {ReportDetail} from './wp-reports.jsx';
+import {Commissioning} from './commissioning.jsx';
 import { Locations,LocationSwitcher } from './wp-locations.jsx';
 import { CoreWebsite } from './wp-core-website.jsx';
 import { SquareMirror } from './wp-square.jsx';
@@ -84,6 +87,7 @@ function Overview({config, go}) {
   }, [attempt, config]);
   const format = value => money(value, data.currency);
   const native=config.engine==='core';
+  const [reportView,setReportView]=useState('Summary');
   const high = data && Math.max(1, ...data.week.map(d => d.gross));
   return <div className="tm-overview">
     <div className="tm-intro">
@@ -95,7 +99,9 @@ function Overview({config, go}) {
     </div>
     {error && <p className="tm-message" role="alert">{error} {data && 'Showing the previous figures.'} Use Refresh to retry.</p>}
     {!data && busy && <div className="tm-loading" aria-busy="true" />}
-    {data && <>
+    {!native && data && <div className="tm-chips tm-report-tabs" role="group" aria-label="Report views">{['Summary',...(config.closeUrl?['Cash-up']:[]),...(data.insights?['Dish margins','Service times']:[])].map(name=><button className="tm-button" key={name} aria-pressed={reportView===name} onClick={()=>setReportView(name)}>{name}</button>)}</div>}
+    {!native && data && reportView!=='Summary' && <ReportDetail key={reportView} config={config} view={reportView} attempt={attempt} format={format}/>}
+    {data && (native||reportView==='Summary') && <>
       <dl className="tm-metrics" aria-label="Paid website orders today">
         {[[ChartColumn,'Sales (excl. tips)',format(data.today.gross - (data.today.tips || 0))],[ChartColumn,native?'Refunds':'Tips',format(native?data.today.refunds:data.today.tips || 0)],[ShoppingBag,'Paid orders',data.today.orders],[ClipboardList,'Average order',format((data.today.gross - (data.today.tips || 0)) / Math.max(1, data.today.orders))]].map(([Icon,label,value]) =>
           <div key={label}><dt><Icon size={18}/>{label} today</dt><dd>{value}</dd></div>)}
@@ -176,23 +182,28 @@ function Marketing({config, go}) {
   </div>;
 }
 
-function Manager({ config }) {
+function Manager({ config: initialConfig }) {
+  const [config,setConfig]=useState(()=>({...initialConfig}));
   const coreMode = config.engine === 'core';
   const coreIcons = {orders:ClipboardList,kitchen:CookingPot,'truck-status':Truck,menu:MenuIcon,overview:ChartColumn,customers:Users,'customers/tickets':MessagesSquare,marketing:Sprout,notifications:MessagesSquare,addons:Puzzle,content:FilePenLine,settings:Settings2};
   const [truckEnabled,setTruckEnabled]=useState(config.coreTruck==='1');
+  const addons=useAddons(config.addonsEndpoint,config.nonce,setConfig,coreMode,setTruckEnabled);
   const corePrimary = coreManagerViews({...config,coreTruck:truckEnabled?'1':''}).map(([id,label]) => [id,label,coreIcons[id]]);
-  const primary = coreMode ? corePrimary : [
+  const primary = coreMode ? corePrimary : config.ticketsOnly ? [['kitchen','Kitchen tickets',CookingPot]] : [
     ['orders','Orders',ClipboardList],
+    config.kds && ['kitchen','Kitchen display',CookingPot],
     config.menuEndpoint && ['menu','Menu',MenuIcon],
     config.customerDirectory && ['customers','Customers',Users],
+    config.customerDirectory && config.care && ['customers/tickets','Tickets',MessagesSquare],
     config.overviewEndpoint && ['marketing','Marketing',Sprout],
     config.overviewEndpoint && ['overview','Reports',ChartColumn],
     config.contentEndpoint && ['content','Content',FilePenLine],
     config.addonsEndpoint && ['addons','Add-ons',Puzzle],
     ['settings','Settings',Settings2],
   ].filter(Boolean);
-  const groups = coreMode ? [] : [
+  const groups = coreMode || config.ticketsOnly ? [] : [
     ['Shop', [
+      config.team && ['team','Team & permissions',Users],
       ['today','Trading status & pause',CalendarDays],
       config.launchFulfilmentUrl && ['delivery','Delivery & collection',Truck,config.launchFulfilmentUrl],
       config.driversEndpoint && ['drivers','Drivers',Bike],
@@ -217,10 +228,9 @@ function Manager({ config }) {
       config.productionUrl && ['production','Production tools',Settings2,config.productionUrl],
     ]],
   ];
-  const children = coreMode ? [...(config.communicationsSettings?[['communications','Communications',MessagesSquare,'settings']]:[]),...(config.menuSuggestions?[['menu-suggestions','Menu suggestions',MenuIcon,'menu']]:[]),...(config.gratuities?[['gratuities','Voluntary tips',Settings2,'settings']]:[]),['printer','Print queue',ClipboardList,'kitchen'],...(config.corePayments==='1' ? [['finance','Finance',ChartColumn,'overview'],['recovery','Payment recovery',ClipboardList,'orders'],['cash','Counter & cash shifts',ShoppingBag,'orders'],...(config.squareEndpoint?[['square','Square sandbox',ShoppingBag,'orders']]:[])] : []),...(config.coreManagement==='1'?[['ingredients','Ingredients and recipes',MenuIcon,'menu'],['deals','Meal deals',MenuIcon,'menu'],['reviews','Menu reviews',MessagesSquare,'marketing'],['faqs','FAQ assistant',MessagesSquare,'settings'],['truck','Food truck stops',Settings2,'settings'],['reservations','Table bookings',ClipboardList,'settings'],...(config.directEndpoint?[['direct','Uber Direct sandbox',Truck,'orders']]:[])]:[]),...(config.migrationBenefits?[['migration-benefits','WooCommerce migration',Settings2,'settings']]:[]),...(config.operationalHealth?[['operational-health','Operational health',Settings2,'settings']]:[]),...(config.team?[['team','Team & permissions',Users,'settings']]:[]),...(config.coreInkfire==='1'?[['commissioning','Commissioning',Settings2,'settings'],...(config.locationEndpoint?[['locations','Locations',Store,'settings']]:[])]:[]),...(config.growthDrafts?[['growth','Offer drafts',Sprout,'marketing'],['audience','Opted-in customers',Users,'marketing']]:[]),...(config.dishCosts?[['dish-costs','Dish costs',ChartColumn,'overview']]:[])] : [
+  const children = coreMode ? [...(config.communicationsSettings?[['communications','Communications',MessagesSquare,'settings']]:[]),...(config.menuSuggestions?[['menu-suggestions','Menu suggestions',MenuIcon,'menu']]:[]),...(config.gratuities?[['gratuities','Voluntary tips',Settings2,'settings']]:[]),['printer','Print queue',ClipboardList,'kitchen'],...(config.corePayments==='1' ? [['finance','Finance',ChartColumn,'overview'],['recovery','Payment recovery',ClipboardList,'orders'],['cash','Counter & cash shifts',ShoppingBag,'orders'],...(config.squareEndpoint?[['square','Square sandbox',ShoppingBag,'orders']]:[])] : []),...(config.coreManagement==='1'?[['ingredients','Ingredients and recipes',MenuIcon,'menu'],['deals','Meal deals',MenuIcon,'menu'],['reviews','Menu reviews',MessagesSquare,'marketing'],['faqs','FAQ assistant',MessagesSquare,'settings'],['truck','Food truck stops',Settings2,'settings'],['reservations','Table bookings',ClipboardList,'settings'],...(config.directEndpoint?[['direct','Uber Direct sandbox',Truck,'orders']]:[])]:[]),...(config.migrationBenefits?[['migration-benefits','WooCommerce migration',Settings2,'settings']]:[]),...(config.operationalHealth?[['operational-health','Operational health',Settings2,'settings']]:[]),...(config.team?[['team','Team & permissions',Users,'settings']]:[]),...(config.coreInkfire==='1'?[['commissioning','Commissioning',Settings2,'settings'],...(config.locationEndpoint?[['locations','Locations',Store,'settings']]:[])]:[]),...(config.growthDrafts?[['growth','Offer drafts',Sprout,'marketing'],['audience','Opted-in customers',Users,'marketing']]:[]),...(config.dishCosts?[['dish-costs','Dish costs',ChartColumn,'overview']]:[])] : config.ticketsOnly ? [] : [
     config.growthDrafts && ['growth','Offer drafts',Sprout,'marketing'],
     config.customerDirectory && ['audience','Opted-in customers',Users,'marketing'],
-    config.kds && ['kitchen','Kitchen display',CookingPot,'orders'],
   ].filter(Boolean);
   const internal = [...primary,...children,...groups.flatMap(([,items]) => items.filter(item => item && !item[3]))];
   const initial = () => internal.find(([id]) => location.hash === '#' + id)?.[0] || internal[0][0];
@@ -238,7 +248,7 @@ function Manager({ config }) {
     function update() { setView(initial()); main.current.focus(); window.scrollTo(0,0); }
     window.addEventListener('hashchange', update);
     return () => window.removeEventListener('hashchange', update);
-  }, []);
+  }, [config,truckEnabled]);
   function go(id) {
     if (dialog.current.open) dialog.current.close();
     location.hash = id;
@@ -269,7 +279,7 @@ function Manager({ config }) {
         .catch(()=>{ if (request===controller) setService(null); })
         .finally(()=>{ if (request===controller) controller=null; });
     };
-    if (coreMode || view === 'today') return;
+    if (coreMode || view === 'today' || config.ticketsOnly) return;
     const stop=schedulePolling(config.todayEndpoint,60000,load);
     return ()=>{stop();controller?.abort();controller=null;};
   },[config,view]);
@@ -304,9 +314,10 @@ function Manager({ config }) {
         {coreMode&&view!=='kitchen'&&alerts?.bookings_waiting>0&&view!=='reservations'&&<div className="care-notices"><button onClick={()=>go('reservations')}>{alerts.bookings_waiting} table booking requests →</button></div>}
         {coreMode&&view!=='kitchen'&&alerts?.counts?.Open>0&&view!=='customers/tickets'&&<div className="care-notices"><button onClick={()=>go('customers/tickets')}>{alerts.counts.Open} open tickets →</button></div>}
         <div className="tm-main" role="region" ref={main} tabIndex={-1} aria-label={internal.find(([id])=>id===view)?.[1]}>
-          {coreMode ? (view==='communications'&&config.communicationsSettings?<CommunicationsPanel config={config}/>:view==='menu-suggestions'&&config.menuSuggestions?<MenuSuggestions config={config}/>:view==='gratuities'&&config.gratuities?<TipPolicy config={config}/>:view==='migration-benefits'&&config.migrationBenefits?<><MigrationBenefits config={config}/>{config.migrationReconciliation&&<LegacyReconciliation config={config}/>}</>:view==='operational-health'&&config.operationalHealth?<OperationalHealth config={config}/>:view==='direct'&&config.directEndpoint?<DirectPilot config={config} money={money}/>:view==='square'&&config.squareEndpoint?<SquareMirror config={config} money={money}/>:view==='content'&&config.coreWebsite?<CoreWebsite config={config}/>:view==='locations'&&config.locationEndpoint?<Locations config={config}/>:view==='addons'?<Addons config={config} onTruckChange={setTruckEnabled}/>:view==='marketing'?<Marketing config={config} go={go}/>:view==='growth'?<Growth config={config} money={money}/>:view==='audience'?<Customers key="audience" config={config} money={money} go={go} initialSegment="marketing"/>:view==='notifications'?<Notifications config={config} go={go}/>:view==='dish-costs'?<DishCosts config={config} money={money}/>:view==='team' ? <Team config={config} go={go}/> : view==='menu' ? <Menu config={config} money={money}/> : ['orders','kitchen'].includes(view) ? <OrderDesk config={config} money={money} kitchen={view==='kitchen'}/> : view==='overview' ? <Overview config={config} go={go}/> : (view==='customers'||view==='customers/tickets') ? <Customers config={config} money={money} onOffer={config.growthDrafts?()=>go('growth'):undefined} go={go} counts={alerts?.counts} tickets={view==='customers/tickets'}/> : <>{view==='settings'&&<VatAndSetupSettings config={config}/>}{view==='settings'&&config.migrationBenefits&&<section className="tm-widget"><h2>Migration</h2><button className="tm-button" onClick={()=>go('migration-benefits')}>WooCommerce migration</button></section>}{view==='settings'&&config.operationalHealth&&<section className="tm-widget"><h2>Operational health</h2><button className="tm-button" onClick={()=>go('operational-health')}>Health and diagnostics</button></section>}{view==='settings'&&config.coreInkfire==='1'&&<section className="tm-widget"><h2>Inkfire commissioning</h2><button className="tm-button" onClick={()=>go('commissioning')}>Open checklist</button></section>}{view==='settings'&&config.coreManagement==='1'&&<section className="tm-widget"><h2>Customer help</h2><button className="tm-button" onClick={()=>go('faqs')}>Manage approved FAQs</button></section>}{view==='settings'&&config.team&&<section className="tm-widget"><h2>Shop team</h2><button className="tm-button" onClick={()=>go('team')}>Team &amp; permissions</button></section>}<takeaway-core-panel key={view} view={view}><p role="status">Loading native workspace…</p></takeaway-core-panel></>) : <>
+          {coreMode ? (view==='communications'&&config.communicationsSettings?<CommunicationsPanel config={config}/>:view==='menu-suggestions'&&config.menuSuggestions?<MenuSuggestions config={config}/>:view==='gratuities'&&config.gratuities?<TipPolicy config={config}/>:view==='migration-benefits'&&config.migrationBenefits?<><MigrationBenefits config={config}/>{config.migrationReconciliation&&<LegacyReconciliation config={config}/>}</>:view==='operational-health'&&config.operationalHealth?<OperationalHealth config={config}/>:view==='direct'&&config.directEndpoint?<DirectPilot config={config} money={money}/>:view==='square'&&config.squareEndpoint?<SquareMirror config={config} money={money}/>:view==='content'&&config.coreWebsite?<CoreWebsite config={config}/>:view==='locations'&&config.locationEndpoint?<Locations config={config}/>:view==='addons'?<Addons config={config} addons={addons}/>:view==='marketing'?<Marketing config={config} go={go}/>:view==='growth'?<Growth config={config} money={money}/>:view==='audience'?<Customers key="audience" config={config} money={money} go={go} initialSegment="marketing"/>:view==='notifications'?<Notifications config={config} go={go}/>:view==='dish-costs'?<DishCosts config={config} money={money}/>:view==='team' ? <Team config={config} go={go}/> : view==='menu' ? <Menu config={config} money={money}/> : ['orders','kitchen'].includes(view) ? <OrderDesk config={config} money={money} kitchen={view==='kitchen'}/> : view==='overview' ? <Overview config={config} go={go}/> : (view==='customers'||view==='customers/tickets') ? <Customers config={config} money={money} onOffer={config.growthDrafts?()=>go('growth'):undefined} go={go} counts={alerts?.counts} tickets={view==='customers/tickets'}/> : <>{view==='settings'&&<VatAndSetupSettings config={config}/>}{view==='settings'&&config.migrationBenefits&&<section className="tm-widget"><h2>Migration</h2><button className="tm-button" onClick={()=>go('migration-benefits')}>WooCommerce migration</button></section>}{view==='settings'&&config.operationalHealth&&<section className="tm-widget"><h2>Operational health</h2><button className="tm-button" onClick={()=>go('operational-health')}>Health and diagnostics</button></section>}{view==='settings'&&config.coreInkfire==='1'&&<section className="tm-widget"><h2>Inkfire commissioning</h2><button className="tm-button" onClick={()=>go('commissioning')}>Open checklist</button></section>}{view==='settings'&&config.coreManagement==='1'&&<section className="tm-widget"><h2>Customer help</h2><button className="tm-button" onClick={()=>go('faqs')}>Manage approved FAQs</button></section>}{view==='settings'&&config.team&&<section className="tm-widget"><h2>Shop team</h2><button className="tm-button" onClick={()=>go('team')}>Team &amp; permissions</button></section>}<takeaway-core-panel key={view} view={view}><p role="status">Loading native workspace…</p></takeaway-core-panel></>) : <>
+          {view === 'team' && config.team && <LegacyTeam config={config} go={go}/>}
           {view === 'settings' && settings}
-          {view === 'addons' && <Addons config={config}/>}
+          {view === 'addons' && <Addons config={config} addons={addons}/>}
           {view === 'marketing' && <Marketing config={config} go={go}/>}
           {selected==='marketing' && view!=='marketing' && <button className="tm-button tm-back" onClick={()=>go('marketing')}>← Marketing</button>}
           {view === 'audience' && <Customers config={config} money={money} initialSegment="marketing"/>}
@@ -317,12 +328,12 @@ function Manager({ config }) {
           {view === 'orders' && <OrderDesk service={service} config={config} money={money} onServiceChange={setService} />}
           {view === 'content' && <Content config={config} />}
           {view === 'today' && <Today config={config} onServiceChange={setService} />}
-          {view === 'customers' && <>
-            <Customers config={config} money={money} onOffer={config.growthDrafts ? ()=>go('growth') : undefined} />
+          {(view === 'customers'||view==='customers/tickets') && <>
+            <Customers config={config} money={money} go={go} counts={alerts?.counts} tickets={view==='customers/tickets'} onOffer={config.growthDrafts ? ()=>go('growth') : undefined} />
           </>}
           {view === 'menu' && <Menu config={config} money={money} />}
           {view === 'website' && <Website config={config.editUrl?{...config,websiteBrandingUrl:config.editUrl,websiteContentUrl:config.editUrl}:config} />}
-          {view === 'launch' && <LaunchSetup config={config} />}
+          {view === 'launch' && <>{config.commissionEndpoint && <Commissioning config={config}/>}<LaunchSetup config={config} /></>}
           {view === 'growth' && <Growth config={config} money={money} />}
           {view === 'training' && <Training links={config} />}
           {view === 'drivers' && config.driversEndpoint && <Drivers config={config} />}

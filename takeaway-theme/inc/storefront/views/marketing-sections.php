@@ -3,13 +3,28 @@
 
 defined('ABSPATH') || exit;
 
-$display = static function () use ($h): string {
+/* A look can send a section's button straight to a dish (dish-…) or a menu section (cat-…). */
+$anchor = static function (array $section): string {
+	$to = sanitize_html_class((string) ($section['anchor'] ?? ''));
+	return $to !== '' ? '#' . $to : '';
+};
+
+$display = static function () use ($h, $anchor): string {
 	$section = (array) $h->get('home.display');
 	if (empty($section['title']) || empty($section['img'])) {
 		return '';
 	}
 
 	$photo = $h->img($h->src($section['img']));
+	// With notes, the dish becomes a labelled diagram.
+	if (!empty($section['notes'])) {
+		$notes = '';
+		foreach (array_slice((array) $section['notes'], 0, 4) as $i => $n) {
+			$notes .= '<li class="anatomy__note"><b>' . $h->e($n[0] ?? '') . '</b><span>' . $h->e($n[1] ?? '') . '</span><svg viewBox="0 0 60 70" aria-hidden="true"><path d="M8 4C44 6 52 26 44 62M30 50l14 13 10-16"/></svg></li>';
+		}
+		return '<section class="sec anatomy' . (($section['layout'] ?? '') === 'side' ? ' anatomy--side' : '') . '"><div class="wrap">' . $h->T('home.display.title', 'h2', 'sh2') . '<div class="anatomy__art"><figure>' . $photo . '</figure><ul>' . $notes . '</ul></div>'
+			. '<a href="' . esc_url($h->url('browse') . $anchor($section)) . '" class="sbtn sbtn--accent">' . $h->e($section['linkLabel'] ?? $h->ux('seeFullMenu')) . ' ' . $h->arrow() . '</a></div></section>';
+	}
 	$credit = '';
 	if (!empty($section['credit'])) {
 		$credit = '<p class="image-display__credit"><a href="' . esc_url($section['creditUrl'] ?? '') . '">' . $h->e($section['credit']) . '</a>';
@@ -24,11 +39,11 @@ $display = static function () use ($h): string {
 	return '<section class="image-display"><div class="wrap">' . $h->T('home.display.title', 'h2', 'sh2')
 		. '<div class="image-display__art" aria-hidden="true"><svg viewBox="0 0 900 100" preserveAspectRatio="none" focusable="false"><path d="M-4 12C145 37 299 77 455 67S728 51 904 12"/></svg>'
 		. str_repeat('<span>' . $photo . '</span>', 3) . '</div>'
-		. '<a href="' . esc_url($h->url('browse')) . '" class="sbtn sbtn--dark">'
+		. '<a href="' . esc_url($h->url('browse') . $anchor($section)) . '" class="sbtn sbtn--dark">'
 		. $h->e($section['linkLabel'] ?? $h->ux('seeFullMenu')) . ' ' . $h->arrow() . '</a>' . $credit . '</div></section>';
 };
 
-$feature = static function (string $key) use ($h, $bom): string {
+$feature = static function (string $key) use ($h, $bom, $anchor): string {
 	$path = 'home.' . $key;
 	$section = (array) $h->get($path);
 	if (empty($section['title'])) {
@@ -51,14 +66,14 @@ $feature = static function (string $key) use ($h, $bom): string {
 				. '<p class="pub-arrival__address">' . $h->e($h->address()) . '</p>'
 				. '<a class="sbtn sbtn--ghost" href="' . esc_url($h->directions()) . '">' . $h->U('directions') . ' ' . $h->arrow() . '</a>';
 			$photo = $h->PH($path . '.img', 'marketing-feature__photo');
-			return '<section class="sec marketing-feature marketing-feature--arrival pub-arrival"><div class="wrap marketing-feature__inner pub-arrival__inner'
+			return '<section id="find-us" class="sec marketing-feature marketing-feature--arrival pub-arrival"><div class="wrap marketing-feature__inner pub-arrival__inner'
 				. ($schedule === '' ? ' pub-arrival__inner--without-hours' : '') . '"><div class="pub-arrival__copy">' . $copy . '</div>'
 				. $schedule . $photo . '</div></section>';
 		}
 		$link = '<p>' . $h->e($h->address()) . '</p><a class="slink" href="' . esc_url($h->directions()) . '">' . $h->U('directions') . ' ' . $h->arrow() . '</a>';
 	} elseif (!empty($section['linkLabel'])) {
 		$route = ($section['target'] ?? '') === 'about' ? 'about' : 'browse';
-		$url = $h->url($route);
+		$url = $h->url($route) . ($route === 'browse' ? $anchor($section) : '');
 		if ($bom && $route === 'about') {
 			$url = add_query_arg(array('tt_look' => $h->look['key']), $url);
 		}
@@ -72,7 +87,7 @@ $feature = static function (string $key) use ($h, $bom): string {
 	if ($bom && $key === 'people') {
 		$dish = $h->items(array_slice((array) $h->get('home.popular'), 4, 1))[0] ?? null;
 		if ($dish && $h->cut($dish) !== '') {
-			$extra = '<a class="bom-chef__dish" href="' . esc_url(add_query_arg(array('category' => $dish['cat']), $h->url('browse'))) . '">'
+			$extra = '<a class="bom-chef__dish" href="' . esc_url(add_query_arg(array('category' => $dish['cat']), $h->url('browse')) . '#dish-' . $dish['id']) . '">'
 				. $h->img($h->cut($dish)) . '<span>' . $h->e($dish['name']) . ' · ' . $h->money((int) $dish['price']) . '</span>' . $h->arrow() . '</a>';
 		}
 	}

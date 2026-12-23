@@ -160,8 +160,17 @@ body.is-hero:has(#app :is(.contact-page, .about-page)) :is(.site-header, .site-h
 .site-header__order:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 .site-header__order-count { font-size: .8rem; }
 
-.tt-storefront :is(.mrail__in, .mside__in) { top: calc(var(--sticky-header-space) + 15px); }
-.tt-storefront :is(.mtools, .cats) { top: var(--sticky-header-space); }
+/* Sticky menu parts sit below the header, which itself sits below the WordPress admin bar. */
+.tt-storefront .mlay { --sticky-top: calc(var(--sticky-header-space) + var(--wp-admin--admin-bar--height, 0px)); }
+.tt-storefront :is(.mrail__in, .mside__in) { top: calc(var(--sticky-top) + 15px); }
+.tt-storefront :is(.mtools, .cats) { top: var(--sticky-top); }
+/* Added to the page's scroll padding, so a chosen section lands below the header and the sticky bar. */
+.tt-storefront .mlay :is(.menu, .menu__sec) { scroll-margin-top: calc(84px + var(--wp-admin--admin-bar--height, 0px)); }
+.tt-storefront .mlay .cats { background: color-mix(in srgb, var(--surface) 92%, transparent); }
+@media (min-width: 1280px) {
+	/* The side list shows the same categories here, and both bars would stick in the same place. */
+	.tt-storefront .mlay .cats { display: none; }
+}
 html:has(.tt-storefront .site-header) { scroll-padding-top: calc(var(--sticky-header-space) + 24px); }
 .tt-storefront #contact-form { scroll-margin-top: var(--wp-admin--admin-bar--height, 0px); }
 
@@ -180,6 +189,17 @@ html:has(.tt-storefront .site-header) { scroll-padding-top: calc(var(--sticky-he
 		white-space: normal;
 		overflow-wrap: anywhere;
 	}
+}
+/* Share moves into the menu panel where the basket, language and links already fill the header. */
+@media (max-width: 860px) {
+	.site-header__actions .nav__share.icon-btn { display: none; }
+}
+@media (max-width: 480px) {
+	.site-header .site-header__brand img { max-width: 24vw; }
+}
+@media (min-width: 700px) and (max-width: 860px) {
+	.site-header__links a { padding-inline: 7px; }
+	.site-header__actions { gap: 0; }
 }
 @media (prefers-reduced-motion: no-preference) {
 	.site-header { transition: transform .18s ease-out; }

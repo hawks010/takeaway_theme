@@ -1,0 +1,21 @@
+/* Glaze Bird: the reviews tile in the bento and the social feed shelf. */
+#app .hb__t--social { padding: 0; background: var(--sky); }
+.hb__t--social .hrev { display: flex; flex-direction: column; gap: clamp(12px, 1.5vw, 20px); width: 100%; height: 100%; max-width: none; padding: clamp(20px, 2.2vw, 30px); border-radius: 0; rotate: none; box-shadow: none; background: none; color: #141414; --text: #141414; }
+.hb__t--social .hrev:hover { transform: none; }
+.hb__t--social .hrev__top { align-items: flex-start; justify-content: space-between; }
+.hb__t--social .hrev__faces { order: 2; } .hb__t--social .hrev__faces i { width: 46px; height: 46px; font-size: 17px; border-color: var(--sky); margin-left: -14px; }
+.hb__t--social .hrev__faces i:last-child { background: #fff; }
+.hb__t--social .hrev__score { grid-template-columns: auto; justify-items: start; row-gap: 6px; }
+.hb__t--social .hrev__score b { grid-row: auto; font-size: clamp(84px, 9vw, 150px); line-height: 1; margin-block: -.12em -.1em; letter-spacing: -.05em; }
+.hb__t--social .hrev__score .stars { margin-top: 8px; color: #141414; } .hb__t--social .hrev__score .stars .i { width: 26px; height: 26px; }
+.hb__t--social .hrev__score small { color: #141414; font-size: 1rem; }
+.hb__t--social .hrev__quotes { margin-top: auto; }
+.hb__t--social .hrev__q { align-self: end; font-size: clamp(1.25rem, 1.75vw, 1.875rem); font-weight: 750; line-height: 1.25; }
+.hb__t--social .hrev__q cite { color: #141414; font-size: 1rem; }
+.hb__t--social .hrev:focus-visible { outline: 3px solid #141414; outline-offset: -8px; border-radius: 30px; }
+/* Feed: phone-shaped posts with the caption and counts over the photo's own shade */
+.site--neon .reel { border-radius: 28px; }
+.site--neon .reel__foot { right: 62px; } .site--neon .reel__foot div { font-size: 1.125rem; font-weight: 750; text-wrap: balance; }
+.site--neon .reel__views { font-size: .9375rem; opacity: 1; }
+.reel__rail { position: absolute; z-index: 1; right: 12px; bottom: 18px; display: grid; justify-items: center; gap: 12px; font-size: .875rem; }
+.reel__rail svg { width: 28px; height: 28px; fill: none; stroke: #fff; stroke-width: 2; stroke-linejoin: round; } .reel__rail svg:first-child { fill: #fff; } .reel__rail b { margin-top: -10px; }

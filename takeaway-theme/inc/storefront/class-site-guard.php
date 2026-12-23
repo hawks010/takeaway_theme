@@ -10,7 +10,7 @@
 defined('ABSPATH') || exit;
 
 final class TT_Site_Guard {
-	const MASTER_HOSTS = array('takeaway.inkfire.dev');
+	const MASTER_HOSTS = array('takeaway.inkfire.dev', 'takeaway.inkfire.co.uk');
 
 	private static function host(string $h): string {
 		$h = strtolower(trim($h));

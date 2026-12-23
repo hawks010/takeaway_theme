@@ -134,7 +134,7 @@
 		$$('.hh__thumb').forEach((x, k) => x.setAttribute('aria-selected', String(k === i)));
 		heroAt = performance.now();
 	};
-	const heroPaused = () => { const hh = $('.hh'); return !hh || document.hidden || hh.matches(':hover') || (hh.contains(document.activeElement) && document.activeElement !== body) || body.classList.contains('nav-open'); };
+	const heroPaused = () => { const hh = $('.hh'); return !hh || document.hidden || hh.matches(':hover') || hh.dataset.hold || (hh.contains(document.activeElement) && document.activeElement !== body) || body.classList.contains('nav-open'); };
 	if (!reduce && $$('.hh__slide').length > 1) setInterval(() => {
 		const th = $('.hh__thumbs'), p = heroPaused(); if (th) th.classList.toggle('is-paused', p);
 		if (p) { heroAt += 250; return; }
@@ -144,8 +144,46 @@
 		if (!e.target.closest || !e.target.closest('.hh__thumbs') || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
 		e.preventDefault(); const t = $$('.hh__thumb'), j = (t.indexOf(e.target) + (e.key === 'ArrowRight' ? 1 : -1) + t.length) % t.length; heroGo(j, true); t[j].focus();
 	});
+	/* Icing hero: drag to spin the ring, tap it (or the button) for sprinkles that land on the counter below. */
+	let glazeDrop = null;
+	(() => {
+		const stage = $('.glaze__stage'), canvas = $('.glaze__canvas'), hero = $('.hh--glaze');
+		if (!stage || !canvas || reduce) return;
+		let angle = 0, speed = 0, held = false, last = 0, moved = 0, frame = 0, bits = [];
+		const ctx = canvas.getContext('2d'), colours = ['#ff4fa0', '#ffd42e', '#56c8fa', '#2fd9bd', '#ffffff', '#b491ff', '#ff5a36'];
+		const at = e => { const r = stage.getBoundingClientRect(); return Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2) * 180 / Math.PI; };
+		const size = () => { const d = Math.min(devicePixelRatio || 1, 2), w = hero.clientWidth, h = hero.clientHeight; if (canvas.width !== Math.round(w * d) || canvas.height !== Math.round(h * d)) { canvas.width = Math.round(w * d); canvas.height = Math.round(h * d); bits = bits.filter(b => !b.rest); } ctx.setTransform(d, 0, 0, d, 0, 0); return [w, h]; };
+		const draw = () => {
+			const [w, h] = size(), floor = hero.querySelector('.glaze__foot').offsetTop;
+			if (!held) { angle += speed; speed *= .965; if (Math.abs(speed) < .03) speed = 0; }
+			stage.style.setProperty('--spin', angle.toFixed(2) + 'deg');
+			ctx.clearRect(0, 0, w, h);
+			bits.forEach(b => {
+				if (!b.rest) {
+					b.vy += .42; b.vx *= .992; b.x += b.vx; b.y += b.vy; b.r += b.vr;
+					// The counter's edge is a wave: the same curve as wave-wide.svg, near enough for a sprinkle.
+					const land = floor + 38 - 26 * Math.sin(b.x / w * 12.2 + .1) + b.deep;
+					if (b.y > land && b.vy > 0) { if (b.vy > 5) { b.vy *= -.32; b.vx *= .6; b.y = land; } else { b.y = land; b.rest = true; } }
+				}
+				ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.r); ctx.beginPath(); ctx.roundRect(-b.l / 2, -3.5, b.l, 7, 3.5); ctx.fillStyle = b.c; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(52,16,43,.28)'; ctx.stroke(); ctx.restore();
+			});
+			frame = held || speed || bits.some(b => !b.rest) ? requestAnimationFrame(draw) : 0;
+		};
+		const wake = () => { if (!frame) frame = requestAnimationFrame(draw); };
+		glazeDrop = (x, y) => {
+			const h = hero.getBoundingClientRect(), r = stage.getBoundingClientRect();
+			if (x === undefined) { x = r.left + r.width / 2; y = r.top + r.height * .2; }
+			for (let i = 0; i < 70; i++) bits.push({ x: x - h.left, y: y - h.top, vx: (Math.random() - .5) * 17, vy: -4 - Math.random() * 11, r: Math.random() * 6.3, vr: (Math.random() - .5) * .34, l: 15 + Math.random() * 8, deep: Math.random() * 12, c: colours[i % colours.length] });
+			bits = bits.slice(-420); speed += 9; heroAt = performance.now(); wake();
+		};
+		stage.addEventListener('pointerdown', e => { if (e.button || e.target.closest('.sticker')) return; held = true; moved = 0; speed = 0; last = at(e); stage.classList.add('is-held'); stage.setPointerCapture(e.pointerId); wake(); });
+		stage.addEventListener('pointermove', e => { if (!held) return; let d = at(e) - last; d = ((d + 540) % 360) - 180; last += d; angle += d; speed = speed * .6 + d * .4; moved += Math.abs(d); heroAt = performance.now(); });
+		const drop = e => { if (!held) return; held = false; stage.classList.remove('is-held'); speed = Math.max(-28, Math.min(28, speed)); if (e.type === 'pointerup' && moved < 4) glazeDrop(e.clientX, e.clientY); wake(); };
+		stage.addEventListener('pointerup', drop); stage.addEventListener('pointercancel', drop);
+		addEventListener('resize', wake, { passive: true });
+	})();
 	let swX = 0, swY = 0;
-	document.addEventListener('touchstart', e => { const st = e.target.closest && e.target.closest('.hh__stage'); swX = st ? e.touches[0].clientX : 0; swY = st ? e.touches[0].clientY : 0; }, { passive: true });
+	document.addEventListener('touchstart', e => { const st = e.target.closest && e.target.closest('.hh__stage:not([data-toy])'); swX = st ? e.touches[0].clientX : 0; swY = st ? e.touches[0].clientY : 0; }, { passive: true });
 	document.addEventListener('touchend', e => {
 		if (!swX) return; const dx = e.changedTouches[0].clientX - swX, dy = e.changedTouches[0].clientY - swY; swX = 0;
 		if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
@@ -271,7 +309,8 @@
 		$$('.menu__sec').forEach(sec => {
 			let shown = 0;
 			$$('.iw', sec).forEach(w => {
-				const it = $('.item', w), text = it.textContent.toLowerCase(), tag = ($('.tag--accent', it) || {}).textContent || '';
+				const it = $('.item', w), badge = $('.tag--accent', it);
+				const text = it.textContent.toLowerCase(), tag = window.TTMenuLanguage?.source(badge) ?? badge?.textContent ?? '';
 				const ok = (!F.q || text.includes(F.q)) && (!F.diet || DIETS[F.diet].includes(tag)) && (!F.fav || fv.has(it.dataset.id)) && (F.cat === 'all' || F.cat === sec.dataset.cat) && !containsAvoidedAllergen(it);
 				w.hidden = !ok; if (ok) shown++;
 			});
@@ -323,7 +362,44 @@
 	/* ---------- Basket (WooCommerce Store API) ---------- */
 	let nonce = S.nonce;
 	let updatingQuantity = false;
-	const api = (path, opts = {}) => fetch(S.api + path, {
+	/* Preset previews: sample dishes live in this tab's own basket, so no shop basket or order is touched. */
+	const previewApi = async (path, opts) => {
+		const key = 'tt-preview-bag-' + S.preview;
+		let lines = JSON.parse(sessionStorage.getItem(key) || '[]');
+		const sent = opts.body ? JSON.parse(opts.body) : {};
+		if (path === 'cart/add-item') {
+			const dish = $('template[data-item-options="' + CSS.escape(sent.id) + '"]');
+			if (!dish) throw {};
+			let price = Number(dish.dataset.price);
+			const choices = [];
+			for (const [group, values] of Object.entries(sent.ttos_options || {})) {
+				const inputs = $$('input', dish.content).filter(input => input.name.startsWith('ttos_options[' + group + ']') && values.includes(input.value));
+				price += inputs.reduce((sum, input) => sum + Math.round(Number(input.dataset.price) * 100), 0);
+				choices.push({ key: $('legend', inputs[0].closest('fieldset')).textContent.trim().replace(/\s*\*$/, ''), value: values.join(', ') });
+			}
+			if (sent.ttos_item_note) choices.push({ key: $('.ttos-item-note').firstChild.textContent.trim(), value: sent.ttos_item_note });
+			const id = JSON.stringify([sent.id, choices]);
+			const line = lines.find(x => x.key === id);
+			if (line) line.quantity += sent.quantity;
+			else lines.push({ key: id, name: dish.dataset.title, price, quantity: sent.quantity, img: $('.customiser__photo img', dish.content)?.src, choices });
+		}
+		if (path === 'cart/update-item') lines.find(x => x.key === sent.key).quantity = sent.quantity;
+		if (path === 'cart/remove-item') lines = lines.filter(x => x.key !== sent.key);
+		sessionStorage.setItem(key, JSON.stringify(lines));
+		const total = lines.reduce((sum, x) => sum + x.price * x.quantity, 0);
+		const currency = { currency_code: 'GBP', currency_minor_unit: 2 };
+		return {
+			items_count: lines.reduce((sum, x) => sum + x.quantity, 0),
+			items: lines.map(x => ({ key: x.key, name: x.name, quantity: x.quantity, images: x.img ? [{ thumbnail: x.img }] : [], item_data: x.choices, totals: { ...currency, line_subtotal: x.price * x.quantity } })),
+			totals: { ...currency, total_items: total, total_price: total },
+		};
+	};
+	if (S.preview) document.addEventListener('click', e => {
+		if (!e.target.closest('#sbag a.btn, [data-bag-content] a.btn, [data-order-basket] a.btn')) return;
+		e.preventDefault();
+		toast(ui('previewCheckout'));
+	});
+	const api = (path, opts = {}) => S.preview ? previewApi(path, opts) : fetch(S.api + path, {
 		credentials: 'same-origin', ...opts,
 		headers: { 'Content-Type': 'application/json', Nonce: nonce, ...(opts.headers || {}) },
 	}).then(async r => { const n = r.headers.get('Nonce'); if (n) nonce = n; const j = await r.json().catch(() => ({})); if (!r.ok) throw j; return j; });
@@ -493,10 +569,10 @@
 	};
 	config?.addEventListener('close', () => itemOpener?.focus({ preventScroll: true }));
 	const openItem = (slug, opener) => {
-		const id = S.items[slug] || +slug;
+		const id = S.preview ? slug : S.items[slug] || +slug;
 		if (!id) return false;
 		if (S.variableProducts?.[slug]) { location.href = S.variableProducts[slug]; return true; }
-		const template = $('template[data-item-options="' + id + '"]');
+		const template = $('template[data-item-options="' + CSS.escape(id) + '"]');
 		if (!template || !configForm || !config.showModal) return false;
 		if (submittingItem || config.open) return true;
 		itemOpener = opener;
@@ -553,7 +629,7 @@
 		submittingItem = true;
 		button.disabled = true;
 		error.hidden = true;
-		addItem({ id: +configForm.dataset.id, quantity: +configForm.elements.quantity.value, ttos_options: options, ttos_item_note: note }, $('#tt-configure-title', config).textContent)
+		addItem({ id: S.preview ? configForm.dataset.id : +configForm.dataset.id, quantity: +configForm.elements.quantity.value, ttos_options: options, ttos_item_note: note }, $('#tt-configure-title', config).textContent)
 			.then(() => config.close())
 			.catch(err => { error.hidden = false; error.textContent = errorText(err); })
 			.finally(() => { submittingItem = false; button.disabled = configForm.dataset.canAdd !== '1'; });
@@ -661,6 +737,11 @@
 			const done = document.createElement('div'); done.className = 'contact__sent'; done.setAttribute('role', 'status');
 			done.id = f.id;
 			done.innerHTML = '<h2 class="sh2">' + esc(ui('contactSent', { name: d.get('name') })) + '</h2>';
+			if (j.data && /#\d+/.test(j.data.message)) {
+				const reference = document.createElement('p');
+				reference.textContent = j.data.message;
+				done.appendChild(reference);
+			}
 			f.replaceWith(done); done.tabIndex = -1; done.focus();
 		}).catch(j => { err.textContent = (j && j.data && j.data.message) || ui('contactFailed'); err.hidden = false; btn.disabled = false; });
 	});
@@ -671,6 +752,7 @@
 		const act = a.dataset.action;
 		switch (act) {
 			case 'hero-go': heroGo(+a.dataset.i, true); break;
+			case 'sprinkle': if (glazeDrop) glazeDrop(); break;
 			case 'pause-marquee': {
 				const paused = a.closest('.marquee').classList.toggle('is-paused');
 				a.setAttribute('aria-pressed', String(paused));
@@ -693,7 +775,7 @@
 			case 'promo-close': { const p = $('#promo'); if (p) p.hidden = true; body.classList.remove('has-promo'); sessionStorage.setItem('tt-promo-x', '1'); break; }
 			case 'promo-copy': { const code = (a.firstChild && a.firstChild.textContent || a.textContent).trim(); if (navigator.clipboard) navigator.clipboard.writeText(code).then(() => toast(ui('copied'))); break; }
 			case 'share-copy': if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(() => toast(ui('copied'))); break;
-			case 'share-native': if (navigator.share) { e.preventDefault(); navigator.share({ title: document.title, url: location.href }).catch(() => {}); } break;
+			case 'share-native': if (navigator.share) { e.preventDefault(); navigator.share({ title: document.title, url: location.href }).catch(() => {}); } else if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(() => toast(ui('copied'))); break;
 			case 'jump': { const t = document.getElementById(a.dataset.to) || $('.' + a.dataset.to) || $('.sec--' + a.dataset.to); if (t) t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); break; }
 			case 'cat': F.cat = a.dataset.cat; saveMenuURL('category', F.cat === 'all' ? '' : F.cat, true); filterMenu(); { const sec = F.cat === 'all' ? $('.menu') : $('#cat-' + F.cat); if (sec) sec.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); } break;
 			case 'diet': F.diet = F.diet === a.dataset.d ? '' : a.dataset.d; filterMenu(); break;
@@ -716,7 +798,7 @@
 			case 'start-order': if (!confirmed && openMethod(true)) e.preventDefault(); break;
 			case 'quick-add': {
 				a.disabled = true;
-				addItem({ id: +a.dataset.pid, quantity: 1, ttos_as_listed: true }, a.dataset.name)
+				addItem({ id: S.preview ? a.dataset.id : +a.dataset.pid, quantity: 1, ttos_as_listed: true }, a.dataset.name)
 					.catch(err => {
 						if (err.code === 'ttos_base_item_needs_options' && openItem(a.dataset.id, a)) return;
 						toast(errorText(err));
@@ -759,7 +841,7 @@ document.addEventListener('click', event => {
 	const section = filter.closest('.sec--favourites-categories');
 	if (!section) return;
 	section.querySelectorAll('[data-home-filter]').forEach(button => button.setAttribute('aria-pressed', String(button === filter)));
-	section.querySelectorAll('.tcard').forEach(card => {
+	section.querySelectorAll('.tcard, .gh-card').forEach(card => {
 		card.hidden = !!filter.dataset.homeFilter && filter.dataset.homeFilter !== card.dataset.category;
 	});
 });

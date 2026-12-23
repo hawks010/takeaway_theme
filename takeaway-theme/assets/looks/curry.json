@@ -10,7 +10,7 @@
 		"mood": "cream",
 		"font": "fraunces"
 	},
-	"heroStyle": "split-photo",
+	"heroStyle": "thali",
 	"skinVars": {},
 	"flags": {
 		"sparks": false,
@@ -118,8 +118,8 @@
 		},
 		"home": {
 			"word": "Slow-cooked",
-			"title": "Family recipes, cooked low and slow since 1968.",
-			"lede": "Our own spice blends, ground every week. Butter chicken that’s been simmering since lunchtime. Delivered across south Birmingham.",
+			"title": "Pass the naan",
+			"lede": "Family recipes since 1968. Spices ground every week, and butter chicken that’s been simmering since lunchtime.",
 			"hero": "curry-cut.webp?v=2",
 			"rotator": [
 				{
@@ -140,19 +140,19 @@
 				}
 			],
 			"sticker": "House favourite · £11.50",
-			"heroStyle": "split-photo",
+			"heroStyle": "thali",
 			"tableStyle": "table-spread",
-			"plate1": "openings/tamarind-butter.webp",
-			"plate2": "openings/tamarind-saag.webp",
+			"plate1": "fresh/curry-butter-plate.webp",
+			"plate2": "fresh/curry-saag-plate.webp",
 			"plate3": "openings/tamarind-samosas.webp",
-			"plate4": "openings/tamarind-naan.webp",
+			"plate4": "fresh/curry-naan-plate.webp",
 			"plate5": "openings/tamarind-rice.webp",
-			"plate6": "openings/tamarind-mint.webp",
-			"plate7": "openings/tamarind-rogan.webp",
+			"plate6": "fresh/curry-mint-plate.webp",
+			"plate7": "fresh/curry-rogan-plate.webp",
 			"plate8": "openings/tamarind-onions.webp",
 			"openingPhoto": "openings/curry.webp",
 			"openingAlt": "Chicken curry with naan",
-			"heroBg": "curry-herobg.jpg",
+			"heroBg": "fresh/curry-herobg.jpg",
 			"marquee": "Spices ground every week ✦ Family recipes since 1968 ✦ Halal ✦ Order direct, no app fees",
 			"favouritesStyle": "price-list",
 			"tasterTitle": "Tonight’s favourites",
@@ -161,31 +161,31 @@
 			"reelsLede": "Birmingham’s food creators can’t keep away. Neither can their followers.",
 			"reels": [
 				{
-					"img": "curry-b",
+					"img": "shelf/curry-saag.webp",
 					"handle": "@brumfoodie",
 					"views": "540K",
 					"caption": "This saag paneer has no business being this good."
 				},
 				{
-					"img": "curry-photo.jpg",
+					"img": "shelf/curry-butter.webp",
 					"handle": "@curry.mile.diaries",
 					"views": "1.1M",
 					"caption": "Butter chicken ranking: we have a new number one."
 				},
 				{
-					"img": "curry-c",
+					"img": "shelf/curry-rogan.webp",
 					"handle": "@spiceandsoul",
 					"views": "96K",
 					"caption": "Lamb rogan josh, fall-apart tender."
 				},
 				{
-					"img": "curry-d",
+					"img": "shelf/curry-samosas.webp",
 					"handle": "@samosasunday",
 					"views": "310K",
 					"caption": "Crunch level: maximum."
 				},
 				{
-					"img": "curry-feast.webp",
+					"img": "shelf/curry-feast.webp",
 					"handle": "@feedthefamily",
 					"views": "72K",
 					"caption": "Friday feast for six, under £60."
@@ -210,14 +210,64 @@
 			],
 			"aboutTitle": "Three generations, one kitchen.",
 			"aboutText": "Nani opened Tamarind House in 1968 with recipes she brought from Amritsar. Today her grandchildren run the pass, and the spice tins haven’t moved.",
-			"aboutImg": "curry-feast.webp",
-			"aboutImg2": "curry-close.webp",
+			"aboutImg": "fresh/curry-feast.webp",
+			"aboutImg2": "fresh/curry-close.webp",
 			"locTitle": "Find us on Ladypool Road.",
 			"popular": [
 				"butter",
 				"saag",
 				"rogan",
 				"samosas"
+			],
+			"thali": [
+				{
+					"id": "butter",
+					"label": "Butter chicken",
+					"img": "fresh/curry-butter-plate.webp",
+					"heat": 1,
+					"bg": "#5b1b38"
+				},
+				{
+					"id": "saag",
+					"label": "Saag paneer",
+					"img": "fresh/curry-saag-plate.webp",
+					"heat": 1,
+					"bg": "#8a4a0c"
+				},
+				{
+					"id": "rogan",
+					"label": "Lamb rogan josh",
+					"img": "fresh/curry-rogan-plate.webp",
+					"heat": 3,
+					"bg": "#1f6a4f"
+				},
+				{
+					"id": "samosas",
+					"label": "Punjabi samosas",
+					"img": "openings/tamarind-samosas.webp",
+					"heat": 2,
+					"bg": "#17606a"
+				},
+				{
+					"id": "naan",
+					"label": "Garlic naan",
+					"img": "fresh/curry-naan-plate.webp",
+					"heat": 0,
+					"bg": "#b8431d"
+				},
+				{
+					"id": "rice",
+					"label": "Basmati rice",
+					"img": "openings/tamarind-rice.webp",
+					"heat": 0,
+					"bg": "#27563f"
+				}
+			],
+			"relishes": [
+				"fresh/curry-mint-plate.webp",
+				"openings/tamarind-onions.webp",
+				"fresh/curry-mint-plate.webp",
+				"openings/tamarind-onions.webp"
 			]
 		},
 		"about": {
@@ -313,7 +363,7 @@
 				"slug": "our-spice-blends",
 				"title": "What goes into our garam masala",
 				"date": "18 November 2026",
-				"img": "curry-b",
+				"img": "fresh/curry-saag",
 				"excerpt": "Eleven spices, a cast-iron pan and Nani’s notebook.",
 				"body": [
 					"Our garam masala starts with whole spices, roasted in a dry pan until they crackle.",
@@ -334,7 +384,7 @@
 				"slug": "spice-guide",
 				"title": "Mild, medium or hot?",
 				"date": "15 October 2026",
-				"img": "curry-c",
+				"img": "fresh/curry-rogan",
 				"excerpt": "A friendly guide to our spice levels.",
 				"body": [
 					"Mild is warm and fragrant. Medium has a gentle kick. Hot means business."
@@ -345,12 +395,27 @@
 			"quote": "Cook it slowly, and cook it like your family is eating it.",
 			"by": "Nani",
 			"dish": "butter",
-			"cap": "Nani’s butter chicken"
+			"cap": "Nani’s butter chicken",
+			"more": "Onions come first, cooked until they’re deep brown. Then the spices, then the long, slow simmer. It can’t be hurried, so we start early every day.",
+			"points": [
+				[
+					"Mild, medium or hot",
+					"Every curry is cooked to order, so pick your heat when you add it to your bag."
+				],
+				[
+					"New to the menu?",
+					"Butter chicken is gentle and creamy. Rogan josh is richer, with more spice."
+				],
+				[
+					"Meat-free favourites",
+					"Saag paneer, dal makhani and Punjabi samosas have been here for years."
+				]
+			]
 		},
 		"menuPage": {
 			"lede": "Slow-cooked Indian favourites, fresh from our kitchen to your table.",
 			"area": "B13",
-			"hero": "curry-a"
+			"hero": "fresh/curry-butter"
 		},
 		"order": {
 			"fee": 295,
@@ -364,6 +429,10 @@
 				45
 			],
 			"stamp": "order"
+		},
+		"footer": {
+			"layout": "social",
+			"tone": "brand"
 		}
 	},
 	"menu": {
@@ -398,7 +467,7 @@
 				"name": "Butter Chicken",
 				"cat": "curries",
 				"price": 1150,
-				"img": "curry-a",
+				"img": "fresh/curry-butter",
 				"desc": "Charred chicken in a silky tomato, fenugreek and butter sauce.",
 				"tag": "House favourite",
 				"allergens": [
@@ -428,7 +497,7 @@
 				"name": "Saag Paneer",
 				"cat": "curries",
 				"price": 1050,
-				"img": "curry-b",
+				"img": "fresh/curry-saag",
 				"desc": "Golden paneer, slow-cooked spinach and toasted cumin.",
 				"tag": "Vegetarian",
 				"allergens": [
@@ -457,7 +526,7 @@
 				"name": "Lamb Rogan Josh",
 				"cat": "curries",
 				"price": 1295,
-				"img": "curry-c",
+				"img": "fresh/curry-rogan",
 				"desc": "Slow-cooked lamb, Kashmiri chilli and fragrant whole spices.",
 				"allergens": [],
 				"choice": [
@@ -487,14 +556,15 @@
 				"allergens": [
 					"Milk"
 				],
-				"sold": true
+				"sold": true,
+				"img": "dishes/curry-dal.webp"
 			},
 			{
 				"id": "samosas",
 				"name": "Punjabi Samosas",
 				"cat": "starters",
 				"price": 495,
-				"img": "curry-d",
+				"img": "fresh/curry-samosas",
 				"desc": "Two crisp potato and pea samosas with coriander chutney.",
 				"tag": "Vegan",
 				"allergens": [
@@ -510,7 +580,8 @@
 				"allergens": [
 					"Gluten",
 					"Milk"
-				]
+				],
+				"img": "dishes/curry-naan.webp"
 			},
 			{
 				"id": "rice",
@@ -518,7 +589,8 @@
 				"cat": "breads",
 				"price": 275,
 				"desc": "Fragrant long-grain rice.",
-				"allergens": []
+				"allergens": [],
+				"img": "dishes/curry-rice.webp"
 			},
 			{
 				"id": "lassi",
@@ -528,7 +600,8 @@
 				"desc": "Alphonso mango and yoghurt.",
 				"allergens": [
 					"Milk"
-				]
+				],
+				"img": "dishes/curry-lassi.webp"
 			},
 			{
 				"id": "chai",
@@ -538,7 +611,8 @@
 				"desc": "Spiced black tea with milk.",
 				"allergens": [
 					"Milk"
-				]
+				],
+				"img": "dishes/curry-chai.webp"
 			}
 		],
 		"fee": 295,
@@ -554,5 +628,8 @@
 		"prefix": "TH",
 		"stamp": "order"
 	},
-	"recipeVersion": "2026-12-13"
+	"recipeVersion": "2026-12-13",
+	"ui": {
+		"ctaTitle": "Curry tonight?"
+	}
 }

@@ -4,7 +4,7 @@
 defined('ABSPATH') || exit;
 
 $preview = TT_Store::reviewing_recipe();
-$ordering = TT_Cart::enabled() && !$preview;
+$ordering = TT_Cart::enabled();
 $opening = $h->str('home.heroStyle');
 $custom_header = $h->view === 'home' && isset(TT_Layouts::OPENINGS[$opening]) && $h->on('show.home.hero');
 $logo = $custom_header ? $h->src($h->brand['logo']) : $h->logo_for_surface();
@@ -23,6 +23,8 @@ $links = array(
 	array('allergens', 'navAllergens', ''),
 );
 ob_start();
+$closure = $h->closure_notice();
+if ($closure) echo '<section class="closure-note" aria-label="' . $h->a($h->ux('openingHours')) . '">' . $h->icon('clock') . '<span>' . $h->e($h->closure_text($closure)) . '</span></section>';
 ?>
 <header class="site-header" id="nav" data-sticky="<?php echo $h->a($sticky); ?>">
 	<div class="nav__inner">
@@ -65,6 +67,7 @@ ob_start();
 					</div>
 				</details>
 			<?php endif; ?>
+			<button type="button" class="icon-btn nav__share" data-action="toggle-social" aria-expanded="false" aria-controls="socPanel" aria-label="<?php echo $h->a($h->ux('openSocial')); ?>"><?php echo $h->icon('share'); ?></button>
 			<?php if ($account_items) : ?>
 				<details class="site-header__disclosure">
 					<summary class="icon-btn" aria-label="<?php echo $h->a($h->ux($account_label)); ?>"><?php echo $h->icon('user'); ?></summary>
@@ -94,5 +97,6 @@ ob_start();
 			</div>
 		</div>
 	</div>
+	<section class="socp" id="socPanel" aria-labelledby="socTitle" hidden><?php echo $h->part('social_panel'); ?></section>
 </header>
 <?php return ob_get_clean(); ?>

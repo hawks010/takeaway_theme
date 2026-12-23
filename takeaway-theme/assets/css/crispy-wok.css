@@ -1,0 +1,83 @@
+/* Market Hill shop sign, used by both the recipe and its public preview. */
+.site--crispy-wok :is(.town-hero,.plate-hero,.fx-stamps,.fx-zones) {
+  position:relative;
+  isolation:isolate;
+}
+.site--crispy-wok :is(.town-hero,.plate-hero,.fx-stamps,.fx-zones)::before {
+  content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+  background:url(cw-clouds.svg) center top / 360px auto repeat;
+  opacity:.105;
+}
+.site--crispy-wok :is(.town-hero,.plate-hero)::after {
+  content:""; position:absolute; inset:0 auto auto 40%;
+  width:min(10vw,160px); aspect-ratio:6/7; pointer-events:none;
+  background:url(cw-lanterns.svg) center top / contain no-repeat;
+}
+.site--crispy-wok .plate-hero::after { top:var(--nav-h); left:41%; }
+.site--crispy-wok .plate-hero__seal {
+  font-size:.24em; line-height:1.12; width:2.55em; padding:.16em; box-sizing:border-box;
+  color:#fff; background:#1c3fae; border:3px double #fff; transform:rotate(7deg);
+}
+.site--crispy-wok .wok-concept .visit {gap:clamp(28px,5vw,78px)}
+.site--crispy-wok .visit-copy .visit-hours { max-width:32rem; }
+.site--crispy-wok .visit-media figure,.site--crispy-wok .loc__shop { position:relative }
+.site--crispy-wok .visit-media figcaption {
+  position:absolute; bottom:.8rem; left:.8rem; padding:.26rem .65rem;
+  background:#0f1f5c; color:#fff; border-radius:.4rem;
+}
+#app .site--crispy-wok .fx-zones {
+  background:#1c3fae; color:#fff;
+  padding-block:clamp(62px,7vw,112px);
+}
+.site--crispy-wok .fx-zones::before { filter:brightness(0) invert(1); opacity:.065 }
+.site--crispy-wok .fx-zones::after {
+  content:""; position:absolute; inset:10px 0; pointer-events:none; opacity:.86;
+  background:url(cw-fret.svg) repeat-x left top,url(cw-fret.svg) repeat-x left bottom;
+  background-size:36px 18px;
+}
+#app .site--crispy-wok .fx-zones .fx-zones__in {
+  padding:0; background:none; color:inherit;
+}
+.site--crispy-wok .cw-times {
+  display:flex; flex-wrap:wrap; gap:1rem 2rem;
+  border-top:1px solid #ffffff66; padding-top:1.15rem; margin:1.4rem 0 .8rem;
+}
+.site--crispy-wok .cw-times dt {font-weight:600}
+.site--crispy-wok .cw-times dd {margin:0; font-size:clamp(1.3rem,2vw,2rem); font-weight:800; color:#ffb79c}
+.site--crispy-wok .wk-check {
+  color:#0f1f5c; background:#f4f7ff; padding:clamp(18px,3vw,48px); border-radius:18px;
+  outline:1px solid #1c3fae; outline-offset:-7px;
+}
+.site--crispy-wok .wk-check label {font-weight:750; font-size:1.25rem}
+#app .site--crispy-wok .wk-check input {background:white; color:#0f1f5c}
+.site--crispy-wok .wk-check .cw-menu {display:inline-block;color:#1c3fae;font-weight:750;text-decoration:underline;text-underline-offset:.25em}
+.site--crispy-wok .wk-check output:not(:empty) {margin-bottom:1rem; font-weight:650}
+@media (max-width:850px) {
+  .site--crispy-wok :is(.town-hero,.plate-hero)::after {left:auto; right:3%; width:12vw}
+  .site--crispy-wok .wok-concept .visit {grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:480px) {
+  .site--crispy-wok .cw-times {gap:1rem}
+  .site--crispy-wok .wok-concept .wk-check :is(input,.primary) {padding-inline:12px}
+}
+/* Use just the bowl beside the text name in the preview bar. */
+body:has(.site--crispy-wok .town-hero) header .brand__mark.has-logo {
+  display:block; width:34px; height:34px; overflow:hidden; flex:none; background:none;
+}
+body:has(.site--crispy-wok .town-hero) header .brand__mark.has-logo img {
+  width:auto; max-width:none; height:100%; object-fit:cover; object-position:left;
+}
+#app .site--crispy-wok .town-head .pc__row input { min-height:46px; }
+#app .site--crispy-wok .town-head .pc__row .sbtn { background:#1c3fae; color:#fff; border-radius:14px; font-weight:700; }
+@media (min-width:761px) and (max-width:1050px) {
+  .site--crispy-wok .town-head .pc__row {flex-direction:column;align-items:stretch}
+  .site--crispy-wok .town-head .pc__row > :is(input,button) {width:100%}
+}
+.site--crispy-wok .town-head .pc__live {margin-top:10px}
+#app .site--crispy-wok .plate-hero__title { font-weight:800; line-height:1; margin:0 0 .25em; }
+#app .site--crispy-wok .plate-hero__title em {margin:0}
+#app .site--crispy-wok .fx-zones__check button {background:#ff6a3d; color:#0f1f5c}
+#app .site--crispy-wok .loc__map .map { filter:none }
+@media (max-width:450px) {
+  .site--crispy-wok .plate-hero__kicker {max-width:80%}
+}

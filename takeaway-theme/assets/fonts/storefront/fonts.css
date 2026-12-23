@@ -1128,7 +1128,7 @@
 @font-face { font-family: 'Orlando'; font-weight: 400; font-display: swap; src: url(licensed/orlando.woff2) format('woff2'); }
 @font-face { font-family: 'Pizano'; font-weight: 400; font-display: swap; src: url(licensed/pizano.woff2) format('woff2'); }
 /* Pizarie draws a euro sign in its pound slot, so the pound sign (U+00A3) falls through to the next font. */
-@font-face { font-family: 'Pizarie'; font-weight: 400; font-display: swap; src: url(licensed/pizarie.woff2) format('woff2'); unicode-range: U+0000-00A2, U+00A4-FFFF; }
+@font-face { font-family: 'Pizarie'; font-weight: 400; font-display: swap; src: url(licensed/pizarie.woff2) format('woff2'); unicode-range: U+0000-0026, U+0028-00A2, U+00A4-2017, U+201E-FFFF; }
 @font-face { font-family: 'Qifolk'; font-weight: 400; font-display: swap; src: url(licensed/qifolk.woff2) format('woff2'); }
 /* Snackback has no pound sign; the fallback in each stack draws it. */
 @font-face { font-family: 'Snackback'; font-weight: 400; font-display: swap; src: url(licensed/snackback.woff2) format('woff2'); }

@@ -1,0 +1,41 @@
+/* Kyma Grill: dinner comes in on the wave. */
+.hh.hh--waves { --navy: #12306b; --foam: #fffaf0; --toy-ink: #12306b; --toy-card: #fffaf0; background: var(--sky); transition: background-color .5s; overflow: visible !important; }
+#app .hh--waves::before { content: none; }
+body:has(.hh--waves) .site-header:not(.is-floating) { background: transparent; border-color: transparent !important; }
+body:has(.hh--waves) .site-header:not(.is-floating) .site-header__links { background: #fffaf0 !important; }
+.kyma__scene { --d: min(70svh, 44vw, 670px); --front: clamp(250px, 33svh, 330px); position: relative; isolation: isolate; height: min(96svh, 1040px); min-height: 760px; overflow: clip; display: grid; grid-template-columns: minmax(0, 1fr); align-content: end; padding-block-end: 26px; }
+/* Headline: every letter rides the same swell */
+.kyma__title { position: absolute; z-index: 1; inset: calc(var(--nav-h) + 4px) 0 auto; margin: 0; text-align: center; color: var(--navy); font: 400 min(12.5vw, 27svh, 270px)/.95 'Bagel Fat One', var(--display); letter-spacing: -.035em; white-space: nowrap; }
+.kyma__word { display: inline-block; margin-inline: .1em; } .kyma__word > span { display: inline-block; animation: kyma-ride 4.4s ease-in-out calc(var(--i) * -.3s) infinite; }
+@keyframes kyma-ride { 0%, 100% { transform: translateY(-.05em) rotate(-2.5deg); } 50% { transform: translateY(.07em) rotate(2.5deg); } }
+.kyma__sun { position: absolute; z-index: 0; width: min(30vw, 440px); left: calc(66% - var(--n, 0) * 18%); top: calc(16% + var(--n, 0) * 3%); animation: kyma-spin 70s linear infinite; } @keyframes kyma-spin { to { rotate: 360deg; } }
+.kyma__isle { position: absolute; z-index: 2; width: min(31vw, 500px); bottom: calc(var(--front) + 34px); } .kyma__isle--a { left: 0; } .kyma__isle--b { right: 0; }
+/* The sea */
+.kyma__sea { position: absolute; inset: auto -480px 0; background: 0 0 repeat-x; animation: kyma-drift 9s linear infinite; } @keyframes kyma-drift { to { transform: translateX(var(--w)); } }
+.kyma__sea--1 { --w: 220px; z-index: 3; height: calc(var(--front) + 120px); background-image: url("../../looks/patterns/ky-sea-1.svg"); animation-duration: 15s; }
+.kyma__sea--2 { --w: 320px; z-index: 4; height: calc(var(--front) + 62px); background-image: url("../../looks/patterns/ky-sea-2.svg"); animation-duration: 13s; }
+.kyma__sea--3 { --w: 460px; z-index: 6; height: calc(var(--front) - 26px); background-image: url("../../looks/patterns/ky-sea-3.svg"); }
+/* The catch */
+#app .kyma__stage { grid-area: auto; position: absolute; z-index: 5; left: 50%; bottom: calc(var(--front) - 120px - var(--d) * .15); width: var(--d); height: var(--d); min-height: 0; margin: 0 0 0 calc(var(--d) * -.5); padding: 0; display: block; }
+.kyma__food { position: absolute; inset: 0; display: grid; place-items: end center; opacity: 0; visibility: hidden; transform-origin: 50% 80%; } .kyma__food.is-on { opacity: 1; visibility: visible; animation: kyma-bob 5s ease-in-out infinite; }
+@keyframes kyma-bob { 0%, 100% { transform: translateY(-9px) rotate(-3deg); } 50% { transform: translateY(13px) rotate(3deg); } }
+.kyma__food img { width: 100%; height: 100%; object-fit: contain; object-position: 50% 50%; user-select: none; filter: drop-shadow(0 18px 14px rgb(8 28 74 / .4)); }
+.kyma__flag { position: absolute; right: -15%; top: 26%; } .kyma__tag { display: grid; gap: 2px; padding: 12px 20px 14px; border: 0; border-radius: 14px 14px 14px 0; background: var(--navy); color: #fff; text-align: start; text-decoration: none; font: 650 1.0625rem/1.1 var(--body, inherit); cursor: pointer; } .kyma__tag small { font-size: 1rem; } .kyma__tag b { font: 400 1.9rem/1 'Bagel Fat One', var(--display); color: #ffd02e; } .kyma__tag:hover { background: #1d4e9e; } .kyma__tag:focus-visible { outline: 4px solid #fff; outline-offset: 2px; }
+/* The wave that sweeps the bay */
+.kyma__sweep { --c: 1.12; position: absolute; z-index: 8; inset: -4% auto 0 0; display: flex; height: 106%; transform: translateX(-101%); visibility: hidden; pointer-events: none; } .kyma__sweep i { display: block; height: 100%; background: 0 0 / 100% 100% no-repeat; margin-inline-end: -1px; } .kyma__sweep i:nth-child(1) { aspect-ratio: 700 / 1030; background-image: url("../../looks/patterns/ky-tail.svg"); } .kyma__sweep i:nth-child(2) { width: 100vw; background-image: url("../../looks/patterns/ky-mid.svg"); } .kyma__sweep i:nth-child(3) { aspect-ratio: 900 / 1030; background-image: url("../../looks/patterns/ky-front.svg"); }
+.is-sweeping .kyma__sweep { visibility: visible; animation: kyma-sweep 1.6s cubic-bezier(.45, .1, .5, .9) both; } @keyframes kyma-sweep { from { transform: translateX(-101%); } to { transform: translateX(100vw); } }
+/* Cards */
+.kyma__row { position: relative; z-index: 7; display: flex; justify-content: space-between; align-items: stretch; gap: 20px; } .hh--waves .toy__copy, .kyma__box { width: min(400px, 31vw); border: 0; border-radius: 20px; padding: 18px; background: var(--foam); color: var(--navy); box-shadow: 0 14px 28px rgb(8 28 74 / .34); } #app .hh--waves .toy__lede { color: var(--navy); }
+.kyma__box { display: grid; align-content: space-between; gap: 12px; } .hh--waves .kyma__box .toy__h { margin: 0; font: 400 1.6rem/1 'Bagel Fat One', var(--display); text-transform: none; letter-spacing: 0; }
+.kyma__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .kyma__pick { min-height: 64px; display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: center; gap: 8px; padding: 4px 6px; border: 0; border-radius: 12px; background: #dcecf9; color: var(--navy); font: 650 1rem/1.1 var(--body, inherit); text-align: start; cursor: pointer; } .kyma__pick img { width: 56px; height: 52px; object-fit: contain; transition: rotate .3s; } .kyma__pick:hover img { rotate: -10deg; } .kyma__pick:hover { background: #c6dff4; } .kyma__pick[aria-pressed="true"] { background: #ffd02e; }
+.kyma__next { min-height: 54px; border: 0; border-radius: 99px; background: #1d4e9e; color: #fff; font: 400 1.25rem/1 'Bagel Fat One', var(--display); cursor: pointer; } .kyma__next:hover { background: var(--navy); } .kyma__pick:focus-visible, .kyma__next:focus-visible { outline: 3px solid #d2245f; outline-offset: 2px; }
+.hh--waves .toy__foot { padding-block: 20px 44px; } #app .site--greek > .hh--waves + :is(section, div) { margin-top: 0; }
+@media (max-width: 1300px) { .kyma__pick { grid-template-columns: 40px minmax(0, 1fr); gap: 5px; padding: 4px 5px; } .kyma__pick img { width: 40px; height: 44px; } }
+@media (max-width: 1080px) {
+	.kyma__scene { --d: min(76vw, 640px); --th: 13vw; --y: calc(var(--nav-h) + 8px + var(--th)); height: auto; min-height: 0; padding-block: calc(var(--nav-h) + 8px) 30px; } .kyma__title { position: relative; inset: auto; height: var(--th); }
+	#app .kyma__stage { position: relative; inset: auto; height: calc(var(--d) * .78); margin: 0 auto; } .kyma__flag { right: -6%; top: 4%; } .kyma__row { margin-block-start: 56px; } .kyma__row > * { flex: 1; min-width: 0; } .hh--waves .toy__copy, .kyma__box { width: auto; }
+	.kyma__sea { bottom: auto; } .kyma__sea--1 { top: calc(var(--y) + var(--d) * .36); height: 420px; } .kyma__sea--2 { top: calc(var(--y) + var(--d) * .44); height: 460px; } .kyma__sea--3 { top: calc(var(--y) + var(--d) * .6); height: 620px; } .kyma__isle { bottom: auto; width: 34vw; top: calc(var(--y) + var(--d) * .16); }
+	.kyma__scene::after { content: ""; position: absolute; z-index: 5; inset: calc(var(--y) + var(--d) * .6 + 400px) 0 0; background: #1d4e9e; }
+}
+@media (max-width: 680px) { .kyma__scene { --d: 98vw; --th: 41vw; } .kyma__title { font-size: 18.6vw; white-space: normal; padding-inline: 12px; } .kyma__row { flex-direction: column; } .kyma__row .kyma__box { order: -1; } .kyma__sun { width: 46vw; left: calc(50% - var(--n, 0) * 14%); top: 19%; } .kyma__flag { right: 7%; top: 1%; } }
+@media (prefers-reduced-motion: reduce) { .kyma__word > span, .kyma__sun, .kyma__sea, .kyma__food.is-on { animation: none !important; } .hh.hh--waves { transition: none; } }

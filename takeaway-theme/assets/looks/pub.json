@@ -164,7 +164,7 @@
 			"plate8": "openings/table-8.webp",
 			"plate9": "openings/table-9.webp",
 			"openingAlt": "Roast chicken, Yorkshire pudding and vegetables",
-			"heroBg": "pub-bg.jpg",
+			"heroBg": "fresh/pub-bg.jpg",
 			"marquee": "Cotswold beef and lamb ✦ Gravy made from the bones ✦ Real ale on tap ✦ Order direct, no app fees",
 			"tasterTitle": "Tonight’s favourites",
 			"tasterLede": "The ones people order again and again.",
@@ -190,8 +190,8 @@
 			],
 			"aboutTitle": "Feeding travellers since 1742.",
 			"aboutText": "The Fox has stood on Market Place since 1742, when coaches stopped here on the way to London. Chef Tom has run the kitchen for the last eleven years.",
-			"aboutImg": "pub-bg.jpg",
-			"aboutImg2": "",
+			"aboutImg": "fresh/pub-bg.jpg",
+			"aboutImg2": "fresh/pub-b-cut.webp",
 			"locTitle": "Come and see us.",
 			"popular": [
 				"pie",
@@ -207,12 +207,18 @@
 			"marqueePosition": "reviews",
 			"favouritesStyle": "photo-grid",
 			"orderHeading": "Order from the kitchen",
-			"visitLink": "Find the pub"
+			"visitLink": "Find the pub",
+			"shelfPhotos": {
+				"pie": "shelf/pub-pie.webp",
+				"roast": "shelf/pub-roast.webp",
+				"bangers": "shelf/pub-bangers.webp",
+				"toffee": "shelf/pub-toffee.webp"
+			}
 		},
 		"about": {
 			"title": "Honest food from an old coaching inn.",
 			"lede": "The Fox & Lantern has fed travellers on Market Place since 1742.",
-			"img": "pub-bg.jpg",
+			"img": "fresh/pub-bg.jpg",
 			"story": "Chef Tom cooks with beef and lamb from farms you can see from the beer garden. Everything is made in our kitchen, from the pastry to the gravy.",
 			"story2": "A good pub feeds its town. We just do it at home too now.",
 			"values": [
@@ -272,12 +278,27 @@
 			"quote": "Proper roast, proper gravy, and a fire lit by noon.",
 			"by": "Chef Tom",
 			"dish": "roast",
-			"cap": "Sunday roast, every Sunday since"
+			"cap": "Sunday roast, every Sunday since",
+			"more": "The short menu follows what’s good that week. Pies are made here, gravy starts with roasted bones, and there’s always a pudding worth staying for.",
+			"points": [
+				[
+					"Sunday roast",
+					"Served from 12:00 to 17:00. Order on Saturday to be sure of a slot."
+				],
+				[
+					"No meat, no problem",
+					"The nut roast comes with roast potatoes, vegetables and all the trimmings."
+				],
+				[
+					"A pint at home",
+					"Take Lantern Bitter or Cotswold cider with your food. We check ID on delivery."
+				]
+			]
 		},
 		"menuPage": {
 			"lede": "A Cotswold coaching inn cooking honest food from scratch. Steak and ale pie with our own bitter, roasts on Sunday and sticky toffee pudding every day.",
 			"area": "GL7",
-			"hero": "pub-a"
+			"hero": "fresh/pub-a"
 		},
 		"order": {
 			"fee": 300,
@@ -291,6 +312,10 @@
 				45
 			],
 			"stamp": "roast"
+		},
+		"footer": {
+			"layout": "directory",
+			"tone": "surface"
 		}
 	},
 	"menu": {
@@ -332,7 +357,7 @@
 					"Milk",
 					"Celery"
 				],
-				"img": "pub-a",
+				"img": "fresh/pub-a",
 				"tag": "House favourite",
 				"extras": [
 					[
@@ -359,7 +384,7 @@
 					"Egg",
 					"Celery"
 				],
-				"img": "pub-b",
+				"img": "fresh/pub-b",
 				"tag": "Sundays",
 				"extras": [
 					[
@@ -385,7 +410,7 @@
 					"Milk",
 					"Sulphites"
 				],
-				"img": "pub-c",
+				"img": "fresh/pub-c",
 				"extras": [
 					[
 						"Add a side",
@@ -410,7 +435,7 @@
 					"Milk",
 					"Egg"
 				],
-				"img": "pub-d",
+				"img": "fresh/pub-d",
 				"tag": "Vegetarian",
 				"extras": [
 					[
@@ -446,7 +471,8 @@
 						"Extra sauce",
 						75
 					]
-				]
+				],
+				"img": "fresh/pub-nutroast-cut.webp"
 			},
 			{
 				"id": "ale",
@@ -457,7 +483,8 @@
 				"allergens": [
 					"Gluten"
 				],
-				"extras": []
+				"extras": [],
+				"img": "dishes/pub-ale-cut.webp"
 			},
 			{
 				"id": "cider",
@@ -468,7 +495,8 @@
 				"allergens": [
 					"Sulphites"
 				],
-				"extras": []
+				"extras": [],
+				"img": "dishes/pub-cider-cut.webp"
 			}
 		],
 		"fee": 300,
@@ -484,5 +512,8 @@
 		"prefix": "FL",
 		"stamp": "roast"
 	},
-	"recipeVersion": "2026-12-13"
+	"recipeVersion": "2026-12-13",
+	"ui": {
+		"ctaTitle": "Pie and a pint?"
+	}
 }

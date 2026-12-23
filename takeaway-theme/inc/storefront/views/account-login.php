@@ -42,6 +42,9 @@ ob_start();
 			<?php endif; ?>
 			<?php if (!$reset) : ?>
 				<p class="account-entry__intro"><?php esc_html_e('Track orders and reorder your favourites.', 'takeaway-theme'); ?></p>
+                <?php if (strpos($content, 'id="reg_email"') !== false) : ?>
+                    <a class="account-entry__menu" href="#reg_email"><?php esc_html_e('New here? Create an account', 'takeaway-theme'); ?></a>
+                <?php endif; ?>
 			<?php endif; ?>
 			<?php echo $content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- WordPress has rendered the WooCommerce account page and its notices. ?>
 			<a class="account-entry__menu" href="<?php echo esc_url($h->url('menu')); ?>"><?php esc_html_e('Browse the menu', 'takeaway-theme'); ?></a>

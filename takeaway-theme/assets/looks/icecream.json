@@ -1,0 +1,714 @@
+{
+	"key": "icecream",
+	"label": "Ice cream shop",
+	"skin": "icecream",
+	"brand": {
+		"name": "Big Drip",
+		"logo": "wordmarks/icecream.webp",
+		"brand": "#2b2be0",
+		"pop": "#ffd21f",
+		"mood": "pop",
+		"font": "shrikhand",
+		"overrides": {
+			"--surface": "#fff6dc",
+			"--surface-2": "#ffffff",
+			"--text": "#14145e",
+			"--text-2": "#4b4b86",
+			"--on-accent": "#ffffff",
+			"--on-pop": "#14145e",
+			"--accent-text": "#2b2be0"
+		}
+	},
+	"heroStyle": "drip",
+	"skinVars": {
+		"--motif": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22200%22%20viewBox%3D%220%200%20200%20200%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M28%2062l22%2048%2022-48M26%2060c-6-10%200-20%208-22%200-14%2032-14%2032%200%208%202%2014%2012%208%2022%200%208-8%208-8%200-2%208-10%208-12%200-2%2012-12%2012-12%200-2%206-14%208-16%200zM122%2028h34v52c0%208-34%208-34%200zM139%2086v22M110%20150c8-12%2016-12%2024%200s16%2012%2024%200%2016-12%2024%200%22%2F%3E%3Ccircle%20cx%3D%2240%22%20cy%3D%22156%22%20r%3D%2210%22%2F%3E%3Cpath%20d%3D%22M46%20147c4-12%2012-14%2018-12%22%2F%3E%3C%2Fsvg%3E\")",
+		"--motif-size": "200px",
+		"--strip": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2020%2020%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2210%22%20r%3D%223.5%22%20fill%3D%22black%22%20stroke%3D%22none%22%2F%3E%3C%2Fsvg%3E\")",
+		"--strip-size": "20px 20px",
+		"--strip-h": "20px"
+	},
+	"flags": {
+		"sparks": false,
+		"playful": false
+	},
+	"site": {
+		"biz": {
+			"street": "5 Marine Parade",
+			"town": "Whitstable",
+			"postcode": "CT5 1AB",
+			"phone": "01227 000 000",
+			"email": "hey@bigdrip.example",
+			"map": {
+				"lat": 51.361,
+				"lng": 1.024
+			},
+			"hours": [
+				[
+					"Monday",
+					"11:00",
+					"20:00"
+				],
+				[
+					"Tuesday",
+					"11:00",
+					"20:00"
+				],
+				[
+					"Wednesday",
+					"11:00",
+					"20:00"
+				],
+				[
+					"Thursday",
+					"11:00",
+					"20:00"
+				],
+				[
+					"Friday",
+					"11:00",
+					"21:30"
+				],
+				[
+					"Saturday",
+					"10:00",
+					"21:30"
+				],
+				[
+					"Sunday",
+					"10:00",
+					"20:00"
+				]
+			],
+			"zones": "CT5, CT6",
+			"social": {
+				"instagram": "https://www.instagram.com/",
+				"tiktok": "https://www.tiktok.com/",
+				"facebook": "https://www.facebook.com/"
+			},
+			"tripadvisor": "https://www.tripadvisor.co.uk/",
+			"apps": {
+				"ios": "https://apps.apple.com/",
+				"android": "https://play.google.com/"
+			},
+			"partners": {
+				"deliveroo": "https://deliveroo.co.uk/",
+				"justeat": "",
+				"ubereats": "https://www.ubereats.com/"
+			},
+			"google": {
+				"rating": "4.9",
+				"count": "3,870"
+			},
+			"ta": {
+				"rating": "5.0",
+				"count": "512"
+			},
+			"hygiene": "5",
+			"cuisine": [
+				"Ice creams",
+				"Sundaes",
+				"Shakes"
+			],
+			"price": "£",
+			"since": "2014",
+			"diet": [
+				"Vegetarian options",
+				"Vegan options",
+				"Gluten-free cones"
+			],
+			"blog": false,
+			"facilities": [
+				"Step-free access",
+				"Card and contactless",
+				"Dog ice cream",
+				"Freezer packs",
+				"Bench with a sea view"
+			],
+			"company": {
+				"legal": "Big Drip Ices Ltd",
+				"no": "39204542",
+				"vat": "GB 903 5512 48",
+				"office": "5 Marine Parade, Whitstable CT5 1AB"
+			},
+			"shopImg": "icecream-shop"
+		},
+		"home": {
+			"word": "The Triple",
+			"title": "Lick it | quick!",
+			"lede": "Three scoops, one cone, about four minutes before it runs down your wrist. Choose wisely.",
+			"hero": "icecream/strawberry-cut.webp",
+			"rotator": [
+				{
+					"id": "strawberry",
+					"word": "The Triple",
+					"img": "icecream/strawberry-cut.webp"
+				},
+				{
+					"id": "mango",
+					"word": "Mango Triple",
+					"img": "icecream/mango-cut.webp"
+				},
+				{
+					"id": "blueberry",
+					"word": "Blueberry Triple",
+					"img": "icecream/blueberry-cut.webp"
+				},
+				{
+					"id": "pistachio",
+					"word": "Pistachio Triple",
+					"img": "icecream/pistachio-cut.webp"
+				}
+			],
+			"sticker": "Baked today · £4.80",
+			"heroStyle": "drip",
+			"heroBg": "icecream-bg.jpg",
+			"marquee": "Churned this morning ★ Dogs lick free ★ Sprinkles are not optional ★ Brain freeze guaranteed",
+			"tasterTitle": "Scoop, there it is",
+			"tasterLede": "The big five. Bring a friend or don’t tell anyone.",
+			"reelsTitle": "Melting hearts",
+			"reelsLede": "Sticky-fingered feedback.",
+			"reels": [],
+			"reviews": [
+				{
+					"name": "Ana L.",
+					"src": "Google",
+					"text": "Drove an hour for the mango. Got two. Drove home sticky and happy."
+				},
+				{
+					"name": "Pete G.",
+					"src": "Google",
+					"text": "The dog had his own cone and behaved better than I did."
+				},
+				{
+					"name": "Suki W.",
+					"src": "Tripadvisor",
+					"text": "They packed two tubs in ice for the train to London. Arrived perfect."
+				}
+			],
+			"aboutTitle": "One freezer, one very hot summer.",
+			"aboutText": "Rosa bought a second-hand churner in 2014, the week before a heatwave. She sold out every day for a month from a hatch barely wider than her shoulders. The hatch is a proper shop now, but the churner still has the same dent.",
+			"aboutImg": "icecream/table.webp",
+			"aboutImg2": "icecream/strawberry-cut.webp",
+			"locTitle": "Orange shop, big cone, can’t miss it.",
+			"popular": [
+				"sundae",
+				"split",
+				"softserve",
+				"sandwich",
+				"waffle"
+			],
+			"marqueePosition": "reviews",
+			"feature": {
+				"title": "We’ll bring the van.",
+				"img": "icecream/counter.webp",
+				"text": "Weddings, school fairs or a Tuesday that needs cheering up. We’ll turn up with six flavours, a lot of sprinkles and our own napkins. From fifty cones to five hundred.",
+				"linkLabel": "See the flavours", "anchor": "cat-cones",
+				"target": "menu"
+			},
+			"shelf": [
+				"mango",
+				"lolly",
+				"shake",
+				"tub",
+				"pistachio"
+			],
+			"display": {
+				"layout": "side",
+				"title": "The science of a good drip.",
+				"img": "icecream/softserve-cut.webp",
+				"notes": [
+					[
+						"The swirl",
+						"Pulled slowly, so it’s thick enough to stand up to a sea breeze."
+					],
+					[
+						"The flake",
+						"Pushed in at an angle. Never straight down. We’re not animals."
+					],
+					[
+						"The sauce",
+						"Real raspberries, sharp enough to cut through the cream."
+					],
+					[
+						"The cone",
+						"Baked here and crunchy all the way to the pointy bit."
+					]
+				],
+				"linkLabel": "Get a swirl", "anchor": "dish-softserve"
+			},
+			"flavours": [
+				{
+					"label": "Strawberry",
+					"img": "icecream/strawberry-tall.webp",
+					"bg": "#2b2be0",
+					"wave": "#4848ff",
+					"drip": "#ff5fa8"
+				},
+				{
+					"label": "Mango",
+					"img": "icecream/mango-tall.webp",
+					"bg": "#ff5fa8",
+					"wave": "#ff7fbb",
+					"drip": "#ffb000"
+				},
+				{
+					"label": "Blueberry",
+					"img": "icecream/blueberry-tall.webp",
+					"bg": "#ff6a13",
+					"wave": "#ff8638",
+					"drip": "#9a5cf5"
+				},
+				{
+					"label": "Pistachio",
+					"img": "icecream/pistachio-tall.webp",
+					"bg": "#7a3be0",
+					"wave": "#9156f2",
+					"drip": "#a5e03a"
+				}
+			],
+			"shelfPhotos": {
+				"mango": "shelf/icecream-mango.webp",
+				"lolly": "shelf/icecream-lolly.webp",
+				"shake": "shelf/icecream-shake.webp",
+				"tub": "shelf/icecream-tub.webp",
+				"pistachio": "shelf/icecream-pistachio.webp"
+			}
+		},
+		"about": {
+			"title": "Churned here, eaten fast.",
+			"lede": "Kentish milk, ripe fruit and one dented churner.",
+			"img": "icecream/maker.webp",
+			"story": "We make everything in the room behind the counter. Milk comes from a farm nine miles away, fruit comes in when it’s properly ripe, and we start churning before the gulls are up.",
+			"story2": "We make small batches, so flavours come and go. If your favourite’s missing, tell us. We take requests and we take them seriously.",
+			"values": [
+				[
+					"Small batches",
+					"Twelve litres at a time, every morning."
+				],
+				[
+					"Real fruit",
+					"If it’s pink, it’s strawberries."
+				],
+				[
+					"Something for everyone",
+					"Vegan scoops and gluten-free cones every day."
+				]
+			],
+			"quote": "Nobody has ever been sad holding a cone.",
+			"quoteBy": "Rosa, founder"
+		},
+		"promo": {
+			"on": true,
+			"text": "Two sundaes to share, £13 all week",
+			"code": "BIGDRIP",
+			"link": "#/menu",
+			"cta": "Order now"
+		},
+		"faq": [
+			[
+				"Will it melt on the way?",
+				"Not if we can help it. Tubs travel in insulated bags with ice packs."
+			],
+			[
+				"Which flavours are vegan?",
+				"Mango and all of our fruit lollies, plus a changing vegan special."
+			],
+			[
+				"Do you do gluten-free cones?",
+				"Yes. We keep them separate, so just tell us when you order."
+			]
+		],
+		"contact": {
+			"title": "Say hello.",
+			"lede": "Booking the van, flavour requests or a lost sandcastle bucket. Get in touch."
+		},
+		"posts": [],
+		"story": {
+			"steps": [
+				[
+					"2014",
+					"A hatch, a churner, a heatwave"
+				],
+				[
+					"2018",
+					"Moved into the orange shop"
+				],
+				[
+					"Today",
+					"Thirty-one flavours and counting"
+				]
+			],
+			"quote": "Nobody has ever been sad holding a cone.",
+			"by": "Rosa",
+			"dish": "strawberry",
+			"cap": "The Triple in strawberry ripple",
+			"more": "First visit? Get the Triple, stand with your back to the gulls, and don’t stop for photos.",
+			"points": [
+				[
+					"Churned every morning",
+					"Never more than a day old."
+				],
+				[
+					"Freezer packs",
+					"Tubs wrapped to survive the journey."
+				],
+				[
+					"Dogs welcome",
+					"They get their own flavour."
+				]
+			]
+		},
+		"menuPage": {
+			"lede": "Cones, sundaes, shakes and tubs, churned in Whitstable this morning and delivered on ice.",
+			"area": "CT5",
+			"hero": "icecream/sundae-cut.webp"
+		},
+		"order": {
+			"fee": 250,
+			"min": 1000,
+			"pickup": [
+				5,
+				10
+			],
+			"delivery": [
+				15,
+				25
+			],
+			"stamp": "icecream"
+		},
+		"footer": {
+			"layout": "columns",
+			"tone": "ink",
+			"logoGround": "bare"
+		}
+	},
+	"menu": {
+		"categories": [
+			[
+				"cones",
+				"Cones",
+				"Three scoops unless you say otherwise."
+			],
+			[
+				"sundaes",
+				"Sundaes"
+			],
+			[
+				"treats",
+				"Treats and tubs"
+			],
+			[
+				"shakes",
+				"Shakes"
+			]
+		],
+		"popular": [
+			"sundae",
+			"split",
+			"softserve",
+			"sandwich",
+			"waffle"
+		],
+		"items": [
+			{
+				"id": "strawberry",
+				"name": "Strawberry Triple",
+				"cat": "cones",
+				"price": 595,
+				"desc": "Three scoops of strawberry ripple with real fruit and a wafer.",
+				"allergens": [
+					"Gluten",
+					"Milk"
+				],
+				"img": "icecream/strawberry-cut.webp",
+				"tag": "Best seller",
+				"extras": [
+					[
+						"Flake",
+						60
+					],
+					[
+						"Sprinkles",
+						0
+					],
+					[
+						"Hot fudge",
+						90
+					],
+					[
+						"Gluten-free cone",
+						0
+					]
+				]
+			},
+			{
+				"id": "mango",
+				"name": "Mango Triple",
+				"cat": "cones",
+				"price": 595,
+				"desc": "Mango and passion fruit, bright and sharp. No dairy in the scoops.",
+				"allergens": [
+					"Gluten"
+				],
+				"img": "icecream/mango-cut.webp",
+				"tag": "Vegan",
+				"extras": [
+					[
+						"Flake",
+						60
+					],
+					[
+						"Sprinkles",
+						0
+					],
+					[
+						"Hot fudge",
+						90
+					],
+					[
+						"Gluten-free cone",
+						0
+					]
+				]
+			},
+			{
+				"id": "blueberry",
+				"name": "Blueberry Cheesecake Triple",
+				"cat": "cones",
+				"price": 625,
+				"desc": "Blueberry swirl, cream cheese and biscuit crumb.",
+				"allergens": [
+					"Gluten",
+					"Milk"
+				],
+				"img": "icecream/blueberry-cut.webp",
+				"extras": [
+					[
+						"Flake",
+						60
+					],
+					[
+						"Sprinkles",
+						0
+					],
+					[
+						"Hot fudge",
+						90
+					],
+					[
+						"Gluten-free cone",
+						0
+					]
+				]
+			},
+			{
+				"id": "pistachio",
+				"name": "Pistachio Triple",
+				"cat": "cones",
+				"price": 625,
+				"desc": "Roasted pistachio with white chocolate drizzle.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Nuts"
+				],
+				"img": "icecream/pistachio-cut.webp",
+				"extras": [
+					[
+						"Flake",
+						60
+					],
+					[
+						"Sprinkles",
+						0
+					],
+					[
+						"Hot fudge",
+						90
+					],
+					[
+						"Gluten-free cone",
+						0
+					]
+				]
+			},
+			{
+				"id": "softserve",
+				"name": "99 Swirl",
+				"cat": "cones",
+				"price": 395,
+				"desc": "Vanilla soft serve, raspberry sauce and a chocolate flake.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Soya"
+				],
+				"img": "icecream/softserve-cut.webp",
+				"extras": [
+					[
+						"Flake",
+						60
+					],
+					[
+						"Sprinkles",
+						0
+					],
+					[
+						"Hot fudge",
+						90
+					],
+					[
+						"Gluten-free cone",
+						0
+					]
+				]
+			},
+			{
+				"id": "waffle",
+				"name": "Bubble Waffle Cone",
+				"cat": "cones",
+				"price": 795,
+				"desc": "Hot bubble waffle around strawberry and chocolate, with sauce and fruit.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg"
+				],
+				"img": "icecream/waffle-cut.webp",
+				"extras": [
+					[
+						"Flake",
+						60
+					],
+					[
+						"Sprinkles",
+						0
+					],
+					[
+						"Hot fudge",
+						90
+					],
+					[
+						"Gluten-free cone",
+						0
+					]
+				]
+			},
+			{
+				"id": "sundae",
+				"name": "Hot Fudge Sundae",
+				"cat": "sundaes",
+				"price": 795,
+				"desc": "Vanilla, strawberry, whipped cream, hot fudge and a cherry.",
+				"allergens": [
+					"Gluten",
+					"Milk"
+				],
+				"img": "icecream/sundae-cut.webp",
+				"extras": [
+					[
+						"Extra fudge",
+						90
+					],
+					[
+						"Nuts",
+						60
+					]
+				]
+			},
+			{
+				"id": "split",
+				"name": "Banana Split",
+				"cat": "sundaes",
+				"price": 895,
+				"desc": "Three scoops, one banana, chocolate sauce and cherries.",
+				"allergens": [
+					"Milk",
+					"Nuts"
+				],
+				"img": "icecream/split-cut.webp",
+				"extras": [
+					[
+						"Extra fudge",
+						90
+					],
+					[
+						"No nuts",
+						0
+					]
+				]
+			},
+			{
+				"id": "sandwich",
+				"name": "Cookie Sandwich",
+				"cat": "treats",
+				"price": 550,
+				"desc": "Vanilla between two chunky cookies, rolled in sprinkles.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg",
+					"Soya"
+				],
+				"img": "icecream/sandwich-cut.webp"
+			},
+			{
+				"id": "lolly",
+				"name": "Fruit Lollies",
+				"cat": "treats",
+				"price": 650,
+				"desc": "A box of three: raspberry, orange and blueberry lime.",
+				"allergens": [],
+				"img": "icecream/lolly-cut.webp",
+				"tag": "Vegan"
+			},
+			{
+				"id": "tub",
+				"name": "Take-home Tub",
+				"cat": "treats",
+				"price": 950,
+				"desc": "Any three flavours, packed in ice for the trip.",
+				"allergens": [
+					"Milk"
+				],
+				"img": "icecream/tub-cut.webp",
+				"extras": [
+					[
+						"Extra ice pack",
+						50
+					]
+				]
+			},
+			{
+				"id": "shake",
+				"name": "Bubblegum Shake",
+				"cat": "shakes",
+				"price": 595,
+				"desc": "Very thick, very blue, topped with cream and sprinkles.",
+				"allergens": [
+					"Milk"
+				],
+				"img": "icecream/shake-cut.webp"
+			}
+		],
+		"fee": 250,
+		"min": 1000,
+		"pickup": [
+			5,
+			10
+		],
+		"delivery": [
+			15,
+			25
+		],
+		"prefix": "BD",
+		"stamp": "icecream"
+	},
+	"recipeVersion": "2026-12-20",
+	"ui": {
+		"ctaTitle": "It’s melting. Hurry.",
+		"ctaText": "Order direct for the best price. No app fees, ever.",
+		"chooseDish": "Pick a flavour",
+		"fromKitchen": "More cold stuff"
+	}
+}

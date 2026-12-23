@@ -10,7 +10,13 @@ export function refundAmount(refund, items, refundable) {
   else if (refund.mode === 'custom') total = pennies(refund.custom || 0);
   else for (const item of items) {
     const quantity = refund.lines[item.id] || 0;
-    total += Array.isArray(item.refund_amounts_pence) ? (item.refund_amounts_pence[quantity] ?? NaN) : pennies(item.unit) * quantity;
+    if (!quantity) continue;
+    if (Array.isArray(item.refund_amounts_pence)) {
+      total += item.refund_amounts_pence[quantity] ?? NaN;
+    } else if (item.refund_parts) {
+      const remaining = item.quantity - item.refunded_qty;
+      total += item.refund_parts.reduce((sum, part) => sum + Math.round(part * quantity / remaining), 0);
+    } else total += pennies(item.unit) * quantity;
   }
   if (!Number.isFinite(total) || total <= 0) return 0;
   return Math.min(total, cap) / 100;

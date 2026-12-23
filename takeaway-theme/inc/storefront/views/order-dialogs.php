@@ -3,7 +3,8 @@
 
 defined('ABSPATH') || exit;
 
-if (!class_exists('TTOS_WooCommerce') || TT_Store::reviewing_recipe()) {
+$preview = TT_Store::reviewing_recipe();
+if (!class_exists('TTOS_WooCommerce')) {
 	return '';
 }
 
@@ -11,7 +12,7 @@ $ordering = TT_Cart::enabled() && $h->can_add();
 $deals = TT_Features_Front::available_deals();
 ob_start();
 ?>
-<?php if (in_array($h->view, array('menu', 'menu-landing'), true) && TT_Cart::enabled()) :
+<?php if (!$preview && in_array($h->view, array('menu', 'menu-landing'), true) && TT_Cart::enabled()) :
 	$sign_in = !is_user_logged_in() && get_option('woocommerce_enable_guest_checkout') === 'no';
 	?>
 <dialog id="tt-order-entry" class="storefront-method order-entry" aria-labelledby="tt-order-entry-title" data-needs-account="<?php echo $sign_in ? '1' : '0'; ?>" data-can-order="<?php echo $ordering ? '1' : '0'; ?>">
@@ -36,7 +37,7 @@ ob_start();
 </dialog>
 <?php endif; ?>
 <dialog id="tt-configure" class="storefront-method storefront-customiser" aria-labelledby="tt-configure-title">
-	<h2 id="tt-configure-title"></h2>
+	<h2 id="tt-configure-title"><?php echo $h->U('customiseDeal'); ?></h2>
 	<form method="dialog" class="order-dialog__close"><button type="submit" class="icon-btn" aria-label="<?php echo $h->a(__('Close', 'takeaway-theme')); ?>"><?php echo $h->icon('close'); ?></button></form>
 	<form data-configure>
 		<div data-configure-options></div>
@@ -51,9 +52,9 @@ ob_start();
 	</form>
 </dialog>
 <?php foreach (TT_Menu_Source::items() as $item) :
-	if ($item['pid'] < 1 || $item['product_url'] !== '') continue;
-	$groups = TTOS_WooCommerce::get_option_groups($item['pid']);
-	$can_add = $ordering && !$item['sold'];
+	if (!TT_Menu_Source::orderable($item) || !empty($item['product_url'])) continue;
+	$groups = TT_Menu_Source::option_groups($item);
+	$can_add = ($ordering || $preview) && !$item['sold'];
 	$meal = false;
 	foreach ($deals as $deal) {
 		if (TTOS_Features::meal_can_upgrade($deal) && isset($deal['choices']['main'][$item['pid']])) {
@@ -62,7 +63,7 @@ ob_start();
 		}
 	}
 	?>
-	<template data-item-options="<?php echo (int) $item['pid']; ?>" data-title="<?php echo $h->a($item['name']); ?>" data-price="<?php echo (int) $item['price']; ?>" data-can-add="<?php echo $can_add ? '1' : '0'; ?>">
+	<template data-item-options="<?php echo $h->a($preview ? $item['id'] : (string) (int) $item['pid']); ?>" data-title="<?php echo $h->a($item['name']); ?>" data-price="<?php echo (int) $item['price']; ?>" data-can-add="<?php echo $can_add ? '1' : '0'; ?>">
 		<div class="customiser__intro">
 			<div class="customiser__photo"><?php echo $h->img($item['img']) ?: $h->photo_placeholder(); ?></div>
 			<div><strong><?php echo $h->money($item['price']); ?></strong>
@@ -70,7 +71,9 @@ ob_start();
 		</div>
 		<?php if (!$can_add) : ?><p class="customiser__status"><?php echo $h->U($item['sold'] ? 'soldOutToday' : 'closedCta'); ?></p><?php endif; ?>
 		<?php
-		echo TTOS_WooCommerce::product_allergen_markup(TTOS_WooCommerce::product_allergen_details($item['pid']), (bool) $groups); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		if ($preview) {
+			echo $item['allergens'] ? '<div class="ttos-product-allergens"><strong>' . $h->U('itemAllergens') . '</strong> ' . $h->e($h->ux('containsList', array('list' => strtolower(implode(', ', $item['allergens']))))) . '</div>' : '';
+		} else echo TTOS_WooCommerce::product_allergen_markup(TTOS_WooCommerce::product_allergen_details($item['pid']), (bool) $groups); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		TTOS_WooCommerce::render_option_groups($groups);
 		?>
 		<?php if ($meal) : ?><button type="button" class="customiser__meal" data-meal-upgrade aria-haspopup="dialog"><?php echo $h->U('makeItAMeal') . $h->arrow(); ?></button><?php endif; ?>

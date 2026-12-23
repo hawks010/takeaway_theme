@@ -1,0 +1,659 @@
+{
+	"key": "donut",
+	"label": "Donut shop",
+	"skin": "donut",
+	"brand": {
+		"name": "Loopy Dough",
+		"logo": "wordmarks/donut.webp",
+		"brand": "#ff4fa0",
+		"pop": "#ffd42e",
+		"mood": "pop",
+		"font": "fastfood",
+		"overrides": {
+			"--surface": "#fff8ec",
+			"--surface-2": "#ffffff",
+			"--text": "#34102b",
+			"--text-2": "#5f4257",
+			"--on-accent": "#34102b",
+			"--on-pop": "#34102b"
+		}
+	},
+	"heroStyle": "glaze",
+	"skinVars": {
+		"--motif": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22200%22%20viewBox%3D%220%200%20200%20200%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2252%22%20cy%3D%2254%22%20r%3D%2230%22%2F%3E%3Ccircle%20cx%3D%2252%22%20cy%3D%2254%22%20r%3D%229%22%2F%3E%3Cpath%20d%3D%22M36%2042l6%204M62%2038l5%206M68%2062l-7%203M42%2070l4-6%22%2F%3E%3Ccircle%20cx%3D%22150%22%20cy%3D%22142%22%20r%3D%2224%22%2F%3E%3Ccircle%20cx%3D%22150%22%20cy%3D%22142%22%20r%3D%227%22%2F%3E%3Cpath%20d%3D%22M138%20134l5%203M160%20130l3%205M160%20154l-5%202M128%2040l10%208M168%2066l-4%2012M30%20130l12-4M60%20166l4%2011M100%2096l10-6%22%2F%3E%3C%2Fsvg%3E\")",
+		"--motif-size": "200px",
+		"--strip": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2020%2020%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2210%22%20r%3D%223.5%22%20fill%3D%22black%22%20stroke%3D%22none%22%2F%3E%3C%2Fsvg%3E\")",
+		"--strip-size": "20px 20px",
+		"--strip-h": "20px"
+	},
+	"flags": {
+		"sparks": false,
+		"playful": false
+	},
+	"site": {
+		"biz": {
+			"street": "12 Gardner Street",
+			"town": "Brighton",
+			"postcode": "BN1 1UP",
+			"phone": "01273 000 000",
+			"email": "hi@loopydough.example",
+			"map": {
+				"lat": 50.8256,
+				"lng": -0.1404
+			},
+			"hours": [
+				[
+					"Monday",
+					"08:00",
+					"18:00"
+				],
+				[
+					"Tuesday",
+					"08:00",
+					"18:00"
+				],
+				[
+					"Wednesday",
+					"08:00",
+					"18:00"
+				],
+				[
+					"Thursday",
+					"08:00",
+					"18:00"
+				],
+				[
+					"Friday",
+					"08:00",
+					"21:00"
+				],
+				[
+					"Saturday",
+					"09:00",
+					"21:00"
+				],
+				[
+					"Sunday",
+					"09:00",
+					"17:00"
+				]
+			],
+			"zones": "BN1, BN2, BN3",
+			"social": {
+				"instagram": "https://www.instagram.com/",
+				"tiktok": "https://www.tiktok.com/",
+				"facebook": "https://www.facebook.com/"
+			},
+			"tripadvisor": "https://www.tripadvisor.co.uk/",
+			"apps": {
+				"ios": "https://apps.apple.com/",
+				"android": "https://play.google.com/"
+			},
+			"partners": {
+				"deliveroo": "https://deliveroo.co.uk/",
+				"justeat": "",
+				"ubereats": "https://www.ubereats.com/"
+			},
+			"google": {
+				"rating": "4.9",
+				"count": "2,140"
+			},
+			"ta": {
+				"rating": "4.5",
+				"count": "96"
+			},
+			"hygiene": "5",
+			"cuisine": [
+				"Donuts",
+				"Milkshakes",
+				"Iced coffee"
+			],
+			"price": "£",
+			"since": "2019",
+			"diet": [
+				"Vegan options",
+				"Vegetarian"
+			],
+			"blog": false,
+			"facilities": [
+				"Step-free access",
+				"Card, cash and contactless",
+				"Collection counter",
+				"Dog friendly",
+				"Seats for 16"
+			],
+			"company": {
+				"legal": "Loopy Dough Ltd",
+				"no": "39204471",
+				"vat": "GB 903 1182 27",
+				"office": "12 Gardner Street, Brighton BN1 1UP"
+			},
+			"shopImg": "donut-shop"
+		},
+		"home": {
+			"word": "Pink Sprinkle",
+			"title": "Wow, that’s a donut.",
+			"lede": "Fried fresh every morning, dipped in proper icing and piled with far too many sprinkles.",
+			"hero": "donut/pink-cut.webp",
+			"rotator": [
+				{
+					"id": "pink",
+					"word": "Pink Sprinkle",
+					"img": "donut/pink-cut.webp"
+				},
+				{
+					"id": "blueberry",
+					"word": "Blueberry",
+					"img": "donut/blueberry-cut.webp"
+				},
+				{
+					"id": "lemon",
+					"word": "Lemon Zing",
+					"img": "donut/lemon-cut.webp"
+				},
+				{
+					"id": "mint",
+					"word": "Mint Choc",
+					"img": "donut/mint-cut.webp"
+				}
+			],
+			"sticker": "Best seller · £3.20",
+			"heroStyle": "glaze",
+			"heroBg": "donut-bg.jpg",
+			"marquee": "Fried fresh every morning ✦ Dipped by hand ✦ Always too many sprinkles ✦ Order direct, no app fees",
+			"tasterTitle": "Pick a ring, any ring",
+			"tasterLede": "Five we’d fight you for. Tap one to add it to your box.",
+			"reelsTitle": "What people are saying",
+			"reelsLede": "Real reviews from real regulars.",
+			"reels": [],
+			"reviews": [
+				{
+					"name": "Priya S.",
+					"src": "Google",
+					"text": "The blueberry one is unreal. Bought six for the office and only four made it there."
+				},
+				{
+					"name": "Tom W.",
+					"src": "Google",
+					"text": "Soft, fresh and not sickly. My kids now ask for Loopy Dough by name."
+				},
+				{
+					"name": "Ellie R.",
+					"src": "Tripadvisor",
+					"text": "Ordered a party box for my sister’s birthday. Brighter than the balloons."
+				}
+			],
+			"aboutTitle": "Life’s too short for plain ones.",
+			"aboutText": "Jess and Marlon started with one fryer, a market stall and a bucket of pink icing. The queue got silly, so in 2019 they found a shop in the North Laine.",
+			"aboutImg": "donut/table.webp",
+			"aboutImg2": "donut/jam-cut.webp",
+			"locTitle": "Come and see us.",
+			"popular": [
+				"pink",
+				"blueberry",
+				"lemon",
+				"mint",
+				"jam"
+			],
+			"marqueePosition": "reviews",
+			"feature": {
+				"title": "Got a party? Get the big box.",
+				"img": "donut/counter.webp",
+				"text": "Boxes of 12, 24 or 48, in any colours you like. We’ll match a theme, a team or a very specific shade of purple. Order by 4pm the day before, then collect or let us bring them round.",
+				"linkLabel": "See the boxes", "anchor": "cat-boxes",
+				"target": "menu"
+			},
+			"shelf": [
+				"choc",
+				"caramel",
+				"pistachio",
+				"split",
+				"box"
+			],
+			"shelfPhotos": {
+				"choc": "shelf/donut-choc.webp",
+				"caramel": "shelf/donut-caramel.webp",
+				"pistachio": "shelf/donut-pistachio.webp",
+				"split": "shelf/donut-split.webp",
+				"box": "shelf/donut-box.webp"
+			}
+		},
+		"about": {
+			"title": "Two bakers and a lot of icing.",
+			"lede": "Jess makes the dough. Marlon makes the mess.",
+			"img": "donut/baker.webp",
+			"story": "The dough is mixed at four in the morning and rested until it’s properly fluffy. Each ring is fried in small batches and dipped by hand while we drink our coffee.",
+			"story2": "When a flavour sells out, that’s it until tomorrow. It means you never get yesterday’s donut.",
+			"values": [
+				[
+					"Made today",
+					"Fried every morning, never frozen."
+				],
+				[
+					"Dipped by hand",
+					"Every ring, every colour."
+				],
+				[
+					"Order direct",
+					"Same donuts, no app fees for you."
+				]
+			],
+			"quote": "If you can see the dough, it needs more icing.",
+			"quoteBy": "Marlon, co-founder"
+		},
+		"promo": {
+			"on": true,
+			"text": "Buy five donuts, get a sixth free",
+			"code": "SIXPACK",
+			"link": "#/menu",
+			"cta": "Order now"
+		},
+		"faq": [
+			[
+				"Do you have vegan donuts?",
+				"Yes. The Lemon Zing and the Pistachio Drizzle are vegan, with more on the board each week."
+			],
+			[
+				"Are your donuts gluten free?",
+				"No. We use wheat flour all day, so our kitchen isn’t safe for anyone with coeliac disease."
+			],
+			[
+				"Can I order a big box for a party?",
+				"Yes. Order by 4pm the day before for boxes of 12, 24 or 48."
+			]
+		],
+		"contact": {
+			"title": "Say hello.",
+			"lede": "Planning a party, asking about allergens or just want to say you liked the pink one? We read everything."
+		},
+		"posts": [],
+		"story": {
+			"steps": [
+				[
+					"2017",
+					"A market stall and one fryer"
+				],
+				[
+					"2019",
+					"The shop opens on Gardner Street"
+				],
+				[
+					"Today",
+					"Twelve flavours, gone by teatime"
+				]
+			],
+			"quote": "If you can see the dough, it needs more icing.",
+			"by": "Marlon",
+			"dish": "jam",
+			"cap": "Jammy Dodgem, pulled apart",
+			"more": "First time? Get the Pink Sprinkle. It’s the one that started it all, and it’s still the first to sell out on a Saturday.",
+			"points": [
+				[
+					"Best before teatime",
+					"They’re softest on the day, so we don’t sell yesterday’s."
+				],
+				[
+					"Vegan rings",
+					"Lemon Zing and Pistachio Drizzle are made without milk or egg."
+				],
+				[
+					"Need a dozen?",
+					"Order by 4pm and we’ll box up 12, 24 or 48 for the next day."
+				]
+			]
+		},
+		"menuPage": {
+			"lede": "Fluffy rings, jam-packed middles and shakes with a donut on the straw. Brighton’s brightest box, at your door in 25 minutes.",
+			"area": "BN1",
+			"hero": "donut/pink-cut.webp"
+		},
+		"order": {
+			"fee": 250,
+			"min": 1000,
+			"pickup": [
+				5,
+				10
+			],
+			"delivery": [
+				20,
+				35
+			],
+			"stamp": "donut"
+		},
+		"footer": {
+			"layout": "social",
+			"tone": "brand"
+		}
+	},
+	"menu": {
+		"categories": [
+			[
+				"rings",
+				"Rings",
+				"Fried this morning, dipped by hand."
+			],
+			[
+				"filled",
+				"Filled"
+			],
+			[
+				"boxes",
+				"Boxes"
+			],
+			[
+				"drinks",
+				"Shakes and coffee"
+			]
+		],
+		"popular": [
+			"pink",
+			"blueberry",
+			"lemon",
+			"mint",
+			"jam"
+		],
+		"items": [
+			{
+				"id": "pink",
+				"name": "Pink Sprinkle",
+				"cat": "rings",
+				"price": 320,
+				"desc": "Strawberry icing and a ridiculous amount of rainbow sprinkles.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg",
+					"Soya"
+				],
+				"img": "donut/pink-cut.webp",
+				"tag": "Best seller",
+				"extras": [
+					[
+						"Add a filling",
+						70,
+						"Custard, jam or chocolate"
+					],
+					[
+						"Extra sprinkles",
+						30
+					]
+				]
+			},
+			{
+				"id": "blueberry",
+				"name": "Blueberry Crackle",
+				"cat": "rings",
+				"price": 350,
+				"desc": "Blueberry icing, freeze-dried berries and sugar pearls.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg"
+				],
+				"img": "donut/blueberry-cut.webp",
+				"extras": [
+					[
+						"Add a filling",
+						70,
+						"Custard, jam or chocolate"
+					],
+					[
+						"Extra sprinkles",
+						30
+					]
+				]
+			},
+			{
+				"id": "lemon",
+				"name": "Lemon Zing",
+				"cat": "rings",
+				"price": 350,
+				"desc": "Sharp lemon icing, vegan meringue kisses and zest.",
+				"allergens": [
+					"Gluten"
+				],
+				"img": "donut/lemon-cut.webp",
+				"tag": "Vegan",
+				"extras": [
+					[
+						"Add a filling",
+						70,
+						"Custard, jam or chocolate"
+					],
+					[
+						"Extra sprinkles",
+						30
+					]
+				]
+			},
+			{
+				"id": "mint",
+				"name": "Mint Choc Loop",
+				"cat": "rings",
+				"price": 350,
+				"desc": "Cool mint icing, dark chocolate drizzle and chocolate chips.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg",
+					"Soya"
+				],
+				"img": "donut/mint-cut.webp",
+				"extras": [
+					[
+						"Add a filling",
+						70,
+						"Custard, jam or chocolate"
+					],
+					[
+						"Extra sprinkles",
+						30
+					]
+				]
+			},
+			{
+				"id": "choc",
+				"name": "Triple Choc",
+				"cat": "rings",
+				"price": 360,
+				"desc": "Dark, milk and white chocolate. No apologies.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg",
+					"Soya"
+				],
+				"img": "donut/choc-cut.webp",
+				"extras": [
+					[
+						"Add a filling",
+						70,
+						"Custard, jam or chocolate"
+					],
+					[
+						"Extra sprinkles",
+						30
+					]
+				]
+			},
+			{
+				"id": "caramel",
+				"name": "Honeycomb Crunch",
+				"cat": "rings",
+				"price": 360,
+				"desc": "Salted caramel icing with broken honeycomb.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg"
+				],
+				"img": "donut/caramel-cut.webp",
+				"extras": [
+					[
+						"Add a filling",
+						70,
+						"Custard, jam or chocolate"
+					],
+					[
+						"Extra sprinkles",
+						30
+					]
+				]
+			},
+			{
+				"id": "pistachio",
+				"name": "Pistachio Drizzle",
+				"cat": "rings",
+				"price": 380,
+				"desc": "Pistachio icing, crushed nuts and a vegan white chocolate drizzle.",
+				"allergens": [
+					"Gluten",
+					"Nuts",
+					"Soya"
+				],
+				"img": "donut/pistachio-cut.webp",
+				"tag": "Vegan",
+				"extras": [
+					[
+						"Add a filling",
+						70,
+						"Custard, jam or chocolate"
+					],
+					[
+						"Extra sprinkles",
+						30
+					]
+				]
+			},
+			{
+				"id": "jam",
+				"name": "Jammy Dodgem",
+				"cat": "filled",
+				"price": 340,
+				"desc": "Sugar-dusted and stuffed with raspberry jam. Mind your shirt.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg"
+				],
+				"img": "donut/jam-cut.webp",
+				"extras": [
+					[
+						"Swap jam for custard",
+						0
+					],
+					[
+						"Extra filling",
+						70
+					]
+				]
+			},
+			{
+				"id": "split",
+				"name": "Custard Puller",
+				"cat": "filled",
+				"price": 380,
+				"desc": "Pink icing outside, vanilla custard inside.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg",
+					"Soya"
+				],
+				"img": "donut/split-cut.webp",
+				"extras": [
+					[
+						"Extra filling",
+						70
+					]
+				]
+			},
+			{
+				"id": "box",
+				"name": "Box of six",
+				"cat": "boxes",
+				"price": 1750,
+				"desc": "Six rings in our pink box. We’ll pick the brightest, or tell us yours.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg",
+					"Soya",
+					"Nuts"
+				],
+				"img": "donut/box-cut.webp",
+				"tag": "Share it",
+				"extras": [
+					[
+						"Add a candle",
+						50
+					],
+					[
+						"Add a birthday note",
+						100
+					]
+				]
+			},
+			{
+				"id": "shake",
+				"name": "Strawberry Donut Shake",
+				"cat": "drinks",
+				"price": 595,
+				"desc": "Thick strawberry shake, whipped cream and a mini donut on the straw.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg",
+					"Soya"
+				],
+				"img": "donut/shake-cut.webp",
+				"extras": [
+					[
+						"Swap to oat milk",
+						50
+					]
+				]
+			},
+			{
+				"id": "latte",
+				"name": "Iced Caramel Latte",
+				"cat": "drinks",
+				"price": 420,
+				"desc": "Double espresso, cold milk and caramel over ice.",
+				"allergens": [
+					"Milk"
+				],
+				"img": "donut/latte-cut.webp",
+				"extras": [
+					[
+						"Swap to oat milk",
+						50
+					],
+					[
+						"Extra shot",
+						60
+					]
+				]
+			}
+		],
+		"fee": 250,
+		"min": 1000,
+		"pickup": [
+			5,
+			10
+		],
+		"delivery": [
+			20,
+			35
+		],
+		"prefix": "LD",
+		"stamp": "donut"
+	},
+	"recipeVersion": "2026-12-20",
+	"ui": {
+		"ctaTitle": "One more won’t hurt.",
+		"ctaText": "Order direct for the best price. No app fees, ever.",
+		"chooseDish": "Pick your flavour",
+		"fromKitchen": "Fresh from the fryer"
+	}
+}

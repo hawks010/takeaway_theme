@@ -4,23 +4,32 @@
 	"skin": "cafe",
 	"brand": {
 		"name": "Little Oak Café",
-		"logo": "wordmarks/cafe.webp",
-		"brand": "#4f6f52",
-		"pop": "#f2a683",
+		"logo": "cafe-new/wordmark.webp",
+		"brand": "#d6301a",
+		"pop": "#ffc21c",
 		"mood": "cream",
-		"font": "qifolk"
+		"font": "caprasimo",
+		"overrides": {
+			"--surface": "#fff5dd",
+			"--surface-2": "#ffffff",
+			"--text": "#35170d",
+			"--text-2": "#654334",
+			"--on-accent": "#ffffff",
+			"--on-pop": "#35170d",
+			"--accent-text": "#b3230e"
+		}
 	},
-	"heroStyle": "photo",
+	"heroStyle": "yolk",
 	"skinVars": {
-		"--motif": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22200%22%20viewBox%3D%220%200%20200%20200%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20transform%3D%22translate(22%2022)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M8%2018h26v12a12%2012%200%200%201-12%2012h-2A12%2012%200%200%201%208%2030Z%22%2F%3E%3Cpath%20d%3D%22M34%2022h3a5%205%200%200%201%200%2010h-3%22%2F%3E%3Cpath%20d%3D%22M16%204c-3%204%203%206%200%2010M25%204c-3%204%203%206%200%2010%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(118%20112)%20rotate(14%2028%2028)%20scale(1.15)%22%3E%3Cellipse%20cx%3D%2224%22%20cy%3D%2224%22%20rx%3D%2212%22%20ry%3D%2217%22%20transform%3D%22rotate(30%2024%2024)%22%2F%3E%3Cpath%20d%3D%22M18%2012c8%206%204%2018%2012%2024%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M96%2026v14M89%2033h14M38%20154v12M32%20160h12%22%2F%3E%3Cg%20fill%3D%22black%22%20stroke%3D%22none%22%3E%3Ccircle%20cx%3D%22176%22%20cy%3D%2240%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%22104%22%20cy%3D%22186%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%22104%22%20r%3D%222.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\")",
-		"--motif-size": "200px",
-		"--strip": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2020%2020%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2210%22%20r%3D%223.5%22%20fill%3D%22black%22%20stroke%3D%22none%22%2F%3E%3C%2Fsvg%3E\")",
+		"--motif": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20400%22%3E%3Cg%20transform%3D%22translate%2830%2040%29%20rotate%28-10%29%20scale%281.15%29%22%3E%3Cpath%20d%3D%22M0%200h58v34a20%2020%200%200%201-20%2020H20A20%2020%200%200%201%200%2034ZM58%208h8a15%2015%200%200%201%200%2030h-9v-9h8a6%206%200%200%200%200-12h-7Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28170%2026%29%20rotate%288%29%20scale%281.15%29%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M34%200c16-4%2024%208%2034%2014%2014%208%2010%2028%200%2034-10%207-16%2018-32%2014C22%2060%204%2062%201%2044-3%2030%208%2028%2012%2018%2016%208%2022%203%2034%200ZM37%2018a16%2016%200%201%200%20.01%200Z%22%2F%3E%3Cpath%20d%3D%22M37%2022a12%2012%200%201%200%20.01%200Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28312%2030%29%20rotate%2820%29%20scale%281.05%29%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M30%2084c-2-8-2-14-2-18-8%205-18%202-17-7-9-1-12-12-4-17-7-6-3-17%206-16C12%2014%2020%208%2028%200c8%208%2016%2014%2015%2026%209-1%2013%2010%206%2016%208%205%205%2016-4%2017%201%209-9%2012-13%207%200%206%200%2012%202%2018ZM28%2018l-2%200%200%2044%204%200%200-44Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%2852%20178%29%20rotate%2812%29%20scale%281.1%29%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M10%200h52c14%200%2018%2018%206%2024v34c0%205-3%208-8%208H12c-5%200-8-3-8-8V24C-8%2018-4%200%2010%200ZM13%208C6%208%205%2016%2012%2019v36c0%202%201%203%203%203h42c2%200%203-1%203-3V19c7-3%206-11-1-11Z%22%2F%3E%3Crect%20x%3D%2226%22%20y%3D%2226%22%20width%3D%2220%22%20height%3D%2218%22%20rx%3D%225%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28196%20160%29%20rotate%28-14%29%20scale%281.2%29%22%3E%3Cpath%20d%3D%22M2%2022C2%208%2012%204%2022%204c0-3%201-5%204-6l3%203c-2%201-2%202-2%204%209%200%2017%205%2017%2017%200%203-42%203-42%200ZM5%2029h36c0%2016-8%2024-18%2030C13%2053%205%2045%205%2029Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28330%20170%29%20rotate%2828%29%20scale%281.15%29%22%3E%3Cpath%20d%3D%22M12%200c9%200%2013%2010%2012%2019-1%208-5%2012-8%2013l2%2048c0%206-11%206-11%200l2-48c-4-1-8-5-9-13C-1%2010%203%200%2012%200Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%2846%20296%29%20rotate%28-24%29%20scale%280.95%29%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M30%2084c-2-8-2-14-2-18-8%205-18%202-17-7-9-1-12-12-4-17-7-6-3-17%206-16C12%2014%2020%208%2028%200c8%208%2016%2014%2015%2026%209-1%2013%2010%206%2016%208%205%205%2016-4%2017%201%209-9%2012-13%207%200%206%200%2012%202%2018ZM28%2018l-2%200%200%2044%204%200%200-44Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28170%20306%29%20rotate%288%29%20scale%281.15%29%22%3E%3Cpath%20d%3D%22M0%200h58v34a20%2020%200%200%201-20%2020H20A20%2020%200%200%201%200%2034ZM58%208h8a15%2015%200%200%201%200%2030h-9v-9h8a6%206%200%200%200%200-12h-7Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28290%20292%29%20rotate%28-12%29%20scale%281.1%29%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M34%200c16-4%2024%208%2034%2014%2014%208%2010%2028%200%2034-10%207-16%2018-32%2014C22%2060%204%2062%201%2044-3%2030%208%2028%2012%2018%2016%208%2022%203%2034%200ZM37%2018a16%2016%200%201%200%20.01%200Z%22%2F%3E%3Cpath%20d%3D%22M37%2022a12%2012%200%201%200%20.01%200Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\")",
+		"--motif-size": "260px",
+		"--strip": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%3E%3Cpath%20d%3D%22M0%200h10v10H0zM10%2010h10v10H10z%22%2F%3E%3C%2Fsvg%3E\")",
 		"--strip-size": "20px 20px",
 		"--strip-h": "20px"
 	},
 	"flags": {
 		"sparks": false,
-		"playful": false
+		"playful": true
 	},
 	"site": {
 		"biz": {
@@ -28,7 +37,7 @@
 			"town": "York",
 			"postcode": "YO31 7EQ",
 			"phone": "01904 000 000",
-			"email": "hello@littleoakcaf.example",
+			"email": "hello@littleoakcafe.example",
 			"map": {
 				"lat": 53.9641,
 				"lng": -1.0846
@@ -116,100 +125,225 @@
 				"Baby changing"
 			],
 			"company": {
-				"legal": "Little Oak Caf Ltd",
+				"legal": "Little Oak Café Ltd",
 				"no": "43008199",
 				"vat": "GB 871 0572 16",
 				"office": "22 Gillygate, York YO31 7EQ"
 			},
-			"shopImg": "cafe-shop"
+			"shopImg": "cafe-new/shop"
 		},
 		"home": {
-			"word": "Full English",
-			"title": "Slow mornings, good coffee, brunch till two.",
-			"lede": "Full Yorkshire breakfasts, fluffy pancakes and coffee roasted ten minutes away. Bring it home and keep your pyjamas on.",
-			"hero": "cafe-a-cut.webp",
+			"word": "Eggs Benedict",
+			"title": "Pop the yolk",
+			"lede": "Proper British brunch in York: poached eggs, fat pancake stacks and coffee roasted up the road. Collect it hot or have it brought round.",
+			"hero": "cafe-new/benny-hero.webp",
 			"rotator": [
 				{
-					"id": "english",
-					"word": "Full English"
-				},
-				{
-					"id": "avo",
-					"word": "Avocado"
+					"id": "benny",
+					"word": "Eggs Benedict",
+					"img": "cafe-new/benny-hero.webp"
 				},
 				{
 					"id": "pancakes",
-					"word": "Pancakes"
+					"word": "Pancake stack",
+					"img": "cafe-new/pancakes-hero.webp"
 				},
 				{
-					"id": "flatwhite",
-					"word": "Flat White"
+					"id": "english",
+					"word": "The Full Oak",
+					"img": "cafe-new/english-hero.webp"
+				},
+				{
+					"id": "icedlatte",
+					"word": "Iced latte and cake",
+					"img": "cafe-new/latte-hero.webp"
 				}
 			],
-			"sticker": "House favourite · £12.50",
-			"heroStyle": "photo",
-			"heroBg": "cafe-bg.jpg",
-			"marquee": "Coffee roasted in York ✦ Free-range eggs from Hutton Farm ✦ Brunch till 2pm ✦ Order direct, no app fees",
-			"tasterTitle": "Tonight’s favourites",
-			"tasterLede": "The ones people order again and again.",
-			"reelsTitle": "What people are saying",
-			"reelsLede": "Real reviews from real regulars.",
-			"reels": [],
+			"sticker": "Best seller · £10.95",
+			"heroStyle": "yolk",
+			"heroBg": "cafe-new/table.webp",
+			"marquee": "Free-range eggs from Hutton Farm • Coffee roasted ten minutes away • Brunch till 2pm, every day • Order direct, no app fees",
+			"tasterTitle": "The regulars’ table",
+			"tasterLede": "The plates our regulars order without looking at the menu.",
+			"reelsTitle": "Overheard at table four",
+			"reelsLede": "Kind words from people with crumbs on their jumpers.",
 			"reviews": [
 				{
 					"name": "Sophie R.",
 					"src": "Google",
-					"text": "Best brunch in York. The pancakes are like clouds."
+					"text": "The benny is the best in York. The yolk actually runs, which is the whole point."
 				},
 				{
 					"name": "James W.",
 					"src": "Tripadvisor",
-					"text": "Coffee is excellent and the Full Oak is huge. Lovely team."
+					"text": "The Full Oak is huge. I needed a walk round the walls afterwards."
 				},
 				{
 					"name": "Nadia F.",
 					"src": "Google",
-					"text": "Ordered for a lazy Sunday and it arrived like it was plated in the café."
+					"text": "Ordered pancakes for a lazy Sunday and they turned up warm and still stacked."
 				}
 			],
-			"aboutTitle": "A little café with big mornings.",
-			"aboutText": "Hattie opened Little Oak in 2018 in a tiny shop on Gillygate. We still grind every coffee to order and cook every egg the moment you order it.",
-			"aboutImg": "cafe-bg.jpg",
-			"aboutImg2": "",
-			"locTitle": "Come and see us.",
+			"aboutTitle": "Eight stools, one pan and a lot of eggs.",
+			"aboutText": "Hattie opened Little Oak on Gillygate in 2018 with her nan’s pancake recipe and a secondhand espresso machine. We still grind every coffee to order and cook every egg the moment you ask for it.",
+			"aboutImg": "cafe-new/table.webp",
+			"aboutImg2": "cafe-new/avo-cut.webp",
+			"locTitle": "Look for the yellow door.",
 			"popular": [
 				"english",
 				"avo",
-				"pancakes",
-				"flatwhite"
-			]
+				"frenchtoast",
+				"bap",
+				"bagel"
+			],
+			"yolk": [
+				{
+					"img": "cafe-new/benny-hero.webp",
+					"bg": "#d6301a",
+					"ink": "#fff5dd"
+				},
+				{
+					"img": "cafe-new/pancakes-hero.webp",
+					"bg": "#3b56c4",
+					"ink": "#fff5dd"
+				},
+				{
+					"img": "cafe-new/english-hero.webp",
+					"bg": "#8fd3b6",
+					"ink": "#35170d"
+				},
+				{
+					"img": "cafe-new/latte-hero.webp",
+					"bg": "#ffa3a3",
+					"ink": "#35170d"
+				}
+			],
+			"clock": {
+				"title": "What’s good right now?",
+				"lede": "Breakfast, brunch or lunch and cake. Pick a time and see what the kitchen is sending out.",
+				"slots": [
+					{
+						"label": "Breakfast",
+						"time": "From 7:30",
+						"at": "07:30",
+						"line": "Bacon baps, the Full Oak and avo on toast for the early starters.",
+						"items": [
+							"bap",
+							"english",
+							"avo"
+						]
+					},
+					{
+						"label": "Brunch",
+						"time": "From 10:00",
+						"at": "10:00",
+						"line": "Slow eggs, tall stacks and French toast. Nobody’s in a rush.",
+						"items": [
+							"benny",
+							"pancakes",
+							"frenchtoast"
+						]
+					},
+					{
+						"label": "Lunch and cake",
+						"time": "From 12:30",
+						"at": "12:30",
+						"line": "Toasties, bagels and a slice of something for later.",
+						"items": [
+							"toastie",
+							"bagel",
+							"carrot"
+						]
+					}
+				]
+			},
+			"marqueePosition": "reviews",
+			"favouritesStyle": "taster",
+			"shelf": [
+				"carrot",
+				"sponge",
+				"lemon",
+				"brownie",
+				"scone"
+			],
+			"display": {
+				"layout": "side",
+				"title": "How to build a stack.",
+				"img": "cafe-new/pancakes-cut.webp",
+				"linkLabel": "Order the pancakes", "anchor": "dish-pancakes",
+				"notes": [
+					[
+						"The batter",
+						"Buttermilk, rested overnight so every pancake puffs up thick."
+					],
+					[
+						"The butter",
+						"One cold pat on top, so it melts as you carry it to the table."
+					],
+					[
+						"The berries",
+						"Strawberries, raspberries and blueberries, as many as fit."
+					],
+					[
+						"The syrup",
+						"Proper maple, poured until it reaches the plate."
+					]
+				]
+			},
+			"feature": {
+				"title": "Brunch for the whole office.",
+				"img": "cafe-new/box.webp",
+				"text": "Baps, bagels, pancakes, pastries and a tray of coffees, packed in boxes and ready when you walk in. Order by 4pm the day before for groups of six or more.",
+				"linkLabel": "See the brunch boxes", "anchor": "cat-brunch",
+				"target": "menu"
+			},
+			"people": {
+				"title": "Coffee from ten minutes up the road.",
+				"img": "cafe-new/pour.webp",
+				"text": "Our beans are roasted in York every Monday. We pull every shot to order and pour the milk by hand, so your flat white looks like one even in a takeaway cup.",
+				"linkLabel": "See the coffee board", "anchor": "cat-coffee",
+				"target": "menu"
+			},
+			"reels": [],
+			"shelfPhotos": {
+				"carrot": "shelf/cafe-carrot.webp",
+				"sponge": "shelf/cafe-sponge.webp",
+				"lemon": "shelf/cafe-lemon.webp",
+				"brownie": "shelf/cafe-brownie.webp",
+				"scone": "shelf/cafe-scone.webp"
+			}
 		},
 		"about": {
-			"title": "Good mornings start here.",
+			"title": "Never rush an egg.",
 			"lede": "Hattie opened Little Oak in 2018 with an espresso machine, eight stools and her nan’s pancake recipe.",
-			"img": "cafe-bg.jpg",
-			"story": "Everything comes from within twenty miles of York where we can manage it: eggs, bacon, bread and coffee.",
-			"story2": "Brunch is the best meal of the day. We just make it easy to have at home.",
+			"img": "cafe-new/cook.webp",
+			"story": "Eggs come from Hutton Farm, bacon from a butcher in Malton and bread from a bakery round the corner. Coffee is roasted ten minutes away, every Monday.",
+			"story2": "We think brunch is the best meal of the day. We just make it easy to have it at home, with the pyjamas still on.",
 			"values": [
 				[
-					"Local first",
-					"Eggs, bacon and bread from Yorkshire."
+					"Eggs cooked to order",
+					"Poached, fried or scrambled the minute you ask."
 				],
 				[
-					"Roasted in York",
-					"Our beans come from ten minutes away."
+					"Local first",
+					"Eggs, bacon and bread from within twenty miles of York."
 				],
 				[
 					"Order direct",
-					"Same brunch, no app fees for you."
+					"The same brunch, with no app fees for you."
 				]
 			],
 			"quote": "Never rush an egg.",
-			"quoteBy": "Hattie, founder"
+			"quoteBy": "Hattie, founder",
+			"imgAlt": "A cook cracking an egg into a pan of frying eggs",
+			"introStyle": "split",
+			"storyStyle": "split",
+			"storyImg": "cafe-new/inside.webp",
+			"storyImgAlt": "Inside Little Oak, with its checked floor and cakes on the counter"
 		},
 		"promo": {
 			"on": true,
-			"text": "Weekday breakfast + flat white, £10",
+			"text": "Weekday bacon bap and flat white, £9",
 			"code": "EARLYOAK",
 			"link": "#/menu",
 			"cta": "Order now"
@@ -220,39 +354,58 @@
 				"Yes. The Full Green is vegan, and we have oat, soya and almond milk for every coffee."
 			],
 			[
-				"Do you deliver coffee?",
-				"Yes. Hot drinks travel in sealed cups and arrive within 25 minutes in central York."
+				"How runny are the poached eggs?",
+				"Soft with a runny yolk unless you ask otherwise. Tell us in the order notes and we’ll cook them firm."
+			],
+			[
+				"Can I order brunch for a group?",
+				"Yes. Brunch boxes feed six or more. Order by 4pm the day before and we’ll have them ready."
 			]
 		],
 		"contact": {
 			"title": "Say hello.",
-			"lede": "Questions about allergens, a big order or just want to say thanks? We read everything."
+			"lede": "Allergens, a big brunch order or a thank you for the pancakes? We read every message."
 		},
 		"posts": [],
 		"story": {
 			"steps": [
 				[
 					"2018",
-					"Hattie opens a tiny shop on Gillygate"
+					"Hattie opens eight stools on Gillygate"
 				],
 				[
 					"2020",
-					"Brunch takes over the weekends"
+					"Brunch boxes start going out the door"
 				],
 				[
 					"Today",
-					"Every coffee still ground to order"
+					"Every egg still cooked to order"
 				]
 			],
-			"quote": "Good mornings start with a proper cup and an egg cooked just for you.",
+			"quote": "A good egg needs three things: a hot pan, a little patience and somebody to eat it.",
 			"by": "Hattie",
 			"dish": "avo",
-			"cap": "The avo that sold out week one"
+			"cap": "Avo on sourdough, our first ever plate",
+			"more": "Brunch runs until two, so there’s no rush. Get the benny for a slow Saturday, or a bacon bap and a flat white on the way to work.",
+			"points": [
+				[
+					"Local eggs",
+					"Free-range from Hutton Farm, delivered twice a week."
+				],
+				[
+					"Vegan plates",
+					"The Full Green is vegan, with oat, soya or almond milk for every coffee."
+				],
+				[
+					"Coffee that travels",
+					"Hot drinks go out in sealed cups and reach central York in 25 minutes."
+				]
+			]
 		},
 		"menuPage": {
-			"lede": "Full Yorkshire breakfasts, fluffy pancakes and coffee roasted ten minutes away. Bring it home and keep your pyjamas on.",
+			"lede": "Eggs cooked to order, pancakes stacked high, cakes baked every morning and coffee roasted up the road.",
 			"area": "YO31",
-			"hero": "cafe-a"
+			"hero": "cafe-new/pancakes-cut.webp"
 		},
 		"order": {
 			"fee": 195,
@@ -266,18 +419,32 @@
 				35
 			],
 			"stamp": "coffee"
+		},
+		"footer": {
+			"layout": "directory",
+			"tone": "ink",
+			"logoGround": "bare"
 		}
 	},
 	"menu": {
 		"categories": [
 			[
 				"brunch",
-				"All-day brunch",
-				"Served until 2pm, every day."
+				"Breakfast and brunch",
+				"Eggs cooked to order, until 2pm every day."
 			],
 			[
 				"sweet",
-				"Sweet things"
+				"Pancakes and French toast"
+			],
+			[
+				"lunch",
+				"Toasties and bagels"
+			],
+			[
+				"cake",
+				"The cake counter",
+				"Baked every morning."
 			],
 			[
 				"coffee",
@@ -287,53 +454,126 @@
 		"popular": [
 			"english",
 			"avo",
-			"pancakes",
-			"flatwhite"
+			"frenchtoast",
+			"bap",
+			"bagel"
 		],
 		"items": [
 			{
-				"id": "english",
-				"name": "The Full Oak",
+				"id": "benny",
+				"name": "Eggs Benedict",
 				"cat": "brunch",
-				"price": 1250,
-				"desc": "Two free-range eggs, dry-cured bacon, Yorkshire sausage, black pudding, beans and sourdough.",
+				"price": 1095,
+				"desc": "Two poached eggs, baked ham and hollandaise on toasted English muffins, with rocket.",
 				"allergens": [
 					"Gluten",
 					"Egg",
 					"Milk"
 				],
-				"img": "cafe-a",
-				"tag": "House favourite",
+				"img": "cafe-new/benny-cut.webp",
 				"extras": [
 					[
 						"Add a side",
 						295,
-						"Chef’s choice of side"
+						"Extra egg, bacon or avocado"
 					],
 					[
 						"Extra sauce",
 						75
 					]
-				]
+				],
+				"tag": "Best seller"
+			},
+			{
+				"id": "english",
+				"name": "The Full Oak",
+				"cat": "brunch",
+				"price": 1250,
+				"desc": "Two free-range eggs, dry-cured bacon, Yorkshire sausages, beans, mushrooms, grilled tomato and buttered sourdough.",
+				"allergens": [
+					"Gluten",
+					"Egg",
+					"Milk"
+				],
+				"img": "cafe-new/english-cut.webp",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Extra egg, bacon or avocado"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				],
+				"tag": "House favourite"
 			},
 			{
 				"id": "avo",
 				"name": "Avocado Sourdough",
 				"cat": "brunch",
 				"price": 950,
-				"desc": "Smashed avocado, poached egg, chilli and seeds on toasted sourdough.",
+				"desc": "Smashed avocado, two poached eggs, chilli and toasted seeds on sourdough.",
 				"allergens": [
 					"Gluten",
 					"Egg",
 					"Sesame"
 				],
-				"img": "cafe-b",
-				"tag": "Vegetarian",
+				"img": "cafe-new/avo-cut.webp",
 				"extras": [
 					[
 						"Add a side",
 						295,
-						"Chef’s choice of side"
+						"Extra egg, bacon or avocado"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				],
+				"tag": "Vegetarian"
+			},
+			{
+				"id": "vegan",
+				"name": "The Full Green",
+				"cat": "brunch",
+				"price": 1150,
+				"desc": "Vegan sausages, smashed avocado, roast tomatoes, mushrooms, spinach, beans and sourdough.",
+				"allergens": [
+					"Gluten",
+					"Soya"
+				],
+				"img": "cafe-new/green-cut.webp",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Extra egg, bacon or avocado"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				],
+				"tag": "Vegan"
+			},
+			{
+				"id": "bap",
+				"name": "Bacon and Egg Bap",
+				"cat": "brunch",
+				"price": 650,
+				"desc": "Dry-cured back bacon and a runny fried egg in a soft floury bap.",
+				"allergens": [
+					"Gluten",
+					"Egg"
+				],
+				"img": "cafe-new/bap-cut.webp",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Extra egg, bacon or avocado"
 					],
 					[
 						"Extra sauce",
@@ -345,63 +585,205 @@
 				"id": "pancakes",
 				"name": "Buttermilk Pancakes",
 				"cat": "sweet",
-				"price": 895,
-				"desc": "Three fluffy pancakes, berries, butter and maple syrup.",
+				"price": 925,
+				"desc": "A stack of five with butter, fresh berries and maple syrup.",
 				"allergens": [
 					"Gluten",
 					"Milk",
 					"Egg"
 				],
-				"img": "cafe-c",
-				"tag": "Vegetarian",
+				"img": "cafe-new/pancakes-cut.webp",
+				"extras": [],
+				"tag": "Vegetarian"
+			},
+			{
+				"id": "frenchtoast",
+				"name": "Brioche French Toast",
+				"cat": "sweet",
+				"price": 895,
+				"desc": "Caramelised banana, Greek yoghurt, pecans and honey.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg",
+					"Nuts"
+				],
+				"img": "cafe-new/toast-cut.webp",
+				"extras": [],
+				"tag": "Vegetarian"
+			},
+			{
+				"id": "toastie",
+				"name": "Cheese Toastie and Soup",
+				"cat": "lunch",
+				"price": 850,
+				"desc": "Mature cheddar toasted on sourdough, with a cup of tomato soup.",
+				"allergens": [
+					"Gluten",
+					"Milk"
+				],
+				"img": "cafe-new/toastie-cut.webp",
 				"extras": [
 					[
 						"Add a side",
 						295,
-						"Chef’s choice of side"
+						"Extra egg, bacon or avocado"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				],
+				"tag": "Vegetarian"
+			},
+			{
+				"id": "bagel",
+				"name": "Smoked Salmon Bagel",
+				"cat": "lunch",
+				"price": 895,
+				"desc": "Smoked salmon, cream cheese, cucumber, pickled red onion and dill on a seeded bagel.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Fish",
+					"Sesame"
+				],
+				"img": "cafe-new/bagel-cut.webp",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Extra egg, bacon or avocado"
 					],
 					[
 						"Extra sauce",
 						75
 					]
 				]
+			},
+			{
+				"id": "carrot",
+				"name": "Carrot Cake",
+				"cat": "cake",
+				"price": 425,
+				"desc": "Three layers with cream cheese frosting and walnuts.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg",
+					"Nuts"
+				],
+				"img": "cafe-new/carrot-cut.webp",
+				"extras": []
+			},
+			{
+				"id": "sponge",
+				"name": "Victoria Sponge",
+				"cat": "cake",
+				"price": 395,
+				"desc": "Jam and whipped cream between two golden sponges.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg"
+				],
+				"img": "cafe-new/sponge-cut.webp",
+				"extras": []
+			},
+			{
+				"id": "lemon",
+				"name": "Lemon Drizzle",
+				"cat": "cake",
+				"price": 350,
+				"desc": "Two thick slices with a sharp lemon glaze.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg"
+				],
+				"img": "cafe-new/lemon-cut.webp",
+				"extras": []
+			},
+			{
+				"id": "brownie",
+				"name": "Chocolate Brownie",
+				"cat": "cake",
+				"price": 350,
+				"desc": "Dark, fudgy and full of melted chocolate chunks.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg"
+				],
+				"img": "cafe-new/brownie-cut.webp",
+				"extras": []
+			},
+			{
+				"id": "scone",
+				"name": "Scone, Jam and Cream",
+				"cat": "cake",
+				"price": 395,
+				"desc": "A fruit scone with strawberry jam and clotted cream.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg"
+				],
+				"img": "cafe-new/scone-cut.webp",
+				"extras": []
+			},
+			{
+				"id": "icedlatte",
+				"name": "Iced Latte and Carrot Cake",
+				"cat": "coffee",
+				"price": 795,
+				"desc": "A double espresso over ice and milk, with a big slice of carrot cake.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg",
+					"Nuts"
+				],
+				"img": "cafe-new/latte-cut.webp",
+				"extras": []
 			},
 			{
 				"id": "flatwhite",
 				"name": "Flat White and Croissant",
 				"cat": "coffee",
 				"price": 650,
-				"desc": "Our house espresso and an almond croissant from Bakery 47.",
+				"desc": "Our house espresso and an almond croissant, baked down the road.",
 				"allergens": [
 					"Gluten",
 					"Milk",
 					"Nuts"
 				],
-				"img": "cafe-d",
+				"img": "cafe-new/flat-cut.webp",
 				"extras": []
 			},
 			{
-				"id": "vegan",
-				"name": "The Full Green",
-				"cat": "brunch",
-				"price": 1150,
-				"desc": "Vegan sausage, smashed avo, mushrooms, beans and sourdough.",
+				"id": "iced",
+				"name": "Iced Latte",
+				"cat": "coffee",
+				"price": 375,
+				"desc": "A double shot over ice and cold milk.",
 				"allergens": [
-					"Gluten",
-					"Soya"
+					"Milk"
 				],
-				"tag": "Vegan",
-				"extras": [
-					[
-						"Add a side",
-						295,
-						"Chef’s choice of side"
-					],
-					[
-						"Extra sauce",
-						75
-					]
-				]
+				"img": "cafe-new/iced-cut.webp",
+				"extras": []
+			},
+			{
+				"id": "chai",
+				"name": "Dirty Chai",
+				"cat": "coffee",
+				"price": 395,
+				"desc": "Spiced chai latte with a shot of espresso.",
+				"allergens": [
+					"Milk"
+				],
+				"img": "cafe-new/chai-cut.webp",
+				"extras": []
 			},
 			{
 				"id": "juice",
@@ -410,19 +792,9 @@
 				"price": 375,
 				"desc": "Squeezed to order.",
 				"allergens": [],
-				"tag": "Vegan",
-				"extras": []
-			},
-			{
-				"id": "chai",
-				"name": "Dirty Chai",
-				"cat": "coffee",
-				"price": 395,
-				"desc": "Spiced chai with a shot of espresso.",
-				"allergens": [
-					"Milk"
-				],
-				"extras": []
+				"img": "cafe-new/juice-cut.webp",
+				"extras": [],
+				"tag": "Vegan"
 			}
 		],
 		"fee": 195,
@@ -438,5 +810,13 @@
 		"prefix": "LO",
 		"stamp": "coffee"
 	},
-	"recipeVersion": "2026-12-11"
+	"recipeVersion": "2026-12-20",
+	"ui": {
+		"ctaTitle": "Eggs are on.",
+		"ctaText": "Order direct for the best price. No app fees, ever.",
+		"chooseDish": "Pick your plate",
+		"heroPop": "Pop the yolk",
+		"fromKitchen": "The cake counter",
+		"clubName": "The Little Oak Club"
+	}
 }

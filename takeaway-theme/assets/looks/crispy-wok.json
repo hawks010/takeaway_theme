@@ -4,19 +4,22 @@
 	"skin": "crispy-wok",
 	"brand": {
 		"name": "The Crispy Wok",
-		"logo": "approved/crispy-wok-logo.webp",
-		"brand": "#8f0c19",
-		"pop": "#ffcd45",
-		"mood": "cream",
-		"font": "bricolage",
+		"logo": "crispy-wok-logo-blue.webp",
+		"brand": "#1c3fae",
+		"pop": "#ff6a3d",
+		"mood": "light",
+		"font": "bungee",
 		"overrides": {
-			"--hero-bg": "#ffcd45",
-			"--on-hero": "#420812",
-			"--hero-pop-text": "#8f0c19"
+			"--hero-bg": "#1c3fae",
+			"--on-hero": "#ffffff",
+			"--hero-pop-text": "#1c3fae",
+			"--surface-2": "#e9effd",
+			"--text": "#0f1f5c",
+			"--text-2": "#47527f"
 		},
-		"heroArtwork": "#b81c28"
+		"heroArtwork": "#1c3fae"
 	},
-	"heroStyle": "plate",
+	"heroStyle": "cookie",
 	"skinVars": {},
 	"flags": {
 		"sparks": false,
@@ -25,6 +28,7 @@
 	"site": {
 		"biz": {
 			"street": "Market Hill",
+			"shopImg": "crispy-wok-shop-blue.webp",
 			"town": "Buckingham",
 			"postcode": "MK18 1AA",
 			"phone": "07700 900 000",
@@ -96,41 +100,61 @@
 		},
 		"home": {
 			"word": "Salt & Pepper",
-			"title": "Fancy a Chinese?",
+			"title": "Crack on",
 			"lede": "Chicken chow mein, crispy duck and all your usual favourites, fresh from the wok.",
 			"hero": "approved/chowmein.webp",
 			"rotator": [
 				{
 					"id": "chowmein",
-					"word": "Chicken chow mein"
-				},
-				{
-					"id": "chicken",
-					"word": "Salt & pepper chicken"
+					"word": "Chicken chow mein",
+					"note": "Save some chow mein for everyone else."
 				},
 				{
 					"id": "duck",
-					"word": "Crispy aromatic duck"
+					"word": "Crispy duck",
+					"note": "Be kind. Leave someone the last pancake."
+				},
+				{
+					"id": "wings",
+					"word": "Sticky soy wings",
+					"note": "Great wings need many napkins."
 				},
 				{
 					"id": "dimsum",
-					"word": "Dim sum basket"
+					"word": "Dim sum basket",
+					"note": "Small basket. Big smiles."
 				}
 			],
 			"sticker": "Best seller · £8.95",
-			"heroStyle": "plate",
+			"heroStyle": "cookie",
 			"heroBg": "approved/wok.webp",
-			"marquee": "Duck roasted in house ✦ Dim sum steamed to order ✦ Real wok hei ✦ Order direct, no app fees",
-			"tasterTitle": "Pick your favourites.",
-			"tasterLede": "Buckingham’s Chinese takeaway",
+			"marquee": "Chow mein ✦ Crispy duck ✦ Dim sum ✦ Friday night sorted",
+			"tasterTitle": "House favourites 招牌菜",
+			"tasterLede": "Can’t choose? Have all four.",
 			"reelsTitle": "What people are saying",
-			"reelsLede": "Real reviews from real regulars.",
+			"reelsLede": "Sample reviews for this demo.",
 			"reels": [],
-			"reviews": [],
-			"aboutTitle": "Straight from the wok.",
+			"reviews": [
+				{
+					"name": "Jo M.",
+					"src": "Demo",
+					"text": "The salt and pepper chicken didn’t even make it home."
+				},
+				{
+					"name": "Ravi P.",
+					"src": "Demo",
+					"text": "We split the set meal and still had enough chow mein for lunch the next day."
+				},
+				{
+					"name": "Sam L.",
+					"src": "Demo",
+					"text": "The crispy duck is our Friday favourite. Collection was right on time."
+				}
+			],
+			"aboutTitle": "Straight from the wok. 现炒现吃",
 			"aboutText": "The trick to our chow mein is a hot wok and a quick toss. The noodles pick up the soy and a little char, while the beansprouts keep their crunch.",
 			"aboutImg": "approved/wok.webp",
-			"aboutImg2": "",
+			"aboutImg2": "fresh/crispy-wok-chicken.webp",
 			"locTitle": "Buckingham.",
 			"popular": [
 				"chowmein",
@@ -139,19 +163,41 @@
 				"dimsum"
 			],
 			"feature": {
-				"title": "Set meal for two.",
-				"text": "Chicken chow mein, salt and pepper chicken and dim sum.",
-				"linkLabel": "See the menu",
+				"title": "Set meal for two. 双人套餐",
+				"text": "Chicken chow mein, salt and pepper chicken and a basket of dim sum. Enough for two hungry people, or one with plans for tomorrow’s lunch.",
+				"linkLabel": "See the menu", "anchor": "cat-mains",
 				"target": "menu",
-				"img": "approved/chicken.webp"
+				"img": "approved/chowmein-food.webp"
 			},
 			"favouritesStyle": "signature",
 			"heroKicker": "Buckingham’s Chinese takeaway",
 			"posterLabel": "Fancy a",
 			"posterTagline": "Chinese?",
 			"heroSeal": "大火快炒",
-			"marqueePosition": "reviews",
-			"orderButton": "Start order"
+			"marqueePosition": "after-favourites",
+			"orderButton": "Start order",
+			"shelf": [
+				"wings",
+				"mango",
+				"duck",
+				"dimsum"
+			],
+			"sayings": [
+				[
+					"大火快炒",
+					"Hot wok, fast hands"
+				],
+				[
+					"趁热吃",
+					"Eat it while it’s hot"
+				]
+			],
+			"shelfPhotos": {
+				"wings": "shelf/crispy-wok-wings.webp",
+				"mango": "shelf/crispy-wok-mango.webp",
+				"duck": "shelf/crispy-wok-duck.webp",
+				"dimsum": "shelf/crispy-wok-dimsum.webp"
+			}
 		},
 		"about": {
 			"title": "Straight from the wok.",
@@ -159,27 +205,72 @@
 			"img": "approved/wok.webp",
 			"story": "The trick to our chow mein is a hot wok and a quick toss. The noodles pick up the soy and a little char, while the beansprouts keep their crunch.",
 			"story2": "",
-			"values": [],
+			"values": [
+				[
+					"The heat",
+					"A hot wok gives our noodles their smoky edges."
+				],
+				[
+					"The crunch",
+					"A quick toss keeps the beansprouts crisp."
+				],
+				[
+					"The finish",
+					"Spring onions and soy bring the chow mein together."
+				]
+			],
 			"quote": "",
 			"quoteBy": ""
 		},
 		"promo": {},
 		"faq": [
 			[
-				"Do you offer collection?",
-				"Yes. Choose collection when you place your demo order."
+				"Where do I collect my order?",
+				"Pick up from Market Hill, Buckingham. Choose collection when you order."
 			],
 			[
 				"What about allergens?",
-				"The sample menu is illustrative. For a real takeaway, ask the kitchen before ordering."
+				"The menu is illustrative. For a real order, speak to the kitchen about allergies before ordering."
 			]
 		],
 		"contact": {
-			"title": "Say hello.",
+			"title": "Say hello. 你好",
 			"lede": "Questions about allergens, a big order or just want to say thanks? We read everything."
 		},
 		"posts": [],
-		"story": {},
+		"story": {
+			"more": "We cook each order as it comes in, in a wok that stays over the flame all evening. That’s why the edges catch and the vegetables still have some bite.",
+			"points": [
+				[
+					"Sharing for two",
+					"The set meal brings chow mein, salt and pepper chicken and dim sum together."
+				],
+				[
+					"Something crisp",
+					"Try the salt and pepper chicken, tossed with peppers, spring onion and garlic."
+				],
+				[
+					"Collect it hot",
+					"Order ahead and pick up from Market Hill in Buckingham."
+				]
+			],
+			"steps": [
+				[
+					"First",
+					"Noodles and aromatics hit a very hot wok"
+				],
+				[
+					"Next",
+					"Soy and a fast toss, so nothing steams"
+				],
+				[
+					"Last",
+					"Beansprouts and spring onion, still crisp"
+				]
+			],
+			"cap": "Salt and pepper chicken",
+			"dish": "chicken"
+		},
 		"menuPage": {
 			"lede": "Chicken chow mein, crispy duck and all your usual favourites, fresh from the wok.",
 			"area": "MK18",
@@ -197,6 +288,11 @@
 				45
 			],
 			"stamp": "order"
+		},
+		"footer": {
+			"layout": "directory",
+			"tone": "brand",
+			"logoGround": "bare"
 		}
 	},
 	"menu": {
@@ -242,7 +338,8 @@
 						"Extra chilli oil",
 						75
 					]
-				]
+				],
+				"cut": "approved/chowmein-food.webp"
 			},
 			{
 				"id": "chicken",
@@ -254,7 +351,7 @@
 					"Wheat",
 					"Soy"
 				],
-				"img": "approved/chicken.webp",
+				"img": "fresh/crispy-wok-chicken.webp",
 				"extras": [
 					[
 						"Steamed rice",
@@ -272,7 +369,7 @@
 					"Wheat",
 					"Soy"
 				],
-				"img": "approved/duck.webp",
+				"img": "fresh/crispy-wok-duck.webp",
 				"extras": [
 					[
 						"Extra pancakes",
@@ -282,7 +379,8 @@
 						"Extra hoisin",
 						75
 					]
-				]
+				],
+				"cut": "fresh/crispy-wok-duck-food.webp"
 			},
 			{
 				"id": "dimsum",
@@ -295,7 +393,7 @@
 					"Crustaceans",
 					"Soy"
 				],
-				"img": "approved/dimsum.webp",
+				"img": "fresh/crispy-wok-dimsum.webp",
 				"extras": [
 					[
 						"Extra chilli dip",
@@ -314,8 +412,10 @@
 					"Soy",
 					"Sesame"
 				],
-				"img": "approved/wings.webp",
-				"extras": []
+				"img": "fresh/crispy-wok-wings.webp",
+				"extras": [],
+				"cut": "fresh/crispy-wok-wings-cut.webp",
+				"taster": "fresh/crispy-wok-wings-cut.webp"
 			},
 			{
 				"id": "feast",
@@ -329,7 +429,7 @@
 					"Soy",
 					"Crustaceans"
 				],
-				"img": "approved/chicken.webp",
+				"img": "fresh/crispy-wok-chicken.webp",
 				"extras": []
 			},
 			{
@@ -356,5 +456,8 @@
 		"prefix": "CW",
 		"stamp": "order"
 	},
-	"recipeVersion": "2026-12-11"
+	"recipeVersion": "2026-12-11",
+	"ui": {
+		"ctaTitle": "Fancy a Chinese? 开饭啦"
+	}
 }

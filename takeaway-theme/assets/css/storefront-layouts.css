@@ -10,6 +10,8 @@ body.tt-storefront :is(#app .wrap:not(.wrap--read), .nav__inner, .oclosed__in, .
 body.tt-storefront.is-site.is-scrolled .nav { --pill-w: 95vw; }
 body.tt-storefront.is-site.is-scrolled .nav__inner { width: calc(100% - clamp(12px, 1.5vw, 28px)); }
 body.tt-storefront.tt-recipe-preview #wpadminbar { display: none; }
+/* No admin bar, so nothing should leave room for it. */
+html:has(body.tt-recipe-preview) { --wp-admin--admin-bar--height: 0px; }
 html:has(.tt-recipe-preview) { margin-top: 0 !important; }
 
 .marquee__motion {
@@ -29,8 +31,9 @@ html:has(.tt-recipe-preview) { margin-top: 0 !important; }
 	cursor: pointer;
 }
 .sec--order-poster-reviews .marquee__motion { background: inherit; color: inherit; }
-.marquee__motion::before { content: "Ⅱ"; }
-.marquee__motion[aria-pressed="true"]::before { content: "▶"; }
+/* Drawn, not typed: a symbol here turns to gibberish where the stylesheet is read without its character set. */
+.marquee__motion::before { content: ""; box-sizing: border-box; width: 11px; height: 13px; border-inline: 4px solid currentColor; }
+.marquee__motion[aria-pressed="true"]::before { margin-inline-start: 3px; border: 0; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
 .marquee.is-paused .marquee__track { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) { .marquee__motion { display: none; } }
 
@@ -272,7 +275,27 @@ html:has(.tt-recipe-preview) { margin-top: 0 !important; }
 @media (max-width: 440px) {
 	.sec--favourites-photo-grid .taster, .sec--favourites-signature .taster { grid-template-columns: minmax(0, 1fr); }
 	.layout-hero__pin { position: static; margin-block-start: 12px; max-width: none; }
+	/* The dish stands on the photo, never on the address card that drops below it. */
+	.layout-hero--panoramic .layout-hero__media { display: grid; }
+	.layout-hero--panoramic .layout-hero__background,
+	.layout-hero--panoramic .layout-hero__background + .layout-hero__food { grid-area: 1 / 1; align-self: end; }
+	.layout-hero--panoramic .layout-hero__background + .layout-hero__food { position: relative; inset: auto; margin-inline-start: 18%; }
 }
+/* Stacked order form: the postcode box keeps its full height. */
+@media (max-width: 720px) {
+	.hh--order-poster .pc__row input { flex: 0 0 auto; }
+}
+/* Favourites as photo cards: every card is the same shape, and the photo fills its frame. */
+.sec--favourites-photo-grid .tcard:nth-child(n) .tcard__img { inset: auto; }
+.sec--favourites-photo-grid .tcard:nth-child(n) .tcard__body { right: auto; }
+.sec--favourites-photo-grid .tcard::after { content: none; }
+.sec--favourites-photo-grid .tcard__img img { object-fit: cover !important; }
+/* Firebrick's favourites are photographs, not cut-outs, so they fill the card. */
+.site--pizza .sec--favourites-taster .tcard:nth-child(n) .tcard__img { inset: 0; }
+.site--pizza .sec--favourites-taster .tcard__img img { object-fit: cover !important; filter: none; }
+.site--pizza .sec--favourites-taster .tcard:nth-child(n)::after { inset: 35% 0 0; background: linear-gradient(to top, rgba(0,0,0,.88), rgba(0,0,0,.6) 45%, transparent); }
+/* A review under the order form needs its own space. */
+.plate-hero__order + .hrev { margin-block-start: 14px; }
 
 /* Poster art stays inside its stage, including tall cut-outs and narrow word forms. */
 .hh.hh--order-poster .hh__food {
@@ -673,7 +696,7 @@ body:is([data-mood="dark"], [data-mood="night"]) .contact-page .field select { c
 	grid-area: auto; width: 100%; min-width: 0; max-width: none; aspect-ratio: auto; overflow-wrap: anywhere;
 }
 .sec--favourites-price-list .taster .tcard {
-	display: flex; background: transparent; color: var(--text); text-align: start; border-radius: 0; padding: 1.5rem 0;
+	display: flex; background: transparent; color: var(--text); text-align: start; border-radius: 0; padding: 1.5rem 0; box-shadow: none;
 	border-block-start: 1px solid var(--s-line);
 }
 .sec--favourites-price-list .tcard::after, .has-opening .sec--favourites-photo-grid .tcard::after { content: none; }
@@ -681,7 +704,7 @@ body:is([data-mood="dark"], [data-mood="night"]) .contact-page .field select { c
 .sec--favourites-price-list .tcard .tcard__body { position: static; display: grid; width: 100%; grid-template-columns: minmax(0,1fr) auto; gap: .6rem 1rem; }
 .sec--favourites-price-list .tcard .tcard__name { font-size: clamp(1.3rem,1.9vw,2rem); color: inherit; }
 .sec--favourites-price-list .tcard__description { grid-column: 1/-1; }
-.sec--favourites-price-list .tcard__meta { grid-area: 1/2; align-self: center; max-width: 14ch; text-align: end; color: inherit; opacity: 1; }
+.sec--favourites-price-list .tcard__meta { grid-area: 1/2; align-self: center; max-width: none; white-space: nowrap; text-align: end; color: inherit; opacity: 1; }
 .sec--favourites-price-list .tcard:enabled:hover .tcard__name { text-decoration: underline; text-underline-offset: .18em; }
 .has-opening .sec--favourites-photo-grid .tcard__img { height: auto; flex: none; aspect-ratio: 4/3; overflow: hidden; }
 /* Reset the fourth tile's offset and the cut-out image rule from the collage. */
@@ -782,7 +805,7 @@ body #app .site .hb .wrap.hb__grid { box-sizing:border-box; width:100%; max-widt
 #app .postcard { position:relative; color:var(--on-accent); background:var(--accent); overflow:clip; }
 #app .postcard::before { content:""; position:absolute; inset:0 0 auto; height:10px; background:linear-gradient(155deg,var(--surface) 25%,transparent 26%) 0 0/30px 100%,linear-gradient(-155deg,var(--surface) 25%,transparent 26%) 0 0/30px 100%; }
 .postcard__in { display:grid; grid-template-columns:minmax(0,4fr) minmax(0,6fr); gap:5%; align-items:center; }
-.postcard__in p,.postcard__in h2 { margin:0; color:inherit; overflow-wrap:anywhere; }
+.postcard__in p,.postcard__in [class^="postcard__"]:not(.postcard__copy,.postcard__art,.postcard__print,.postcard__slip,.postcard__photo),.postcard__in h2 { margin:0; color:inherit; overflow-wrap:anywhere; }
 .postcard__copy { display:grid; gap:1.35rem; justify-items:start; }
 .postcard__kicker,.postcard__noteTitle { font-weight:750; text-transform:uppercase; letter-spacing:.12em; font-size:.8rem; }
 .postcard__title { font-size:clamp(3rem,6vw,7rem); line-height:1; text-transform:uppercase; text-wrap:balance; }
@@ -824,3 +847,23 @@ body #app .site .hb .wrap.hb__grid { box-sizing:border-box; width:100%; max-widt
 #app .plate-hero--restaurant .plate-hero__highlights { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; }
 #app .plate-hero--restaurant .plate-hero__highlights li { overflow-wrap:anywhere; }
 @media(max-width:26rem) { #app .plate-hero--restaurant .plate-hero__highlights { grid-template-columns:minmax(0,1fr); } }
+
+/* Foundation: section headings inside the menu and shop pages use the preset's display type. */
+.tt-storefront #app .h2 {
+	font-family: var(--display);
+	font-weight: var(--display-weight);
+	letter-spacing: var(--display-track);
+	text-transform: var(--display-case);
+	overflow-wrap: anywhere;
+}
+.tt-storefront .woo-shell .ttos-delivery-checker { max-width: none; }
+.tt-storefront .woo-shell .ttos-delivery-check { display: grid; gap: 8px; width: min(100%, 560px); }
+.tt-storefront .woo-shell .ttos-delivery-check-row { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; }
+.tt-storefront .woo-shell .ttos-delivery-check-row input { flex: 1 1 200px; min-width: 0; min-height: 52px; background: var(--surface); color: var(--text); }
+.tt-storefront .woo-shell .ttos-delivery-check-row .ttos-order-btn { display: inline-flex; align-items: center; justify-content: center; height: auto; min-height: 52px; padding: 0 26px; border: 0; background: var(--accent); color: var(--on-accent); }
+.pg-band__go { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: clamp(20px, 2.4vw, 32px); }
+.pg-band__go .sbtn { background: var(--pop); color: var(--on-pop); }
+.pg-band__link { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: .25em; }
+/* Checkout: one fixed country reads as plain text, and the order summary sits directly on its card. */
+.tt-storefront.tt-storefront .woo-shell--checkout form.checkout #customer_details select.country_to_state--single.country_to_state--single { min-height: 32px; border-radius: 0; background: none; }
+.tt-storefront .woo-shell--checkout .woo-checkout-summary .shop_table.shop_table { background: none; }

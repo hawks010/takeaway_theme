@@ -1,0 +1,190 @@
+/* Mama Jollof Kitchen: wax-print cloth colours, an enamel pot hero and pinked fabric edges. All patterns are our own drawings. */
+.site--african, body:has(.hh--lid) { --ind: #2a1690; --ink: #170a55; --mag: #d90f74; --tan: #ff6a13; --leaf: #0d7d3f; --sun: #ffc81f; --cream: #fff6e3; }
+.site--african { --cta-bg: var(--sun); --cta-ink: var(--ink); --accent: var(--mag); --pattern: none; }
+.tt-recipe-preview[data-preset="african"] { --hub-shop-shade: #170a55; }
+.tt-menu-hub.tt-recipe-preview[data-preset="african"] .menu-landing-hero { background: var(--hub-shop-gradient), url("../../looks/img/african-new/shop.webp") center / cover no-repeat, var(--hero-bg); }
+
+/* ---------- Hero: lift the lid ---------- */
+.hh.hh--lid { --toy-ink: var(--ink); --toy-card: var(--cream); position: relative; background: var(--mag); color: var(--ink); }
+#app .hh--lid::before { content: none; }
+.hh--lid[data-cloth="0"] { --tf: var(--sun); --hd: #fff; --a: var(--tan); --b: var(--sun); --c: var(--ind); }
+.hh--lid[data-cloth="1"] { --tf: var(--mag); --hd: var(--ink); --a: var(--mag); --b: var(--ind); --c: var(--leaf); }
+.hh--lid[data-cloth="2"] { --tf: var(--sun); --hd: #fff; --a: var(--sun); --b: var(--tan); --c: var(--mag); }
+.hh--lid[data-cloth="3"] { --tf: var(--sun); --hd: #fff; --a: var(--tan); --b: var(--mag); --c: var(--sun); }
+.lid__scene { position: relative; isolation: isolate; overflow: clip; min-height: min(calc(100svh - 64px), 940px); padding-block: calc(var(--nav-h) + 4px) 14px; display: grid; align-items: center; }
+.lid__cloths { position: absolute; inset: 0; z-index: -2; }
+.lid__cloth { position: absolute; inset: 0; z-index: 0; visibility: hidden; background: var(--g); }
+.lid__cloth::before { content: ""; position: absolute; inset: 0; background: var(--p); -webkit-mask: var(--pat) 0 0 / var(--ps, 300px) repeat; mask: var(--pat) 0 0 / var(--ps, 300px) repeat; }
+.lid__cloth--0 { --g: #d90f74; --p: #b80a60; --ps: 320px; } .lid__cloth--1 { --g: #ffc81f; --p: #f4a900; } .lid__cloth--2 { --g: #0d7d3f; --p: #0a7238; } .lid__cloth--3 { --g: #2a1690; --p: #3b26b8; --ps: 320px; }
+.lid__cloth.is-on { visibility: visible; z-index: 2; } .lid__cloth.was { visibility: visible; z-index: 1; }
+.lid__cloth.is-in { animation: lid-cloth .9s cubic-bezier(.5, 0, .2, 1) both; }
+@keyframes lid-cloth { from { clip-path: circle(0 at var(--mx, 74%) var(--my, 58%)); } to { clip-path: circle(150vmax at var(--mx, 74%) var(--my, 58%)); } }
+/* a cream floor so the pot stands on something */
+.lid__mat { position: absolute; z-index: -1; inset: auto 0 0; height: 15%; background: var(--ink); }
+.lid__mat::before { content: ""; position: absolute; inset: -30px 0 auto; height: 32px; background: url("../../looks/patterns/african-band.svg") 0 0 / auto 32px repeat-x; }
+.lid__in { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; gap: clamp(16px, 3vw, 56px); }
+.lid__left { position: relative; z-index: 3; display: grid; justify-items: start; gap: 18px; }
+.lid__title { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(4.4rem, 8.6vw, 9.2rem); line-height: .84; letter-spacing: -.01em; color: var(--tf); -webkit-text-stroke: .1em var(--ink); paint-order: stroke fill; text-shadow: 0 .07em 0 var(--ink); transition: color .4s; }
+.lid__title > span { display: block; max-width: 6.2em; }
+.lid__w { display: inline-block; }
+.lid__i { position: relative; display: inline-block; }
+.lid__i svg { position: absolute; left: 50%; top: -.1em; width: .44em; height: auto; translate: -50% 0; overflow: visible; fill: var(--tf); stroke: var(--ink); stroke-width: 4.5px; paint-order: stroke; stroke-linejoin: round; transition: fill .4s; }
+.is-shut .lid__i svg { animation: lid-hop .5s ease both; } @keyframes lid-hop { 40% { translate: -50% -.18em; rotate: -16deg; } }
+.lid__picks { display: flex; flex-wrap: wrap; gap: 10px; }
+.lid__pick { display: grid; justify-items: center; gap: 4px; width: 92px; padding: 6px 4px 8px; border: 3px solid var(--ink); border-radius: 22px; background: var(--cream); color: var(--ink); font: 400 .95rem/1.05 var(--display); cursor: pointer; box-shadow: 0 4px 0 var(--ink); transition: translate .2s, background-color .2s, box-shadow .2s; }
+.lid__pick img { width: 72px; height: 58px; object-fit: contain; transition: rotate .4s var(--ease); }
+.lid__pick:hover { translate: 0 -2px; } .lid__pick:hover img { rotate: -10deg; }
+.lid__pick[aria-pressed="true"] { background: var(--sun); box-shadow: 0 0 0 var(--ink); translate: 0 4px; }
+.lid__pick:focus-visible, .lid__go:focus-visible { outline: 4px solid var(--cream); outline-offset: 3px; box-shadow: 0 0 0 8px var(--ink); }
+#app .hh--lid .toy__copy { width: min(100%, 470px); padding: 16px 18px 18px; border: 3px solid var(--ink); border-radius: 22px; background: var(--cream); color: var(--ink); box-shadow: 0 6px 0 var(--ink); }
+#app .hh--lid .toy__lede { margin: 0 0 10px; color: var(--ink); font-size: 1.02rem; line-height: 1.4; text-wrap: pretty; }
+/* the stage: one 860 x 820 drawing, everything placed in its own units */
+#app .lid__stage { position: relative; z-index: 2; grid-area: auto; justify-self: center; width: 100%; max-width: none; height: auto; min-height: 0; aspect-ratio: auto; inset: auto; }
+.lid__art { position: relative; width: min(100%, calc((100svh - var(--nav-h) - 150px) * 1.05), 800px); aspect-ratio: 860 / 820; margin-inline: auto; perspective: 1400px; }
+.lid__art > * { position: absolute; display: block; max-width: none; user-select: none; pointer-events: none; }
+.lid__burst { z-index: 1; left: -2.33%; top: 10.98%; width: 104.65%; height: 75.6%; transform-origin: 50% 72.6%; transition: scale .35s cubic-bezier(.5, 0, .7, 0), opacity .3s; }
+.lid__burst svg { width: 100%; height: 100%; overflow: visible; display: block; }
+.lid__burst .b-a { fill: var(--a); } .lid__burst .b-b { fill: var(--b); } .lid__burst .b-c { fill: var(--c); } .lid__burst :is(.b-a, .b-b, .b-c) { transition: fill .4s; }
+.lid__art .b-k { fill: #170a55; } .lid__art .b-w { fill: none; } .lid__art :is(.b-w2, .b-c + .b-w) { fill: #fff6e3; } .lid__art .b-l { fill: none; stroke-width: 5; stroke-linecap: round; stroke: #170a55; } .lid__art .b-m { stroke: #fff6e3; }
+.lid__disc { z-index: 2; left: 18%; top: -7%; width: 64%; aspect-ratio: 1; transform-origin: 50% 96%; transform: rotateX(12deg); transition: transform .45s cubic-bezier(.3, 1.4, .5, 1); }
+.lid__disc svg { width: 100%; height: 100%; display: block; }
+.lid__disc .b-a { fill: var(--a); } .lid__disc .b-b { fill: var(--b); } .lid__disc .b-c { fill: var(--c); }
+.lid__back { z-index: 3; inset: 0; width: 100%; height: 100%; }
+.lid__foods { z-index: 4; inset: 0; }
+.lid__food { position: absolute; left: 15.5%; bottom: 31%; width: 69%; height: auto; max-height: 62%; object-fit: contain; object-position: 50% 100%; opacity: 0; translate: 0 34%; transition: translate .5s cubic-bezier(.3, 1.3, .5, 1), opacity .25s; filter: drop-shadow(0 14px 12px rgb(23 10 85 / .35)); }
+.lid__food.is-on { opacity: 1; translate: 0 0; }
+.lid__pot { z-index: 5; inset: 0; width: 100%; height: 100%; }
+.lid__dome { z-index: 6; left: 9.3%; top: 40.6%; width: 81.4%; height: auto; opacity: 0; translate: 0 -70%; transition: translate .3s cubic-bezier(.6, 0, .9, .4), opacity .2s; }
+.is-shut .lid__disc { transform: rotateX(90deg); transition-duration: .25s; transition-timing-function: ease-in; }
+.is-shut .lid__burst { scale: .05; opacity: 0; }
+.is-shut .lid__food.is-on { translate: 0 48%; transition-duration: .3s; transition-timing-function: ease-in; }
+.is-shut .lid__dome { opacity: 1; translate: 0 0; transition-delay: .12s; }
+.is-rattle .lid__dome { animation: lid-rattle .32s linear; } @keyframes lid-rattle { 25% { translate: -1% -2%; rotate: -2deg; } 50% { translate: 1% 0; rotate: 1.5deg; } 75% { translate: -.5% -1.5%; rotate: -1deg; } }
+.is-pop .lid__burst .b-p { animation: lid-petal .55s ease-out both; animation-delay: calc(var(--i) * 45ms + .1s); } @keyframes lid-petal { from { opacity: 0; } }
+.is-fresh .lid__burst { animation: lid-burst 1s .5s cubic-bezier(.2, 1.3, .4, 1) both; } @keyframes lid-burst { from { scale: .05; opacity: 0; } }
+.is-fresh .lid__disc { animation: lid-open .8s .25s cubic-bezier(.3, 1.4, .5, 1) both; } @keyframes lid-open { from { transform: rotateX(90deg); } }
+.is-fresh .lid__food.is-on { animation: lid-rise .8s .55s cubic-bezier(.3, 1.3, .5, 1) both; } @keyframes lid-rise { from { translate: 0 48%; } }
+/* the label panel on the belly of the pot */
+.lid__panel { position: absolute; z-index: 7; left: 50%; bottom: 7.4%; translate: -50% 0; display: flex; align-items: center; gap: 12px; }
+#app .lid__tag { position: static; translate: none; rotate: none; transform: none; animation: none; white-space: nowrap; display: grid; min-width: 150px; min-height: 64px; padding: 8px 18px; place-content: center; border: 3px solid var(--ink); border-radius: 18px; background: var(--cream); color: var(--ink); box-shadow: 0 4px 0 var(--ink); text-align: center; text-decoration: none; }
+#app .lid__tag small { font: 400 1.05rem/1.05 var(--display); color: var(--ink); } #app .lid__tag b { font: 400 1.55rem/1 var(--display); color: var(--mag); }
+.lid__tagwrap[hidden] { display: none; }
+.lid__go { white-space: nowrap; display: inline-flex; align-items: center; gap: 10px; min-height: 64px; padding: 8px 26px 8px 20px; border: 3px solid var(--ink); border-radius: 99px; background: var(--sun); color: var(--ink); font: 400 1.35rem/1 var(--display); cursor: pointer; box-shadow: 0 5px 0 var(--ink); transition: translate .15s, box-shadow .15s; }
+.lid__go svg { width: 40px; height: auto; fill: var(--mag); stroke: var(--ink); stroke-width: 3px; paint-order: stroke; transition: rotate .3s; }
+.lid__go:hover svg { rotate: -18deg; translate: 0 -3px; } .lid__go:active { translate: 0 5px; box-shadow: 0 0 0 var(--ink); }
+.hh--lid .toy__foot { position: relative; z-index: 3; padding-block: 18px 54px; background: var(--cream); color: var(--ink); }
+.hh--lid .toy__foot::after { content: ""; position: absolute; inset: auto 0 -20px; height: 40px; background: url("../../looks/patterns/african-scallop-art.svg") 0 0 / 75px 40px repeat-x; pointer-events: none; }
+body:has(.hh--lid) .site-header:not(.is-floating) { background: transparent; border-color: transparent; }
+body:has(.hh--lid) .site-header:not(.is-floating) .site-header__actions { --text: var(--hd, #fff); color: var(--text); }
+body:has(.hh--lid) .site-header:not(.is-floating) { --hd: #fff; }
+body:has(.hh--lid[data-cloth="1"]) .site-header:not(.is-floating) { --hd: var(--ink); }
+body:has(.hh--lid) .site-header:not(.is-floating) :is(.site-header__tools, .site-header__panel, [class*="lang"] [role="listbox"], [class*="lang"] ul) { --text: #170a55; color: var(--text); }
+
+/* ---------- Joins: wax-print band and fan scallop ---------- */
+#app .site--african > :is(section, footer) { position: relative; border: 0; border-radius: 0; content-visibility: visible; contain: none; }
+#app .site--african > :is(section, footer) + :is(section, footer) { margin-top: 0; }
+#app .site--african > :nth-child(1) { z-index: 19; } #app .site--african > :nth-child(2) { z-index: 18; } #app .site--african > :nth-child(3) { z-index: 17; } #app .site--african > :nth-child(4) { z-index: 16; } #app .site--african > :nth-child(5) { z-index: 15; } #app .site--african > :nth-child(6) { z-index: 14; } #app .site--african > :nth-child(7) { z-index: 13; } #app .site--african > :nth-child(8) { z-index: 12; } #app .site--african > :nth-child(9) { z-index: 11; } #app .site--african > :nth-child(10) { z-index: 10; } #app .site--african > :nth-child(11) { z-index: 9; } #app .site--african > :nth-child(12) { z-index: 8; } #app .site--african > :nth-child(13) { z-index: 7; } #app .site--african > :nth-child(14) { z-index: 6; } #app .site--african > :nth-child(15) { z-index: 5; } #app .site--african > :nth-child(16) { z-index: 4; }
+#app .site--african > :is(.sfoot, section:not(.cta))::before { content: none; }
+#app .site--african > :is(section, .cta):not(.hh, .fx-zones, .sec--tint)::after { content: ""; position: absolute; z-index: 4; inset: calc(100% - 21px) 0 auto; width: auto; height: 42px; margin: 0; opacity: 1; border-radius: 0; background: url("../../looks/patterns/african-band.svg") 0 0 / auto 42px repeat-x; -webkit-mask: none; mask: none; pointer-events: none; }
+#app .site--african > :is(section, .cta):not(.hh, .fx-zones, .sec--tint):nth-child(odd)::after { inset: calc(100% - 1px) 0 auto; height: 40px; background: url("../../looks/patterns/african-scallop-art.svg") 0 0 / 75px 40px repeat-x; }
+.site--african > :is(section, footer):not(.hh, .fx-zones) { overflow: visible; padding-block: clamp(96px, 8.6vw, 144px); }
+.site--african .hh { overflow: visible !important; }
+.site--african :is(.sh2, .cta h2, h1, h2) { text-wrap: balance; }
+.site--african .sh2 { font-family: var(--display); font-weight: 400; line-height: .95; letter-spacing: -.01em; }
+#app .site--african .taster { grid-template: none; grid-auto-rows: auto; } #app .site--african .tcard { grid-area: auto; min-height: 0; aspect-ratio: auto; } #app .site--african .tcard::after { content: none; } #app .site--african .tcard__rank { display: none; } #app .site--african .tcard__meta { opacity: 1; color: inherit; } #app .site--african .tcard__img { background: none; overflow: visible; } #app .site--african .tcard__img img { width: 100%; height: 100%; object-fit: contain; }
+#app .site--african .reel--dish { isolation: isolate; } #app .site--african .reel--dish::after { content: none; } #app .site--african .reel--dish .reel__img { background: none; } #app .site--african .reel--dish .reel__img img { width: 100%; height: 100%; object-fit: contain; transition: transform .5s var(--ease); } #app .site--african .reel--dish:hover .reel__img img { transform: scale(1.05) rotate(-3deg); }
+#app .site--african .reel--dish .reel__foot { inset: auto 0 0; background: none; text-align: center; } #app .site--african .reel--dish .reel__foot div { margin: 0; font-family: var(--display); line-height: 1; color: inherit; text-shadow: none; text-wrap: balance; }
+footer.sfoot.sfoot { background: #170a55; color: #fff6e3; }
+.about-band[data-about-section="quote"] { background: #d90f74; color: #fff; }
+
+/* ---------- Sections ---------- */
+.site--african .hist__pic--then .hist__img img { filter: none; } .site--african .hist__head .eyebrow { display: none; }
+.site--african .hist { background: var(--leaf); color: #fff; } .site--african .hist .sh2 { color: var(--sun); font-size: clamp(3rem, 6.6vw, 6.8rem); -webkit-text-stroke: .08em var(--ink); paint-order: stroke fill; }
+.site--african .fx-zones { background: var(--cream); } #app .site.site--african .fx-zones .fx-zones__in { background: var(--ind); color: #fff; border: 3px solid var(--ink); border-radius: 28px; box-shadow: 0 6px 0 var(--ink); }
+/* Fresh from the pot: cream with fan print, cards cut like fabric swatches */
+.site--african .sec--taster { background: var(--cream); color: var(--ink); overflow: clip !important; overflow-clip-margin: 40px; }
+.site--african .sec--taster .sh2 { font-size: clamp(3.2rem, 7.6vw, 7.8rem); color: var(--mag); }
+#app .site.site--african .sec--favourites-taster.sec--taster .taster { display: grid; grid-template: none; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px 22px; align-items: stretch; }
+#app .site.site--african .sec--favourites-taster.sec--taster .tcard:nth-child(n) { --c: #fbe3ef; --pc: var(--mag); --pat: url("../../looks/patterns/african-fans.svg"); position: relative; grid-area: auto; grid-column: auto; display: grid; grid-template: auto 1fr / minmax(0, 1fr); gap: 0; min-height: 0; height: 100%; padding: 0; overflow: hidden; border: 0; border-radius: 0; background: var(--c); color: var(--ink); box-shadow: none; text-align: start; clip-path: polygon(0 12px, 4% 0, 8% 12px, 12% 0, 16% 12px, 20% 0, 24% 12px, 28% 0, 32% 12px, 36% 0, 40% 12px, 44% 0, 48% 12px, 52% 0, 56% 12px, 60% 0, 64% 12px, 68% 0, 72% 12px, 76% 0, 80% 12px, 84% 0, 88% 12px, 92% 0, 96% 12px, 100% 0, 100% 100%, 0 100%); }
+#app .site.site--african .sec--favourites-taster.sec--taster .tcard:nth-child(4n+2) { --c: #fff0c2; --pc: #f4a900; --pat: url("../../looks/patterns/african-rings.svg"); }
+#app .site.site--african .sec--favourites-taster.sec--taster .tcard:nth-child(4n+3) { --c: #dcf1e3; --pc: var(--leaf); --pat: url("../../looks/patterns/african-leaves.svg"); }
+#app .site.site--african .sec--favourites-taster.sec--taster .tcard:nth-child(4n+4) { --c: #e4e0fb; --pc: var(--ind); --pat: url("../../looks/patterns/african-weave.svg"); }
+#app .site.site--african .sec--favourites-taster.sec--taster .tcard::before { content: ""; position: absolute; inset: 0; background: var(--pc); opacity: .9; -webkit-mask: var(--pat) 0 0 / 200px repeat; mask: var(--pat) 0 0 / 200px repeat; }
+#app .site.site--african .sec--favourites-taster.sec--taster .tcard::after { content: none; }
+#app .site.site--african .sec--favourites-taster.sec--taster .tcard:nth-child(n) .tcard__img { position: relative; z-index: 1; inset: auto; width: auto; height: auto; grid-area: 1 / 1; justify-self: center; width: calc(100% - 32px); max-width: none; aspect-ratio: 1 / .9; margin: 26px 16px 0; filter: drop-shadow(0 12px 10px rgb(23 10 85 / .3)); }
+#app .site.site--african .sec--favourites-taster.sec--taster .tcard:nth-child(n) .tcard__img img { width: 100%; height: 100%; object-fit: contain; }
+#app .site.site--african .sec--favourites-taster.sec--taster .tcard:nth-child(n) .tcard__body { position: relative; z-index: 1; inset: auto; grid-area: 2 / 1; align-self: end; width: auto; margin: 10px 14px 14px; padding-inline-end: 16px; padding: 14px 16px; border: 3px solid var(--ink); border-radius: 16px; background: var(--cream); color: var(--ink); }
+#app .site.site--african .sec--favourites-taster.sec--taster .tcard:nth-child(n) .tcard__name { max-width: none; font: 400 clamp(1.3rem, 1.7vw, 1.65rem)/1.05 var(--display); color: var(--ink); text-wrap: balance; }
+#app .site.site--african .sec--favourites-taster.sec--taster .tcard:nth-child(n) .tcard__meta { color: var(--ink); opacity: 1; }
+/* How hot is it? */
+.site--african .anatomy { background: var(--ind); color: #fff; overflow: clip !important; overflow-clip-margin: 40px; }
+.site--african .anatomy .sh2 { font-size: clamp(3.2rem, 7.4vw, 7.6rem); color: var(--sun); -webkit-text-stroke: .08em var(--ink); paint-order: stroke fill; }
+.site--african .anatomy .anatomy__note { color: var(--ink); border: 3px solid var(--ink); background: var(--cream); } .site--african .anatomy .anatomy__note b { color: var(--mag); font: 400 1.5rem/1 var(--display); } .site--african .anatomy .anatomy__note svg { stroke: var(--sun); } .site--african .anatomy .slede { color: #fff; }
+/* Party trays */
+.site--african .marketing-feature--feature { background: var(--tan); color: var(--ink); }
+.site--african .marketing-feature .sh2 { font-size: clamp(3rem, 6.6vw, 6.8rem); }
+.site--african .marketing-feature--feature :is(p, a:not(.btn)) { color: var(--ink); }
+.site--african .marketing-feature--people { background: var(--leaf); color: #fff; }
+.site--african .marketing-feature--people :is(.sh2, p, a:not(.btn)) { color: #fff; }
+.site--african .marketing-feature img { border-radius: 28px; border: 4px solid var(--ink); }
+/* Reviews and shelf on magenta */
+.site--african .sec--order-poster-reviews { background: var(--mag); color: #fff; }
+.site--african .sec--order-poster-reviews .sh2 { color: var(--sun); font-size: clamp(3rem, 6.6vw, 6.8rem); -webkit-text-stroke: .08em var(--ink); paint-order: stroke fill; }
+.site--african .sec--order-poster-reviews .marquee { background: var(--sun); color: var(--ink); }
+#app .site.site--african .reel.reel--dish { aspect-ratio: 3 / 3.9; border: 3px solid var(--ink); border-radius: 26px; background: var(--cream); color: var(--ink); }
+.site--african .review { border-radius: 22px; background: var(--cream); color: var(--ink); border: 3px solid var(--ink); }
+.site--african .fx-stamps { background: var(--sun); color: var(--ink); }
+.site--african .cta { background: var(--mag); color: #fff; }
+.site--african .cta h2 { font-size: clamp(4.4rem, 13vw, 13rem); line-height: .92; color: var(--sun); -webkit-text-stroke: .08em var(--ink); paint-order: stroke fill; text-shadow: 0 .06em 0 var(--ink); }
+
+/* About page bands */
+#app .site--african .about-band[data-about-section="story"] { background: #ffc81f; color: #170a55; --text: #170a55; }
+#app .site--african .about-band[data-about-section="values"] { background: #0d7d3f; color: #fff; --text: #fff; } #app .site--african .about-band[data-about-section="values"] :is(li, article, [class*="card"]) { color: #170a55; --text: #170a55; border-radius: 22px; border: 3px solid #170a55; background: #fff6e3; }
+#app .site--african .about-band[data-about-section="gallery"] { background: #2a1690; color: #fff; --text: #fff; } #app .site--african .about-band[data-about-section="gallery"] img { border-radius: 22px; border: 3px solid #170a55; }
+#app .site--african .about-band[data-about-section="people"] img { border-radius: 28px; border: 4px solid #170a55; }
+#app .site--african .about-band .sh2, #app .site--african.about-page h1 { font-family: var(--display); font-weight: 400; }
+/* Menu hub and contact */
+.tt-recipe-preview[data-preset="african"] .menu-landing-hero { border: 4px solid #170a55; box-shadow: 0 8px 0 #170a55; }
+.tt-recipe-preview[data-preset="african"] .menu-landing-hero h1 { color: #ffc81f; -webkit-text-stroke: .09em #170a55; paint-order: stroke fill; text-shadow: 0 .06em 0 #170a55; }
+.site--african .contact-page h1, .site--african .contact-hero h1 { color: #ffc81f; -webkit-text-stroke: .09em #170a55; paint-order: stroke fill; }
+
+@media (max-width: 1080px) {
+	.lid__in { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+	.lid__left { display: contents; }
+	.lid__title { order: 0; text-align: center; } .lid__picks { order: 1; } #app .lid__stage { order: 2; } #app .hh--lid .toy__copy { order: 3; }
+	.lid__mat { display: none; }
+	.lid__title > span { max-width: none; }
+	.lid__title { font-size: clamp(4rem, 13vw, 8rem); }
+	.lid__art { width: min(92vw, 640px); }
+	.lid__picks { justify-content: center; }
+	#app .hh--lid .toy__copy { order: 3; }
+	.lid__scene { min-height: 0; }
+	#app .site.site--african .sec--favourites-taster.sec--taster .taster { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+	.lid__scene { padding-block: calc(var(--nav-h) + 6px) 12px; }
+	.lid__title { font-size: clamp(3.4rem, 17vw, 5rem); }
+	.lid__left { gap: 12px; display: contents; }
+	.lid__in { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+	.lid__title { order: 0; } #app .lid__stage { order: 1; } .lid__picks { order: 2; }
+	.lid__art { width: 100%; }
+	.lid__panel { position: relative; left: auto; bottom: auto; translate: none; justify-content: center; margin-top: -4px; }
+	.lid__pick { width: 78px; font-size: .84rem; white-space: nowrap; } .lid__pick img { width: 60px; height: 48px; } .lid__mat { display: none; } .lid__picks { gap: 8px; justify-content: center; }
+	.lid__go { font-size: 1.15rem; padding-inline: 16px 20px; }
+	#app .lid__tag { min-width: 128px; }
+	#app .site.site--african .sec--favourites-taster.sec--taster .taster { gap: 16px 12px; } #app .site.site--african .sec--favourites-taster.sec--taster .tcard:nth-child(n) .tcard__img { margin: 20px 10px 0; width: calc(100% - 20px); } #app .site.site--african .sec--favourites-taster.sec--taster .tcard:nth-child(n) .tcard__body { margin: 6px 8px 8px; padding: 10px; } #app .site.site--african .sec--favourites-taster.sec--taster .tcard:nth-child(n) .tcard__name { font-size: 1.1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.lid__cloth.is-in, .is-fresh :is(.lid__burst, .lid__disc, .lid__food.is-on), .is-pop .lid__burst .b-p, .is-rattle .lid__dome, .is-shut .lid__i svg { animation: none; }
+	.lid__art *, .lid__title, .lid__pick, .lid__go { transition: none; }
+}
+/* Woven band only at the very bottom, with the hero sitting above it (no empty indigo strip). */
+.lid__mat { height: 32px; background: none; }
+.lid__mat::before { inset: 0; }
+.lid__scene { padding-block-end: 58px; }
+/* One border per join: the woven band above the strip is enough, so no scallop under it. */
+.hh--lid .toy__foot { padding-block-end: 18px; }
+.hh--lid .toy__foot::after { content: none; }
+/* AA: the language button sits on its own solid patch over the hero */
+body:has(.hh--lid) #nav.site-header:not(.is-floating) .tt-language { background: #d90f74; }
+.site--african .hist :is(.slede, .hist__cap, .hist__line span) { color: #fff; } .site--african .hist :is(.hist__yr, .hist__line b) { color: var(--sun); }

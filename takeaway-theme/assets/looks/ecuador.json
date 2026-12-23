@@ -1,0 +1,679 @@
+{
+	"key": "ecuador",
+	"label": "Ecuadorian kitchen",
+	"skin": "ecuador",
+	"brand": {
+		"name": "Mitad",
+		"logo": "wordmarks/ecuador.webp",
+		"brand": "#1f1fa0",
+		"pop": "#ffce0a",
+		"mood": "pop",
+		"font": "rubikmono",
+		"overrides": {
+			"--surface": "#fff8e6",
+			"--surface-2": "#ffffff",
+			"--text": "#100c16",
+			"--text-2": "#4a4454",
+			"--on-accent": "#ffffff",
+			"--on-pop": "#100c16",
+			"--accent-text": "#1f1fa0"
+		}
+	},
+	"heroStyle": "regions",
+	"skinVars": {
+		"--motif": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22200%22%20viewBox%3D%220%200%20200%20200%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M50%2011L63%2011L63%2024L76%2024L76%2037L89%2037L89%2063L76%2063L76%2076L63%2076L63%2089L37%2089L37%2076L24%2076L24%2063L11%2063L11%2037L24%2037L24%2024L37%2024L37%2011z%22%2F%3E%3Cpath%20d%3D%22M50%2035L55%2035L55%2040L60%2040L60%2045L65%2045L65%2055L60%2055L60%2060L55%2060L55%2065L45%2065L45%2060L40%2060L40%2055L35%2055L35%2045L40%2045L40%2040L45%2040L45%2035z%22%2F%3E%3Cpath%20d%3D%22M150%20111L163%20111L163%20124L176%20124L176%20137L189%20137L189%20163L176%20163L176%20176L163%20176L163%20189L137%20189L137%20176L124%20176L124%20163L111%20163L111%20137L124%20137L124%20124L137%20124L137%20111z%22%2F%3E%3Cpath%20d%3D%22M150%20135L155%20135L155%20140L160%20140L160%20145L165%20145L165%20155L160%20155L160%20160L155%20160L155%20165L145%20165L145%20160L140%20160L140%20155L135%20155L135%20145L140%20145L140%20140L145%20140L145%20135z%22%2F%3E%3Cpath%20d%3D%22M150%2038L154%2038L154%2042L158%2042L158%2046L162%2046L162%2054L158%2054L158%2058L154%2058L154%2062L146%2062L146%2058L142%2058L142%2054L138%2054L138%2046L142%2046L142%2042L146%2042L146%2038z%22%2F%3E%3Cpath%20d%3D%22M50%20138L54%20138L54%20142L58%20142L58%20146L62%20146L62%20154L58%20154L58%20158L54%20158L54%20162L46%20162L46%20158L42%20158L42%20154L38%20154L38%20146L42%20146L42%20142L46%20142L46%20138z%22%2F%3E%3C%2Fsvg%3E\")",
+		"--motif-size": "200px",
+		"--strip": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2020%2020%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2210%22%20r%3D%223.5%22%20fill%3D%22black%22%20stroke%3D%22none%22%2F%3E%3C%2Fsvg%3E\")",
+		"--strip-size": "20px 20px",
+		"--strip-h": "20px"
+	},
+	"flags": {
+		"sparks": false,
+		"playful": false
+	},
+	"site": {
+		"biz": {
+			"street": "4 Harbour Parade",
+			"town": "Brighton",
+			"postcode": "BN1 4AA",
+			"phone": "01273 000 000",
+			"email": "hola@mitad.example",
+			"map": {
+				"lat": 50.822,
+				"lng": -0.137
+			},
+			"hours": [
+				[
+					"Monday",
+					"12:00",
+					"21:30"
+				],
+				[
+					"Tuesday",
+					"12:00",
+					"21:30"
+				],
+				[
+					"Wednesday",
+					"12:00",
+					"21:30"
+				],
+				[
+					"Thursday",
+					"12:00",
+					"21:30"
+				],
+				[
+					"Friday",
+					"12:00",
+					"22:30"
+				],
+				[
+					"Saturday",
+					"12:00",
+					"22:30"
+				],
+				[
+					"Sunday",
+					"12:00",
+					"20:30"
+				]
+			],
+			"zones": "BN1, BN2, BN3",
+			"social": {
+				"instagram": "https://www.instagram.com/",
+				"tiktok": "https://www.tiktok.com/",
+				"facebook": "https://www.facebook.com/"
+			},
+			"tripadvisor": "https://www.tripadvisor.co.uk/",
+			"apps": {
+				"ios": "https://apps.apple.com/",
+				"android": "https://play.google.com/"
+			},
+			"partners": {
+				"deliveroo": "https://deliveroo.co.uk/",
+				"justeat": "",
+				"ubereats": "https://www.ubereats.com/"
+			},
+			"google": {
+				"rating": "4.9",
+				"count": "960"
+			},
+			"ta": {
+				"rating": "5.0",
+				"count": "218"
+			},
+			"hygiene": "5",
+			"cuisine": [
+				"Ecuadorian",
+				"Latin American",
+				"Seafood"
+			],
+			"price": "££",
+			"since": "2022",
+			"diet": [
+				"Vegetarian options",
+				"Vegan options",
+				"Gluten-free options"
+			],
+			"blog": false,
+			"facilities": [
+				"Family tables",
+				"Card and contactless",
+				"Step-free access",
+				"High chairs",
+				"Menu in Spanish"
+			],
+			"company": {
+				"legal": "Mitad Kitchen Ltd",
+				"no": "39204563",
+				"vat": "GB 903 5512 63",
+				"office": "4 Harbour Parade, Brighton BN1 4AA"
+			},
+			"shopImg": "ecuador-shop"
+		},
+		"home": {
+			"word": "Mitad",
+			"title": "Buen provecho",
+			"lede": "One small country, four different worlds, all on one table. Home cooking from Ecuador, with ají on the side.",
+			"hero": "ecuador/llapingachos-cut.webp",
+			"rotator": [
+				{
+					"id": "llapingachos",
+					"word": "Sierra",
+					"img": "ecuador/llapingachos-cut.webp"
+				},
+				{
+					"id": "encebollado",
+					"word": "Costa",
+					"img": "ecuador/encebollado-cut.webp"
+				},
+				{
+					"id": "maito",
+					"word": "Amazonía",
+					"img": "ecuador/maito-cut.webp"
+				},
+				{
+					"id": "ceviche",
+					"word": "Galápagos",
+					"img": "ecuador/ceviche-cut.webp"
+				}
+			],
+			"sticker": "Cooked today · £12.95",
+			"heroStyle": "regions",
+			"heroBg": "ecuador-bg.jpg",
+			"marquee": "Buen provecho ★ Enjoy your meal ★ Ají made fresh today ★ Bring the whole family",
+			"tasterTitle": "From our table",
+			"tasterLede": "De nuestra mesa. The five plates everybody asks for.",
+			"reelsTitle": "What the table said",
+			"reelsLede": "Kind words, some of them from homesick Ecuadorians.",
+			"reels": [],
+			"reviews": [
+				{
+					"name": "Gabriela M.",
+					"src": "Google",
+					"text": "The encebollado made me ring my mum in Guayaquil. She asked for the recipe, so you know it’s right."
+				},
+				{
+					"name": "Tom H.",
+					"src": "Google",
+					"text": "I’d never tried Ecuadorian food. I’ve now tried it six times this month."
+				},
+				{
+					"name": "Andrés V.",
+					"src": "Tripadvisor",
+					"text": "Warm people, proper hornado and popcorn with the ceviche. Like Sunday at home."
+				}
+			],
+			"aboutTitle": "It started beside a red railway bridge.",
+			"aboutText": "Our family is from Cañar, high in the southern Andes, where an old red bridge once carried the train through El Tambo. Sundays meant roast pork, potatoes and whoever happened to be passing. We’ve moved closer to the sea. The rest hasn’t changed.",
+			"aboutImg": "ecuador/cotopaxi.webp",
+			"aboutImg2": "ecuador/llapingachos-cut.webp",
+			"locTitle": "Come and sit with us.",
+			"popular": [
+				"llapingachos",
+				"ceviche",
+				"hornado",
+				"encebollado",
+				"empanadas"
+			],
+			"marqueePosition": "reviews",
+			"feature": {
+				"title": "Sunday, the Ecuadorian way",
+				"img": "ecuador/party.webp",
+				"text": "Slow-roast pork, golden llapingachos, mote, sweet plantain, avocado and plenty of ají. One big platter in the middle, and everyone talking at once.",
+				"linkLabel": "See the family feast", "anchor": "dish-feast",
+				"target": "menu"
+			},
+			"shelf": [
+				"bolon",
+				"seco",
+				"chifles",
+				"naranjilla",
+				"maito"
+			],
+			"display": {
+				"layout": "side",
+				"title": "Meet the llapingacho",
+				"img": "ecuador/llapingachos-cut.webp",
+				"notes": [
+					[
+						"Say it",
+						"Ya-pin-GA-cho. You’ll be fine."
+					],
+					[
+						"The potato",
+						"Mashed, stuffed with cheese and griddled until golden."
+					],
+					[
+						"The peanut sauce",
+						"Warm, nutty and poured over everything."
+					],
+					[
+						"The egg",
+						"Fried, with a runny yolk. Non-negotiable."
+					]
+				],
+				"linkLabel": "Order llapingachos", "anchor": "dish-llapingachos"
+			},
+			"regions": [
+				{
+					"id": "llapingachos",
+					"name": "Sierra",
+					"en": "The Andes",
+					"line": "Golden potato cakes from the mountains.",
+					"img": "ecuador/llapingachos-cut.webp",
+					"scene": "ec-sierra.svg",
+					"bg": "#2aa7d8"
+				},
+				{
+					"id": "encebollado",
+					"name": "Costa",
+					"en": "The coast",
+					"line": "Guayaquil’s favourite soup. Yes, even for breakfast.",
+					"img": "ecuador/encebollado-cut.webp",
+					"scene": "ec-costa.svg",
+					"bg": "#ff8a12"
+				},
+				{
+					"id": "maito",
+					"name": "Amazonía",
+					"en": "The rainforest",
+					"line": "Fish steamed in a leaf, over the fire.",
+					"img": "ecuador/maito-cut.webp",
+					"scene": "ec-amazonia.svg",
+					"bg": "#07452f"
+				},
+				{
+					"id": "ceviche",
+					"name": "Galápagos",
+					"en": "The islands",
+					"line": "Ceviche by the water, at tortoise speed.",
+					"img": "ecuador/ceviche-cut.webp",
+					"scene": "ec-galapagos.svg",
+					"bg": "#12b5b0"
+				}
+			],
+			"latitude": "0° 0′ 0″",
+			"shelfPhotos": {
+				"bolon": "shelf/ecuador-bolon.webp",
+				"seco": "shelf/ecuador-seco.webp",
+				"chifles": "shelf/ecuador-chifles.webp",
+				"naranjilla": "shelf/ecuador-naranjilla.webp",
+				"maito": "shelf/ecuador-maito.webp"
+			}
+		},
+		"about": {
+			"title": "A whole country on one table.",
+			"lede": "Mitad means “middle”. The equator runs right through Ecuador. Home cooking from the coast, the mountains, the jungle and the islands.",
+			"img": "ecuador/maker.webp",
+			"story": "Ecuador is small enough to cross in a day. You can have breakfast by the sea, lunch beside a volcano and dinner in the rainforest, and the food changes every time.",
+			"story2": "We cook it the way families do: soups that take all morning, potatoes pressed by hand, plantain in every form and a bowl of ají in the middle of the table. If you grew up with it, we hope it tastes like home. If you didn’t, you’re very welcome.",
+			"values": [
+				[
+					"Four regions",
+					"Costa, Sierra, Amazonía and Galápagos."
+				],
+				[
+					"Ají every morning",
+					"Chilli, tree tomato, onion and lime."
+				],
+				[
+					"Room for one more",
+					"There’s always another chair."
+				]
+			],
+			"quote": "Where four eat, five can eat.",
+			"quoteBy": "The house rule"
+		},
+		"promo": {
+			"on": true,
+			"link": "#/menu",
+			"cta": "Order now",
+			"text": "Family feast for four, £48 every Sunday",
+			"code": "DOMINGO"
+		},
+		"faq": [
+			[
+				"I don’t know what anything is. Help?",
+				"Ask “¿Cómo se llama?” That’s “What’s it called?”, and we’ll happily tell you. Or start with llapingachos, which nobody has ever sent back."
+			],
+			[
+				"Is the food spicy?",
+				"No. Ecuadorian food is full of flavour but gentle. The heat is in the ají, which comes on the side."
+			],
+			[
+				"Is your ceviche raw?",
+				"No. Ours uses cooked prawns in a lime, orange and tomato broth, the way it’s served on the coast."
+			],
+			[
+				"Why is there popcorn with my soup?",
+				"Because it’s brilliant. Popcorn and plantain chips go into ceviche and soup for crunch."
+			]
+		],
+		"contact": {
+			"title": "Hablemos",
+			"lede": "Let’s talk. Family parties, big tables or just a taste of home. English or Spanish, we’d love to hear from you."
+		},
+		"posts": [],
+		"story": {
+			"steps": [
+				[
+					"Costa",
+					"Prawns, fish and green plantain"
+				],
+				[
+					"Sierra",
+					"Potatoes, corn and slow-roast pork"
+				],
+				[
+					"Amazonía",
+					"Leaf parcels, yuca and cacao"
+				]
+			],
+			"quote": "Where four eat, five can eat.",
+			"by": "The house rule",
+			"dish": "hornado",
+			"cap": "Hornado, all morning in the oven",
+			"more": "First visit? Start with llapingachos. Everybody does, and nobody stops there.",
+			"points": [
+				[
+					"Cooked like home",
+					"Family recipes, family portions."
+				],
+				[
+					"Gentle food",
+					"The chilli is always on the side."
+				],
+				[
+					"Packed with care",
+					"Broth, popcorn and chifles travel apart."
+				]
+			]
+		},
+		"menuPage": {
+			"lede": "Ceviche, llapingachos, slow-roast pork and warm empanadas. Ecuadorian home cooking in Brighton.",
+			"area": "BN1",
+			"hero": "ecuador/hornado-cut.webp"
+		},
+		"order": {
+			"fee": 250,
+			"min": 1400,
+			"pickup": [
+				15,
+				25
+			],
+			"delivery": [
+				30,
+				45
+			],
+			"stamp": "african"
+		},
+		"footer": {
+			"layout": "locations",
+			"tone": "ink",
+			"logoGround": "bare"
+		}
+	},
+	"menu": {
+		"categories": [
+			[
+				"platos",
+				"Big plates",
+				"Platos fuertes"
+			],
+			[
+				"sopas",
+				"Soups & ceviche",
+				"Sopas y ceviches"
+			],
+			[
+				"picar",
+				"Little bites",
+				"Para picar"
+			],
+			[
+				"familia",
+				"Family feast",
+				"Para la familia"
+			],
+			[
+				"bebidas",
+				"Drinks",
+				"Bebidas"
+			]
+		],
+		"popular": [
+			"llapingachos",
+			"ceviche",
+			"hornado",
+			"encebollado",
+			"empanadas"
+		],
+		"prefix": "MT",
+		"items": [
+			{
+				"id": "llapingachos",
+				"name": "Llapingachos",
+				"cat": "platos",
+				"price": 1295,
+				"desc": "Cheese-filled potato cakes, peanut sauce, fried egg, chorizo, avocado and beetroot salad.",
+				"allergens": [
+					"Milk",
+					"Peanuts",
+					"Egg",
+					"Sulphites"
+				],
+				"img": "ecuador/llapingachos-cut.webp",
+				"tag": "Best seller",
+				"extras": [
+					[
+						"Extra ají sauce",
+						60
+					],
+					[
+						"Extra chifles",
+						195
+					],
+					[
+						"Avocado",
+						150
+					]
+				]
+			},
+			{
+				"id": "hornado",
+				"name": "Hornado",
+				"cat": "platos",
+				"price": 1395,
+				"desc": "Pork roasted all morning, with mote corn, a potato cake and fresh agrio salsa.",
+				"allergens": [
+					"Milk"
+				],
+				"img": "ecuador/hornado-cut.webp",
+				"extras": [
+					[
+						"Extra ají sauce",
+						60
+					],
+					[
+						"Extra chifles",
+						195
+					],
+					[
+						"Avocado",
+						150
+					]
+				]
+			},
+			{
+				"id": "seco",
+				"name": "Seco de Pollo",
+				"cat": "platos",
+				"price": 1250,
+				"desc": "Chicken stewed with tomato, coriander and naranjilla, with yellow rice, plantain and avocado.",
+				"allergens": [],
+				"img": "ecuador/seco-cut.webp",
+				"extras": [
+					[
+						"Extra ají sauce",
+						60
+					],
+					[
+						"Extra chifles",
+						195
+					],
+					[
+						"Avocado",
+						150
+					]
+				]
+			},
+			{
+				"id": "maito",
+				"name": "Maito",
+				"cat": "platos",
+				"price": 1495,
+				"desc": "White fish steamed in a leaf over the fire, with yuca and tomato salad.",
+				"allergens": [
+					"Fish"
+				],
+				"img": "ecuador/maito-cut.webp",
+				"tag": "From the Amazon",
+				"extras": [
+					[
+						"Extra ají sauce",
+						60
+					],
+					[
+						"Extra chifles",
+						195
+					],
+					[
+						"Avocado",
+						150
+					]
+				]
+			},
+			{
+				"id": "ceviche",
+				"name": "Prawn Ceviche",
+				"cat": "sopas",
+				"price": 1195,
+				"desc": "Cooked prawns in lime, orange and tomato, with popcorn and plantain chips.",
+				"allergens": [
+					"Crustaceans"
+				],
+				"img": "ecuador/ceviche-cut.webp",
+				"extras": [
+					[
+						"Extra ají sauce",
+						60
+					],
+					[
+						"Extra chifles",
+						195
+					],
+					[
+						"Avocado",
+						150
+					]
+				]
+			},
+			{
+				"id": "encebollado",
+				"name": "Encebollado",
+				"cat": "sopas",
+				"price": 1150,
+				"desc": "Tuna and yuca soup with pickled red onion, coriander and chifles.",
+				"allergens": [
+					"Fish"
+				],
+				"img": "ecuador/encebollado-cut.webp",
+				"extras": [
+					[
+						"Extra ají sauce",
+						60
+					],
+					[
+						"Extra chifles",
+						195
+					],
+					[
+						"Avocado",
+						150
+					]
+				]
+			},
+			{
+				"id": "empanadas",
+				"name": "Empanadas de Viento",
+				"cat": "picar",
+				"price": 595,
+				"desc": "Puffed, crispy and full of stretchy cheese, with a dusting of sugar. It works.",
+				"allergens": [
+					"Gluten",
+					"Milk"
+				],
+				"img": "ecuador/empanadas-cut.webp",
+				"extras": [
+					[
+						"Extra ají sauce",
+						60
+					]
+				]
+			},
+			{
+				"id": "bolon",
+				"name": "Bolón de Verde",
+				"cat": "picar",
+				"price": 695,
+				"desc": "A golden ball of green plantain and cheese, with a fried egg on top.",
+				"allergens": [
+					"Milk",
+					"Egg"
+				],
+				"img": "ecuador/bolon-cut.webp",
+				"tag": "Breakfast, any time",
+				"extras": [
+					[
+						"Extra ají sauce",
+						60
+					]
+				]
+			},
+			{
+				"id": "chifles",
+				"name": "Chifles",
+				"cat": "picar",
+				"price": 350,
+				"desc": "Long green plantain crisps with a pot of ají.",
+				"allergens": [],
+				"img": "ecuador/chifles-cut.webp",
+				"tag": "Vegan"
+			},
+			{
+				"id": "feast",
+				"name": "Family Feast",
+				"cat": "familia",
+				"price": 4800,
+				"desc": "Hornado, llapingachos, mote, sweet plantain, avocado, salad and ají for four.",
+				"allergens": [
+					"Milk",
+					"Peanuts"
+				],
+				"img": "ecuador/party.webp",
+				"tag": "Feeds four"
+			},
+			{
+				"id": "naranjilla",
+				"name": "Naranjilla Juice",
+				"cat": "bebidas",
+				"price": 375,
+				"desc": "Tangy, golden and a bit like lime and rhubarb. No alcohol.",
+				"allergens": [],
+				"img": "ecuador/naranjilla-cut.webp",
+				"tag": "Vegan"
+			}
+		],
+		"fee": 250,
+		"min": 1400,
+		"pickup": [
+			15,
+			25
+		],
+		"delivery": [
+			30,
+			45
+		],
+		"stamp": "african"
+	},
+	"recipeVersion": "2026-12-20",
+	"ui": {
+		"ctaTitle": "Ven a comer",
+		"ctaText": "Come and eat. Order direct for the best price.",
+		"chooseDish": "Choose a region",
+		"fromKitchen": "And a few more",
+		"clubName": "The {name} family"
+	}
+}

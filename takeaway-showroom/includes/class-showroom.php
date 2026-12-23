@@ -145,6 +145,13 @@ final class TSR_Showroom {
 	/* ---------- Live demo ---------- */
 
 	public static function maybe_render_demo(): void {
+		// The gallery is the demo index. Individual shop URLs keep their own routes.
+		if (in_array($_SERVER['REQUEST_METHOD'] ?? '', array('GET', 'HEAD'), true)
+			&& untrailingslashit((string) wp_parse_url(wp_unslash($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH)) === untrailingslashit(wp_parse_url(home_url('/demo/'), PHP_URL_PATH))) {
+			wp_safe_redirect(home_url('/#looks'), 302);
+			exit;
+		}
+
 		$asset = get_query_var(self::ASSET_VAR);
 		if ($asset) {
 			self::serve_asset((string) $asset);
@@ -191,6 +198,8 @@ final class TSR_Showroom {
 			. '<link rel="stylesheet" href="' . esc_url($widths) . '">' . "\n</head>", $html);
 		$html = str_replace('</body>', '<script src="' . esc_url($base . 'ui/demo-bar.js?v=' . $v) . '" defer></script>' . "\n</body>", $html);
 
+		require_once TSR_DIR . 'includes/class-share.php';
+		$html = TSR_Share::demo($html, $preset, home_url('/'));
 		status_header(200);
 		header_remove('X-Pingback');
 		header_remove('Link');

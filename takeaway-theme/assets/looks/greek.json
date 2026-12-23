@@ -10,7 +10,7 @@
 		"mood": "cream",
 		"font": "spacegrotesk"
 	},
-	"heroStyle": "featured-dish",
+	"heroStyle": "waves",
 	"skinVars": {
 		"--motif": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22200%22%20viewBox%3D%220%200%20200%20200%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20transform%3D%22translate(22%2022)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M6%2042C16%2032%2028%2020%2042%206%22%2F%3E%3Cpath%20d%3D%22M15%2033c-7-1-10-6-10-11%206%200%2010%205%2010%2011Z%22%2F%3E%3Cpath%20d%3D%22M24%2024c-1-7%202-12%208-13%201%206-3%2011-8%2013Z%22%2F%3E%3Cpath%20d%3D%22M27%2021c6%203%208%208%206%2013-6-2-8-7-6-13Z%22%2F%3E%3Cpath%20d%3D%22M34%2014c1-6%205-9%2010-9%200%206-5%209-10%209Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(118%20112)%20rotate(14%2028%2028)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M4%2040V8h34v26H16V18h14v8h-6%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M96%2026v14M89%2033h14M38%20154v12M32%20160h12%22%2F%3E%3Cg%20fill%3D%22black%22%20stroke%3D%22none%22%3E%3Ccircle%20cx%3D%22176%22%20cy%3D%2240%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%22104%22%20cy%3D%22186%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%22104%22%20r%3D%222.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\")",
 		"--motif-size": "200px",
@@ -122,9 +122,9 @@
 		},
 		"home": {
 			"word": "Souvlaki",
-			"title": "Charcoal, lemon and oregano since 2004.",
-			"lede": "Gyros wrapped hot off the grill, lamb that falls off the bone and halloumi with honey. A little taste of the islands on Queens Road.",
-			"hero": "greek-a-cut.webp",
+			"title": "Catch the wave",
+			"lede": "Kyma means wave, and tonight it’s bringing dinner. Gyros hot off the charcoal, slow-baked lamb and halloumi with honey.",
+			"hero": "greek-gyros-cut.webp",
 			"rotator": [
 				{
 					"id": "gyros",
@@ -144,10 +144,10 @@
 				}
 			],
 			"sticker": "Best seller · £9.95",
-			"heroStyle": "featured-dish",
+			"heroStyle": "waves",
 			"openingPhoto": "openings/greek.webp",
 			"openingAlt": "Pitta filled with grilled meat, chips and red onion",
-			"heroBg": "greek-bg.jpg",
+			"heroBg": "greek-table.jpg",
 			"marquee": "Charcoal-grilled to order ✦ Bread baked every morning ✦ Family recipes from Chania ✦ Order direct, no app fees",
 			"favouritesStyle": "price-list",
 			"tasterTitle": "Tonight’s favourites",
@@ -174,20 +174,32 @@
 			],
 			"aboutTitle": "A taste of Chania, charcoal and all.",
 			"aboutText": "Yiannis and Maria opened Kyma in 2004 with his mother’s recipes and a charcoal grill shipped from Crete. Their son Nikos runs the pass now.",
-			"aboutImg": "greek-bg.jpg",
-			"aboutImg2": "",
+			"aboutImg": "greek-table.jpg",
+			"aboutImg2": "greek-lamb-cut.webp",
 			"locTitle": "Come and see us.",
 			"popular": [
 				"gyros",
 				"kleftiko",
 				"halloumi",
 				"loukoumades"
-			]
+			],
+			"skies": [
+				"#a6ddf3",
+				"#ffcf4a",
+				"#ff9c7a",
+				"#cdbcf5"
+			],
+			"shelfPhotos": {
+				"gyros": "shelf/greek-gyros.webp",
+				"kleftiko": "shelf/greek-kleftiko.webp",
+				"halloumi": "shelf/greek-halloumi.webp",
+				"loukoumades": "shelf/greek-loukoumades.webp"
+			}
 		},
 		"about": {
 			"title": "Grilled over real charcoal, every time.",
 			"lede": "Kyma means “wave”. Yiannis named it after the sea outside his mum’s kitchen in Chania.",
-			"img": "greek-bg.jpg",
+			"img": "greek-table.jpg",
 			"story": "We still marinate overnight, bake our pita every morning and make tzatziki by the bucket. Nothing comes out of a packet.",
 			"story2": "If you can taste the lemon, the salt and the smoke, we’ve done our job.",
 			"values": [
@@ -247,12 +259,27 @@
 			"quote": "If the charcoal isn’t roaring, the grill isn’t ready.",
 			"by": "Yiannis",
 			"dish": "kleftiko",
-			"cap": "Mum’s kleftiko, six hours slow"
+			"cap": "Mum’s kleftiko, six hours slow",
+			"more": "Meat rests overnight in lemon, oregano and olive oil. It hits the charcoal when you order, then goes straight into pita we baked that morning.",
+			"points": [
+				[
+					"Meat-free plates",
+					"Halloumi fries, horiatiki salad and warm pita with tzatziki."
+				],
+				[
+					"Good for the table",
+					"Two gyros, one kleftiko and a salad will feed four."
+				],
+				[
+					"Save room",
+					"Loukoumades are hot dough puffs with honey, and they don’t last long."
+				]
+			]
 		},
 		"menuPage": {
 			"lede": "Gyros wrapped hot off the grill, lamb that falls off the bone and halloumi with honey. A little taste of the islands on Queens Road.",
 			"area": "LE2",
-			"hero": "greek-a"
+			"hero": "greek-gyros"
 		},
 		"order": {
 			"fee": 250,
@@ -266,6 +293,10 @@
 				40
 			],
 			"stamp": "gyros"
+		},
+		"footer": {
+			"layout": "locations",
+			"tone": "brand"
 		}
 	},
 	"menu": {
@@ -305,7 +336,7 @@
 					"Gluten",
 					"Milk"
 				],
-				"img": "greek-a",
+				"img": "greek-gyros",
 				"tag": "Best seller",
 				"extras": [
 					[
@@ -326,7 +357,7 @@
 				"price": 1650,
 				"desc": "Lamb shank slow-baked for five hours with lemon potatoes and oregano.",
 				"allergens": [],
-				"img": "greek-b",
+				"img": "greek-lamb",
 				"tag": "Slow-cooked",
 				"extras": [
 					[
@@ -349,7 +380,7 @@
 				"allergens": [
 					"Milk"
 				],
-				"img": "greek-c",
+				"img": "greek-halloumi",
 				"tag": "Vegetarian",
 				"extras": []
 			},
@@ -364,7 +395,7 @@
 					"Nuts",
 					"Egg"
 				],
-				"img": "greek-d",
+				"img": "greek-honey",
 				"extras": []
 			},
 			{
@@ -387,7 +418,8 @@
 						"Extra sauce",
 						75
 					]
-				]
+				],
+				"img": "dishes/greek-salad-fresh-cut.webp"
 			},
 			{
 				"id": "pita",
@@ -399,7 +431,8 @@
 					"Gluten",
 					"Milk"
 				],
-				"extras": []
+				"extras": [],
+				"img": "dishes/greek-pita-fresh-cut.webp"
 			},
 			{
 				"id": "frappe",
@@ -410,7 +443,8 @@
 				"allergens": [
 					"Milk"
 				],
-				"extras": []
+				"extras": [],
+				"img": "dishes/greek-frappe-fresh-cut.webp"
 			}
 		],
 		"fee": 250,
@@ -426,5 +460,10 @@
 		"prefix": "KG",
 		"stamp": "gyros"
 	},
-	"recipeVersion": "2026-12-13"
+	"recipeVersion": "2026-12-13",
+	"ui": {
+		"ctaTitle": "Gyros tonight?",
+		"chooseDish": "Pick your catch",
+		"heroPull": "Send the next wave"
+	}
 }

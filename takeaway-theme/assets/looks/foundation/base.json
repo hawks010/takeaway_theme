@@ -13,89 +13,63 @@
     "home": {
       "heroStyle": "photo",
       "heroBg": "mixed-bg.jpg",
-      "title": "Takeaway storefront preview",
-      "lede": "Explore the menu, basket and customer pages in the shared Takeaway storefront. This site is for development and review."
+      "title": "What’s for dinner?",
+      "lede": "Browse the menu, choose your extras and see when your order will be ready. This is a demo kitchen.",
+      "aboutTitle": "From our kitchen to your table",
+      "aboutText": "Whether it’s a quick bite or dinner for everyone, choose a dish, make it yours and order directly with the kitchen.",
+      "aboutImg": "mixed-bg.jpg"
     },
     "menuPage": {
-      "lede": "Browse the sample menu and explore the ordering experience."
+      "lede": "Choose your dishes and add your favourite extras. Sign in to order.",
+      "hubHero": "mixed-bg.jpg"
     },
     "about": {
-      "title": "Lorem ipsum dolor sit amet",
-      "lede": "Consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam.",
+      "title": "Meet the kitchen",
+      "lede": "Dinner starts here. Take a look at the menu or talk to us about your order.",
       "introCta": "Browse the menu",
-      "storyLede": "Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas.",
-      "story": "Praesent sapien massa, convallis a pellentesque nec, egestas non nisi. Nulla porttitor accumsan tincidunt. Vestibulum ac diam sit amet quam vehicula elementum sed sit amet dui. Curabitur arcu erat, accumsan id imperdiet et, porttitor at sem.",
-      "story2": "Vivamus suscipit tortor eget felis porttitor volutpat. Donec sollicitudin molestie malesuada. Mauris blandit aliquet elit, eget tincidunt nibh pulvinar a. Quisque velit nisi, pretium ut lacinia in, elementum id enim.",
-      "valuesLede": "Egestas sed tempus urna et pharetra pharetra massa massa ultricies.",
+      "introStyle": "banner",
+      "storyLede": "A direct line to the people making your food.",
+      "story": "When you order with us, your choices go straight to the kitchen. Check your basket for extras and tell us about any special requests.",
+      "story2": "Planning a meal for a group? Get in touch before you order so we can talk through portions and timings.",
+      "valuesLede": "A few things to know before you order.",
       "values": [
         [
-          "Integer posuere",
-          "Leo integer malesuada nunc vel risus commodo viverra maecenas accumsan lacus vel facilisis volutpat est."
+          "Your choices",
+          "Select extras and check your order before checkout."
         ],
         [
-          "Viverra aliquet",
-          "Vestibulum morbi blandit cursus risus at ultrices mi tempus imperdiet nulla malesuada pellentesque elit."
+          "Allergy questions",
+          "Speak to the kitchen about ingredients and preparation before ordering."
         ],
         [
-          "Aenean euismod",
-          "Faucibus purus in massa tempor nec feugiat nisl pretium fusce id velit ut tortor pretium viverra."
+          "Order updates",
+          "Sign in to check progress and find your previous orders."
         ]
       ],
-      "quote": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus posuere velit aliquet.",
-      "quoteBy": "— Lorem ipsum",
-      "peopleText": "Aenean eu leo quam. Pellentesque ornare sem lacinia quam venenatis vestibulum.",
-      "peopleBody": "Nullam quis risus eget urna mollis ornare vel eu leo. Cras mattis consectetur purus sit amet fermentum. Etiam porta sem malesuada magna mollis euismod.",
-      "peopleCta": "Contact the kitchen",
-      "galleryLede": "Id aliquet lectus proin nibh nisl condimentum id venenatis a condimentum.",
-      "visitLede": "Donec ullamcorper nulla non metus auctor fringilla. Morbi leo risus, porta ac consectetur ac, vestibulum at eros.",
-      "introStyle": "banner"
+      "visitLede": "Check our opening hours before you set off.",
+      "img": "mixed-bg.jpg",
+      "imgAlt": "Pizza, a burger and sides to share"
     },
     "contact": {
       "title": "Contact",
       "lede": "Questions about an order, allergens or visiting us? Get in touch.",
       "layout": "contact-essentials"
-    },
-    "history": {
-      "title": "Tempus urna et pharetra",
-      "lede": "Amet facilisis magna etiam tempor orci eu lobortis elementum nibh. Leo vel orci porta non pulvinar.",
-      "steps": [
-        [
-          "Inceptos himenaeos",
-          "Duis mollis, est non commodo luctus, nisi erat porttitor ligula, eget lacinia odio sem nec elit."
-        ],
-        [
-          "Parturient montes",
-          "Maecenas sed diam eget risus varius blandit sit amet non magna. Donec id elit non mi porta gravida."
-        ],
-        [
-          "Vulputate aenean",
-          "Sed posuere consectetur est at lobortis. Integer posuere erat a ante venenatis dapibus posuere."
-        ]
-      ],
-      "then": {
-        "caption": "Cras justo odio, dapibus ac facilisis in."
-      },
-      "now": {
-        "caption": "Etiam porta sem malesuada magna mollis."
-      }
     }
   },
   "skin": "foundation",
   "ui": {
-    "aboutStoryTitle": "Elit sed do eiusmod",
-    "valuesTitle": "Viverra maecenas accumsan",
-    "aboutPeopleTitle": "Amet consectetur",
-    "aboutGalleryTitle": "Nibh praesent tristique",
-    "aboutVisitTitle": "Quis varius quam"
+    "aboutStoryTitle": "Order direct",
+    "valuesTitle": "At the counter",
+    "aboutVisitTitle": "Find us"
   },
   "show": {
     "show.home.history": false,
     "show.about.story": true,
-    "show.about.history": true,
+    "show.about.history": false,
     "show.about.values": true,
-    "show.about.quote": true,
-    "show.about.people": true,
-    "show.about.gallery": true,
+    "show.about.quote": false,
+    "show.about.people": false,
+    "show.about.gallery": false,
     "show.about.visit": true
   }
 }

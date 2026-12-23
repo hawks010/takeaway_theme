@@ -73,6 +73,7 @@ final class TT_Editor_API {
 			'aboutSections' => $setup && $view === 'about' ? self::about_sections() : array(),
 			'footerOptions' => $setup ? array(
 				'layouts'       => TT_Layouts::FOOTERS,
+				'tone'          => TT_Layouts::choice('footer.tone', (string) TT_Store::value('footer.tone')),
 				'locations'     => (string) TT_Store::value('footer.locations'),
 				'newsletterUrl' => (string) TT_Store::value('footer.newsletterUrl'),
 				'newsletterOn'  => TT_Store::shown('show.footer.newsletter'),

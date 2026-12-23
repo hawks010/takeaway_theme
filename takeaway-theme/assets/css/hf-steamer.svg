@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 190" stroke="#183d88" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="#fff6dd">
+ <defs>
+ <g id="jiao">
+  <path d="M-38 5Q-24-21-9-18Q-2-28 9-21Q20-23 24-13Q39-6 39 10C36 33-44 27-38 5Z"/>
+  <path fill="none" stroke-width="3" d="M-28 4Q-23-8-16-8L-24-13M-17-1Q-15-10-6-10L-9-17M-3-4Q0-14 8-12L9-19M13-3Q15-9 22-8L22-13M-27 13Q-5 23 25 12"/>
+ </g>
+ </defs>
+ <path d="M21 87v51c1 52 196 52 198 0V87"/>
+ <ellipse cx="120" cy="87" rx="99" ry="40"/>
+ <ellipse cx="120" cy="90" rx="89" ry="34" stroke-width="2.5" fill="#214999"/>
+ <use href="#jiao" transform="translate(78 75) rotate(-16)"/>
+ <use href="#jiao" transform="translate(160 75) rotate(13)"/>
+ <use href="#jiao" transform="translate(118 93) rotate(-7)"/>
+ <path d="M21 87c1 53 197 53 198 0v18c-1 53-197 53-198 0Z"/>
+ <path d="M21 131c1 53 197 53 198 0M49 134l-7 10m23-4-7 11m24-7-7 11m26-9-6 12m24-11-5 12m25-13-5 13m24-15-5 12m24-17-4 13m22-18-3 10M83 46C69 35 98 30 84 18M118 39C101 26 133 20 119 5M155 42C142 33 167 23 154 15M21 51l-12-8m26-6-7-15m188 26 15-11m-30-7 5-15" fill="none"/>
+</svg>

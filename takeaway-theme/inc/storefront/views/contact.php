@@ -19,7 +19,10 @@ if ($h->has_contact_form() && TT_Routes::native_core()) {
 	}
 	$form = '<form id="contact-form" class="contact__form" tabindex="-1" data-form="contact" data-nonce="' . $h->a($nonce) . '" aria-labelledby="contact-form-title">'
 		. '<h2 class="contact-page__heading" id="contact-form-title">' . $h->U('contactMessageTitle') . '</h2>'
-		. '<div hidden aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>'
+		. (class_exists('TTOS_Support_Inbox') && function_exists('wc_get_page_permalink')
+			? '<p><a class="contact-page__privacy" href="' . esc_url(wc_get_page_permalink('myaccount')) . '">' . esc_html__('Sign in', 'takeaway-theme') . '</a> ' . esc_html__('and use your account email to see replies in My account. Guests can still send a message.', 'takeaway-theme') . '</p>'
+			: '')
+		. '<div hidden aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off" aria-label="Leave this empty"></div>'
 		. '<div class="fields"><div class="field"><label for="cName">' . $h->U('yourName') . '</label><input id="cName" name="name" autocomplete="name" maxlength="120" required></div>'
 		. '<div class="field"><label for="cEmail">' . $h->U('emailLabel') . '</label><input id="cEmail" name="email" type="email" autocomplete="email" maxlength="254" required></div>'
 		. '<div class="field full"><label for="cTopic">' . $h->U('topicLabel') . '</label><select id="cTopic" name="topic">' . $topics . '</select></div>'
@@ -75,7 +78,10 @@ switch ($layout) {
 		break;
 	case 'details-and-map':
 		$rail = $details . $hours;
-		$body = '<div>' . $intro . $form_jump . '</div><div class="contact-page__grid contact-page__map-split">'
+		$cuts = $h->dish_cuts();
+		$art = $cuts ? '<div class="contact-page__dish" aria-hidden="true">' . $h->img($cuts[0]['src']) . '</div>' : '';
+		$body = '<div class="contact-page__banner"><div>' . $intro . $form_jump . '</div>' . $art . '</div>'
+			. '<div class="contact-page__grid contact-page__map-split">'
 			. ($rail !== '' ? '<div class="contact-page__rail">' . $rail . '</div>' : '') . $map . '</div>' . $form;
 		break;
 	case 'direct-contact':

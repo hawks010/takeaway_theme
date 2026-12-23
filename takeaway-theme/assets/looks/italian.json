@@ -5,22 +5,31 @@
 	"brand": {
 		"name": "Nonna Rosa",
 		"logo": "wordmarks/italian.webp",
-		"brand": "#7b1e2b",
-		"pop": "#e8b04a",
+		"brand": "#c9301a",
+		"pop": "#ffd02b",
 		"mood": "cream",
-		"font": "dmserif"
+		"font": "abril",
+		"overrides": {
+			"--surface": "#fff7e3",
+			"--surface-2": "#ffffff",
+			"--text": "#3b1539",
+			"--text-2": "#6a3d63",
+			"--on-accent": "#ffffff",
+			"--on-pop": "#3b1539",
+			"--accent-text": "#b8260f"
+		}
 	},
-	"heroStyle": "colour-split",
+	"heroStyle": "crank",
 	"skinVars": {
-		"--motif": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22200%22%20viewBox%3D%220%200%20200%20200%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20transform%3D%22translate(22%2022)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M24%2044C9%2033%208%2017%2024%204c16%2013%2015%2029%200%2040Z%22%2F%3E%3Cpath%20d%3D%22M24%2044V12%22%2F%3E%3Cpath%20d%3D%22M24%2024l-7-5M24%2032l7-5%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(118%20112)%20rotate(14%2028%2028)%20scale(1.15)%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2228%22%20r%3D%2215%22%2F%3E%3Cpath%20d%3D%22M24%2013V6M18%2014l6%203%206-3%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M96%2026v14M89%2033h14M38%20154v12M32%20160h12%22%2F%3E%3Cg%20fill%3D%22black%22%20stroke%3D%22none%22%3E%3Ccircle%20cx%3D%22176%22%20cy%3D%2240%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%22104%22%20cy%3D%22186%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%22104%22%20r%3D%222.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\")",
+		"--motif": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22200%22%20viewBox%3D%220%200%20200%20200%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M50%2038c24%200%2036%2018%2034%2038-1%2014-12%2022-20%2028-4%203-5%2010-12%2010s-9-7-13-10c-11-7-22-16-22-31%200-20%2014-35%2033-35z%22%2F%3E%3Cpath%20d%3D%22M48%2038c-6-16-22-22-34-16%206%2014%2020%2019%2034%2016zM52%2038c4-18%2022-24%2034-18-4%2014-18%2020-34%2018z%22%2F%3E%3Cpath%20d%3D%22M120%20120l7%204%207-4%207%204%208%2010%208-10%207-4%207%204%207-4v32l-7-4-7%204-7-4-8-10-8%2010-7%204-7-4-7%204z%22%2F%3E%3Cpath%20d%3D%22M100%2022v14M93%2029h14M42%20158v12M36%20164h12%22%2F%3E%3Ccircle%20cx%3D%22170%22%20cy%3D%2250%22%20r%3D%222.6%22%20fill%3D%22black%22%2F%3E%3Ccircle%20cx%3D%22104%22%20cy%3D%22182%22%20r%3D%222.6%22%20fill%3D%22black%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%22110%22%20r%3D%222.6%22%20fill%3D%22black%22%2F%3E%3C%2Fsvg%3E\")",
 		"--motif-size": "200px",
-		"--strip": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M0%200h12v12H0zM12%2012h12v12H12z%22%20fill%3D%22black%22%20stroke%3D%22none%22%2F%3E%3C%2Fsvg%3E\")",
-		"--strip-size": "24px 24px",
-		"--strip-h": "24px"
+		"--strip": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2236%22%20height%3D%2220%22%20viewBox%3D%220%200%2036%2020%22%3E%3Cpath%20d%3D%22M0%204C9%204%209%2016%2018%2016S27%204%2036%204V0H0z%22%20fill%3D%22black%22%2F%3E%3C%2Fsvg%3E\")",
+		"--strip-size": "36px 20px",
+		"--strip-h": "20px"
 	},
 	"flags": {
 		"sparks": false,
-		"playful": false
+		"playful": true
 	},
 	"site": {
 		"biz": {
@@ -118,21 +127,21 @@
 				"vat": "GB 159 8238 65",
 				"office": "19 North Street, Bristol BS3 1EN"
 			},
-			"shopImg": "italian-shop"
+			"shopImg": "italian-new/it-shop.jpg"
 		},
 		"home": {
-			"word": "Lasagne",
-			"title": "Pasta rolled by hand in the window since 1979.",
-			"lede": "Rosa’s lasagne, carbonara the Roman way and a tiramisù people drive across Bristol for. Cooked by her grandchildren, packed hot for your table.",
-			"hero": "italian-carbonara-hero.webp",
+			"word": "Tagliatelle",
+			"title": "Roll with it",
+			"lede": "Fresh pasta rolled in our window every morning since 1979. Turn the handle and see what’s cooking tonight.",
+			"hero": "italian-new/it-carbonara-cut.webp",
 			"rotator": [
-				{
-					"id": "lasagne",
-					"word": "Lasagne"
-				},
 				{
 					"id": "carbonara",
 					"word": "Carbonara"
+				},
+				{
+					"id": "lasagne",
+					"word": "Lasagne"
 				},
 				{
 					"id": "burrata",
@@ -144,27 +153,16 @@
 				}
 			],
 			"sticker": "House favourite · £14.50",
-			"heroStyle": "colour-split",
-			"tableStyle": "table-spread",
-			"plate1": "openings/trattoria-1.webp",
-			"plate2": "openings/trattoria-2.webp",
-			"plate3": "openings/trattoria-3.webp",
-			"plate4": "openings/trattoria-4.webp",
-			"plate5": "openings/trattoria-5.webp",
-			"plate6": "openings/trattoria-6.webp",
-			"plate7": "openings/trattoria-7.webp",
-			"plate8": "openings/trattoria-8.webp",
-			"plate9": "openings/trattoria-9.webp",
-			"inverseLogo": "openings/italian-light.webp",
-			"openingPhoto": "openings/italian.webp",
-			"openingAlt": "Spaghetti being twirled around a fork",
-			"heroBg": "italian-bg.jpg",
-			"marquee": "Fresh pasta every morning ✦ Rosa’s recipes since 1979 ✦ No cream in the carbonara ✦ Order direct, no app fees",
+			"heroStyle": "crank",
+			"openingPhoto": "italian-new/it-table.jpg",
+			"openingAlt": "A sunny table of pasta, lasagne, burrata and focaccia to share",
+			"heroBg": "italian-new/it-table.jpg",
+			"marquee": "Rolled in the window every morning ✦ Rosa’s recipes since 1979 ✦ No cream in the carbonara ✦ Order direct, no app fees",
 			"favouritesStyle": "photo-grid",
-			"tasterTitle": "Tonight’s favourites",
-			"tasterLede": "The ones people order again and again.",
-			"reelsTitle": "What people are saying",
-			"reelsLede": "Real reviews from real regulars.",
+			"tasterTitle": "Rosa’s greatest hits",
+			"tasterLede": "The plates Bristol keeps coming back for.",
+			"reelsTitle": "Clean plates only",
+			"reelsLede": "Kind words from our regulars.",
 			"reels": [],
 			"reviews": [
 				{
@@ -185,28 +183,166 @@
 			],
 			"aboutTitle": "Rosa’s kitchen, three generations on.",
 			"aboutText": "Rosa came to Bristol from Bari in 1975 and opened on North Street four years later. Her grandchildren still roll the pasta in the window every morning.",
-			"aboutImg": "italian-bg.jpg",
-			"aboutImg2": "openings/italian-carbonara.webp",
-			"locTitle": "Come and see us.",
+			"aboutImg": "italian-new/it-rosa.jpg",
+			"aboutImg2": "italian-new/it-farfalle.jpg",
+			"locTitle": "Look for the yellow stripes.",
 			"popular": [
 				"lasagne",
 				"carbonara",
+				"ragu",
 				"burrata",
 				"tiramisu"
 			],
 			"marqueePosition": "reviews",
 			"rotatorFirst": "carbonara",
-			"rotatorLabel": "Pasta"
+			"rotatorLabel": "Pasta",
+			"cranks": [
+				{
+					"bg": "#9ad6f4",
+					"rb": "#ffd45e",
+					"rbd": "#d98f1a",
+					"rbh": "#fff0b8"
+				},
+				{
+					"bg": "#ffd23f",
+					"rb": "#ee5133",
+					"rbd": "#a8260f",
+					"rbh": "#ffa183"
+				},
+				{
+					"bg": "#ffb3a1",
+					"rb": "#4ea65c",
+					"rbd": "#1e6b33",
+					"rbh": "#a9e09a"
+				},
+				{
+					"bg": "#c6e5a3",
+					"rb": "#93593a",
+					"rbd": "#5a2f1a",
+					"rbh": "#d0a27c"
+				}
+			],
+			"shelf": [
+				"ravioli",
+				"orecchiette",
+				"arrabbiata",
+				"focaccia",
+				"cannoli"
+			],
+			"display": {
+				"layout": "side",
+				"title": "Layer by layer",
+				"img": "italian-new/it-lasagne-cut.webp",
+				"notes": [
+					[
+						"The pasta",
+						"Rolled thin that morning, one sheet for every layer."
+					],
+					[
+						"The ragù",
+						"Beef and pork, cooked low for six hours."
+					],
+					[
+						"The béchamel",
+						"Butter, flour, milk and a little nutmeg."
+					],
+					[
+						"The top",
+						"Parmesan, baked until the edges bubble."
+					]
+				],
+				"linkLabel": "Order the lasagne", "anchor": "dish-lasagne"
+			},
+			"feature": {
+				"title": "Sunday lunch, sorted.",
+				"img": "italian-new/it-sunday.jpg",
+				"text": "A tray of lasagne for four, a big green salad and a whole focaccia. Order by Saturday night and it’s ready when you are.",
+				"linkLabel": "Order the Sunday tray", "anchor": "dish-sunday",
+				"target": "menu"
+			},
+			"people": {
+				"title": "Take some pasta home.",
+				"img": "italian-new/it-counter.jpg",
+				"text": "Fresh tagliatelle, rigatoni, farfalle and ravioli, made that morning, with our sauces in jars. It cooks in three minutes. You can take the credit.",
+				"linkLabel": "Shop the counter", "anchor": "cat-counter"
+			},
+			"postcard": {
+				"title": "The sharing table",
+				"body": "Order a few things and put them all in the middle. That’s how Rosa’s family eats, and it’s how we pack it: every dish in its own box, ready to share.",
+				"cta": "Build your table",
+				"img": "italian-new/it-table.jpg",
+				"alt": "Hands sharing pasta, lasagne, burrata and focaccia on a yellow tablecloth",
+				"caption": "Lunch at ours"
+			},
+			"matcher": {
+				"title": "Pick a shape. Pick a sauce.",
+				"lede": "Nine bowls, all made that morning. Choose, and Rosa will tell you what she thinks.",
+				"shapeLabel": "Shape",
+				"sauceLabel": "Sauce",
+				"by": "Rosa",
+				"img": "italian-new/it-bowl-{k}.webp",
+				"item": "bowl",
+				"cta": "Add your bowl",
+				"shapes": [
+					[
+						"t",
+						"Tagliatelle"
+					],
+					[
+						"r",
+						"Rigatoni"
+					],
+					[
+						"f",
+						"Farfalle"
+					]
+				],
+				"sauces": [
+					[
+						"pom",
+						"Pomodoro",
+						"#dc341c"
+					],
+					[
+						"rag",
+						"Ragù",
+						"#8a3a1c"
+					],
+					[
+						"pes",
+						"Pesto",
+						"#4f9a3a"
+					]
+				],
+				"notes": {
+					"tpom": "Silky ribbons and a bright tomato sauce. Simple, and that’s the point.",
+					"trag": "My favourite. Wide ribbons hold on to every bit of the ragù.",
+					"tpes": "Pesto clings to flat ribbons. Lovely on a warm evening.",
+					"rpom": "The ridges catch the sauce and the tubes fill right up.",
+					"rrag": "The big one. Ragù gets inside every tube, so every bite is full.",
+					"rpes": "Pesto sits in the ridges. Ask for extra pecorino.",
+					"fpom": "The pinched middles stay a little firm. Children love this one.",
+					"frag": "A playful shape with a serious sauce. Trust me, it works.",
+					"fpes": "Green and gold, light and fresh. A summer bowl."
+				}
+			},
+			"shelfPhotos": {
+				"ravioli": "shelf/italian-ravioli.webp",
+				"orecchiette": "shelf/italian-orecchiette.webp",
+				"arrabbiata": "shelf/italian-arrabbiata.webp",
+				"focaccia": "shelf/italian-focaccia.webp",
+				"cannoli": "shelf/italian-cannoli.webp"
+			}
 		},
 		"about": {
 			"title": "Rosa’s recipes, rolled by hand.",
 			"lede": "Nonna Rosa opened on North Street in 1979 with six tables and a pasta machine from Bari.",
-			"img": "italian-bg.jpg",
-			"story": "Her grandchildren Luca and Sofia run the kitchen now. The ragù still simmers for six hours and the pasta is still rolled in the window.",
+			"img": "italian-new/it-rosa.jpg",
+			"story": "Her grandchildren Luca and Sofia run the kitchen now. The ragù still cooks for six hours and the pasta is still rolled in the window, where you can watch.",
 			"story2": "Good food takes time. We just make sure it gets to you hot.",
 			"values": [
 				[
-					"Fresh every morning",
+					"Rolled every morning",
 					"Pasta, focaccia and sauces made on site."
 				],
 				[
@@ -219,11 +355,26 @@
 				]
 			],
 			"quote": "Never rush the ragù.",
-			"quoteBy": "Rosa, founder"
+			"quoteBy": "Rosa, founder",
+			"imgAlt": "Rosa turning the handle of her pasta machine",
+			"storyStyle": "split",
+			"storyImg": "italian-new/it-farfalle.jpg",
+			"storyImgAlt": "Hands pinching fresh pasta into farfalle",
+			"peopleText": "Luca rolls, Sofia cooks, and they argue about the ragù most mornings.",
+			"peopleBody": "They grew up doing homework at the end of the counter. Now they hang the tagliatelle to dry and still use Rosa’s recipes, written in her own hand.",
+			"peopleImg": "italian-new/it-sibs.jpg",
+			"peopleImgAlt": "Luca and Sofia hanging fresh tagliatelle to dry",
+			"galleryLede": "The counter, the table and Sunday lunch.",
+			"galleryImg1": "italian-new/it-counter.jpg",
+			"galleryAlt1": "Trays of fresh pasta and jars of sauce at the counter",
+			"galleryImg2": "italian-new/it-table.jpg",
+			"galleryAlt2": "A table of dishes to share",
+			"galleryImg3": "italian-new/it-sunday.jpg",
+			"galleryAlt3": "A tray of lasagne with salad and focaccia"
 		},
 		"promo": {
 			"on": true,
-			"text": "Sunday family feast: lasagne for four, £36",
+			"text": "Sunday lunch: lasagne tray for four, £36",
 			"code": "FAMIGLIA",
 			"link": "#/menu",
 			"cta": "Order now"
@@ -231,7 +382,11 @@
 		"faq": [
 			[
 				"Do you have vegan options?",
-				"Yes. The focaccia and penne all’arrabbiata are vegan, and we can make most pasta without cheese."
+				"Yes. The focaccia and penne all’arrabbiata are vegan, and the pomodoro bowls can be made without cheese."
+			],
+			[
+				"Can I buy fresh pasta to cook at home?",
+				"Yes. The counter has fresh pasta and sauces every day, and the pasta kit for two is on the menu."
 			],
 			[
 				"Can you cater a party?",
@@ -239,8 +394,9 @@
 			]
 		],
 		"contact": {
-			"title": "Say hello.",
-			"lede": "Questions about allergens, a big order or just want to say thanks? We read everything."
+			"title": "Say ciao.",
+			"lede": "Allergens, a big order, a party tray or just a thank you? We read everything.",
+			"layout": "details-and-map"
 		},
 		"posts": [],
 		"story": {
@@ -261,12 +417,27 @@
 			"quote": "No cream in the carbonara. Not in my kitchen, not ever.",
 			"by": "Rosa",
 			"dish": "carbonara",
-			"cap": "Rosa’s carbonara, the Roman way"
+			"cap": "Farfalle, pinched by hand",
+			"more": "Lasagne comes in deep layers, the carbonara is egg, pecorino and guanciale with no cream, and there’s always focaccia to wipe the plate.",
+			"points": [
+				[
+					"Vegan plates",
+					"The focaccia and penne all’arrabbiata are vegan as they come."
+				],
+				[
+					"A table for ten",
+					"Trays of lasagne and pasta feed 10 to 60. Call two days ahead."
+				],
+				[
+					"Start here",
+					"Burrata to share, one pasta each and a tiramisù in the middle."
+				]
+			]
 		},
 		"menuPage": {
-			"lede": "Rosa’s lasagne, carbonara the Roman way and a tiramisù people drive across Bristol for. Cooked by her grandchildren, packed hot for your table.",
+			"lede": "Fresh pasta rolled every morning, lasagne in deep layers, burrata to share and Rosa’s tiramisù. Packed hot for your table.",
 			"area": "BS3",
-			"hero": "italian-a"
+			"hero": "italian-new/it-carbonara-cut.webp"
 		},
 		"order": {
 			"fee": 295,
@@ -280,6 +451,10 @@
 				45
 			],
 			"stamp": "pasta"
+		},
+		"footer": {
+			"layout": "wordmark",
+			"tone": "brand"
 		}
 	},
 	"menu": {
@@ -295,7 +470,12 @@
 			],
 			[
 				"antipasti",
-				"Antipasti"
+				"To share"
+			],
+			[
+				"counter",
+				"The counter",
+				"Fresh pasta to cook at home."
 			],
 			[
 				"dolci",
@@ -303,25 +483,25 @@
 			]
 		],
 		"popular": [
-			"lasagne",
 			"carbonara",
+			"lasagne",
 			"burrata",
 			"tiramisu"
 		],
 		"items": [
 			{
 				"id": "lasagne",
-				"taster": "openings/italian-lasagne.webp",
 				"name": "Nonna’s Lasagne",
 				"cat": "forno",
 				"price": 1450,
-				"desc": "Eight layers of fresh pasta, slow beef and pork ragù and béchamel.",
+				"desc": "Layers of fresh pasta, slow beef and pork ragù and béchamel.",
 				"allergens": [
 					"Gluten",
 					"Milk",
 					"Egg"
 				],
-				"img": "italian-a",
+				"img": "italian-new/it-lasagne.webp",
+				"cut": "italian-new/it-lasagne-cut.webp",
 				"tag": "House favourite",
 				"extras": [
 					[
@@ -337,17 +517,17 @@
 			},
 			{
 				"id": "carbonara",
-				"taster": "openings/italian-carbonara.webp",
-				"name": "Spaghetti Carbonara",
+				"name": "Tagliatelle Carbonara",
 				"cat": "pasta",
 				"price": 1250,
-				"desc": "Egg yolk, pecorino, crisp guanciale and lots of black pepper. No cream.",
+				"desc": "Egg yolk, pecorino, crisp guanciale (cured pork) and lots of black pepper. No cream.",
 				"allergens": [
 					"Gluten",
 					"Milk",
 					"Egg"
 				],
-				"img": "italian-b",
+				"img": "italian-new/it-carbonara.webp",
+				"cut": "italian-new/it-carbonara-cut.webp",
 				"extras": [
 					[
 						"Add a side",
@@ -361,16 +541,67 @@
 				]
 			},
 			{
-				"id": "burrata",
-				"taster": "openings/italian-burrata.webp",
-				"name": "Burrata and Tomatoes",
-				"cat": "antipasti",
-				"price": 950,
-				"desc": "Puglian burrata, heritage tomatoes, basil and good olive oil.",
+				"id": "ragu",
+				"name": "Tagliatelle al Ragù",
+				"cat": "pasta",
+				"price": 1350,
+				"desc": "Wide ribbons with beef ragù cooked for six hours and a little parmesan.",
 				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg",
+					"Celery"
+				],
+				"img": "italian-new/it-ragu.webp",
+				"tag": "Six hours slow",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "bowl",
+				"name": "Your Shape, Your Sauce",
+				"cat": "pasta",
+				"price": 1095,
+				"desc": "Tagliatelle, rigatoni or farfalle with pomodoro, ragù or pesto. Tell us which in the kitchen note.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg",
+					"Nuts"
+				],
+				"img": "italian-new/it-bowl-rrag.webp",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "orecchiette",
+				"name": "Orecchiette with Broccoli",
+				"cat": "pasta",
+				"price": 1150,
+				"desc": "Little ears from Bari with tenderstem broccoli, garlic, chilli and pecorino.",
+				"allergens": [
+					"Gluten",
 					"Milk"
 				],
-				"img": "italian-c",
+				"img": "italian-new/it-orecchiette.webp",
 				"tag": "Vegetarian",
 				"extras": [
 					[
@@ -385,31 +616,29 @@
 				]
 			},
 			{
-				"id": "tiramisu",
-				"taster": "openings/italian-tiramisu.webp",
-				"name": "Tiramisù",
-				"cat": "dolci",
-				"price": 650,
-				"desc": "Rosa’s recipe since 1979. Espresso, mascarpone and Marsala.",
+				"id": "ravioli",
+				"name": "Spinach and Ricotta Ravioli",
+				"cat": "pasta",
+				"price": 1295,
+				"desc": "Crimped by hand, in brown butter with crisp sage.",
 				"allergens": [
 					"Gluten",
 					"Milk",
 					"Egg"
 				],
-				"img": "italian-d",
-				"extras": []
-			},
-			{
-				"id": "focaccia",
-				"name": "Rosemary Focaccia",
-				"cat": "antipasti",
-				"price": 450,
-				"desc": "Baked twice a day with sea salt and rosemary.",
-				"allergens": [
-					"Gluten"
-				],
-				"tag": "Vegan",
-				"extras": []
+				"img": "italian-new/it-ravioli.webp",
+				"tag": "Vegetarian",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
 			},
 			{
 				"id": "arrabbiata",
@@ -420,6 +649,7 @@
 				"allergens": [
 					"Gluten"
 				],
+				"img": "italian-new/it-arrabbiata.webp",
 				"tag": "Vegan",
 				"extras": [
 					[
@@ -434,12 +664,97 @@
 				]
 			},
 			{
+				"id": "sunday",
+				"name": "Sunday Lasagne Tray",
+				"cat": "forno",
+				"price": 3600,
+				"desc": "Lasagne for four with a green salad and a whole focaccia. Order by Saturday night.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg"
+				],
+				"img": "italian-new/it-lasagne.webp",
+				"tag": "Feeds four",
+				"extras": []
+			},
+			{
+				"id": "burrata",
+				"name": "Burrata and Tomatoes",
+				"cat": "antipasti",
+				"price": 950,
+				"desc": "Puglian burrata, heritage tomatoes, basil and good olive oil.",
+				"allergens": [
+					"Milk"
+				],
+				"img": "italian-new/it-burrata.webp",
+				"cut": "italian-new/it-burrata-cut.webp",
+				"tag": "Vegetarian",
+				"extras": []
+			},
+			{
+				"id": "focaccia",
+				"name": "Rosemary Focaccia",
+				"cat": "antipasti",
+				"price": 450,
+				"desc": "Baked twice a day with sea salt and rosemary.",
+				"allergens": [
+					"Gluten"
+				],
+				"img": "italian-new/it-focaccia.webp",
+				"tag": "Vegan",
+				"extras": []
+			},
+			{
+				"id": "kit",
+				"name": "Fresh Pasta Kit for Two",
+				"cat": "counter",
+				"price": 950,
+				"desc": "Tagliatelle, farfalle and rigatoni made this morning, with a jar of pomodoro. Cooks in three minutes.",
+				"allergens": [
+					"Gluten",
+					"Egg"
+				],
+				"img": "italian-new/it-kit.webp",
+				"extras": []
+			},
+			{
+				"id": "tiramisu",
+				"name": "Tiramisù",
+				"cat": "dolci",
+				"price": 650,
+				"desc": "Rosa’s recipe since 1979. Espresso-soaked sponge, mascarpone and cocoa.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg"
+				],
+				"img": "italian-new/it-tiramisu.webp",
+				"cut": "italian-new/it-tiramisu-cut.webp",
+				"extras": []
+			},
+			{
+				"id": "cannoli",
+				"name": "Cannoli",
+				"cat": "dolci",
+				"price": 550,
+				"desc": "Two crisp shells filled with sweet ricotta and pistachio.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Nuts"
+				],
+				"img": "italian-new/it-cannoli.webp",
+				"extras": []
+			},
+			{
 				"id": "chinotto",
 				"name": "Chinotto",
 				"cat": "dolci",
 				"price": 250,
 				"desc": "Bittersweet Italian citrus soda.",
 				"allergens": [],
+				"img": "italian-new/it-chinotto.webp",
 				"extras": []
 			}
 		],
@@ -456,5 +771,13 @@
 		"prefix": "NR",
 		"stamp": "pasta"
 	},
-	"recipeVersion": "2026-12-13"
+	"recipeVersion": "2026-12-13",
+	"ui": {
+		"ctaTitle": "Pasta tonight?",
+		"ctaText": "Order direct for the best price. No app fees, ever.",
+		"chooseDish": "Pick a plate",
+		"heroPull": "Turn the handle",
+		"fromKitchen": "And also",
+		"clubName": "The {name} Club"
+	}
 }

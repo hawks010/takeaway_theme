@@ -36,7 +36,7 @@ if ($screen === 'checkout') {
 	$back = '<a class="tt-order-back" href="' . esc_url(wc_get_cart_url()) . '">' . esc_html__('Back to basket', 'takeaway-theme') . '</a>';
 }
 if ($screen === 'basket' && TT_Cart::enabled()) {
-	$empty = '<div class="sbag__empty"><p>' . $h->U('bagEmptyText') . '</p><a class="btn btn--primary" href="' . esc_url($h->url('browse')) . '">' . $h->U('browseFullMenu') . '</a></div>';
+	$empty = '<div class="sbag__empty"><p>' . $h->U('bagEmptyText') . '</p><a class="btn btn--primary" href="' . esc_url($h->url('browse') . '#cat-' . ($h->look['menu']['categories'][0][0] ?? '')) . '">' . $h->U('browseFullMenu') . '</a></div>';
 	$content = '<div data-order-basket hidden>' . $empty . '</div><div data-order-native-basket>' . $content . '</div>';
 }
 return $h->wrap('<section class="woo-shell' . $class . '" data-order-screen="' . esc_attr($screen) . '"><div class="wrap woo-shell__in">'

@@ -1712,7 +1712,8 @@ body[data-skin="burger"] .sh2[data-edit="home.tasterTitle"]::after, .hh--poster 
 
 /* Coal & Cluck's main bento tile reads as a single poster. */
 body[data-skin="chicken"] .hb { --sun: var(--accent); --sky: var(--pop); }
-body[data-skin="chicken"].is-hero:not(.is-scrolled):has(.hb) .nav :is(.brand, .icon-btn, .bag-btn, .nav__burger, .nav__links a) { color: var(--text); }
+/* Both chicken home layouts sit on the page surface above the lime hero. */
+body[data-skin="chicken"].is-hero:not(.is-scrolled):not(.nav-open):has(.hb, .opening--grill-grid) .nav { --on-hero: var(--text); }
 .hb .cluck-poster { container-type: inline-size; min-height: 0; color: var(--on-accent); }
 .cluck-poster .hb__title {
 	max-inline-size: 100%;

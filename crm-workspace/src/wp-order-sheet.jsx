@@ -20,6 +20,7 @@ function printTicket(data) {
   line('h1', 'Order #' + data.id);
   line('p', (data.method === 'collection' ? 'Collection' : data.method==='counter'?'Counter':data.method==='table'?'Table '+data.table_number:'Delivery') + ' · ' + data.received);
   line('strong', 'Requested ' + (data.requested_time || 'ASAP').replace('T', ' '));
+  if (data.profile_allergies) line('strong', 'Confirm customer allergies · '+data.profile_allergies);
   if (data.note) line('strong', 'Customer note · ' + data.note);
   for (const item of data.detail_items) {
     line('h2', item.quantity + ' × ' + item.name);
@@ -202,6 +203,7 @@ export function OrderSheet({ config, orderId, money, onClose, onChanged }) {
         {uncertain&&!busy&&<section className="tm-message" role="alert"><p>A previous action may have completed. Check the current refund and replacement history before making another change.</p><button type="button" className="tm-button" onClick={reviewLatest}>Refresh and review order</button>{pendingAction&&<button type="button" className="tm-button" onClick={()=>post(pendingAction.suffix,pendingAction.body,pendingAction.label,()=>{operation.current={};},true)}>Retry original action</button>}{reviewed&&<button type="button" className="tm-button" onClick={()=>{operation.current={};storeAction(null);rememberReview(false);}}>I have checked the latest history</button>}</section>}
         {data && <>
           {data.commercial_terms&&<p className="tm-updated">Terms accepted · {data.commercial_terms.title} · {data.commercial_terms.accepted_at} UTC</p>}
+          {data.profile_allergies && <p className="tm-allergy"><b>Customer allergy alert</b> {data.profile_allergies} · Confirm before cooking</p>}
           {(data.allergens?.length > 0 || data.allergy_note) && <section className="tm-allergy" aria-label="Allergens">
             <AlertTriangle size={18} aria-hidden="true"/>
             <div>
@@ -218,6 +220,7 @@ export function OrderSheet({ config, orderId, money, onClose, onChanged }) {
               {data.phone && <a className="tm-button" href={call(data.phone)}><Phone size={16} aria-hidden="true"/> Call {data.phone}</a>}
               {data.email && <a className="tm-button" href={'mailto:' + data.email + '?subject=' + encodeURIComponent('Your order #' + data.id)}><Mail size={16} aria-hidden="true"/> Email</a>}
             </div>
+            {data.check_property && <p className="tm-allergy">No property number on the first line. Confirm the building name or flat with the customer before dispatch.</p>}
             {data.address && <p className="tm-sheet-address"><MapPin size={15} aria-hidden="true"/> {data.address} · <a href={'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(data.address)} target="_blank" rel="noopener">Map</a></p>}
             {data.driver && <p>Driver: {data.driver.name}</p>}
             {data.handoff_status&&<p><b>Delivery code</b> · {data.handoff_status==='confirmed'?'Confirmed at handover':'Required at handover'}</p>}

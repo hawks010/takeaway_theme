@@ -5,18 +5,24 @@
 	"brand": {
 		"name": "Kerbside Grill",
 		"logo": "wordmarks/van.webp",
-		"brand": "#FF5A1F",
-		"pop": "#FF2E88",
-		"mood": "dark",
-		"font": "karage",
+		"brand": "#3b1f6e",
+		"pop": "#ffc22e",
+		"mood": "pop",
+		"font": "bricolage",
 		"overrides": {
-			"--hero-bg": "#161619",
-			"--on-hero": "#fffdf7",
-			"--hero-pop-text": "#ff783d"
+			"--surface": "#fff4de",
+			"--surface-2": "#ffffff",
+			"--text": "#1d1240",
+			"--text-2": "#4f4470",
+			"--on-accent": "#ffffff",
+			"--on-pop": "#1d1240",
+			"--accent-text": "#5a2fb0",
+			"--hero-bg": "#3b1f6e",
+			"--on-hero": "#fff4de"
 		},
-		"heroArtwork": "#2af5c5"
+		"heroArtwork": "#ffc22e"
 	},
-	"heroStyle": "panoramic",
+	"heroStyle": "roadside",
 	"skinVars": {
 		"--motif": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22200%22%20viewBox%3D%220%200%20200%20200%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20transform%3D%22translate(22%2022)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M27%204%2010%2028h13l-4%2016%2019-26H25Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(118%20112)%20rotate(14%2028%2028)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M6%2042%2042%206%22%2F%3E%3Crect%20x%3D%2212%22%20y%3D%2225%22%20width%3D%2210%22%20height%3D%2210%22%20rx%3D%223%22%20transform%3D%22rotate(-45%2017%2030)%22%2F%3E%3Crect%20x%3D%2222%22%20y%3D%2215%22%20width%3D%2210%22%20height%3D%2210%22%20rx%3D%223%22%20transform%3D%22rotate(-45%2027%2020)%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M96%2026v14M89%2033h14M38%20154v12M32%20160h12%22%2F%3E%3Cg%20fill%3D%22black%22%20stroke%3D%22none%22%3E%3Ccircle%20cx%3D%22176%22%20cy%3D%2240%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%22104%22%20cy%3D%22186%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%22104%22%20r%3D%222.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\")",
 		"--motif-size": "200px",
@@ -43,37 +49,37 @@
 				[
 					"Monday",
 					"17:00",
-					"00:00"
+					"23:00"
 				],
 				[
 					"Tuesday",
-					"17:00",
-					"00:00"
+					"",
+					""
 				],
 				[
 					"Wednesday",
 					"17:00",
-					"00:00"
+					"23:00"
 				],
 				[
 					"Thursday",
 					"17:00",
-					"00:00"
+					"23:00"
 				],
 				[
 					"Friday",
 					"17:00",
-					"01:30"
+					"00:00"
 				],
 				[
 					"Saturday",
 					"17:00",
-					"01:30"
+					"00:00"
 				],
 				[
 					"Sunday",
-					"17:00",
-					"00:00"
+					"16:00",
+					"22:00"
 				]
 			],
 			"zones": "NN12",
@@ -85,22 +91,22 @@
 			"tripadvisor": "https://www.tripadvisor.co.uk/",
 			"van": {
 				"spot": "Market Square, by the clock tower",
-				"look": "Look for the pink lights",
+				"look": "Look for the orange van and the lights",
 				"week": [
 					[
-						"Sun to Thu",
-						"17:00 till midnight",
-						"Market Square"
+						"Mon, Wed, Thu",
+						"5pm to 11pm",
+						"Canal Wharf, Station Yard, Mill Lane"
 					],
 					[
 						"Fri and Sat",
-						"17:00 till 1:30am",
+						"5pm to midnight",
 						"Market Square"
 					],
 					[
-						"Sat afternoon",
-						"12:00 to 16:00",
-						"Farmers’ market, Watling Street"
+						"Sun",
+						"4pm to 10pm",
+						"The Rec"
 					]
 				]
 			},
@@ -135,10 +141,10 @@
 			],
 			"blog": false,
 			"facilities": [
-				"Step-free access",
-				"Collection counter",
-				"Free parking on the square",
-				"Card only"
+				"Step-free hatch",
+				"Order ahead for collection",
+				"Bench tables at most stops",
+				"Card and contactless"
 			],
 			"company": {
 				"legal": "Kerbside Grill Ltd",
@@ -146,37 +152,41 @@
 				"vat": "GB 797 6425 18",
 				"office": "Market Square, Towcester NN12 6BT"
 			},
-			"shopImg": "van-shop"
+			"shopImg": "van-new/shop"
 		},
 		"home": {
 			"word": "Munchy Box",
-			"title": "Hot food from the hatch till late.",
-			"lede": "Doner off the spit, smashed burgers and loaded chips from our van on Market Square. Order on your phone, skip the queue, and we’ll text you when it’s up.",
-			"hero": "approved/van-munchy-cutout.webp",
+			"title": "Kerb your hunger.",
+			"lede": "Halal doner off the spit, smashed burgers and loaded chips from our orange van. Order ahead, skip the queue, and we’ll text you when it’s up.",
+			"hero": "van-new/munchy-cut.webp",
 			"rotator": [
 				{
 					"id": "munchy",
-					"word": "Munchy Box"
-				},
-				{
-					"id": "doner",
-					"word": "Doner"
+					"word": "Munchy Box",
+					"img": "van-new/hero-munchy.webp"
 				},
 				{
 					"id": "double",
-					"word": "Burger"
+					"word": "Double Trouble",
+					"img": "van-new/hero-double.webp"
 				},
 				{
-					"id": "cheesy",
-					"word": "Cheesy Chips"
+					"id": "doner",
+					"word": "Doner in Naan",
+					"img": "van-new/hero-doner.webp"
+				},
+				{
+					"id": "dchips",
+					"word": "Doner Chips",
+					"img": "van-new/hero-dchips.webp"
 				}
 			],
 			"sticker": "Best seller · £11.50",
-			"heroStyle": "panoramic",
-			"heroBg": "approved/van-hatch-counter.webp",
-			"marquee": "Halal ✦ Order ahead, skip the queue ✦ Till 1:30am Fri and Sat ✦ Market Square every night ✦ We text you when it’s ready",
-			"tasterTitle": "Tonight’s favourites",
-			"tasterLede": "The ones people order again and again.",
+			"heroStyle": "roadside",
+			"heroBg": "van-new/square.webp",
+			"marquee": "Halal ✦ Order ahead, skip the queue ✦ A different stop every night ✦ We text you when it’s up ✦ Resting on Tuesdays",
+			"tasterTitle": "Meal deals first",
+			"tasterLede": "Feed yourself, or the whole car, for less.",
 			"reelsTitle": "What people are saying",
 			"reelsLede": "Real reviews from real regulars.",
 			"reels": [],
@@ -197,27 +207,45 @@
 					"text": "Friendliest van in the county. Cheesy chips are dangerous."
 				}
 			],
-			"aboutTitle": "Same square, same hatch, since 1994.",
-			"aboutText": "Ray started with a borrowed van and a doner spit in 1994. His son Kai runs the hatch now, and the queue still forms at five.",
-			"aboutImg": "van-bg.jpg",
-			"aboutImg2": "approved/van-munchy-cutout.webp",
-			"locTitle": "Come and see us.",
+			"aboutTitle": "One orange van. Five stops a week.",
+			"aboutText": "Ray started with a borrowed van and a doner spit in 1994. His son Kai runs the hatch now, and the van does the rounds of the town every week.",
+			"aboutImg": "van-new/square.webp",
+			"aboutImg2": "van-new/dchips-cut.webp",
+			"locTitle": "Our home stop.",
 			"popular": [
 				"munchy",
-				"doner",
-				"double",
-				"cheesy"
+				"bmeal",
+				"dmeal",
+				"feast"
 			],
 			"marqueePosition": "reviews",
 			"favouritesStyle": "photo-grid",
 			"orderHeading": "Delivery or collection?",
-			"visitLink": "Get directions"
+			"visitLink": "Get directions",
+			"skies": [
+				[
+					"#2a1660",
+					"#ff7a3d"
+				],
+				[
+					"#0f2f5c",
+					"#ff9e6b"
+				],
+				[
+					"#5a1660",
+					"#ffb347"
+				],
+				[
+					"#141a3a",
+					"#7a55d6"
+				]
+			]
 		},
 		"about": {
-			"title": "Same square. Same hatch.",
+			"title": "Same hatch, more stops.",
 			"lede": "Ray parked a borrowed van on Market Square in 1994 with one doner spit and a chip fryer.",
-			"img": "van-bg.jpg",
-			"story": "Thirty years on his son Kai runs the hatch, the spit still turns all night, and now you can order before you leave the pub.",
+			"img": "van-new/wharf.webp",
+			"story": "Thirty years on his son Kai runs the hatch, the spit still turns all night, and the van now does five stops a week. You can order before you leave the house.",
 			"story2": "Late-night food should be hot, quick and made by someone who remembers your order.",
 			"values": [
 				[
@@ -234,11 +262,13 @@
 				]
 			],
 			"quote": "If there’s a queue, the food’s good. If you ordered ahead, you skip it.",
-			"quoteBy": "Kai, owner"
+			"quoteBy": "Kai, owner",
+			"peopleImg": "van-new/hatch.webp",
+			"peopleText": "Kai, at the hatch most nights."
 		},
 		"promo": {
 			"on": true,
-			"text": "Free can with any Munchy Box ordered online",
+			"text": "Free can with any meal deal ordered online",
 			"code": "HATCH",
 			"link": "#/menu",
 			"cta": "Order now"
@@ -246,20 +276,24 @@
 		"faq": [
 			[
 				"Where do I find the van?",
-				"Market Square, by the clock tower, every night from 5pm. Look for the pink lights."
+				"It moves. Check “Find the van” on this page for tonight’s stop, or sign up and we’ll text you when we’re near."
 			],
 			[
 				"Can I order ahead?",
 				"Yes. Order here, pick a time, and we text you when it’s ready at the hatch. No queue."
 			],
 			[
-				"Do you deliver?",
-				"Yes, within two miles of Market Square for £1 on orders over £7."
+				"Is everything halal?",
+				"All our meat is halal, from the same local butcher since day one. Nothing on the van contains pork or alcohol."
+			],
+			[
+				"Can I hire the van?",
+				"Yes, for weddings, birthdays and work dos. Send us the details from the hire form and Kai will reply."
 			]
 		],
 		"contact": {
 			"title": "Say hello.",
-			"lede": "Questions about allergens, a big order or just want to say thanks? We read everything."
+			"lede": "Allergens, a big order, hiring the van or just a thank you? Kai reads everything."
 		},
 		"posts": [],
 		"story": {
@@ -277,15 +311,30 @@
 					"His son Kai runs the hatch"
 				]
 			],
-			"quote": "Spit on by five, and we don’t leave till the last one’s fed.",
+			"quote": "The spit goes on at five, and we stay till the last one’s fed.",
 			"by": "Ray",
 			"dish": "munchy",
-			"cap": "The Munchy Box. Legend."
+			"cap": "Doner chips, our most ordered after ten",
+			"more": "The menu fits on the side of the van and that’s how we like it. Everything’s cooked in front of you, wrapped tight and good for eating on the walk home.",
+			"points": [
+				[
+					"Find the van",
+					"A different stop every night. Check the map before you set off."
+				],
+				[
+					"Skip the queue",
+					"Order ahead and we’ll text you when it’s up at the hatch."
+				],
+				[
+					"Resting Tuesdays",
+					"Even vans need a night off. Back on Wednesday."
+				]
+			]
 		},
 		"menuPage": {
-			"lede": "Doner off the spit, smashed burgers and loaded chips from our van on Market Square. Order on your phone, skip the queue, and we’ll text you when it’s up.",
+			"lede": "Meal deals first, then doner off the spit, smashed burgers and loaded chips. All halal, all from the hatch.",
 			"area": "NN12",
-			"hero": "van-a"
+			"hero": "van-new/munchy"
 		},
 		"order": {
 			"fee": 100,
@@ -299,13 +348,312 @@
 				30
 			],
 			"stamp": "munchy box"
+		},
+		"footer": {
+			"layout": "locations",
+			"tone": "ink",
+			"logoGround": "bare"
+		},
+		"roadside": {
+			"places": {
+				"yard": {
+					"name": "The yard",
+					"near": "Where the vans sleep",
+					"x": 11.25,
+					"y": 83.9
+				},
+				"wharf": {
+					"name": "Canal Wharf",
+					"near": "Next to the lock gates",
+					"x": 28.75,
+					"y": 44.6
+				},
+				"square": {
+					"name": "Market Square",
+					"near": "By the clock tower",
+					"x": 50,
+					"y": 59.8
+				},
+				"station": {
+					"name": "Station Yard",
+					"near": "Opposite the taxi rank",
+					"x": 70,
+					"y": 75
+				},
+				"mill": {
+					"name": "Mill Lane",
+					"near": "In the old mill car park",
+					"x": 82.5,
+					"y": 53.6
+				},
+				"rec": {
+					"name": "The Rec",
+					"near": "By the skate park",
+					"x": 57.5,
+					"y": 16.1
+				}
+			},
+			"route": [
+				[
+					90,
+					470
+				],
+				[
+					90,
+					250
+				],
+				[
+					400,
+					250
+				],
+				[
+					400,
+					420
+				],
+				[
+					660,
+					420
+				],
+				[
+					660,
+					170
+				],
+				[
+					520,
+					170
+				],
+				[
+					520,
+					90
+				],
+				[
+					410,
+					90
+				]
+			],
+			"week": [
+				[
+					"wharf",
+					"17:00",
+					"23:00"
+				],
+				[],
+				[
+					"station",
+					"17:00",
+					"23:00"
+				],
+				[
+					"mill",
+					"17:00",
+					"23:00"
+				],
+				[
+					"square",
+					"17:00",
+					"00:00"
+				],
+				[
+					"square",
+					"17:00",
+					"00:00"
+				],
+				[
+					"rec",
+					"16:00",
+					"22:00"
+				]
+			],
+			"popups": [
+				{
+					"name": "Makers’ Market",
+					"place": "wharf",
+					"nth": 1,
+					"day": 5,
+					"from": "11:00",
+					"to": "16:00"
+				},
+				{
+					"name": "Sunday car boot",
+					"place": "rec",
+					"nth": 2,
+					"day": 6,
+					"from": "08:00",
+					"to": "13:00"
+				},
+				{
+					"name": "Vinyl and comics fair",
+					"place": "square",
+					"nth": 3,
+					"day": 5,
+					"from": "10:00",
+					"to": "15:00"
+				},
+				{
+					"name": "Business park lunch",
+					"place": "mill",
+					"nth": -1,
+					"day": 4,
+					"from": "12:00",
+					"to": "14:30"
+				},
+				{
+					"name": "College Green lunch",
+					"place": "station",
+					"nth": 2,
+					"day": 3,
+					"from": "11:30",
+					"to": "14:00"
+				}
+			],
+			"nights": [
+				[
+					"Melt Monday",
+					"Double cheese on any burger, free."
+				],
+				[
+					"Van’s resting",
+					"Back tomorrow. Even vans need a night off."
+				],
+				[
+					"Wrap Wednesday",
+					"Any wrap with chips for £9."
+				],
+				[
+					"Three-side Thursday",
+					"Any three sides for £7."
+				],
+				[
+					"Big Box Friday",
+					"Munchy Box and two cans for £13."
+				],
+				[
+					"Spit Saturday",
+					"Doner tray for two, £15."
+				],
+				[
+					"Sunday Feast",
+					"The Full Kerb feeds four for £28."
+				]
+			],
+			"facts": [
+				[
+					"munchy",
+					"We pack it with the naan on top, like a lid, so the chips stay hot on the walk home."
+				],
+				[
+					"doner",
+					"The spit is loaded by hand every afternoon and turns all night."
+				],
+				[
+					"double",
+					"Each patty is pressed flat on the griddle for ten seconds. That’s where the lacy edges come from."
+				],
+				[
+					"cheesy",
+					"Two cheeses go on: mature cheddar for flavour and mozzarella for the stretch."
+				],
+				[
+					"dchips",
+					"Our most ordered thing after ten o’clock. Most people ask for extra garlic sauce."
+				],
+				[
+					"halloumi",
+					"Halloumi squeaks because of its tight texture. It stays on the griddle until both sides are golden."
+				]
+			],
+			"burger": {
+				"base": 395,
+				"layers": [
+					[
+						"base",
+						"Toasted bun",
+						0,
+						1,
+						1
+					],
+					[
+						"pickle",
+						"Pickles",
+						30,
+						1,
+						1
+					],
+					[
+						"patty",
+						"Smashed beef patty",
+						250,
+						2,
+						1
+					],
+					[
+						"cheese",
+						"Cheese",
+						80,
+						2,
+						1
+					],
+					[
+						"lettuce",
+						"Lettuce",
+						30,
+						1,
+						1
+					],
+					[
+						"tomato",
+						"Tomato",
+						40,
+						1,
+						1
+					],
+					[
+						"onion",
+						"Crispy onions",
+						70,
+						1,
+						1
+					],
+					[
+						"top",
+						"Sesame bun",
+						0,
+						1,
+						1
+					]
+				]
+			},
+			"vans": [
+				{
+					"name": "Big Ray",
+					"img": "van-new/van-orange.webp",
+					"covers": "Up to 150 people an hour",
+					"space": "A 7m by 3m pitch on flat ground",
+					"power": "Its own quiet generator, or a 32 amp hook-up",
+					"text": "The one you see every night. Two griddles, a doner spit and a fryer."
+				},
+				{
+					"name": "Little Kai",
+					"img": "van-new/van-mint.webp",
+					"covers": "Up to 70 people an hour",
+					"space": "A 5m by 2.5m pitch, fits most driveways",
+					"power": "A 16 amp hook-up or a standard outdoor socket",
+					"text": "Our small one, for gardens, offices and school fairs. Burgers and chips."
+				}
+			],
+			"gift": [
+				1000,
+				2000,
+				3000,
+				5000
+			]
 		}
 	},
 	"menu": {
 		"categories": [
 			[
 				"deals",
-				"Boxes and deals",
+				"Meal deals",
 				"Built for the walk home."
 			],
 			[
@@ -315,7 +663,8 @@
 			],
 			[
 				"burgers",
-				"Burgers"
+				"Burgers",
+				"Smashed on the griddle to order."
 			],
 			[
 				"chips",
@@ -328,9 +677,9 @@
 		],
 		"popular": [
 			"munchy",
-			"doner",
-			"double",
-			"cheesy"
+			"bmeal",
+			"dmeal",
+			"feast"
 		],
 		"items": [
 			{
@@ -338,13 +687,13 @@
 				"name": "The Munchy Box",
 				"cat": "deals",
 				"price": 1150,
-				"desc": "Doner, chips, nuggets, onion rings and a naan with chilli and garlic sauce. Feeds one very hungry person or two sensible ones.",
+				"desc": "Doner, chips, nuggets, onion rings, salad and a naan with chilli and garlic sauce. Feeds one very hungry person or two sensible ones.",
 				"allergens": [
 					"Gluten",
 					"Milk",
 					"Egg"
 				],
-				"img": "van-b",
+				"img": "van-new/munchy",
 				"tag": "Best seller",
 				"extras": [
 					[
@@ -359,6 +708,95 @@
 				]
 			},
 			{
+				"id": "bmeal",
+				"name": "Double Trouble Meal",
+				"cat": "deals",
+				"price": 1050,
+				"desc": "Double Trouble Burger, chips and a cold drink.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg",
+					"Sesame"
+				],
+				"img": "van-new/bmeal",
+				"tag": "Meal deal",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "dmeal",
+				"name": "Doner Wrap Meal",
+				"cat": "deals",
+				"price": 995,
+				"desc": "Lamb doner wrap, chips and a mango drink.",
+				"allergens": [
+					"Gluten",
+					"Milk"
+				],
+				"img": "van-new/dmeal",
+				"tag": "Meal deal",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "feast",
+				"name": "The Full Kerb",
+				"cat": "deals",
+				"price": 2800,
+				"desc": "Two cheeseburgers, two chicken wraps, chips, onion rings, wings and dips. Feeds four.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg",
+					"Sesame"
+				],
+				"img": "van-new/feast",
+				"tag": "Feeds four",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "kids",
+				"name": "Kids Box",
+				"cat": "deals",
+				"price": 500,
+				"desc": "A mini cheeseburger, nuggets, chips and ketchup.",
+				"allergens": [
+					"Gluten",
+					"Milk"
+				],
+				"img": "van-new/kids",
+				"extras": []
+			},
+			{
 				"id": "doner",
 				"name": "Lamb Doner in Naan",
 				"cat": "kebabs",
@@ -368,7 +806,31 @@
 					"Gluten",
 					"Milk"
 				],
-				"img": "van-a",
+				"img": "van-new/doner",
+				"tag": "Halal",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "shish",
+				"name": "Chicken Shish Wrap",
+				"cat": "kebabs",
+				"price": 800,
+				"desc": "Grilled chicken shish, salad and garlic mayo in a toasted wrap.",
+				"allergens": [
+					"Gluten",
+					"Egg"
+				],
+				"img": "van-new/shish",
 				"tag": "Halal",
 				"extras": [
 					[
@@ -387,14 +849,14 @@
 				"name": "Double Trouble Burger",
 				"cat": "burgers",
 				"price": 795,
-				"desc": "Two smashed beef patties, cheese, crispy onions and burger sauce.",
+				"desc": "Two smashed beef patties, cheese, onions, pickles and burger sauce.",
 				"allergens": [
 					"Gluten",
 					"Milk",
 					"Egg",
 					"Sesame"
 				],
-				"img": "van-c",
+				"img": "van-new/double",
 				"extras": [
 					[
 						"Add a side",
@@ -406,6 +868,69 @@
 						75
 					]
 				]
+			},
+			{
+				"id": "honey",
+				"name": "Hot Honey Chicken Burger",
+				"cat": "burgers",
+				"price": 795,
+				"desc": "Crispy chicken fillet, hot honey glaze, slaw and pickles.",
+				"allergens": [
+					"Gluten",
+					"Egg",
+					"Milk"
+				],
+				"img": "van-new/honey",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "halloumi",
+				"name": "Halloumi Burger",
+				"cat": "burgers",
+				"price": 750,
+				"desc": "Grilled halloumi, roasted pepper, rocket, tomato and herb mayo.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg",
+					"Sesame"
+				],
+				"img": "van-new/halloumi",
+				"tag": "Vegetarian",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Chef’s choice of side"
+					],
+					[
+						"Extra sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "dchips",
+				"name": "Loaded Doner Chips",
+				"cat": "chips",
+				"price": 795,
+				"desc": "Chips under sliced doner, garlic sauce, chilli sauce and pickled red onion.",
+				"allergens": [
+					"Milk"
+				],
+				"img": "van-new/dchips",
+				"tag": "Halal",
+				"extras": []
 			},
 			{
 				"id": "cheesy",
@@ -417,63 +942,56 @@
 					"Milk",
 					"Egg"
 				],
-				"img": "van-d",
+				"img": "van-new/cheesy",
 				"tag": "Vegetarian",
 				"extras": []
 			},
 			{
-				"id": "shish",
-				"name": "Chicken Shish Wrap",
-				"cat": "kebabs",
-				"price": 800,
-				"desc": "Grilled chicken shish, salad and garlic mayo in a soft wrap.",
+				"id": "rings",
+				"name": "Onion Rings",
+				"cat": "chips",
+				"price": 350,
+				"desc": "Seven big battered rings and a garlic dip.",
 				"allergens": [
 					"Gluten",
+					"Milk",
 					"Egg"
 				],
-				"tag": "Halal",
-				"extras": [
-					[
-						"Add a side",
-						295,
-						"Chef’s choice of side"
-					],
-					[
-						"Extra sauce",
-						75
-					]
-				]
-			},
-			{
-				"id": "kids",
-				"name": "Kids Box",
-				"cat": "deals",
-				"price": 500,
-				"desc": "Nuggets or a mini burger with chips and a juice.",
-				"allergens": [
-					"Gluten"
-				],
+				"img": "van-new/rings",
+				"tag": "Vegetarian",
 				"extras": []
 			},
 			{
 				"id": "samosa",
-				"name": "Veg Samosa",
+				"name": "Veg Samosas",
 				"cat": "chips",
-				"price": 120,
-				"desc": "Crisp, spiced and hot.",
+				"price": 350,
+				"desc": "Three crisp, spiced samosas with mint chutney.",
 				"allergens": [
 					"Gluten"
 				],
+				"img": "van-new/samosa",
 				"tag": "Vegan",
 				"extras": []
 			},
 			{
-				"id": "can",
+				"id": "cans",
 				"name": "Cans",
 				"cat": "drinks",
 				"price": 150,
-				"desc": "Coke, Fanta or Rubicon mango.",
+				"desc": "Cola, orange or mango, ice cold.",
 				"allergens": [],
+				"img": "van-new/cans",
+				"extras": []
+			},
+			{
+				"id": "lemon",
+				"name": "Mint Lemonade",
+				"cat": "drinks",
+				"price": 295,
+				"desc": "Made at the hatch with lemons, mint and lots of ice.",
+				"allergens": [],
+				"img": "van-new/lemon",
 				"extras": []
 			}
 		],
@@ -490,5 +1008,14 @@
 		"prefix": "KG",
 		"stamp": "munchy box"
 	},
-	"recipeVersion": "2026-12-11"
+	"recipeVersion": "2026-12-20",
+	"ui": {
+		"ctaTitle": "Hungry yet?",
+		"chooseDish": "Pick your order",
+		"heroPull": "Next order"
+	},
+	"show": {
+		"show.home.van": false,
+		"show.home.reels": false
+	}
 }

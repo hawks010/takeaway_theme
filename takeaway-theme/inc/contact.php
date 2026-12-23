@@ -22,7 +22,7 @@ function tt_contact_form_html(): string {
           data-nonce="<?php echo esc_attr($nonce); ?>">
         <?php /* Honeypot — hidden from real users, caught server-side */ ?>
         <div class="tt-cf-hp" aria-hidden="true">
-            <input type="text" name="website" tabindex="-1" autocomplete="off">
+            <input type="text" name="website" tabindex="-1" autocomplete="off" aria-label="Leave this empty">
         </div>
 
         <div class="tt-cf-fields">
@@ -150,6 +150,8 @@ function tt_handle_contact(): void {
         wp_send_json_error(['message' => __('Please wait a minute before sending another message.', 'takeaway-theme')], 429);
     }
 
+    $ticket=class_exists('TTOS_Support_Inbox') ? TTOS_Support_Inbox::create($name,$email,$topic!==''?$topics[$topic][1]:'General enquiry',$message) : 0;
+    if ($ticket) $success['message']=sprintf(__('Your request #%d has been received.', 'takeaway-theme'),$ticket);
     $to = is_email(tt_email()) ?: (string) get_option('admin_email');
     $subject = sprintf('[%s] Contact message', sanitize_text_field(get_bloginfo('name')));
     $topic_line = $topic !== '' ? sprintf("Topic: %s\n", $topics[$topic][1]) : '';
@@ -163,7 +165,7 @@ function tt_handle_contact(): void {
     } else {
         $accepted = wp_mail($to, $subject, $body, $headers);
     }
-    if ($accepted) {
+    if ($accepted || $ticket) {
         wp_send_json_success($success);
     }
     wp_send_json_error(['message' => __('We couldn’t send your message. Please try again in a minute or call the shop.', 'takeaway-theme')], 503);

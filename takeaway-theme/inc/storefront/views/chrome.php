@@ -69,7 +69,7 @@ foreach (TT_Renderer::SOCIAL as $k => $l) {
 $z = $h->zones();
 $panel = '<div class="navp" id="navPanel" role="dialog" aria-modal="true" aria-label="' . $h->a($h->ux('siteMenu')) . '" hidden><div class="navp__in">'
 	. '<button type="button" class="navp__close icon-btn" data-action="close-nav" aria-label="' . $h->a(__('Close menu', 'takeaway-theme')) . '">' . $h->icon('close') . '</button>'
-	. '<div class="navp__quick" style="--i:0"><a class="navp__qa navp__qa--primary" href="' . esc_url($h->url($h->can_add() ? 'menu' : 'browse')) . '"' . (in_array($h->view, array('menu', 'menu-landing'), true) && $h->can_add() && !$review ? ' data-action="order-entry" aria-haspopup="dialog"' : '') . '>' . $h->icon('bag') . '<span>' . $h->U($h->cta_key()) . '</span></a>'
+	. '<div class="navp__quick" style="--i:0"><a class="navp__qa navp__qa--primary" href="' . esc_url($h->cta_url($h->can_add() ? 'menu' : 'browse')) . '"' . (in_array($h->view, array('menu', 'menu-landing'), true) && $h->can_add() && !$review ? ' data-action="order-entry" aria-haspopup="dialog"' : '') . '>' . $h->icon('bag') . '<span>' . $h->U($h->cta_key()) . '</span></a>'
 	. '<a class="navp__qa" href="' . esc_url($h->tel_href()) . '">' . $h->icon('phone') . '<span>' . $h->U('callUs') . '</span></a>'
 	. '<a class="navp__qa" href="' . esc_url($h->directions()) . '" target="_blank" rel="noopener noreferrer">' . $h->icon('pin') . '<span>' . $h->U('findUs') . '</span></a>'
 	. '<button type="button" class="navp__qa" data-action="share-native">' . $h->icon('share') . '<span>' . $h->U('share') . '</span></button></div>'
@@ -94,7 +94,7 @@ if ($ordering_enabled && !$h->can_add()) {
 	if ($email_url !== '') {
 		$actions .= '<a class="oclosed__go" href="' . esc_url($email_url) . '">' . $h->U('emailUs') . '</a>';
 	}
-	$closed = '<div class="oclosed"><div class="oclosed__in">' . $h->icon('clock')
+	$closed = '<div class="oclosed" role="region" aria-label="' . $h->a($h->ux('openingHours')) . '"><div class="oclosed__in">' . $h->icon('clock')
 		. '<p role="status"><b>' . $h->U('closedCta') . '</b> ' . $h->e($h->status_text()) . '</p>'
 		. ($actions !== '' ? '<div class="oclosed__actions">' . $actions . '</div>' : '') . '</div></div>';
 }
@@ -103,10 +103,10 @@ $basket = '<dialog id="tt-basket" class="basket-drawer" aria-labelledby="tt-bask
 	. '<div data-bag-content><div class="sbag__empty"><p><b>' . $h->U('bagEmpty') . '</b> ' . $h->U('bagEmptyText') . '</p><a href="' . esc_url($h->url('menu')) . '">' . $h->U('navMenu') . '</a></div></div></dialog>';
 
 // Phones retain the quick basket total even if the header scrolls away.
-$bagbar = $ordering_enabled && in_array($view, array('home', 'menu', 'menu-landing', 'browse'), true)
+$bagbar = TT_Cart::enabled() && in_array($view, array('home', 'menu', 'menu-landing', 'browse'), true)
 	? '<div class="bagbar" id="bagbar" hidden><button type="button" class="bagbar__btn" data-action="open-bag" aria-haspopup="dialog" aria-controls="tt-basket"><span class="bagbar__count" data-bag-count>0</span><span>' . $h->U('viewBag') . '</span><span class="bagbar__total num" data-bag-total></span></button></div>'
 	: '';
 
 $banners = $promo !== '' ? '<div class="storefront-banners">' . $promo . '</div>' : '';
-return $sprite . '<a class="tt-skip-link" href="#app">' . $h->U('skipToContent') . '</a>' . $banners . $header . $closed . $panel . ($ordering_enabled ? $basket : '') . $bagbar
+return $sprite . '<a class="tt-skip-link" href="#app">' . $h->U('skipToContent') . '</a>' . $banners . $header . $closed . $panel . (TT_Cart::enabled() ? $basket : '') . $bagbar
 	. (in_array($view, array('home', 'menu', 'menu-landing', 'browse'), true) ? $h->view_file('order-dialogs') : '');

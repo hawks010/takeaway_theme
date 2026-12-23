@@ -24,7 +24,7 @@ ob_start();
 		</div>
 		<div class="fx-stamps__card">
 			<h3><?php echo $h->icon('gift') . $h->U('stampCardTitle'); ?></h3>
-			<p class="fx-stamps__count"><?php echo $h->e($h->ux('stampsLabel', array('n' => $earned, 'target' => $target))); ?></p>
+			<div class="fx-stamps__count"><?php echo $h->e($h->ux('stampsLabel', array('n' => $earned, 'target' => $target))); ?></div>
 			<?php if ($target <= 12) : ?>
 				<div class="mloy__dots" aria-hidden="true">
 					<?php for ($i = 0; $i < $target; $i++) : ?><i<?php if ($i < $earned) echo ' class="on"'; ?>></i><?php endfor; ?>
