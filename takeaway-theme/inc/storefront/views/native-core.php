@@ -9,8 +9,10 @@ if (TT_Store::reviewing_recipe()) {
 $photo = $h->src($h->get('menuPage.hubHero')) ?: $h->src($h->get('menuPage.hero')) ?: $h->src($h->get('home.heroBg')) ?: $h->src($h->get('home.hero'));
 if ($screen === 'menu' || $screen === 'meal-deals') {
     $tag = $screen === 'meal-deals' ? 'takeaway_meal_deals' : 'takeaway_os';
+    $backdrop = $h->src($h->get('biz.shopImg')) ?: $h->src($h->get('home.heroBg')) ?: $photo;
     ob_start(); ?>
     <div class="wrap menu-landing"><section class="menu-landing-hero native-core-hero" aria-labelledby="menu-hub-title">
+        <?php if ($backdrop) : ?><img class="native-core-backdrop" src="<?php echo esc_url($backdrop); ?>" alt="" fetchpriority="high"><?php endif; ?>
         <div class="menu-landing-hero__copy">
             <h1 id="menu-hub-title"><?php echo $h->str('home.title') !== '' ? $h->T('home.title') : $h->e($h->brand['name']); ?></h1>
             <?php echo $h->T('menuPage.lede', 'p', 'menu-landing-hero__lede'); ?>

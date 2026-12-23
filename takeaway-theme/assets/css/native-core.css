@@ -20,9 +20,37 @@
 .native-core-banner h1 { color:inherit; }
 .native-core-body .tos-account-signin { background:#fff;color:#17221c;padding:24px;border-radius:var(--r-m);max-width:38rem; }
 
-.native-core-hero { --hub-on-hero: var(--on-hero, #fff); color: var(--hub-on-hero); }
+.native-core-hero {
+    --hub-on-hero: #fff;
+    --native-hero-shade: color-mix(in srgb, var(--hero-bg, #242424) 36%, #111);
+    color: var(--hub-on-hero);
+    background: var(--native-hero-shade);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+}
+.native-core-hero .native-core-backdrop {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: -2;
+}
+.native-core-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, var(--native-hero-shade) 0%, color-mix(in srgb, var(--native-hero-shade) 96%, transparent) 38%, color-mix(in srgb, var(--native-hero-shade) 65%, transparent) 70%, color-mix(in srgb, var(--native-hero-shade) 42%, transparent));
+    z-index: -1;
+}
+@media (max-width: 767px) {
+    .native-core-hero::before {
+        background: linear-gradient(180deg, var(--native-hero-shade) 0%, color-mix(in srgb, var(--native-hero-shade) 91%, transparent) 45%, color-mix(in srgb, var(--native-hero-shade) 55%, transparent));
+    }
+}
 .native-core-hero h1, .native-core-hero p { color: inherit; }
-.native-core-hero .native-core-cta { display:inline-flex; background:var(--hub-on-hero); color:var(--hero-bg,#222); margin-top:1.25rem; }
+.native-core-hero .native-core-cta { display:inline-flex; background:var(--hub-on-hero); color:var(--native-hero-shade); margin-top:1.25rem; }
 .native-core-hero .menu-landing-hero__art > img { object-fit:contain; }
 .site .native-core-body .tos-account-signin form > p:not(.login-remember) label { display:block; margin-bottom:.35rem; }
 .site .native-core-body .tos-account-signin input:not([type=checkbox]):not([type=submit]) { width:100%; max-width:none; box-sizing:border-box; min-height:44px; padding:.6rem .9rem; background:#fff;color:#17221c;border:1px solid #738b7b;border-radius:.5rem; }
