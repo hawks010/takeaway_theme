@@ -192,7 +192,38 @@ final class TT_Core_Menu {
 		return $published;
 	}
 
+	/** Preset claims are illustrative until a venue has supplied its own details. */
+	public static function unconfigured_claims(array $site, array $look): array {
+		$fields = array('biz.google.rating'=>'', 'biz.google.count'=>'', 'biz.ta.rating'=>'', 'biz.ta.count'=>'', 'biz.hygiene'=>'');
+		if (($look['key'] ?? '') === 'van') {
+			$fields += array('biz.street'=>'', 'biz.town'=>'', 'biz.postcode'=>'', 'biz.phone'=>'', 'biz.email'=>'', 'biz.map'=>array(), 'biz.van'=>array(), 'biz.since'=>'', 'biz.diet'=>array(), 'biz.facilities'=>array(), 'biz.company'=>array(), 'biz.social'=>array(), 'biz.tripadvisor'=>'', 'biz.apps'=>array(), 'home.lede'=>__('See the published service stops and browse the menu.', 'takeaway-theme'), 'home.marquee'=>'', 'home.aboutTitle'=>__('Our food truck', 'takeaway-theme'), 'home.aboutText'=>'', 'home.locTitle'=>__('Find the food truck', 'takeaway-theme'), 'home.sticker'=>'', 'about.lede'=>'', 'about.story'=>'', 'about.story2'=>'', 'about.values'=>array(), 'about.quote'=>'', 'about.quoteBy'=>'', 'about.peopleText'=>'', 'story'=>array(), 'faq'=>array(), 'contact.lede'=>__('Get in touch with the shop.', 'takeaway-theme'), 'menuPage.lede'=>__('Explore the menu and order for collection.', 'takeaway-theme'), 'menuPage.area'=>'', 'promo.on'=>false);
+		}
+		$claims = array();
+		$saved = TT_Store::data()['site'];
+		foreach ($fields as $path => $fallback) {
+			$edited = false;
+			foreach (array_keys($saved) as $key) {
+				if ($path === $key || strpos($path, $key . '.') === 0) { $edited = true; break; }
+			}
+			if ($edited) continue;
+			$current = $site;
+			$sample = $look['site'] ?? array();
+			foreach (explode('.', $path) as $key) {
+				$current = is_array($current) ? ($current[$key] ?? null) : null;
+				$sample = is_array($sample) ? ($sample[$key] ?? null) : null;
+			}
+			if ($sample !== null && $current === $sample && $current !== $fallback) $claims[$path] = $fallback;
+		}
+		return $claims;
+	}
+
 	public static function bind(array $site): array {
+		foreach (self::unconfigured_claims($site, TT_Store::look() ?? array()) as $path => $fallback) {
+			$target =& $site;
+			foreach (explode('.', $path) as $key) $target =& $target[$key];
+			$target = $fallback;
+			unset($target);
+		}
 		$site['biz']['hours'] = self::hours();
 		$site['biz']['zones'] = implode(', ', array_column(self::delivery_zones(), 'outward_code'));
 		// Editorial subpages do not display the home review carousel or social feed.

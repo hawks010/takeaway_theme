@@ -70,7 +70,7 @@ return '<section class="hb hb--intro' . ($banner ? ' hb--banner' : '') . '"><div
 	. $hero_dish
 	. ($h->on('show.home.sticker') && $h->str('home.bentoSticker') !== '' ? '<span class="hb__sticker" aria-hidden="true"' . $h->de('home.bentoSticker') . '>' . $h->e($h->str('home.bentoSticker')) . '</span>' : '')
 	. '<div class="hb__foot"><div>' . $h->T('home.lede', 'p', 'hb__lede') . '<a class="hb__cta" href="' . esc_url($h->url('menu') . '#cat-' . ($h->look['menu']['categories'][0][0] ?? '')) . '">' . $h->U($h->cta_key()) . ' ' . $h->arrow() . '</a></div>'
-	. ($review_card === '' && $social === '' && $h->on('show.home.hero_reviews') && $h->on('show.home.reviews') ? '<button type="button" class="hb__rate" data-action="jump" data-to="reviews"><span aria-hidden="true">(</span><b>' . $h->e($h->str('biz.google.rating')) . '</b><small>' . $h->e($h->ux('reviewsCount', array('count' => $h->str('biz.google.count')))) . '</small><span aria-hidden="true">)</span></button>' : '')
+	. ($review_card === '' && $social === '' && $h->on('show.home.hero_reviews') && $h->on('show.home.reviews') && $h->str('biz.google.rating') !== '' ? '<button type="button" class="hb__rate" data-action="jump" data-to="reviews"><span aria-hidden="true">(</span><b>' . $h->e($h->str('biz.google.rating')) . '</b><small>' . $h->e($h->ux('reviewsCount', array('count' => $h->str('biz.google.count')))) . '</small><span aria-hidden="true">)</span></button>' : '')
 	. '<div class="hb__thumbs">' . $thumbs . '</div></div>'
 	. ($review_card !== '' ? '<div class="hb__review-card">' . $review_card . '</div>' : '') . '</div>'
 	. ($social !== '' ? '<div class="hb__t hb__t--club hb__t--social">' . $social . '</div>' : '')

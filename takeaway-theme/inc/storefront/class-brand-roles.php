@@ -9,6 +9,15 @@
 defined('ABSPATH') || exit;
 
 final class TT_Brand_Roles {
+	public static function available_font(string $font): string {
+		$fallbacks = array('bargo' => 'bagel', 'bruge' => 'dmserif', 'davors' => 'spacegrotesk', 'delicio' => 'bagel', 'fastfood' => 'archivoblack', 'karage' => 'anton', 'orlando' => 'bricolage', 'pizano' => 'bungee', 'pizarie' => 'anton', 'qifolk' => 'lilita', 'ronce' => 'youngserif', 'snackback' => 'anton', 'yumie' => 'caprasimo');
+		$file = $font === 'ronce' ? 'ronce.ttf' : $font . '.woff2';
+		if (isset($fallbacks[$font]) && !is_file(get_template_directory() . '/assets/fonts/storefront/licensed/' . $file)) {
+			return $fallbacks[$font];
+		}
+		return $font;
+	}
+
 	const MOODS = array(
 		'light' => array('label' => 'Light', 'surface' => '#ffffff', 'surface2' => '#f5f5f7', 'text' => '#1d1d1f', 'text2' => '#5d5d63', 'line' => 'rgba(0,0,0,.09)'),
 		'cream' => array('label' => 'Warm', 'surface' => '#fbf6ee', 'surface2' => '#f3e9d8', 'text' => '#2b2118', 'text2' => '#6b5a4a', 'line' => 'rgba(43,33,24,.12)'),

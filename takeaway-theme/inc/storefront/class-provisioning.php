@@ -86,11 +86,7 @@ final class TT_Provisioning {
 		$recipe['flags'] = array();
 		unset($recipe['brand']['logo']);
 		$font = $recipe['brand']['font'];
-		$fallbacks = array('bargo' => 'bagel', 'bruge' => 'dmserif', 'davors' => 'spacegrotesk', 'delicio' => 'bagel', 'fastfood' => 'archivoblack', 'karage' => 'anton', 'orlando' => 'bricolage', 'pizano' => 'bungee', 'pizarie' => 'anton', 'qifolk' => 'lilita', 'ronce' => 'youngserif', 'snackback' => 'anton', 'yumie' => 'caprasimo');
-		$file = $font === 'ronce' ? 'ronce.ttf' : $font . '.woff2';
-		if (isset($fallbacks[$font]) && !is_file(get_template_directory() . '/assets/fonts/storefront/licensed/' . $file)) {
-			$recipe['brand']['font'] = $fallbacks[$font];
-		}
+		$recipe['brand']['font'] = TT_Brand_Roles::available_font($font);
 		foreach (TT_Layouts::FIELDS as $path => list($label, $options)) {
 			$value = $choices[$path] ?? '';
 			if ($value !== '' && !in_array($value, $options, true)) {

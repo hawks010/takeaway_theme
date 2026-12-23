@@ -47,11 +47,20 @@ export function useAddons(endpoint, nonce, setConfig, native, onTruckChange) {
   const [reading,setReading] = useState(false);
   const queue = React.useRef([]);
   const read = React.useRef(null);
+  const failure = React.useRef('');
+  const latest = React.useRef(null);
+  const reportFailure = React.useCallback(message => { failure.current=message; setError(message); },[]);
+  useEffect(()=>{
+    function guard(event) { if(queue.current.length){event.preventDefault();event.returnValue='';} }
+    window.addEventListener('beforeunload',guard);
+    return ()=>window.removeEventListener('beforeunload',guard);
+  },[]);
 
   const apply = React.useCallback(next => {
     if ((!native && !next?.manager) || next?.revision == null || !Array.isArray(next.items)) throw new Error('Incomplete response. Refresh the add-ons.');
     if (!native) setConfig(previous => ({...previous,...next.manager}));
     else onTruckChange(next.items.some(row=>row.key==='truck'&&row.selected));
+    latest.current=next;
     setData(next);
   },[setConfig,native,onTruckChange]);
 
@@ -60,27 +69,31 @@ export function useAddons(endpoint, nonce, setConfig, native, onTruckChange) {
     read.current?.abort();
     const controller = read.current = new AbortController();
     setReading(true);
-    setError('');
+    reportFailure('');
     try {
       const next = await managerRequest(endpoint,nonce,null,controller);
       if (read.current === controller) apply(next);
     } catch (e) {
-      if (read.current === controller) setError(e.message);
+      if (read.current === controller) reportFailure(e.message);
     } finally {
       if (read.current === controller) {
         read.current = null;
         setReading(false);
       }
     }
-  },[endpoint,nonce,apply]);
+  },[endpoint,nonce,apply,reportFailure]);
+
+  const ensure = React.useCallback(()=>{
+    if(!latest.current && !failure.current && !read.current) void refresh();
+  },[refresh]);
 
   async function enqueue(item) {
-    if (!data || read.current || error || queue.current.some(change=>change.key===item.key)) return;
+    if (!latest.current || read.current || failure.current || queue.current.some(change=>change.key===item.key)) return;
     queue.current.push({key:item.key,enabled:!item.selected,label:item.label});
     setPending(queue.current.map(change=>change.key));
     if (queue.current.length > 1) return;
 
-    let current = data;
+    let current = latest.current;
     while (queue.current.length) {
       const {key,enabled,label} = queue.current[0];
       try {
@@ -91,20 +104,21 @@ export function useAddons(endpoint, nonce, setConfig, native, onTruckChange) {
         queue.current.shift();
       } catch (e) {
         const reason = e.name==='AbortError' ? 'Save timed out. Refresh to check the result.' : e.message;
-        setError(label+' — '+reason+(queue.current.length>1?' Remaining changes were not sent.':''));
+        const unsent=queue.current.slice(1).map(change=>change.label);
+        reportFailure(label+' — '+reason+(unsent.length?' Unsent changes: '+unsent.join(', ')+'.':''));
         queue.current.length = 0;
       }
       setPending(queue.current.map(change=>change.key));
     }
   }
-  return {data,pending,error,reading,refresh,enqueue};
+  return {data,pending,error,reading,refresh,ensure,enqueue};
 }
 
 export function Addons({config,addons}) {
-  const {data,pending:pendingKeys,error,reading,refresh,enqueue:toggle}=addons;
+  const {data,pending:pendingKeys,error,reading,refresh,ensure,enqueue:toggle}=addons;
   const busy=reading?'read':'';
   const [filter,setFilter]=useState('all');
-  useEffect(()=>{refresh();},[refresh]);
+  useEffect(()=>{ensure();},[ensure]);
   const active = data?.items.filter(i=>i.active).length;
   return <div className="tm-addons">
     <div className="tm-intro">

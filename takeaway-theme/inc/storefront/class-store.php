@@ -227,6 +227,7 @@ final class TT_Store {
 				$b[$k] = $v;
 			}
 		}
+		$b['font'] = TT_Brand_Roles::available_font($b['font']);
 		$name = self::reviewing_recipe() ? '' : self::ttos_name();
 		if ($name !== '') {
 			$b['name'] = $name;

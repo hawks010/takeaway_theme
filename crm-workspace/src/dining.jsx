@@ -11,7 +11,9 @@ function Dining({config}) {
     const body=Object.fromEntries(new FormData(e.currentTarget));
     set('busy');fail('');
     try {
-      const res=await fetch(config.book,{method:'POST',mode:'same-origin',headers:{'Content-Type':'application/json',...(config.nonce?{'X-WP-Nonce':config.nonce}:{})},body:JSON.stringify(body)});
+      const endpoint=new URL(config.book,window.location.href);
+      if(endpoint.origin!==window.location.origin)throw new Error('Invalid booking endpoint');
+      const res=await fetch(endpoint,{method:'POST',mode:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json',...(config.nonce?{'X-WP-Nonce':config.nonce}:{})},body:JSON.stringify(body)});
       const data=await res.json();
       if(!res.ok || !data.requested){fail(data.message||'Please call the shop to check availability.');set('');}
       else set('sent');

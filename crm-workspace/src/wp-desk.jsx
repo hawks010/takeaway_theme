@@ -1,3 +1,4 @@
+import { ServiceBar, TicketInfo } from './wp-service.jsx';
 import './queue.css';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertTriangle, ChefHat, Phone, RefreshCw, Search, WifiOff } from 'lucide-react';
@@ -101,6 +102,7 @@ function OrderCard({ kitchen, order, drivers, config, money, onSaved, onConflict
       </p>}
       {order.allergy_requirement&&order.stage==='processing'&&<label className="tm-check"><input type="checkbox" checked={allergyAcknowledged} onChange={event=>setAllergyAcknowledged(event.target.checked)}/>Confirmed requirements with the customer and kitchen</label>}
       <div className="tm-ticket-meta"><strong>{order.customer}</strong> {order.received}</div>
+      {config.engine!=='core'&&<TicketInfo order={order} now={now}/>}
       <p className="tm-pay" data-pay={order.pay || 'unknown'}><span className="tm-tag" data-tone={payTone}>{payText}</span></p>
       {awaiting && <p className="tm-pay-help">The customer has not finished paying online. Do not start this order yet.</p>}
       {!['processing','pending','review'].includes(order.stage) && <span className="tm-tag" data-tone={tone}>{tag}</span>}
@@ -393,6 +395,7 @@ export function OrderDesk({ config, money, service, kitchen=false, onServiceChan
           </button>
         </div>
         <div id="tm-shift" className="tm-utilities" hidden={!toolsOpen}>
+          {!native&&!config.ticketsOnly&&<ServiceBar config={config} kitchen={kitchen} reload={load} branch={filters.branch || ''} filter={value=>updateFilter('branch',value)}/>}
           {onServiceChange && service?.can_override && <button type="button" className="tm-button" disabled={blocked||savingBusy}
             aria-pressed={!!service.busy_minutes} onClick={toggleBusy}>{savingBusy ? 'Saving…' : service.busy_minutes ? 'End busy mode' : 'Busy +15 min (1 hour)'}</button>}
           <a className="tm-button tm-kitchen-link" href={kitchen?'#orders':config.kds?'#kitchen':config.kitchenUrl}><ChefHat size={17} aria-hidden="true"/> {kitchen?'Orders':'Kitchen screen'}</a>{native&&<a className="tm-button" href="#printer">Print queue</a>}{native&&!kitchen&&config.corePayments==='1'&&<a className="tm-button" href="#cash">Counter &amp; cash shifts</a>}{native&&!kitchen&&config.corePayments==='1'&&<a className="tm-button" href="#recovery">Payment recovery</a>}

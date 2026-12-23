@@ -33,8 +33,9 @@ $marquee = $placement === 'hidden' ? '' : $h->section('show.home.marquee', stati
 
 // Movable sections, keyed as TT_Schema::HOME_SECTIONS. The owner's saved order decides the sequence; the hero stays first.
 $optional = include __DIR__ . '/marketing-sections.php';
+$live_van = $h->look['key'] === 'van' && TT_Routes::native_core() && !TT_Store::reviewing_recipe();
 $sections = array(
-	'van'        => $h->section('show.home.van', static function () use ($h) { return $h->part('van'); }),
+	'van'        => $live_van ? '' : $h->section('show.home.van', static function () use ($h) { return $h->part('van'); }),
 	'arrival'    => $optional['arrival'],
 	'postcard'   => $h->section('show.home.postcard', static function () use ($h) { return $h->view_file('postcard'); }),
 	'taster'     => $h->section('show.home.taster', static function () use ($h, $bom) {
@@ -50,7 +51,7 @@ $sections = array(
 	'story'      => $h->section('show.home.story', static function () use ($h) { return $h->look['key'] === 'chippy' ? $h->view_file('story-haddock') : $h->part('story'); }),
 	'stamps'     => $hero !== '' && in_array($style, array('grill-grid', 'bento'), true) && $grill_reviews === '' ? '' : $h->feature('stamp_cards', 'stamps'),
 	'history'    => $h->section('show.home.history', static function () use ($h) { return $h->part('history'); }),
-	'location'   => $h->section('show.home.location', static function () use ($h) { return $h->part('location'); }),
+	'location'   => $live_van && $h->address() === '' ? '' : $h->section('show.home.location', static function () use ($h) { return $h->part('location'); }),
 	'zones'      => $h->feature('advanced_zones', 'zones'),
 	'faq'        => $h->section('show.home.faq', static function () use ($h) { return $h->part('faq'); }),
 	'blog'       => $h->section('show.home.blog', static function () use ($h) { return $h->part('blog'); }),

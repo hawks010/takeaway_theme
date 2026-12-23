@@ -64,7 +64,7 @@ $parts['proof'] = static function () use ($h): string {
 		return '';
 	}
 	$ta = $h->on('show.site.ratings') && (float) $h->str('biz.ta.rating') > 0 && (int) $h->str('biz.ta.count') > 0 ? '<span class="proof">' . $h->icon('tripadvisor') . '<b>' . $h->e($h->str('biz.ta.rating')) . '</b> ' . $h->e($h->ux('taProof', array('count' => $h->str('biz.ta.count')))) . '</span>' : '';
-	$hy = $h->on('show.site.hygiene') ? '<span class="proof proof--fhrs"><b>' . ($h->is_scot() ? $h->U('pass') : $h->e($h->str('biz.hygiene'))) . '</b> ' . $h->U('foodHygiene') . '</span>' : '';
+	$hy = $h->on('show.site.hygiene') && $h->str('biz.hygiene') !== '' ? '<span class="proof proof--fhrs"><b>' . ($h->is_scot() ? $h->U('pass') : $h->e($h->str('biz.hygiene'))) . '</b> ' . $h->U('foodHygiene') . '</span>' : '';
 	if (!$ta && !$hy) return '';
 	return '<div class="hh__proof">' . $ta . $hy . '</div>';
 };
@@ -390,7 +390,8 @@ $parts['faq'] = static function () use ($h, $name, $hours_summary): string {
 		$auto[] = array($h->ux('faqAreasQ'), $h->ux('faqAreasA', array('street' => $h->str('biz.street'), 'town' => $h->str('biz.town'), 'zones' => implode(', ', $z), 'fee' => $fee, 'min' => $min, 'delivery' => $h->range('delivery'))));
 	}
 	$auto[] = array($h->ux('faqHoursQ'), $hours_summary());
-	$auto[] = array($h->ux('faqCollectQ'), $h->ux('faqCollectA', array('pickup' => $h->range('pickup'), 'address' => $h->address())));
+	$live_van = TT_Routes::native_core() && !TT_Store::reviewing_recipe() && $h->look['key'] === 'van';
+	$auto[] = array($h->ux('faqCollectQ'), $live_van ? __('Check the published food truck schedule for collection locations and times.', 'takeaway-theme') : $h->ux('faqCollectA', array('pickup' => $h->range('pickup'), 'address' => $h->address())));
 
 	$cuisine = array_values(array_filter((array) $h->get('biz.cuisine'), 'is_string'));
 	$kind = (string) ($cuisine[0] ?? $h->ux('food'));
@@ -405,9 +406,10 @@ $parts['faq'] = static function () use ($h, $name, $hours_summary): string {
 		'ways'    => $z ? $h->ux('deliveryToOr', array('zones' => implode(', ', $z))) : '',
 		'rating'  => $h->str('biz.google.rating'),
 		'count'   => $h->str('biz.google.count'),
-		'hygiene' => $h->is_scot() ? $h->ux('hygPassSentence') : $h->ux('hygStarSentence', array('n' => $h->str('biz.hygiene'))),
+		'hygiene' => $h->str('biz.hygiene') === '' ? '' : ($h->is_scot() ? $h->ux('hygPassSentence') : $h->ux('hygStarSentence', array('n' => $h->str('biz.hygiene')))),
 	));
 
+	if ($live_van && $h->address() === '') $summary = sprintf(__('%s — check the published food truck schedule for the next stop.', 'takeaway-theme'), $name());
 	$cats = TT_Menu_Source::cats();
 	$mains = array();
 	if ($cats) {
@@ -430,6 +432,7 @@ $parts['faq'] = static function () use ($h, $name, $hours_summary): string {
 	if (!$rated) {
 		$facts = array_values(array_filter($facts, static function ($fact) { return $fact[0] !== 'factRating'; }));
 	}
+	if ($h->str('biz.hygiene') === '') $facts = array_values(array_filter($facts, static fn($fact) => $fact[0] !== 'foodHygiene'));
 	$diet = array_values(array_filter((array) $h->get('biz.diet'), 'is_string'));
 	if ($diet) {
 		$facts[] = array('factDietary', implode(', ', $diet));

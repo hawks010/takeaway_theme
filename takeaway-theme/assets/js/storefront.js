@@ -365,7 +365,8 @@
 	/* Preset previews: sample dishes live in this tab's own basket, so no shop basket or order is touched. */
 	const previewApi = async (path, opts) => {
 		const key = 'tt-preview-bag-' + S.preview;
-		let lines = JSON.parse(sessionStorage.getItem(key) || '[]');
+		let lines = [];
+		try { const saved = JSON.parse(sessionStorage.getItem(key) || '[]'); if (Array.isArray(saved)) lines = saved; } catch (_) {}
 		const sent = opts.body ? JSON.parse(opts.body) : {};
 		if (path === 'cart/add-item') {
 			const dish = $('template[data-item-options="' + CSS.escape(sent.id) + '"]');
@@ -385,7 +386,7 @@
 		}
 		if (path === 'cart/update-item') lines.find(x => x.key === sent.key).quantity = sent.quantity;
 		if (path === 'cart/remove-item') lines = lines.filter(x => x.key !== sent.key);
-		sessionStorage.setItem(key, JSON.stringify(lines));
+		try { sessionStorage.setItem(key, JSON.stringify(lines)); } catch (_) {}
 		const total = lines.reduce((sum, x) => sum + x.price * x.quantity, 0);
 		const currency = { currency_code: 'GBP', currency_minor_unit: 2 };
 		return {
@@ -730,7 +731,7 @@
 		const d = new FormData(f), err = $('#cErr', f);
 		if (!d.get('name') || !d.get('email') || !d.get('message')) { err.textContent = ui('fillRequired'); err.hidden = false; return; }
 		if (S.preview) {
-			err.textContent = 'This is a preview. No message was sent.'; err.hidden = false; return;
+			err.setAttribute('role', 'status'); err.textContent = 'This is a preview. No message was sent.'; err.hidden = false; return;
 		}
 		d.append('action', 'tt_contact'); d.append('nonce', f.dataset.nonce || '');
 		err.hidden = true;

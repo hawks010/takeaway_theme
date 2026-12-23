@@ -378,7 +378,7 @@ final class TT_Renderer {
 
 	public function url(string $page = ''): string {
 		$url = $this->page_url($page);
-        if (TT_Store::reviewing_recipe() && in_array($page, array('', 'home', 'about', 'contact', 'menu', 'browse', 'account', 'tracker', 'rewards'), true)) {
+        if (TT_Store::reviewing_recipe() && wp_parse_url($url, PHP_URL_HOST) === wp_parse_url(home_url(), PHP_URL_HOST)) {
             $url = add_query_arg('tt_look', $this->look['key'], $url);
         }
 		if (!empty($this->site['coreLanguage']) && in_array($page, array('', 'home', 'about', 'contact'), true)) {
@@ -536,7 +536,7 @@ final class TT_Renderer {
 	}
 
 	public function address(): string {
-		return $this->str('biz.street') . ', ' . $this->str('biz.town') . ' ' . $this->str('biz.postcode');
+		return implode(', ', array_filter(array($this->str('biz.street'), trim($this->str('biz.town') . ' ' . $this->str('biz.postcode')))));
 	}
 
 	public function tel_href(): string {
@@ -594,6 +594,7 @@ final class TT_Renderer {
 			return '';
 		}
 		$r = trim($this->str('biz.hygiene'));
+		if ($r === '') return '';
 		$href = ' href="https://ratings.food.gov.uk/" target="_blank" rel="noopener"';
 		if ($this->is_scot()) {
 			$pass = !preg_match('/improve/i', $r);

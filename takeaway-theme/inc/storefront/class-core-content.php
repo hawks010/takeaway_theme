@@ -227,7 +227,7 @@ final class TT_Core_Content {
 			unset($fields[$path]['default']);
 		}
 		$looks=array();if(current_user_can('manage_options'))foreach(TT_Looks::all() as $key=>$item)$looks[]=array('key'=>$key,'label'=>$item['label']);
-		return array('social_enabled'=>self::social_enabled(),'look'=>$look,'looks'=>$looks,'fields'=>array_values($fields),'values'=>$values,'draft'=>$draft!==null,'revision'=>self::revision($published,$draft),'preview'=>add_query_arg('tos_content_preview',wp_create_nonce('tos_content_preview'),home_url('/')),'published_url'=>home_url('/'),'history'=>(get_option(self::HISTORY,array())['look']??null)===$look);
+		return array('sample_fields'=>array_keys(TT_Core_Menu::unconfigured_claims(TT_Store::site(), TT_Looks::get($look) ?? array())), 'social_enabled'=>self::social_enabled(),'look'=>$look,'looks'=>$looks,'fields'=>array_values($fields),'values'=>$values,'draft'=>$draft!==null,'revision'=>self::revision($published,$draft),'preview'=>add_query_arg('tos_content_preview',wp_create_nonce('tos_content_preview'),home_url('/')),'published_url'=>home_url('/'),'history'=>(get_option(self::HISTORY,array())['look']??null)===$look);
 	}
 
 	public static function handle(WP_REST_Request $request) {

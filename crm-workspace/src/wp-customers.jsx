@@ -136,7 +136,8 @@ export function Customers({ config, money, initialSegment = 'all', onOffer, go, 
   useEffect(()=>()=>clearTimeout(timer.current),[]);
   function lookup(value) {
     clearTimeout(timer.current);
-    timer.current=setTimeout(()=>setTarget(old=>({...old,page:1,search:value.trim()})),350);
+    const term=value.trim();
+    if(term.length===0 || term.length>=3) timer.current=setTimeout(()=>setTarget(old=>({...old,page:1,search:term})),350);
   }
   const data = result?.data;
   useEffect(() => {
@@ -185,7 +186,7 @@ export function Customers({ config, money, initialSegment = 'all', onOffer, go, 
             {data.customers.map(customer => (
               <li key={config.engine==='core'?customer.id:customer.email}>
                 <button type="button" className="tm-customer-row" onClick={event => { opener.current = event.currentTarget; setSelected(config.engine==='core'?customer.id:customer.email); }}>
-                  <span><strong>{customer.name || 'Guest customer'}</strong><small>{customer.email}</small>{customer.phone&&<small>{customer.phone} {customer.postcode}</small>}{customer.tags?.length>0&&<small>{customer.tags.join(' · ')}</small>}{config.engine==='core'&&!customer.linked&&<small>Guest order · unverified</small>}</span>
+                  <span><strong>{customer.name || 'Guest customer'}</strong><small>{customer.email}</small>{customer.phone&&<small>{customer.phone} {customer.postcode}</small>}{customer.tags?.length>0&&<small>{Array.isArray(customer.tags)?customer.tags.join(' · '):customer.tags}</small>}{config.engine==='core'&&!customer.linked&&<small>Guest order · unverified</small>}</span>
                   <span><small>{config.engine==='core'?'Native paid orders':'Paid orders'}</small>{customer.orders}</span>
                   <span><small>{config.engine==='core'?'Native paid spend after refunds':'Paid spend after refunds'}</small>{money(customer.paid_spend, customer.currency)}</span>
                   <ArrowRight size={16} aria-hidden="true" />
