@@ -1,0 +1,222 @@
+/* The theme and the public showroom share one set of page treatments.
+   Use the shop's colour roles so custom palettes follow the preset. */
+body[data-preset] {
+  --page-trim:var(--pop);
+  --page-frame:24px;
+  --page-tile:var(--motif,none);
+  --page-band:var(--strip,none);
+  --page-band-size:var(--strip-size,44px 18px);
+  --page-shade:var(--hub-shop-shade,var(--preview-shop-shade,var(--hero-bg)));
+}
+/* Photo shapes and trim echo the shop signs, serving ware and printed menus. */
+body:is([data-preset=cafe],[data-preset=italian],[data-preset=greek],[data-preset=pub]) {
+  --page-frame:50% 50% 10px 10px / 34% 34% 10px 10px;
+}
+body:is([data-preset=diner],[data-preset=burger],[data-preset=van],[data-preset=chicken],[data-preset=mixed]) {
+  --page-frame:10px;
+}
+body:is([data-preset=bubble],[data-preset=donut],[data-preset=hotdog],[data-preset=crispy-wok],[data-preset=curry],[data-preset=pies],[data-preset=noodle],[data-preset=icecream],[data-preset=subs],[data-preset=bakery],[data-preset=sandwich],[data-preset=parlour],[data-preset=neon],[data-preset=african]) {
+  --page-frame:42% 58% 45% 55% / 55% 41% 59% 45%;
+}
+body:is([data-preset=pizza],[data-preset=kebab],[data-preset=curry]) {
+  --page-frame:8px 32% 8px 32%;
+}
+body[data-preset=chippy] {--page-frame:3px}
+body:is([data-preset=chaat],[data-preset=ecuador]) {--page-frame:0}
+body[data-preset=taqueria] {--page-frame:20px}
+body[data-preset=korean] {--page-frame:50% 50% 4% 4% / 50% 50% 4% 4%}
+body[data-preset=hot-fold] {
+  --page-frame:50%; --page-band:url(hf-vine.svg); --page-band-size:108px 22px;
+}
+body[data-preset=crispy-wok] {
+  --page-frame:80px 10px; --page-band:url(cw-fret.svg); --page-band-size:56px 18px;
+  --page-tile:url(cw-clouds.svg)
+}
+
+/* About and contact */
+body[data-preset] #app :is(.about-band--intro[data-tone=surface],.contact-page__banner,.site--sub .pg-hero--band) {
+  --about-paper:var(--hero-bg); --about-ink:var(--on-hero); --about-soft:var(--on-hero);
+  position:relative; isolation:isolate; background:var(--hero-bg); color:var(--on-hero);
+}
+#app :is(.contact-page__banner,.about-band--intro[data-tone=surface])::before {
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;opacity:.065;
+  background:currentColor;mask:var(--page-tile) center / var(--motif-size,220px) repeat
+}
+body[data-preset] #app .site--sub .pg-hero--band {
+  padding-block:calc(var(--nav-h) + clamp(36px,4vw,68px)) calc(clamp(62px,6vw,96px) + var(--seam,0px));
+}
+#app .site--sub .pg-band .pg-band__copy :is(.sh1,.slede,.eyebrow),
+#app .contact-page__banner :is(h1,.contact-page__lede) {color:inherit;opacity:1}
+#app .site--sub .pg-band .sh1 {font-size:clamp(2.65rem,5.65vw,6.25rem);line-height:1.03;text-wrap:balance}
+#app :is(.pg-band__copy,.about-page__hero-copy,.contact-page__intro)::before {
+  content:"";display:block;width:clamp(98px,12vw,175px);height:22px;margin-bottom:1.3rem;
+  background:currentColor;mask:var(--page-band) left center / var(--page-band-size) repeat-x;
+}
+#app .about-band--centred .about-page__hero-copy::before {margin-inline:auto}
+#app :is(.about-band--intro,.contact-page__banner) h1 {text-transform:var(--display-case);letter-spacing:var(--display-track);line-height:1.04}
+#app .about-band--intro.about-band--split .about-page__photo,
+#app .site--sub .pg-frame .pg-frame__img {
+  border-radius:var(--page-frame);aspect-ratio:1.14;transform:none;box-shadow:10px 10px 0 var(--page-trim);overflow:hidden
+}
+#app .site--sub .pg-frame::before {display:none}
+#app .site--sub .pg-frame__since {background:var(--pop);color:var(--on-pop);border:2px solid;box-shadow:3px 4px currentColor}
+#app .site--sub .pg-frame__since small {color:inherit}
+body:is([data-preset=hot-fold],[data-preset=crispy-wok]) #app .pg-frame__since {display:none}
+#app .site--sub .pg-frame__dish {bottom:-5%}
+#app .contact-page__banner {display:grid;grid-template-columns:1.2fr 1fr;align-items:center;gap:2rem;padding:clamp(26px,5vw,80px);border-radius:var(--radius,24px);overflow:hidden}
+#app .contact-page__banner:not(:has(.contact-page__dish)) {grid-template-columns:1fr}
+#app .contact-page__dish {
+  display:grid;place-items:center;aspect-ratio:1;width:min(100%,380px);justify-self:center;
+  border-radius:50%;background:var(--page-trim);box-shadow:0 0 0 6px var(--hero-bg),0 0 0 8px var(--page-trim)
+}
+#app .contact-page__dish img {width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 14px 10px #0003)}
+#app .contact-page__banner .contact-page__jump {color:inherit;text-decoration:underline;text-underline-offset:.3em}
+#app .contact-page__in:has(.contact-page__banner) {padding-top:clamp(12px,2vw,36px)}
+#app :is(.contact-page,.site--sub) .contact__form {padding:clamp(18px,3vw,44px);background:var(--surface-2);color:var(--text);border-radius:18px;border-top:6px solid var(--accent)}
+#app :is(.contact-page,.site--sub) .contact__form :is(input,select,textarea) {background:var(--surface);color:var(--text);border:1px solid color-mix(in srgb,var(--text) 55%,var(--surface))}
+#app :is(.contact-page,.site--sub) .ccard > .i {background:var(--pop);color:var(--on-pop);border-radius:50%}
+#app .about-band--story[data-tone=cream] {--about-paper:color-mix(in srgb, var(--pop) 12%, #fffaf0)}
+#app :is(.about-band--story,.site--sub .sec--story) {border-bottom:5px solid var(--page-trim)}
+
+/* Keep the shop photo and gradient. Repeat the shop's own trim on the menu,
+   and use its accent and secondary colour on the ordering controls. */
+body[data-preset] #app :is(.mhero--preview,.al-hero,.menu-landing-hero,.menu-photo) {
+  position:relative;isolation:isolate;overflow:hidden;
+  border-bottom:6px solid var(--page-trim);
+}
+body[data-preset] #app :is(.mhero--preview,.al-hero,.menu-landing-hero,.menu-photo)::after {
+  content:"";position:absolute;inset:auto 0 0;pointer-events:none;height:18px;
+  mask:var(--page-band) center bottom / var(--page-band-size) repeat-x;background:var(--page-trim);
+}
+body[data-preset] #app :is(.mhero--preview,.al-hero,.menu-landing-hero) :is(.mhero__title,.al-hero__title,h1) {
+  font-family:var(--display);font-weight:var(--display-weight);letter-spacing:var(--display-track);text-transform:var(--display-case);line-height:1.045;text-wrap:balance;
+}
+body[data-preset] #app .mhero--preview :is(.mhero__status,.mhero__facts li),
+#app .menu-landing-hero__art figcaption {background:var(--surface);color:var(--text)}
+#app :is(.menu-hub-card,.mrail__link,.card) .tag--accent,
+#app .menu-landing-hero .menu-hub-cta,body[data-preset] #app .al-hero .al-hero__go {
+  background:var(--pop);color:var(--on-pop)!important;
+}
+#app .menu-hub-card, #app .mlay .card {border-bottom:4px solid var(--accent)}
+#app .mlay :is(.mrail__h,.mgroup__title),#app .menu-landing__heading h2 {font-family:var(--display);text-transform:var(--display-case)}
+#app .mlay .mloy {background:color-mix(in srgb,var(--pop) 15%,var(--surface));color:var(--text)}
+body[data-preset=hot-fold] #app :is(.pg-art__disc,.mhero--preview .mhero__art,.menu-landing-hero__art,.contact-page__dish,.pg-frame__dish) {
+  background:transparent url(hf-porcelain.svg) center/contain no-repeat;box-shadow:none;aspect-ratio:1;
+}
+body[data-preset=hot-fold] #app :is(.mhero__art,.menu-landing-hero__art,.pg-frame__dish,.contact-page__dish)>img {scale:.82}
+body[data-preset=hot-fold] #app .site--sub .pg-hero--band::before {mask:none;opacity:1;background:url(hf-steamer.svg) 95% 8% / clamp(74px,9vw,142px) auto no-repeat}
+body[data-preset=crispy-wok] #app .site--sub .pg-hero--band::before {mask:none;opacity:.2;background:url(cw-clouds.svg) center / 340px}
+body[data-preset=crispy-wok] #app .site--sub .pg-hero--band::after {inset:0 3% auto auto;width:150px;height:200px;background:url(cw-lanterns.svg) top right/contain no-repeat}
+body[data-preset=korean] #app .site--sub .pg-art__disc {background:var(--accent)}
+body[data-preset=korean] #app .site--sub .sec--warm {background:var(--pop);color:var(--on-pop)}
+@media(max-width:760px) {
+  #app .contact-page__banner {grid-template-columns:minmax(0,1fr);gap:18px}
+  #app .contact-page__dish {width:min(62%,235px)}
+  #app .site--sub .pg-band .sh1 {font-size:clamp(2.35rem,10vw,4rem)}
+  #app .site--sub .pg-band .pg-frame {width:min(80%,360px)}
+  #app :is(.pg-band__copy,.about-page__hero-copy,.contact-page__intro)::before {height:16px;margin-bottom:12px}
+  body[data-preset=hot-fold] #app .site--sub .pg-hero--band::before,
+  body[data-preset=crispy-wok] #app .site--sub .pg-hero--band::after {display:none}
+}
+body:not(.is-editing) .site--sub .quote:has([data-edit="about.quote"]:empty),
+body:not(.is-editing) .site--sub .sec:has(.values:empty) {display:none}
+body[data-preset] #app .mhero--preview .mhero__title {max-width:100%;white-space:normal;overflow-wrap:anywhere}
+#app .site--sub .values .value__n {color:inherit}
+/* Showroom keeps empty editor fields. WordPress omits them. */
+#app .site--sub .sec--story .prose-2:has(>p:only-child,>p:empty),
+#app .about-page__story-copy:has(>p:only-child) {
+  columns:1;display:block;max-width:min(90%,64ch);margin-inline:auto;
+  font-size:clamp(1.12rem,1.65vw,1.5rem);line-height:1.55;text-wrap:pretty
+}
+#app .site--sub .prose-2:has(>p:only-child,>p:empty) p {margin:0}
+#app .site--sub .prose-2:has(>p:only-child,>p:empty) .drop::first-letter {
+  float:none;font:inherit;margin:0;color:inherit
+}
+#app .about-band--story:has(.about-page__story-copy>p:only-child) h2 {text-align:center}
+body:not(.is-editing) #app .site--sub .prose-2>p:empty {display:none}
+body:not(.is-editing) #app .sec--story:has(.prose-2):not(:has(.prose-2>p:not(:empty))) {display:none}
+body[data-preset=korean] #app .site--sub .sec--warm .loc__copy :is(h2,p,a) {color:inherit}
+body[data-preset=hot-fold] #app :is(.about-band--intro,.contact-page__banner)::before {mask:none;background:url(hf-steamer.svg) 97% 5% / 10% auto no-repeat;opacity:1}
+body[data-preset=crispy-wok] #app :is(.about-band--intro,.contact-page__banner)::after {content:"";position:absolute;top:0;left:42%;width:12%;height:33%;pointer-events:none;background:url(cw-lanterns.svg) top center/contain no-repeat;z-index:-1}
+@media(max-width:760px) {
+  body[data-preset=crispy-wok] #app :is(.about-band--intro,.contact-page__banner)::after {display:none}
+}
+/* The showroom stores independent homepage overrides. Keep the secondary
+   headers paired with the same legible foreground as the recipe. */
+body[data-preset=parlour] #app .site--sub .pg-hero--band {background:var(--accent);color:var(--on-accent)}
+body[data-preset=van] #app .site--sub .pg-hero--band {background:var(--surface);color:var(--text)}
+body[data-preset=korean] #app .site--sub .pg-hero--band {background:var(--surface);color:var(--text)}
+body[data-preset] #app .site--sub .pg-hero--band .pg-band__copy {color:inherit}
+body[data-preset=crispy-wok] #app .site--sub .pg-hero--band {background:var(--pop);color:var(--on-pop)}
+body[data-preset=crispy-wok] #app .site--sub .pg-frame .pg-frame__img {box-shadow:10px 10px var(--accent)}
+body[data-preset=crispy-wok] #app .site--sub .pg-art__disc {background:var(--accent)}
+body[data-preset=hot-fold] #nav .brand__mark {width:92px;height:38px;flex-shrink:0}
+body[data-preset=hot-fold] #nav .brand__mark img {width:100%;height:100%;object-fit:contain}
+@media(min-width:761px) {
+  body[data-preset=hot-fold] #nav .brand:has(.brand__mark img) .brand__name {display:none}
+}
+@media(max-width:760px) {
+  body[data-preset=hot-fold] #nav .brand__mark {display:none}
+}
+
+/* Hot Fold. Keep the same paper, ink and bright trim through checkout. */
+body[data-preset=hot-fold] {
+  --preview-shop-shade:#921810;--hub-shop-shade:#921810
+}
+body[data-preset=hot-fold] #app {background:var(--surface);color:var(--text)}
+body[data-preset=hot-fold] #app .site--sub {--warm:var(--surface);--warm-2:var(--surface)}
+body[data-preset=hot-fold] #app :is(.site--sub .pg-hero--band,.about-band--intro[data-tone=surface],.contact-page__banner,.aband) {
+  background:linear-gradient(112deg,var(--hero-bg) 38%,color-mix(in srgb,var(--hero-bg) 76%,#ff391e))
+}
+body[data-preset=hot-fold] #app .site--sub .pg-hero--band::after,
+body[data-preset=hot-fold] #app .site--sub:has(.sec--story) .pg-hero--band::before,
+body[data-preset=hot-fold] #app .about-band--intro::before {display:none}
+body[data-preset=hot-fold] #app .wok-concept :is(.kitchen,.kitchen-copy) {background-color:var(--surface-2)}
+body[data-preset=hot-fold] #app :is(.site--sub .sec--story,.about-band--story[data-tone=cream]) {
+  background:var(--pop);color:var(--on-pop);--about-ink:var(--on-pop);--about-soft:var(--on-pop);
+  padding-block:clamp(36px,4vw,64px);border-bottom:2px solid currentColor
+}
+body[data-preset=hot-fold] #app .site--sub .sec--story {padding-bottom:calc(clamp(36px,4vw,64px) + var(--seam,0px))}
+body[data-preset=hot-fold] #app :is(.site--sub .sec--story .prose-2:has(>p:only-child,>p:empty),.about-page__story-copy:has(>p:only-child)) {
+  display:flex;align-items:center;gap:clamp(24px,4vw,65px);max-width:min(90%,980px)
+}
+body[data-preset=hot-fold] #app :is(.prose-2:has(>p:only-child,>p:empty),.about-page__story-copy:has(>p:only-child))::before {
+  content:"";flex:none;width:clamp(125px,15vw,198px);aspect-ratio:24/19;
+  background:url(hf-steamer.svg) center/contain no-repeat;transform:rotate(-7deg)
+}
+body[data-preset=hot-fold] #app :is(.site--sub .values .value,.about-page__values li) {
+  border:2px solid var(--text);box-shadow:4px 5px var(--text)
+}
+body[data-preset=hot-fold] #app .about-page__values li:first-child {background:var(--accent);color:var(--on-accent)}
+body[data-preset=hot-fold] #app .about-page__values li:nth-child(2) {background:var(--pop);color:var(--on-pop)}
+body[data-preset=hot-fold] #app .about-page__values li :is(p,h3) {color:inherit}
+@media(max-width:600px) {
+  body[data-preset=hot-fold] #app :is(.site--sub .sec--story .prose-2,.about-page__story-copy) {flex-direction:column;gap:14px}
+}
+/* Three short values fit a single row at tablet widths in both renderers. */
+@media(min-width:740px) and (max-width:1000px) {
+  body[data-preset=hot-fold] #app :is(.site--sub .values,.about-page__values):has(>:nth-child(3):last-child) {
+    grid-template-columns:repeat(3,minmax(0,1fr));gap:14px
+  }
+  body[data-preset=hot-fold] #app :is(.site--sub .values .value,.about-page__values li) {padding:16px;overflow-wrap:anywhere}
+}
+
+/* Keep the contact artwork still and give the message any spare column height. */
+#app .site--sub:has(.contact) .pg-art__d,
+#app .contact-page .contact-page__dish {animation:none}
+#app :is(.contact,.contact-page__grid) .contact__form {align-self:stretch;display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+#app .contact__form .fields {flex:1;grid-template-rows:auto auto 1fr}
+#app .contact__form .field:has(textarea) {display:flex;flex-direction:column}
+#app .contact__form .field textarea {flex:1 0 auto}
+#app .contact-page .field:has(textarea) label {align-self:start}
+#app .contact__form .fields {width:100%}
+#app .contact__form .fields .field {min-width:0}
+#app .hf-side {position:absolute;display:grid;place-items:center;width:56%;aspect-ratio:1;top:0;left:-39%;background:url(hf-porcelain.svg) center/contain no-repeat;filter:drop-shadow(0 8px 9px #37050047)}
+#app .hf-side + .hf-side {inset:auto -38% 3% auto;z-index:2}
+#app .hf-side img {width:85%;height:85%;object-fit:contain;animation:none;filter:none}
+#app .menu-landing-hero__art:has(.hf-side) {width:56%;margin:auto}
+#app .menu-landing-hero__art:has(.hf-side) figcaption {z-index:3}
+body[data-preset=hot-fold] #app .mhero--preview .mhero__art:has(.hf-side) {width:min(58%,350px)}
+@media(max-width:720px){
+  body[data-preset=hot-fold] #app .mhero--preview .mhero__art:has(.hf-side) {width:min(52vw,290px)}
+}

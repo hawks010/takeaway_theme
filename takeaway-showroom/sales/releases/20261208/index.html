@@ -66,7 +66,7 @@
     <div class="hero__shade" aria-hidden="true"></div>
     <div class="wrap hero__in">
       <p class="copy-kicker">Takeaway websites by Inkfire</p>
-      <h1 class="hero__title hero--plain" id="hero-title"><span class="vh">For the businesses that feed Britain.</span><span aria-hidden="true">For the <span class="spin" data-spin>businesses</span> <br>that feed <img class="brit-art" src="img/britain-art.webp?v=2" alt="" width="1600" height="477" fetchpriority="high" decoding="async"></span></h1>
+      <h1 class="hero__title hero--plain" id="hero-title"><span class="vh">For the businesses that feed Britain.</span><span aria-hidden="true">For the <span class="spin" data-spin>businesses</span> <br><span class="hero__feed-line"><span class="hero__feed-label">that feed</span> <img class="brit-art" src="img/britain-art.webp?v=2" alt="" width="1600" height="477" fetchpriority="high" decoding="async"></span></span></h1>
       <p class="hero__lede hero--plain copy-intro">We build and look after branded ordering websites for independent UK takeaways. Take delivery and collection orders directly, with tools to manage your menu, kitchen and customers.</p>
       <div class="hero__cta">
         <a class="btn btn--lime" href="#looks">Explore website designs</a>
@@ -88,6 +88,7 @@
     <a class="chip" href="#looks" data-filter="kebab"><svg class="ico ico--lime"><use href="#i-kebab"/></svg>Kebab and grill</a>
     <a class="chip" href="#looks" data-filter="chicken"><svg class="ico ico--aqua"><use href="#i-chicken"/></svg>Chicken</a>
     <a class="chip" href="#looks" data-filter="curry"><svg class="ico ico--orange"><use href="#i-bowl"/></svg>Indian</a>
+    <a class="chip" href="#looks" data-filter="korean"><svg class="ico ico--aqua" aria-hidden="true"><use href="#i-bowl"/></svg>Korean</a>
     <a class="chip" href="#looks" data-filter="chinese"><svg class="ico ico--pink"><use href="#i-box"/></svg>Chinese</a>
     <a class="chip" href="#looks" data-filter="chippy"><svg class="ico ico--lime"><use href="#i-fish"/></svg>Fish and chips</a>
     <a class="chip" href="#looks" data-filter="burger"><svg class="ico ico--aqua"><use href="#i-burger"/></svg>Burgers</a>
@@ -95,51 +96,54 @@
     <a class="chip" href="#looks" data-filter="van"><svg class="ico ico--pink"><use href="#i-van"/></svg>Food van</a>
   </nav>
 
-  <section class="bento wrap" aria-label="What you get">
-    <article class="tile tile--pink tile--brand brandx">
-      <div class="brandx__copy">
-        <h2 class="tile__big">Your name over the door.<br>Now online.</h2>
+  <section class="bento bento--showcase wrap" aria-label="What you get">
+    <div class="bento__top">
+      <article class="tile tile--pink bento-brand">
+        <h2 class="tile__big"><span class="bento-brand__headline">Your name over the door.</span> Now online.</h2>
         <p class="tile__text">Your logo, colours, photos and menu, built into a branded ordering website by Inkfire. We set it up around your business.</p>
         <ul class="brand-benefits" aria-label="Your branded website">
-            <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span><b>Your logo &amp; colours</b><small>A website that looks like you.</small></span></li>
-            <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span><b>A menu you can update</b><small>Prices, extras and sold-out items.</small></span></li>
-            <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span><b>Delivery &amp; collection</b><small>Ordering around how you serve.</small></span></li>
-            <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span><b>Made for mobile orders</b><small>From the menu to checkout.</small></span></li>
-          </ul>
-      </div>
-      <figure class="brandx__show">
-        <div class="brandx__kit" aria-hidden="true">
-          <img class="brandx__logo" src="__TSR_RELEASE_URL__../../../demo/brand-logos-20261208/curry.webp" alt="" width="2172" height="724" loading="lazy">
-          <span class="brandx__swatches"><i style="--c:#1f6a4f"></i><i style="--c:#e9a23b"></i><i style="--c:#f6f0e4"></i></span>
-          <span class="brandx__kit-label">Your logo<br>&amp; colours</span>
+          <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span><b>Your logo &amp; colours</b><small>A website that looks like you.</small></span></li>
+          <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span><b>A menu you can update</b><small>Prices, extras and sold-out items.</small></span></li>
+          <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span><b>Delivery &amp; collection</b><small>Ordering around how you serve.</small></span></li>
+          <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span><b>Made for mobile orders</b><small>From the menu to checkout.</small></span></li>
+        </ul>
+      </article>
+
+      <figure class="tile bento-preview">
+        <div class="bento-preview__browser">
+          <span class="brandx__bar" aria-hidden="true"><i></i><i></i><i></i></span>
+          <img src="/wp-content/plugins/takeaway-showroom/sales/shots/20261217/curry-d.webp" alt="Desktop view of the fictional Tamarind House ordering website" width="1200" height="675" loading="lazy" decoding="async">
         </div>
-        <div class="brandx__stage">
-          <div class="brandx__browser"><span class="brandx__bar" aria-hidden="true"><i></i><i></i><i></i></span><img src="shots/curry-d.webp?v=3" alt="Desktop view of Tamarind House, a fictional curry house from our example designs" width="1200" height="675" loading="lazy"></div>
-          <img class="brandx__phone" src="shots/curry-m.webp?v=3" alt="" width="390" height="844" loading="lazy">
-          <div class="mini-stage mini-stage--brand" aria-hidden="true">
-            <img class="mini-figure" src="__TSR_RELEASE_URL__miniatures/brand-team.webp" alt="" width="1000" height="664" loading="lazy" decoding="async">
+        <div class="bento-preview__identity">
+          <img class="bento-preview__team" src="__TSR_RELEASE_URL__miniatures/brand-team.webp" alt="" width="1000" height="664" loading="lazy" decoding="async">
+          <div class="bento-preview__kit">
+            <img class="bento-preview__logo" src="__TSR_RELEASE_URL__../../../demo/brand-logos-20261208/curry.webp" alt="Tamarind House" width="2172" height="724" loading="lazy" decoding="async">
+            <span class="brandx__swatches" aria-hidden="true"><i style="--c:#1f6a4f"></i><i style="--c:#e9a23b"></i><i style="--c:#f6f0e4"></i></span>
           </div>
         </div>
       </figure>
-    </article>
 
-    <article class="tile tile--lime tile--phone" id="demo">
-      <h2 class="tile__mid">Orders straight to you.</h2>
-      <p class="tile__small">A sample ordering screen. Explore a full website design to try the customer journey.</p>
-      <div class="phone" aria-label="Sample ordering screen with fictional food and prices">
-        <div class="phone__bar"><strong>Blueprint Kitchen</strong><span class="phone__bag" aria-live="polite"><span data-bag-count>0</span> in bag</span></div>
-        <div class="phone__mode" role="group" aria-label="Order type">
-          <button type="button" class="is-on" aria-pressed="true">Delivery</button>
-          <button type="button" aria-pressed="false">Collection</button>
+      <article class="tile tile--lime bento-order" id="demo">
+        <div class="bento-order__intro">
+          <h2 class="tile__mid">Online orders go straight to you.</h2>
+          <p class="tile__small">Try adding an item to the sample basket.</p>
         </div>
-        <ul class="phone__menu">
-          <li><img src="img/burger-a.webp" alt="" width="56" height="56" loading="lazy"><div><b>Smash burger</b><small>Two patties, cheese, pickles</small><em>£8.95</em></div><button type="button" class="add" data-add="895" aria-label="Add smash burger"><svg class="ico"><use href="#i-plus"/></svg></button></li>
-          <li><img src="img/burger-b.webp" alt="" width="56" height="56" loading="lazy"><div><b>Spicy chicken burger</b><small>Crispy fillet, hot sauce, slaw</small><em>£9.99</em></div><button type="button" class="add" data-add="999" aria-label="Add spicy chicken burger"><svg class="ico"><use href="#i-plus"/></svg></button></li>
-          <li><img src="img/burger-c.webp" alt="" width="56" height="56" loading="lazy"><div><b>Loaded fries</b><small>Cheese, bacon, jalapeños</small><em>£5.95</em></div><button type="button" class="add" data-add="595" aria-label="Add loaded fries"><svg class="ico"><use href="#i-plus"/></svg></button></li>
-        </ul>
-        <a class="phone__go" href="/demo/burger/">Explore the demo <span data-bag-total aria-label="Sample basket total">£0.00</span></a>
-      </div>
-    </article>
+        <div class="bento-order__sample" role="group" aria-label="Sample ordering screen with fictional food and prices">
+          <div class="phone__bar"><strong>Blueprint Kitchen</strong><span class="phone__bag" role="status"><span data-bag-count>0</span> in bag</span></div>
+          <div class="phone__mode" role="group" aria-label="Order type">
+            <button type="button" class="is-on" aria-pressed="true">Delivery</button>
+            <button type="button" aria-pressed="false">Collection</button>
+          </div>
+          <ul class="phone__menu">
+            <li><img src="img/burger-a.webp" alt="" width="56" height="56" loading="lazy"><div><b>Smash burger</b><em>£8.95</em></div><button type="button" class="add" data-add="895" aria-label="Add smash burger"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg></button></li>
+            <li><img src="img/burger-b.webp" alt="" width="56" height="56" loading="lazy"><div><b>Spicy chicken burger</b><em>£9.99</em></div><button type="button" class="add" data-add="999" aria-label="Add spicy chicken burger"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg></button></li>
+            <li><img src="img/burger-c.webp" alt="" width="56" height="56" loading="lazy"><div><b>Loaded fries</b><em>£5.95</em></div><button type="button" class="add" data-add="595" aria-label="Add loaded fries"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg></button></li>
+          </ul>
+          <a class="phone__go" href="/demo/burger/"><span>Try the full demo <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></span><span data-bag-total aria-label="Sample basket total">£0.00</span></a>
+        </div>
+      </article>
+
+    </div>
 
     <article class="tile tile--ink tile--fees">
       <h2 class="tile__mid aqua">No Inkfire order commission.</h2>
@@ -157,11 +161,11 @@
     </article>
 
     <article class="tile tile--orange tile--looks">
-      <h2 class="tile__mid">17 designs.<br>Made to be yours.</h2>
+      <h2 class="tile__mid">20 designs.<br>Made to be yours.</h2>
       <div class="fan fanx" aria-hidden="true">
-        <span class="fanx__desk"><i></i><img src="shots/greek-d.webp?v=3" alt="" loading="lazy"></span>
-        <img class="fanx__ph fanx__ph--l" src="shots/chicken-m.webp?v=3" alt="" loading="lazy">
-        <img class="fanx__ph fanx__ph--r" src="shots/neon-m.webp?v=3" alt="" loading="lazy">
+        <span class="fanx__desk"><i></i><img src="/wp-content/plugins/takeaway-showroom/sales/shots/20261217/korean-d.webp" alt="" loading="lazy"></span>
+        <img class="fanx__ph fanx__ph--l" src="/wp-content/plugins/takeaway-showroom/sales/shots/20261217/hot-fold-m.webp" alt="" loading="lazy">
+        <img class="fanx__ph fanx__ph--r" src="/wp-content/plugins/takeaway-showroom/sales/shots/20261217/chippy-m.webp" alt="" loading="lazy">
       </div>
       <a class="tile__link" href="#looks">Explore all designs <svg class="ico"><use href="#i-arrow"/></svg></a>
       <div class="mini-stage mini-stage--designs" aria-hidden="true">
@@ -172,19 +176,27 @@
 
   <section class="wrap looks__head" id="try-preview" aria-labelledby="try-preview-title">
     <h2 class="h2" id="try-preview-title">Try the live preview</h2>
-    <p class="lede">Place a sample order, see what customers see, or try running the shop with fictional orders and customers.</p>
-    <div class="filters" role="group" aria-label="Choose a demo area">
-      <a class="btn btn--ghost" href="/demo/burger/#/menu">Takeaway ordering</a>
-      <a class="btn btn--ghost" href="/demo/burger/?preview=account#/account/overview">Customer account</a>
-      <a class="btn btn--ghost" href="/demo/burger/?preview=owner">Owner and kitchen</a>
-      <a class="btn btn--ghost" href="/demo/burger/?preview=crm">Customer CRM</a>
+    <p class="lede">Try a collection or delivery order, open a receipt or follow a ticket through the kitchen. The demo uses fictional customers and orders. No payment is taken.</p>
+    <style>
+.preview-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:1.25rem;margin-block:2rem}
+.preview-choices a{display:flex;flex-direction:column;text-align:left;gap:.5rem;color:inherit;text-decoration:none}
+.preview-choices img{width:100%;height:auto;border:1px solid currentColor;border-radius:14px;box-shadow:0 3px currentColor;margin-bottom:.6rem}
+.preview-choices a:is(:hover,:focus-visible) strong{text-decoration:underline;text-underline-offset:.2em}
+.preview-choices strong{font-size:1.18rem;line-height:1.25}
+.preview-choices span{font-size:1rem;line-height:1.45}
+</style>
+    <div class="preview-choices" role="group" aria-label="Choose a demo area">
+      <a href="/demo/burger/#/menu" aria-label="Takeaway ordering"><img src="shots/20261217/panel-ordering.webp" alt="" width="1380" height="960" loading="lazy"><strong>Takeaway ordering</strong><span>Browse the menu, choose extras and try checkout.</span></a>
+      <a href="/demo/burger/?preview=account#/account/overview" aria-label="Customer account"><img src="shots/20261217/panel-account.webp" alt="" width="1380" height="960" loading="lazy"><strong>Customer account</strong><span>Reorder a favourite, check payments and download receipts.</span></a>
+      <a href="/demo/burger/?preview=owner" aria-label="Owner and kitchen"><img src="shots/20261217/panel-owner.webp" alt="" width="1380" height="960" loading="lazy"><strong>Owner and kitchen</strong><span>Move tickets from new to preparing and ready.</span></a>
+      <a href="/demo/burger/?preview=crm" aria-label="Customer CRM"><img src="shots/20261217/panel-crm.webp" alt="" width="1380" height="960" loading="lazy"><strong>Customer CRM</strong><span>Find a regular and check their order history and preferences.</span></a>
     </div>
   </section>
 
   <section class="looks" id="looks" aria-labelledby="looks-title">
     <div class="wrap looks__head">
       <h2 class="h2" id="looks-title">Choose your design. We’ll make it yours.</h2>
-      <p class="lede">Explore 17 starting points for your takeaway website. We adapt the colours, fonts, photos, words and sections to your brand and menu. Not sure where to start? We’ll help you choose.</p>
+      <p class="lede">Explore 20 starting points for your takeaway website. We adapt the colours, fonts, photos, words and sections to your brand and menu. Not sure where to start? We’ll help you choose.</p>
       <p class="copy-note">The brands and figures in these example websites are fictional.</p>
       <div class="filters" role="group" aria-label="Filter website designs by takeaway type" data-filters></div>
     </div>
@@ -255,7 +267,7 @@
     <div class="os__grid">
       <article class="panel panel--board">
         <h3 class="h3">Your direct orders on one live board.</h3>
-        <p>See new, preparing and ready orders together. Set preparation times, track progress and spot overdue orders, with sound alerts to help your team keep up.</p>
+        <p>See new, preparing and ready orders together. Set preparation times, track progress and spot overdue orders.</p>
         <div class="board" aria-label="Example live order board">
           <div class="board__col"><h4>New <i>2</i></h4>
             <div class="ord"><b>#1049</b><span class="tag tag--pink">Delivery</span><em>£26.85</em><small>2× Pepperoni pizza, garlic bread</small></div>
@@ -302,27 +314,33 @@
       <article class="panel panel--zones">
         <h3 class="h3">Your delivery areas. Your rules.</h3>
         <p>Set postcode areas, delivery charges and minimum orders around the places you serve. Customers check their postcode before ordering.</p>
-        <form class="zone" data-zone>
-          <label for="pc">Try the sample postcode checker</label>
-          <div class="zone__row"><input id="pc" name="pc" autocomplete="postal-code" placeholder="B13 9AA" required><button class="btn btn--lime btn--sm" type="submit">Check</button></div>
-          <p class="zone__out" role="status" aria-live="polite"></p>
-        </form>
-        <div class="zone-foot"><ul class="delivery-rules" aria-label="Delivery settings you control">
-          <li>Postcode areas</li><li>Delivery charges</li><li>Minimum orders</li>
-        </ul><div class="zone-foot__scene"><div class="mini-stage mini-stage--delivery" aria-hidden="true">
-          <img class="mini-figure" src="__TSR_RELEASE_URL__miniatures/delivery-neighbourhood.webp" alt="" width="1600" height="686" loading="lazy" decoding="async">
-        </div><p class="delivery-caption">Your drivers. Your delivery rules.</p></div></div>
+        <div class="zone-foot">
+          <div class="zone-foot__controls">
+            <form class="zone" data-zone>
+              <label for="pc">Try the sample postcode checker</label>
+              <div class="zone__row"><input id="pc" name="pc" autocomplete="postal-code" placeholder="B13 9AA" required><button class="btn btn--lime btn--sm" type="submit">Check</button></div>
+              <p class="zone__out" role="status" aria-live="polite"></p>
+            </form>
+            <ul class="delivery-rules" aria-label="Delivery settings you control">
+              <li>Postcode areas</li><li>Delivery charges</li><li>Minimum orders</li>
+            </ul>
+          </div>
+          <div class="zone-foot__scene"><div class="mini-stage mini-stage--delivery" aria-hidden="true">
+            <img class="mini-figure" src="__TSR_RELEASE_URL__miniatures/delivery-neighbourhood.webp" alt="" width="1600" height="686" loading="lazy" decoding="async">
+          </div><p class="delivery-caption">Your drivers. Your delivery rules.</p></div>
+        </div>
       </article>
 
       <article class="panel panel--customers">
         <h3 class="h3">Get to know your customers.</h3>
-        <p>Keep customer records, group regulars, new and quiet customers, and create personalised discount coupons. Send offers to customers who opt in.</p>
+        <p>Keep customer records, group regulars, new and quiet customers, and create personalised discount coupons. Check marketing preferences before planning offers.</p>
         <ul class="segs"><li><b>38</b>VIP</li><li><b>214</b>Regular</li><li><b>138</b>New</li><li class="is-on"><b>64</b>Quiet</li></ul>
         <div class="offer" role="img" aria-label="Example offer to quiet customers, with a fictional coupon code">
           <p class="offer__head"><span>New offer</span><b>Quiet customers</b></p>
           <div class="offer__coupon"><span class="offer__code">MISSYOU10</span><span class="offer__deal"><b>10% off</b> your next order</span></div>
-          <p class="offer__foot"><span>Sending to 64 customers who opted in</span><span class="offer__btn">Send offer</span></p>
+          <p class="offer__foot"><span>64 customers opted in</span><span class="offer__btn">Offer preview</span></p>
         </div>
+        <p class="demo-note">These screens use fictional orders, customers and figures. Your quotation confirms the tools and optional features included in your website.</p>
       </article>
 
       <article class="panel panel--lime panel--reports">
@@ -335,49 +353,49 @@
         </div>
       </article>
     </div>
-    <p class="demo-note">These screens use fictional orders, customers and figures. Your quotation confirms the tools and optional features included in your website.</p>
   </section>
 
 
-  <section class="about wrap" id="about" aria-labelledby="about-title">
-    <div class="about__grid">
-      <article class="tile tile--ink about__card">
+  <section class="about about-bento wrap" id="about" aria-labelledby="about-title">
+    <div class="about-bento__grid">
+      <div class="about-bento__intro">
         <img class="about__logo" src="img/inkfire-logo-white.png" alt="Inkfire" width="160" height="72" loading="lazy">
         <h2 class="tile__mid" id="about-title">Built and supported by Inkfire.</h2>
         <p class="about__text">Inkfire is an award-winning, disabled-led digital team. We design, build and look after websites for independent businesses, and created Takeaway OS to help takeaways manage direct orders, menus and returning customers.</p>
-        <p class="about__text">Your build is led by Sonny, a full-stack developer with more than 15 years in the industry.</p>
-        <div class="crew">
-          <ul class="crew__row" aria-label="The Inkfire web team"><li class="crew__p"><img src="img/team/imali.jpg" alt="Imali Chislett, Co-Founder" width="240" height="240" loading="lazy"><span class="crew__tip" aria-hidden="true"><b>Imali Chislett</b>Co-Founder</span></li><li class="crew__p"><img src="img/team/cameron.jpg" alt="Cameron Chislett, Co-Founder" width="240" height="240" loading="lazy"><span class="crew__tip" aria-hidden="true"><b>Cameron Chislett</b>Co-Founder</span></li><li class="crew__p"><img src="img/team/sonny.jpg" alt="Sonny Hawkins, Lead Full-Stack Developer" width="240" height="240" loading="lazy"><span class="crew__tip" aria-hidden="true"><b>Sonny Hawkins</b>Lead Full-Stack Developer</span></li><li class="crew__p"><img src="img/team/adriana.jpg" alt="Adriana Camarotto, Web Developer" width="240" height="240" loading="lazy"><span class="crew__tip" aria-hidden="true"><b>Adriana Camarotto</b>Web Developer</span></li><li class="crew__p"><img src="img/team/james.jpg" alt="James Westlake-Jones, Web and Comms Assistant" width="240" height="240" loading="lazy"><span class="crew__tip" aria-hidden="true"><b>James Westlake-Jones</b>Web and Comms Assistant</span></li><li class="crew__p"><img src="img/team/corban.jpg" alt="Corban Ferreira, IT Support Technician" width="240" height="240" loading="lazy"><span class="crew__tip" aria-hidden="true"><b>Corban Ferreira</b>IT Support Technician</span></li></ul>
-          <p class="crew__note">Imali, Cameron, Sonny and the web team.</p>
-        </div>
-      </article>
-      <article class="tile tile--lime about__rating tex tex--dots">
+        <a class="btn btn--pink about-bento__visit" href="https://inkfire.co.uk/">Visit Inkfire <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </div>
+
+      <article class="tile tile--lime about__rating tex tex--dots" aria-label="Inkfire’s Google rating">
         <p class="rating__score">5.0</p>
         <p class="rating__stars" aria-hidden="true">★★★★★</p>
         <p class="rating__text">Inkfire’s Google rating, from 50+ client reviews.</p>
-        <ul class="rating__quotes" aria-label="What clients say">
-          <li><q>We’ve been working with Imali and Inkfire since 2021.</q><span>Tom Brown, BRND Labs</span></li>
-          <li><q>Always so helpful and efficient.</q><span>Cat Lawless, catlawless.com</span></li>
-        </ul>
         <svg class="doo doo--rating" aria-hidden="true"><use href="#d-circle"/></svg>
       </article>
-    </div>
 
-    <ul class="awards" aria-label="Awards and accreditations">
+      <article class="about-bento__team" aria-labelledby="about-team-title">
+        <h3 id="about-team-title">The Inkfire web team</h3>
+        <p class="about__text">Your build is led by Sonny, a full-stack developer with more than 15 years in the industry.</p>
+        <ul class="crew__row" aria-label="The Inkfire web team"><li class="crew__p"><img src="img/team/imali.jpg" alt="Imali Chislett, Co-Founder" width="240" height="240" loading="lazy"><span class="crew__tip" aria-hidden="true"><b>Imali Chislett</b>Co-Founder</span></li><li class="crew__p"><img src="img/team/cameron.jpg" alt="Cameron Chislett, Co-Founder" width="240" height="240" loading="lazy"><span class="crew__tip" aria-hidden="true"><b>Cameron Chislett</b>Co-Founder</span></li><li class="crew__p"><img src="img/team/sonny.jpg" alt="Sonny Hawkins, Lead Full-Stack Developer" width="240" height="240" loading="lazy"><span class="crew__tip" aria-hidden="true"><b>Sonny Hawkins</b>Lead Full-Stack Developer</span></li><li class="crew__p"><img src="img/team/adriana.jpg" alt="Adriana Camarotto, Web Developer" width="240" height="240" loading="lazy"><span class="crew__tip" aria-hidden="true"><b>Adriana Camarotto</b>Web Developer</span></li><li class="crew__p"><img src="img/team/james.jpg" alt="James Westlake-Jones, Web and Comms Assistant" width="240" height="240" loading="lazy"><span class="crew__tip" aria-hidden="true"><b>James Westlake-Jones</b>Web and Comms Assistant</span></li><li class="crew__p"><img src="img/team/corban.jpg" alt="Corban Ferreira, IT Support Technician" width="240" height="240" loading="lazy"><span class="crew__tip" aria-hidden="true"><b>Corban Ferreira</b>IT Support Technician</span></li></ul>
+        <p class="crew__note">Imali, Cameron, Sonny and the web team.</p>
+        <a class="tile__link" href="https://inkfire.co.uk/about-us/meet-the-team/">Meet the team <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </article>
+
+      <ul class="awards" aria-label="Awards and accreditations">
       <li class="award award--pink"><b>Winner</b><span><a href="https://businessdisabilityforum.org.uk/awards/2025-winners/inkfire-limited-a-flexible-working-framework/">Disability Smart Awards 2025</a></span><small>Inclusive Workplace Experience · small organisation</small></li>
       <li class="award award--aqua"><b>Winner</b><span><a href="https://www.scope.org.uk/awards/scope-awards-2025-shortlist">Scope Awards 2025</a></span><small>Inclusive Workplace</small></li>
       <li class="award award--orange"><b>Disability Confident</b><span>Committed</span><small>UK government scheme</small></li>
       <li class="award award--ink"><b>ICO registered</b><span>Information Commissioner's Office</span><small>Inkfire’s data protection registration</small></li>
     </ul>
+    </div>
 
     <div class="people">
       <h3 class="people__title">Feedback from Inkfire clients</h3>
       <ul class="people__row">
-        <li class="person"><span class="person__face" style="--c:var(--pink)">TB</span><p class="person__quote">“We’ve been working with Imali and Inkfire since 2021.”</p><p class="person__name"><b>Tom Brown</b><span>BRND Labs</span></p></li>
-        <li class="person"><span class="person__face" style="--c:var(--aqua)">CJ</span><p class="person__quote">A “professional, accessible website” that sounds like her.</p><p class="person__name"><b>Chronically Jenni</b><span>Creator</span></p></li>
-        <li class="person"><span class="person__face" style="--c:var(--lime)">CL</span><p class="person__quote">“Always so helpful and efficient.”</p><p class="person__name"><b>Cat Lawless</b><span>catlawless.com</span></p></li>
-        <li class="person"><span class="person__face" style="--c:var(--orange)">CB</span><p class="person__quote">Five stars on Google.</p><p class="person__name"><b>Cat Bateman</b><span>Little Folk Nursery Rhymes</span></p></li>
-        <li class="person"><span class="person__face" style="--c:#b69cff">FS</span><p class="person__quote">Five stars on Google.</p><p class="person__name"><b>Freya Swenson-Costello</b><span>Freya Helps Me</span></p></li>
+        <li class="person"><span class="person__face" aria-hidden="true" style="--c:var(--pink)">TB</span><p class="person__quote">“We’ve been working with Imali and Inkfire since 2021.”</p><p class="person__name"><b>Tom Brown</b><span>BRND Labs</span></p></li>
+        <li class="person"><span class="person__face" aria-hidden="true" style="--c:var(--aqua)">CJ</span><p class="person__quote">A “professional, accessible website” that sounds like her.</p><p class="person__name"><b>Chronically Jenni</b><span>Creator</span></p></li>
+        <li class="person"><span class="person__face" aria-hidden="true" style="--c:var(--lime)">CL</span><p class="person__quote">“Always so helpful and efficient.”</p><p class="person__name"><b>Cat Lawless</b><span>catlawless.com</span></p></li>
+        <li class="person"><span class="person__face" aria-hidden="true" style="--c:var(--orange)">CB</span><p class="person__quote">Five stars on Google.</p><p class="person__name"><b>Cat Bateman</b><span>Little Folk Nursery Rhymes</span></p></li>
+        <li class="person"><span class="person__face" aria-hidden="true" style="--c:#b69cff">FS</span><p class="person__quote">Five stars on Google.</p><p class="person__name"><b>Freya Swenson-Costello</b><span>Freya Helps Me</span></p></li>
       </ul>
     </div>
   </section>
@@ -396,8 +414,8 @@
         <p class="lede">Make ordering feel easy from the first tap. We build browsable mobile menus, clear prices and delivery information, with space for the allergen details you provide and a straightforward checkout.</p>
       </div>
       <div class="culture__art" aria-hidden="true">
-        <img class="culture__phone culture__phone--a" src="shots/pizza-m.webp?v=3" alt="" width="390" height="780" loading="lazy">
-        <img class="culture__phone culture__phone--b" src="shots/chippy-m.webp?v=3" alt="" width="390" height="780" loading="lazy">
+        <img class="culture__phone culture__phone--a" src="shots/20261217/pizza-m.webp" alt="" width="390" height="780" loading="lazy">
+        <img class="culture__phone culture__phone--b" src="shots/20261217/chippy-m.webp" alt="" width="390" height="780" loading="lazy">
         <img class="culture__food culture__food--pizza" src="img/pizza-a-cut.webp" alt="" loading="lazy">
         <img class="culture__food culture__food--chips" src="img/chippy-a-cut.webp" alt="" loading="lazy">
       </div>
@@ -413,7 +431,7 @@
       <img class="mini-figure" src="__TSR_RELEASE_URL__miniatures/designers.webp" alt="" width="1200" height="797" loading="lazy" decoding="async">
     </div>
     <ol class="steps">
-      <li><h3>Choose your design</h3><p>Explore the 17 designs, or tell us about your takeaway and we’ll help you choose.</p></li>
+      <li><h3>Choose your design</h3><p>Explore the 20 designs, or tell us about your takeaway and we’ll help you choose.</p></li>
       <li><h3>We set it up</h3><p>Inkfire adds your branding, menu, opening hours and delivery rules, with the features agreed in your quote.</p></li>
       <li><h3>Try it with your team</h3><p>We test the ordering journey with you and explain the everyday controls before launch.</p></li>
       <li><h3>Launch with support</h3><p>We look after the technical side through your agreed hosting, updates and support service.</p></li>
@@ -490,42 +508,23 @@
     <form class="pick__form" method="post" action="__TSR_ENDPOINT__" data-lead-form data-endpoint="__TSR_ENDPOINT__">
       <input type="hidden" name="t" value="__TSR_TOKEN__">
       <div class="pick__hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
-      <label class="field"><span>Which website design?</span>
-        <select name="look" data-pick-select>
-          <option value="">Not sure yet, help me choose</option>
-            <option value="burger">Stack &amp; Sear (smash burger)</option>
-            <option value="chicken">Coal &amp; Cluck (chicken shop)</option>
-            <option value="neon">Glaze Bird (premium bento)</option>
-            <option value="pizza">Firebrick Pizza (sourdough pizza)</option>
-            <option value="kebab">Ember Kebab House (kebab house)</option>
-            <option value="diner">Red Line Burgers (burger joint)</option>
-            <option value="van">Kerbside Grill (street food van)</option>
-            <option value="mixed">Late Plate (mixed takeaway)</option>
-            <option value="curry">Tamarind House (curry house)</option>
-            <option value="chinese">Golden Lantern (chinese takeaway)</option>
-            <option value="chippy">The Golden Haddock (fish and chips)</option>
-            <option value="italian">Nonna Rosa (italian trattoria)</option>
-            <option value="greek">Kyma Grill (greek grill)</option>
-            <option value="african">Mama Jollof Kitchen (west african kitchen)</option>
-            <option value="pub">The Fox &amp; Lantern (country pub)</option>
-            <option value="cafe">Little Oak Café (café and brunch)</option>
-            <option value="bubble">Sip Society (drinks bar)</option>
-        </select>
+      <label class="field"><span class="field__label">Which website design?</span>
+        <select name="look" data-pick-select><option value="">Which website design?</option><option value="pub">The Fox &amp; Lantern (country pub)</option><option value="chippy">The Golden Haddock (fish and chips)</option><option value="hot-fold">Hot Fold (city dumpling bar)</option><option value="korean">Bom Kitchen (korean restaurant)</option><option value="parlour">Papa Volpe’s (family pizzeria)</option><option value="crispy-wok">The Crispy Wok (market town chinese takeaway)</option><option value="neon">Glaze Bird (premium bento)</option><option value="chicken">Coal &amp; Cluck (chicken shop)</option><option value="van">Kerbside Grill (street food van)</option><option value="pizza">Firebrick Pizza (sourdough pizza)</option><option value="curry">Tamarind House (curry house)</option><option value="italian">Nonna Rosa (italian trattoria)</option><option value="burger">Stack &amp; Sear (smash burger)</option><option value="greek">Kyma Grill (greek grill)</option><option value="cafe">Little Oak Café (café and brunch)</option><option value="african">Mama Jollof Kitchen (west african kitchen)</option><option value="diner">Red Line Burgers (burger joint)</option><option value="bubble">Sip Society (drinks bar)</option><option value="kebab">Ember Kebab House (kebab house)</option><option value="mixed">Late Plate (mixed takeaway)</option></select>
       </label>
       <div class="field-row">
-        <label class="field"><span>Your name</span><input type="text" name="name" autocomplete="name" required aria-describedby="err-name"><small class="field__err" id="err-name"></small></label>
-        <label class="field"><span>Takeaway name</span><input type="text" name="business" autocomplete="organization" required aria-describedby="err-business"><small class="field__err" id="err-business"></small></label>
+        <label class="field"><span class="field__label">Your name (required)</span><input type="text" name="name" placeholder="Your name (required)" autocomplete="name" required aria-describedby="err-name"><small class="field__err" id="err-name"></small></label>
+        <label class="field"><span class="field__label">Takeaway name (required)</span><input type="text" name="business" placeholder="Takeaway name (required)" autocomplete="organization" required aria-describedby="err-business"><small class="field__err" id="err-business"></small></label>
       </div>
       <div class="field-row">
-        <label class="field"><span>Email</span><input type="email" name="email" autocomplete="email" inputmode="email" required aria-describedby="err-email"><small class="field__err" id="err-email"></small></label>
-        <label class="field"><span>Phone <em>(optional)</em></span><input type="tel" name="phone" autocomplete="tel" inputmode="tel"></label>
+        <label class="field"><span class="field__label">Email address (required)</span><input type="email" name="email" placeholder="Email address (required)" autocomplete="email" inputmode="email" required aria-describedby="err-email"><small class="field__err" id="err-email"></small></label>
+        <label class="field"><span class="field__label">Phone (optional)</span><input type="tel" name="phone" placeholder="Phone (optional)" autocomplete="tel" inputmode="tel"></label>
       </div>
       <div class="field-row">
-        <label class="field"><span>Existing website <em>(optional)</em></span><input type="text" name="existing_website" autocomplete="url" inputmode="url" autocapitalize="none" spellcheck="false" maxlength="500" aria-describedby="err-existing_website"><small class="field__err" id="err-existing_website"></small></label>
-        <label class="field"><span id="budget-label">Project budget <em>(required)</em></span><input type="text" name="budget" aria-labelledby="budget-label" maxlength="120" required aria-describedby="budget-help err-budget"><small id="budget-help">A rough figure or range is fine.</small><small class="field__err" id="err-budget"></small></label>
+        <label class="field"><span class="field__label">Existing website (optional)</span><input type="text" name="existing_website" placeholder="Existing website (optional)" autocomplete="url" inputmode="url" autocapitalize="none" spellcheck="false" maxlength="500" aria-describedby="err-existing_website"><small class="field__err" id="err-existing_website"></small></label>
+        <label class="field"><span class="field__label" id="budget-label">Project budget (required)</span><input type="text" name="budget" placeholder="Project budget (required)" aria-labelledby="budget-label" maxlength="120" required aria-describedby="budget-help err-budget"><small id="budget-help">A rough figure or range is fine.</small><small class="field__err" id="err-budget"></small></label>
       </div>
-      <label class="field"><span>Town <em>(optional)</em></span><input type="text" name="town" autocomplete="address-level2"></label>
-      <label class="field"><span>Anything we should know? <em>(optional)</em></span><textarea name="message" rows="3" maxlength="2000" placeholder="For example: we already have a logo, we want collection only, we open late on weekends"></textarea></label>
+      <label class="field"><span class="field__label">Town (optional)</span><input type="text" name="town" placeholder="Town (optional)" autocomplete="address-level2"></label>
+      <label class="field"><span class="field__label">Anything we should know? <em>(optional)</em></span><textarea name="message" rows="3" maxlength="2000" placeholder="Anything we should know? (optional)"></textarea></label>
       <label class="check"><input type="checkbox" name="consent" value="1" required aria-describedby="err-consent"><span>Inkfire can contact me about my takeaway website enquiry.</span></label>
       <small class="field__err" id="err-consent"></small>
       <p class="pick__privacy">Inkfire Limited saves your enquiry and uses your details to respond to your quote request. Read the <a href="https://inkfire.co.uk/policies/privacy-policy/">Inkfire privacy policy</a>.</p>
@@ -575,6 +574,6 @@
   </div>
 </footer>
 
-<script src="app.js?v=6" defer></script>
+<script src="/wp-content/plugins/takeaway-showroom/sales/releases/20261208/gallery-20261217.js" defer></script>
 </body>
 </html>

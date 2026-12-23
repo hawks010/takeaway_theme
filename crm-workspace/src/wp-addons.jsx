@@ -1,3 +1,4 @@
+import Languages from './wp-languages.jsx';
 import React, { useEffect, useState } from 'react';
 import { ArrowUpRight, CircleAlert, CircleCheck, RefreshCw } from 'lucide-react';
 import { managerRequest } from './wp-request.js';
@@ -10,6 +11,8 @@ const links = {
 };
 // What the owner does to use each add-on, and where. Links resolve against the CRM's own config.
 const howTo = {
+  ...Object.fromEntries(['counter_orders','stock_holds','shift_close','service_slots','order_watch','reservations','multi_location','table_service']
+    .map(key=>[key,[null,'Open Orders',()=> '#orders']])),
   meal_deals:['Build a deal (main, side and drink) in the menu builder.','Make a deal',c=>c.menuUrl],
   advanced_zones:['Set a fee, minimum order and free-delivery amount for each postcode area.','Delivery charges',c=>c.launchFulfilmentUrl],
   allergen_filters:['Tick allergens on each dish. Customers can then hide dishes they cannot eat.','Menu',()=> '#menu'],
@@ -21,9 +24,9 @@ const howTo = {
   inventory_lite:['Set "Number left" on a dish. It sells out by itself at zero.','Menu',()=>'#menu'],
   analytics_pro:['See your busiest times, refunds and net sales.','Reports',()=>'#overview'],
   sms_updates:['Customers who agree get a text when their order is accepted, ready or on its way.','',null],
-  printer:['New orders print as kitchen tickets.','',null],
+  printer:['Send tickets to a kitchen relay. Check print status and issue copies in Orders.','Open Orders',()=> '#orders'],
   epos_connector:['Orders are sent to your till as they arrive.','',null],
-  kds_pro:['A large kitchen screen with timers and filters, for a tablet or TV in the kitchen.','Open display',c=>c.kds?'#kitchen':c.kitchenUrl],
+  kds_pro:['Show elapsed time on tickets. The kitchen display is always available.','Open display',c=>c.kds?'#kitchen':c.kitchenUrl],
 };
 const notes = {
   stamp_cards:'Customers collect a stamp per qualifying order and earn a reward coupon.',
@@ -33,46 +36,79 @@ const notes = {
   sms_updates:'Order updates through Twilio. Requires a configured sender and delivery test.',
   printer:'Send kitchen tickets to a printer relay. Requires a working relay and print test.',
   epos_connector:'Send order events to a till via webhook. Requires a compatible adapter and test.',
-  kds_pro:'Open a large kitchen board with elapsed times, stage and service filters.',
+  kds_pro:'Show elapsed time on order tickets.',
   accounting:'Download daily takings and order CSV files.',
 };
-export function Addons({config}) {
+// Keep the write queue in Manager so switching CRM tabs cannot abandon a queued save.
+// Each POST needs the revision returned by the previous one.
+export function useAddons(endpoint, nonce, setConfig) {
   const [data,setData] = useState(null);
-  const [busy,setBusy] = useState('read');
+  const [pending,setPending] = useState([]);
   const [error,setError] = useState('');
+  const [reading,setReading] = useState(false);
+  const queue = React.useRef([]);
+  const read = React.useRef(null);
 
-  const [filter,setFilter] = useState('all');
-  const [attempt,reload] = useState(0);
-  useEffect(()=>{
-    const controller = new AbortController();
-    let live = true;
-    setBusy('read');
+  const apply = React.useCallback(next => {
+    if (!next?.manager || !next.revision || !Array.isArray(next.items)) throw new Error('Incomplete response. Refresh the add-ons.');
+    setConfig(previous => ({...previous,...next.manager}));
+    setData(next);
+  },[setConfig]);
+
+  const refresh = React.useCallback(async () => {
+    if (queue.current.length) return;
+    read.current?.abort();
+    const controller = read.current = new AbortController();
+    setReading(true);
     setError('');
-    managerRequest(config.addonsEndpoint,config.nonce,null,controller)
-      .then(next=>{ if(live) setData(next); })
-      .catch(e=>{ if(live) setError(e.message); })
-      .finally(()=>{ if(live) setBusy(''); });
-    return ()=>{ live=false; controller.abort(); };
-  },[config,attempt]);
-  async function toggle(item) {
-    if (busy || !window.confirm((item.selected?'Turn off ':'Turn on ')+item.label+' for '+config.shop+'? '+(notes[item.key]||item.description))) return;
-    setBusy(item.key);
-
     try {
-      const next = await managerRequest(config.addonsEndpoint,config.nonce,{key:item.key,enabled:!item.selected,revision:data.revision},new AbortController());
-      if (next.items.find(row=>row.key===item.key)?.selected !== !item.selected) throw new Error('Change could not be confirmed.');
-      // Rebuild every capability-dependent link and discard stale bootstrap flags.
-      window.location.reload();
+      const next = await managerRequest(endpoint,nonce,null,controller);
+      if (read.current === controller) apply(next);
     } catch (e) {
-      setError(e.name==='AbortError'?'The save timed out. Check the current selection before retrying.':e.message);
-      setBusy('');
+      if (read.current === controller) setError(e.message);
+    } finally {
+      if (read.current === controller) {
+        read.current = null;
+        setReading(false);
+      }
+    }
+  },[endpoint,nonce,apply]);
+
+  async function enqueue(item) {
+    if (read.current || error || queue.current.some(change=>change.key===item.key)) return;
+    queue.current.push({key:item.key,enabled:!item.selected,label:item.label});
+    setPending(queue.current.map(change=>change.key));
+    if (queue.current.length > 1) return;
+
+    let current = data;
+    while (queue.current.length) {
+      const {key,enabled,label} = queue.current[0];
+      try {
+        const next = await managerRequest(endpoint,nonce,{key,enabled,revision:current.revision},new AbortController());
+        if (next.items?.find(row=>row.key===key)?.selected !== enabled) throw new Error('Change could not be confirmed.');
+        apply(next);
+        current = next;
+        queue.current.shift();
+      } catch (e) {
+        const reason = e.name==='AbortError' ? 'Save timed out. Refresh to check the result.' : e.message;
+        setError(label+' — '+reason+(queue.current.length>1?' Remaining changes were not sent.':''));
+        queue.current.length = 0;
+      }
+      setPending(queue.current.map(change=>change.key));
     }
   }
+  return {data,pending,error,reading,refresh,enqueue};
+}
+
+export function Addons({config,addons}) {
+  const {data,pending,error,reading,refresh,enqueue} = addons;
+  const [filter,setFilter] = useState('all');
+  useEffect(()=>{ refresh(); },[refresh]);
   const active = data?.items.filter(i=>i.active).length;
   return <div className="tm-addons">
     <div className="tm-intro">
       <div><h2>{config.featuresUrl?'Manage add-ons':'Included with your shop'}</h2>
-        <p role="status">{busy==='read'?'Checking add-ons…':data ? (data.editable
+        <p role="status">{reading?'Checking add-ons…':data ? (data.editable
           ? active+' active. Changes apply to this shop immediately.'
           : 'Everything below is switched on for your shop. Each one says how to use it. To add or remove one, contact Inkfire.') : ''}</p>
         {data && data.items.some(i=>i.active && i.setup && !i.setup.ready) && <p className="tm-addon-warn"><CircleAlert size={16} aria-hidden="true"/> {(n=>n===1?'1 add-on needs setting up before it works.':n+' add-ons need setting up before they work.')(data.items.filter(i=>i.active && i.setup && !i.setup.ready).length)}</p>}
@@ -85,32 +121,35 @@ export function Addons({config}) {
       </label>}
     </div>
     {config.presetsUrl && data && !data.editable && <a className="tm-button" href={config.presetsUrl}>Unlock add-ons</a>}
-    {error && <p role="alert" className="tm-message">{error} <button className="tm-button" onClick={()=>reload(n=>n+1)}><RefreshCw size={15}/> Refresh</button></p>}
+    {error && <p role="alert" className="tm-message tm-addon-error">{error} <button className="tm-button" onClick={refresh}><RefreshCw size={15}/> Refresh</button></p>}
     {data && !active && (!config.featuresUrl || filter==='active') && <p className="tm-empty">No add-ons are active for this shop.</p>}
     {data && Object.entries(groups).map(([group,label])=>{
       const items=data.items.filter(item=>item.group===group && (filter==='all'||filter===group||(filter==='active' && item.active)));
       if (!items.length) return null;
       return <section key={group} className="tm-widget"><h2>{label}</h2>
         {items.map(item=>{
+          const busy = pending.includes(item.key);
           const how = howTo[item.key];
           const useHref = how && how[2] ? how[2](config) : '';
           const action = config.featuresUrl && panels.includes(item.key) ? ['Configure',config.featuresUrl+'&tool='+item.key] : links[item.key];
           const reason = !item.switchable?'Planned':item.requires.length?'Requires '+item.requires.join(', '):item.selected!==item.active?'Overridden':'';
           const ready = !item.setup || item.setup.ready;
-          return <div className="tm-addon" key={item.key}>
-            <div><h3>{item.label}</h3><p>{how ? how[0] : notes[item.key]||item.description}</p>
+          return <React.Fragment key={item.key}><div className="tm-addon">
+            <div><h3>{item.label}</h3><p>{how?.[0] || notes[item.key] || item.description}</p>
               {item.active && <p className="tm-addon-state" data-ready={ready}>{ready
                 ? <><CircleCheck size={15} aria-hidden="true"/> Ready to use</>
                 : <><CircleAlert size={15} aria-hidden="true"/> {item.setup.note}{!data.editable && ' Inkfire sets this up for you.'}</>}</p>}
               {reason && <strong>{reason}</strong>}</div>
             <div className="tm-actions">
-              {item.active && !data.editable && how && useHref && <a className="tm-button" href={useHref}>{how[1]} <ArrowUpRight size={14} aria-hidden="true"/></a>}
+              {item.active && (!data.editable || !action) && how && useHref && <a className="tm-button" href={useHref}>{how[1]} <ArrowUpRight size={14} aria-hidden="true"/></a>}
               {item.active && data.editable && action && <a href={action[1]} aria-label={action[0]+' · '+item.label}>{action[0]} <ArrowUpRight size={14}/></a>}
               {data.editable && item.switchable ? <button className="tm-switch" role="switch" aria-label={item.label}
-                aria-checked={item.selected} disabled={!!busy||!!error||(!item.selected&&!!item.requires.length)} onClick={()=>toggle(item)}>
-                <i aria-hidden="true"/><span aria-hidden="true">{busy===item.key?'Saving…':item.selected?'On':'Off'}</span></button> : item.switchable && <span>{item.active?'On':'Off'}</span>}
+                aria-checked={item.selected} aria-busy={busy} aria-disabled={busy} disabled={reading||!!error||(!item.selected&&!!item.requires.length)} onClick={()=>enqueue(item)}>
+                <i aria-hidden="true"/><span aria-hidden="true">{item.selected?'On':'Off'}</span></button> : item.switchable && <span>{item.active?'On':'Off'}</span>}
             </div>
-          </div>;
+          </div>
+          {item.active && item.key==='bilingual_menu' && <Languages config={config}/>}
+          </React.Fragment>;
         })}
       </section>;
     })}

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 210">
+ <defs>
+  <linearGradient id="silk"><stop stop-color="#1c3fae"/><stop offset=".44" stop-color="#5d86f2"/><stop offset=".75" stop-color="#2c56cf"/><stop offset="1" stop-color="#16318c"/></linearGradient>
+  <g id="lamp" stroke="#132a78" stroke-width="2.5" fill="#132a78">
+   <path d="M0 0V-110M0 85v22"/>
+   <path d="M-4 110h8l3 32h-14z" fill="#ff6a3d"/>
+   <circle cy="105" r="5" fill="#ffffff"/>
+   <path d="M-18 1h36v85h-36z" rx="3"/>
+   <rect x="-47" y="8" width="94" height="71" rx="34" fill="url(#silk)"/>
+   <g stroke="#ffffff" fill="none" stroke-width="1.5">
+    <path d="M-16 5h32m-32 77h32M-40 22q40 7 80 0M-40 65q40-7 80 0M0 9v69"/>
+    <path d="M-10 9c-30 11-30 58 0 69M10 9c30 11 30 58 0 69M-6 9c-14 11-14 58 0 69M6 9c14 11 14 58 0 69" opacity=".7"/>
+   </g>
+  </g>
+ </defs>
+ <use href="#lamp" transform="translate(132 26) scale(.73)"/>
+ <use href="#lamp" transform="translate(51 62)"/>
+</svg>

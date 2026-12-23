@@ -314,5 +314,36 @@
    "Korean BBQ"
   ],
   "title": "Taste of Korea."
+ },
+ {
+  "key": "hot-fold",
+  "label": "City dumpling bar",
+  "name": "Hot Fold",
+  "brand": "#b92318",
+  "pop": "#ffdc44",
+  "mood": "cream",
+  "font": "anton",
+  "hero": "photo",
+  "town": "Soho, London",
+  "cuisine": [
+   "Chinese",
+   "Dumplings"
+  ],
+  "title": "Big dumpling energy."
+ },
+ {
+  "key": "crispy-wok",
+  "label": "Market town Chinese takeaway",
+  "name": "The Crispy Wok",
+  "brand": "#8f0c19",
+  "pop": "#ffcd45",
+  "mood": "cream",
+  "font": "bricolage",
+  "hero": "photo",
+  "town": "Buckingham",
+  "cuisine": [
+   "Chinese"
+  ],
+  "title": "Fancy a Chinese?"
  }
 ]

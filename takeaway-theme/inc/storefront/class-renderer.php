@@ -98,7 +98,7 @@ final class TT_Renderer {
 				$skin[$k] = $v;
 			}
 		}
-		$site_view = in_array($view, array('home', 'about', 'contact', 'journal', 'legal'), true);
+		$site_view = in_array($view, array('home', 'about', 'contact', 'journal', 'legal', 'not-found'), true);
 		$flags = (array) ($look['flags'] ?? array());
 		$cls = array('tt-storefront');
 		if ($view === 'menu') {
@@ -227,7 +227,17 @@ final class TT_Renderer {
 
 	/** Site text with data-edit for editors. */
 	public function T(string $path, string $tag = 'span', string $cls = ''): string {
-		return '<' . $tag . ($cls !== '' ? ' class="' . $this->a($cls) . '"' : '') . $this->de($path) . '>' . $this->e($this->str($path)) . '</' . $tag . '>';
+		// A one-line lede is a tagline, not a paragraph; as a short, large <p> it reads like a heading that was missed.
+		if ($tag === 'p' && strpos($cls, 'slede') === 0 && mb_strlen($this->str($path)) < 50) {
+			$tag = 'div';
+		}
+		return '<' . $tag . ($cls !== '' ? ' class="' . $this->a($cls) . '"' : '') . $this->de($path) . '>' . $this->han($this->e($this->str($path))) . '</' . $tag . '>';
+	}
+
+	/** Marks the Chinese in a Chinese shop's headings, so it is read aloud and drawn correctly. Takes escaped text. */
+	public function han(string $html): string {
+		return !$this->edit && in_array('Chinese', (array) $this->get('biz.cuisine'), true)
+			? (string) preg_replace('/[\x{3400}-\x{9FFF}]+/u', '<span class="zh" lang="zh-Hans" translate="no">$0</span>', $html) : $html;
 	}
 
 	/** data-edit attribute for a site path, editors only. */
@@ -417,8 +427,65 @@ final class TT_Renderer {
 		return !empty($h[1]) && !empty($h[2]) ? $h[1] . '–' . $h[2] : $this->ux('closed');
 	}
 
+	/**
+	 * Holiday closing dates the owner typed, one per line: first day | last day | reason.
+	 * Past and badly written lines are skipped. Returns [from, to, reason] with Y-m-d dates.
+	 */
+	public function closures(): array {
+		return self::closure_list($this->str('biz.closures'));
+	}
+
+	public static function closure_list(string $raw): array {
+		$today = wp_date('Y-m-d');
+		$out = array();
+		foreach ((array) preg_split('/\R/', $raw) as $line) {
+			list($from, $to, $why) = array_pad(array_map('trim', explode('|', (string) $line, 3)), 3, '');
+			if (!preg_match('/^\d{4}-\d{2}-\d{2}$/D', $from)) continue;
+			if (!preg_match('/^\d{4}-\d{2}-\d{2}$/D', $to)) $to = $from;
+			if ($to < $from) list($from, $to) = array($to, $from);
+			if ($to < $today) continue;
+			$out[] = array($from, $to, $why);
+		}
+		usort($out, fn($a, $b) => strcmp($a[0], $b[0]));
+		return $out;
+	}
+
+	/** True when a holiday closing date covers today. */
+	public static function holiday_today(): bool {
+		$v = TT_Store::value('biz.closures');
+		$list = self::closure_list(is_scalar($v) ? (string) $v : '');
+		return $list !== array() && $list[0][0] <= wp_date('Y-m-d');
+	}
+
+	/** The closure covering today, or the next one starting within three weeks. */
+	public function closure_notice(): ?array {
+		$soon = wp_date('Y-m-d', time() + 21 * DAY_IN_SECONDS);
+		foreach ($this->closures() as $c) {
+			if ($c[0] <= $soon) return $c;
+		}
+		return null;
+	}
+
+	private function closure_day(string $ymd): string {
+		$t = strtotime($ymd . ' 12:00:00');
+		return $t ? wp_date('D j M', $t) : $ymd;
+	}
+
+	/** "Closed 25–26 Dec for Christmas. Back on Sat 27 Dec." */
+	public function closure_text(array $c): string {
+		$dates = $c[0] === $c[1] ? $this->closure_day($c[0]) : $this->closure_day($c[0]) . '–' . $this->closure_day($c[1]);
+		$back = $this->closure_day(wp_date('Y-m-d', strtotime($c[1] . ' 12:00:00') + DAY_IN_SECONDS));
+		$text = $this->ux($c[2] !== '' ? 'closureNote' : 'closureNoteBare');
+		return strtr($text, array('{dates}' => $dates, '{reason}' => $c[2], '{back}' => $back));
+	}
+
 	/** "Open today 17:00–22:00" or "Closed today, order ahead". */
 	public function status_text(): string {
+		$c = $this->closure_notice();
+		if ($c && $c[0] <= wp_date('Y-m-d')) {
+			$back = $this->closure_day(wp_date('Y-m-d', strtotime($c[1] . ' 12:00:00') + DAY_IN_SECONDS));
+			return strtr($this->ux('closedUntil'), array('{back}' => $back));
+		}
 		$t = $this->today_hours();
 		if ($t[1] !== '') return $this->ux('openToday') . ' ' . $this->hours_text($t);
 		if (!empty($this->ordering['preorder'])) return $this->ux('closedToday');
@@ -543,34 +610,42 @@ final class TT_Renderer {
 
 	/** False when the shop takes no orders at all (closed, no pre-orders). */
 	public function can_add(): bool {
-		return !TT_Store::reviewing_recipe() && $this->ordering['mode'] !== 'closed';
+		return !TT_Store::reviewing_recipe() && $this->ordering['mode'] !== 'closed' && empty($this->ordering['signin']);
 	}
 
-	/** An item can be added as listed when its included defaults satisfy the required choices. */
+	/**
+	 * The buttons on every dish, on every preset: Add to basket, plus a round + when it can be customised.
+	 * Add puts the dish in as listed, or opens the choices when some are required.
+	 */
 	public function item_action(array $item): string {
-		if (empty($item['pid']) || !class_exists('TTOS_WooCommerce') || !TT_Cart::enabled() || TT_Store::reviewing_recipe()) {
+		$preview = TT_Store::reviewing_recipe();
+		if (!TT_Menu_Source::orderable($item) || (!$preview && (!class_exists('TTOS_WooCommerce') || !TT_Cart::enabled()))) {
 			return '';
 		}
-		$product_id = (int) $item['pid'];
-		$simple = !empty($item['simple']);
-		$groups = TTOS_WooCommerce::get_option_groups($product_id);
-		$quick = $simple && !TTOS_WooCommerce::validate_base_item($product_id)['errors'];
-		$button = static function (bool $add) use ($item, $product_id): string {
-			return ' data-action="' . ($add ? 'quick-add' : 'item') . '" data-id="' . esc_attr($item['id']) . '" data-pid="' . $product_id . '"';
+		$groups = TT_Menu_Source::option_groups($item);
+		$simple = $preview || !empty($item['simple']);
+		$quick = $simple && ($preview ? !array_filter(array_column($groups, 'required')) : !TTOS_WooCommerce::validate_base_item((int) $item['pid'])['errors']);
+		$dialog = empty($item['product_url']) ? ' aria-haspopup="dialog"' : '';
+		$button = function (string $class, string $action, string $label, string $inside, string $more = '') use ($item): string {
+			return '<button type="button" class="item-action ' . $class . '" data-action="' . $action . '" data-id="' . $this->a($item['id']) . '" data-pid="' . (int) $item['pid']
+				. '" data-name="' . $this->a($item['name']) . '" aria-label="' . $this->a($this->ux($label, array('name' => $item['name']))) . '"' . $more . '>' . $inside . '</button>';
 		};
-		$customise = $simple && !$groups ? '' : '<button type="button" class="item-action item-action--customise"' . $button(false)
-			. ' aria-label="' . $this->a($this->ux('customiseNamed', array('name' => $item['name']))) . '"'
-			. (empty($item['product_url']) ? ' aria-haspopup="dialog"' : '') . '>'
-			. $this->icon('filters') . '<span>' . $this->U('customiseItem') . '</span></button>';
-		$add = $quick ? '<button type="button" class="item-action item-action--quick"' . $button(true)
-			. ' data-name="' . $this->a($item['name']) . '" aria-label="' . $this->a($this->ux('quickAddNamed', array('name' => $item['name']))) . '"'
-			. (!$this->can_add() || !empty($item['sold']) ? ' disabled' : '') . '><span class="item-action__label">'
-			. $this->U('quickAdd') . '</span><span class="item-action__bag">' . $this->icon('bag') . '</span></button>' : '';
-		return '<span class="item__actions">' . $customise . $add . '</span>';
+		$closed = !empty($item['sold']) || (!$preview && !$this->can_add()) ? ' disabled' : '';
+		return '<span class="item__actions">'
+			. $button('item-action--quick', $quick ? 'quick-add' : 'item', 'quickAddNamed', $this->icon('bag') . '<span>' . $this->U('quickAdd') . '</span>', $closed . ($quick ? '' : $dialog))
+			. ($groups || !$simple ? $button('item-action--customise', 'item', 'customiseNamed', $this->icon('plus'), ' title="' . $this->a($this->ux('customiseItem')) . '"' . $dialog) : '')
+			. '</span>';
+	}
+
+	/** Where the main order button goes: sign-in first when a pre-order needs an account. */
+	public function cta_url(string $page = 'menu'): string {
+		if (empty($this->ordering['signin']) || !function_exists('wc_get_page_permalink')) return $this->url($page);
+		return add_query_arg('redirect_to', rawurlencode($this->url('menu')), wc_get_page_permalink('myaccount'));
 	}
 
 	/** The ui key for the main order call to action. */
 	public function cta_key(): string {
+		if (!empty($this->ordering['signin'])) return 'signInToPreorder';
 		return $this->can_add() ? ($this->ordering['preorder'] ? 'preorderNow' : 'orderNow') : 'seeFullMenu';
 	}
 

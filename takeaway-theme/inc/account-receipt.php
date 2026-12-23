@@ -45,6 +45,9 @@ $store_address = WC()->countries->get_formatted_address(array(
                 <dt><?php esc_html_e('Paid on', 'takeaway-theme'); ?></dt><dd><?php echo esc_html(wc_format_datetime($order->get_date_paid())); ?></dd>
             <?php endif; ?>
             <dt><?php esc_html_e('Customer', 'takeaway-theme'); ?></dt><dd><?php echo esc_html($order->get_formatted_billing_full_name()); ?></dd>
+            <?php foreach (['branch'=>'Branch','table'=>'Table'] as $field=>$label) : if ($value=$order->get_meta('_ttos_'.$field)) : ?>
+              <dt><?php echo esc_html($label); ?></dt><dd><?php echo esc_html($value); ?></dd>
+            <?php endif; endforeach; ?>
         </dl>
     </header>
     <table>

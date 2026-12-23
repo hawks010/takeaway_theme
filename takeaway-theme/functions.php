@@ -81,6 +81,12 @@ add_action('woocommerce_after_customer_login_form', function (): void {
 
 add_action('after_setup_theme', 'ttheme_setup');
 add_action('wp_enqueue_scripts', 'ttheme_enqueue');
+add_action('wp_head', function (): void {
+    // The gallery fallback is only needed where there is a product gallery.
+    if (!function_exists('is_product') || !is_product()) {
+        remove_action('wp_head', 'wc_gallery_noscript');
+    }
+}, 0);
 add_action('admin_menu', 'ttheme_admin_menu');
 add_action('admin_enqueue_scripts', 'ttheme_admin_assets');
 add_action('admin_notices', 'ttheme_global_setup_modal');

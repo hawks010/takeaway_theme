@@ -1,0 +1,620 @@
+{
+	"key": "pies",
+	"label": "Deep dish pies",
+	"skin": "pies",
+	"brand": {
+		"name": "Deep End",
+		"logo": "wordmarks/pies.webp",
+		"brand": "#cc1f36",
+		"pop": "#ffb81c",
+		"mood": "pop",
+		"font": "pizarie",
+		"overrides": {
+			"--surface": "#fff1d0",
+			"--surface-2": "#ffffff",
+			"--text": "#08271b",
+			"--text-2": "#3f5a4c",
+			"--on-accent": "#ffffff",
+			"--on-pop": "#08271b",
+			"--accent-text": "#b3162c"
+		}
+	},
+	"heroStyle": "pull",
+	"skinVars": {
+		"--motif": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22200%22%20viewBox%3D%220%200%20200%20200%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M18%2040c20-16%2056-16%2076%200L58%20100zM26%2046c16-10%2046-10%2060%200%22%2F%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2260%22%20r%3D%226%22%2F%3E%3Ccircle%20cx%3D%2266%22%20cy%3D%2264%22%20r%3D%225%22%2F%3E%3Cpath%20d%3D%22M112%20136c0-12%2064-12%2064%200v18c0%2014-64%2014-64%200zM112%20136c0%2012%2064%2012%2064%200M146%2030c-8%2010-12%2022-12%2034M146%2030c10%206%2018%2016%2020%2028%22%2F%3E%3Ccircle%20cx%3D%22132%22%20cy%3D%2272%22%20r%3D%229%22%2F%3E%3Ccircle%20cx%3D%22168%22%20cy%3D%2268%22%20r%3D%229%22%2F%3E%3C%2Fsvg%3E\")",
+		"--motif-size": "200px",
+		"--strip": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2020%2020%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2210%22%20r%3D%223.5%22%20fill%3D%22black%22%20stroke%3D%22none%22%2F%3E%3C%2Fsvg%3E\")",
+		"--strip-size": "20px 20px",
+		"--strip-h": "20px"
+	},
+	"flags": {
+		"sparks": false,
+		"playful": false
+	},
+	"site": {
+		"biz": {
+			"street": "9 Wharf Street",
+			"town": "Nottingham",
+			"postcode": "NG1 1AA",
+			"phone": "0115 000 0000",
+			"email": "hello@deepend.example",
+			"map": {
+				"lat": 52.952,
+				"lng": -1.148
+			},
+			"hours": [
+				[
+					"Monday",
+					"16:00",
+					"22:00"
+				],
+				[
+					"Tuesday",
+					"16:00",
+					"22:00"
+				],
+				[
+					"Wednesday",
+					"16:00",
+					"22:00"
+				],
+				[
+					"Thursday",
+					"16:00",
+					"22:00"
+				],
+				[
+					"Friday",
+					"12:00",
+					"23:00"
+				],
+				[
+					"Saturday",
+					"12:00",
+					"23:00"
+				],
+				[
+					"Sunday",
+					"12:00",
+					"21:30"
+				]
+			],
+			"zones": "NG1, NG2, NG7",
+			"social": {
+				"instagram": "https://www.instagram.com/",
+				"tiktok": "https://www.tiktok.com/",
+				"facebook": "https://www.facebook.com/"
+			},
+			"tripadvisor": "https://www.tripadvisor.co.uk/",
+			"apps": {
+				"ios": "https://apps.apple.com/",
+				"android": "https://play.google.com/"
+			},
+			"partners": {
+				"deliveroo": "https://deliveroo.co.uk/",
+				"justeat": "",
+				"ubereats": "https://www.ubereats.com/"
+			},
+			"google": {
+				"rating": "4.9",
+				"count": "3,410"
+			},
+			"ta": {
+				"rating": "5.0",
+				"count": "276"
+			},
+			"hygiene": "5",
+			"cuisine": [
+				"Deep dish pizza",
+				"American",
+				"Desserts"
+			],
+			"price": "£",
+			"since": "2019",
+			"diet": [
+				"Vegetarian options",
+				"Vegan cheese on request"
+			],
+			"blog": false,
+			"facilities": [
+				"Step-free access",
+				"Card and contactless",
+				"Big tables",
+				"Extra napkins",
+				"Take and bake"
+			],
+			"company": {
+				"legal": "Deep End Pies Ltd",
+				"no": "39204544",
+				"vat": "GB 903 5512 50",
+				"office": "9 Wharf Street, Nottingham NG1 1AA"
+			},
+			"shopImg": "pies-shop"
+		},
+		"home": {
+			"word": "Deep dish",
+			"title": "Go on, pull",
+			"lede": "Two inches of pie, half a pound of mozzarella and a garlic butter crust you’ll fight over.",
+			"hero": "fresh/pies-whole-cut.webp",
+			"rotator": [
+				{
+					"id": "pepperoni",
+					"word": "The Pepperoni",
+					"img": "fresh/pies-whole-cut.webp"
+				}
+			],
+			"sticker": "Baked today · £4.80",
+			"heroStyle": "pull",
+			"heroBg": "fresh/pies-bg.jpg",
+			"marquee": "Sauce goes on top ★ Forks allowed ★ Crust brushed with garlic butter ★ One slice is a meal, two is a decision",
+			"tasterTitle": "Deep trouble",
+			"tasterLede": "Five pies. No thin ones.",
+			"reelsTitle": "Still full",
+			"reelsLede": "Written lying down.",
+			"reels": [],
+			"reviews": [
+				{
+					"name": "Marcus L.",
+					"src": "Google",
+					"text": "Ordered one between two. Had it for breakfast as well. No regrets."
+				},
+				{
+					"name": "Hannah V.",
+					"src": "Google",
+					"text": "The cheese pull reached the other side of the table. We measured it."
+				},
+				{
+					"name": "Dev P.",
+					"src": "Tripadvisor",
+					"text": "That garlic butter crust is better than most people’s whole pizza."
+				}
+			],
+			"aboutTitle": "Forty minutes. Worth it.",
+			"aboutText": "Frank came back from Chicago in 2018 with three battered pans and one idea. The pies take forty minutes because they’re two inches deep and cooked from raw. People told him nobody would wait. There’s a queue most Fridays.",
+			"aboutImg": "fresh/pies-table.webp",
+			"aboutImg2": "fresh/pies-slice-cut.webp",
+			"locTitle": "Green door, red stripes.",
+			"popular": [
+				"pepperoni",
+				"sausage",
+				"spinach",
+				"bbq",
+				"margherita"
+			],
+			"marqueePosition": "reviews",
+			"feature": {
+				"title": "Take one home raw.",
+				"img": "fresh/pies-counter.webp",
+				"text": "Our take and bake pies come in their own pan with the instructions on the lid. Forty minutes in a hot oven and the kitchen smells like ours. Garlic butter included.",
+				"linkLabel": "See every pie", "anchor": "cat-pies",
+				"target": "menu"
+			},
+			"shelf": [
+				"knots",
+				"wings",
+				"cookie",
+				"cherry",
+				"cola"
+			],
+			"display": {
+				"layout": "side",
+				"title": "Why so deep?",
+				"img": "fresh/pies-pull-cut.webp",
+				"notes": [
+					[
+						"The sauce",
+						"On top, so the cheese never burns. Chunky, sweet and a bit garlicky."
+					],
+					[
+						"The cheese",
+						"Half a pound of low-moisture mozzarella in every pie."
+					],
+					[
+						"The crust",
+						"Buttery, crisp and pressed two inches up the pan."
+					],
+					[
+						"The finish",
+						"Garlic butter and parmesan, brushed on the second it’s out."
+					]
+				],
+				"linkLabel": "Go deep", "anchor": "dish-pepperoni"
+			},
+			"pie": {
+				"whole": "fresh/pies-missing-hero.webp",
+				"slice": "fresh/pies-slice-hero.webp"
+			},
+			"ratings": [
+				"A bit shy",
+				"Respectable",
+				"Showing off",
+				"Call someone",
+				"Snapped it!"
+			],
+			"sides": [
+				"pies/knots-cut.webp",
+				"pies/buffalo-cut.webp"
+			],
+			"shelfPhotos": {
+				"knots": "shelf/pies-knots.webp",
+				"wings": "shelf/pies-wings.webp",
+				"cookie": "shelf/pies-cookie.webp",
+				"cherry": "shelf/pies-cherry.webp",
+				"cola": "shelf/pies-cola.webp"
+			}
+		},
+		"about": {
+			"title": "Three pans and a hunch.",
+			"lede": "Chicago-style pies, made slowly in Nottingham.",
+			"img": "fresh/pies-cook.webp",
+			"story": "We press the dough by hand, all the way up the sides. Then it’s cheese first, toppings second and sauce last. It looks upside down. It’s the right way round for a pie this deep.",
+			"story2": "We don’t do thin crust. There are lovely places that do, and we’ll point you to them. We’d rather make one thing properly and make a lot of it.",
+			"values": [
+				[
+					"Cooked from raw",
+					"Nothing is par-baked, so it takes forty minutes."
+				],
+				[
+					"Cheese from the block",
+					"Cut in slabs, never grated from a bag."
+				],
+				[
+					"Built to share",
+					"One pie feeds two. In theory."
+				]
+			],
+			"quote": "If the cheese doesn’t stretch, it doesn’t leave the kitchen.",
+			"quoteBy": "Frank, founder"
+		},
+		"promo": {
+			"on": true,
+			"text": "Any pie, garlic knots and two colas for £26",
+			"code": "GODEEP",
+			"link": "#/menu",
+			"cta": "Order now"
+		},
+		"faq": [
+			[
+				"Why does it take forty minutes?",
+				"Because it’s two inches deep and cooked from raw. Order ahead and we’ll time it for you."
+			],
+			[
+				"How many does one pie feed?",
+				"Two hungry people, or three with sides."
+			],
+			[
+				"What is take and bake?",
+				"The same pie, uncooked, in its own pan. You finish it at home."
+			]
+		],
+		"contact": {
+			"title": "Say hello.",
+			"lede": "Office lunches, birthday pies or a strong opinion about crust. We’d like to hear it."
+		},
+		"posts": [],
+		"story": {
+			"steps": [
+				[
+					"2018",
+					"Three pans from Chicago"
+				],
+				[
+					"2019",
+					"The green shop opened"
+				],
+				[
+					"Today",
+					"Two hundred pies on a Friday"
+				]
+			],
+			"quote": "If the cheese doesn’t stretch, it doesn’t leave the kitchen.",
+			"by": "Frank",
+			"dish": "pepperoni",
+			"cap": "The Pepperoni, fresh from the pan",
+			"more": "First visit? Get the Pepperoni, wait five minutes before cutting, and use a fork without shame.",
+			"points": [
+				[
+					"Cooked from raw",
+					"Forty minutes in a very hot oven."
+				],
+				[
+					"Garlic butter crust",
+					"Brushed on as it leaves the pan."
+				],
+				[
+					"Take and bake",
+					"Finish it in your own oven."
+				]
+			]
+		},
+		"menuPage": {
+			"lede": "Deep dish pies, garlic knots, wings and puddings, cooked from raw in Nottingham.",
+			"area": "NG1",
+			"hero": "fresh/pies-pull-cut.webp"
+		},
+		"order": {
+			"fee": 300,
+			"min": 1500,
+			"pickup": [
+				40,
+				45
+			],
+			"delivery": [
+				50,
+				65
+			],
+			"stamp": "pies"
+		},
+		"footer": {
+			"layout": "compact",
+			"tone": "ink",
+			"logoGround": "bare"
+		}
+	},
+	"menu": {
+		"categories": [
+			[
+				"pies",
+				"Deep dish pies",
+				"Ten inches wide, two inches deep. Feeds two."
+			],
+			[
+				"sides",
+				"Sides"
+			],
+			[
+				"puds",
+				"Puddings"
+			],
+			[
+				"drinks",
+				"Drinks"
+			]
+		],
+		"popular": [
+			"pepperoni",
+			"sausage",
+			"spinach",
+			"bbq",
+			"margherita"
+		],
+		"items": [
+			{
+				"id": "pepperoni",
+				"name": "The Pepperoni",
+				"cat": "pies",
+				"price": 1895,
+				"desc": "Two layers of pepperoni, mozzarella, chunky tomato and basil.",
+				"allergens": [
+					"Gluten",
+					"Milk"
+				],
+				"img": "fresh/pies-pull-cut.webp",
+				"tag": "Best seller",
+				"extras": [
+					[
+						"Extra cheese",
+						250
+					],
+					[
+						"Garlic butter dip",
+						100
+					],
+					[
+						"Jalapeños",
+						100
+					],
+					[
+						"Vegan cheese",
+						200
+					]
+				]
+			},
+			{
+				"id": "sausage",
+				"name": "Sausage and Peppers",
+				"cat": "pies",
+				"price": 1895,
+				"desc": "Fennel sausage, sweet peppers, onion and chunky tomato.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Celery"
+				],
+				"img": "fresh/pies-sausage-cut.webp",
+				"extras": [
+					[
+						"Extra cheese",
+						250
+					],
+					[
+						"Garlic butter dip",
+						100
+					],
+					[
+						"Jalapeños",
+						100
+					],
+					[
+						"Vegan cheese",
+						200
+					]
+				]
+			},
+			{
+				"id": "spinach",
+				"name": "Spinach and Ricotta",
+				"cat": "pies",
+				"price": 1795,
+				"desc": "Garlicky spinach, whipped ricotta, mozzarella and tomato.",
+				"allergens": [
+					"Gluten",
+					"Milk"
+				],
+				"img": "fresh/pies-spinach-cut.webp",
+				"tag": "Veggie",
+				"extras": [
+					[
+						"Extra cheese",
+						250
+					],
+					[
+						"Garlic butter dip",
+						100
+					],
+					[
+						"Jalapeños",
+						100
+					],
+					[
+						"Vegan cheese",
+						200
+					]
+				]
+			},
+			{
+				"id": "bbq",
+				"name": "Smoky BBQ Pork",
+				"cat": "pies",
+				"price": 1995,
+				"desc": "Pulled pork, smoky sauce, red onion and jalapeños.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Soya"
+				],
+				"img": "fresh/pies-bbq-cut.webp",
+				"tag": "Hot",
+				"extras": [
+					[
+						"Extra cheese",
+						250
+					],
+					[
+						"Garlic butter dip",
+						100
+					],
+					[
+						"Jalapeños",
+						100
+					],
+					[
+						"Vegan cheese",
+						200
+					]
+				]
+			},
+			{
+				"id": "margherita",
+				"name": "Deep Margherita",
+				"cat": "pies",
+				"price": 1695,
+				"desc": "Just cheese, tomato and basil. A lot of all three.",
+				"allergens": [
+					"Gluten",
+					"Milk"
+				],
+				"img": "fresh/pies-margherita-cut.webp",
+				"tag": "Veggie",
+				"extras": [
+					[
+						"Extra cheese",
+						250
+					],
+					[
+						"Garlic butter dip",
+						100
+					],
+					[
+						"Jalapeños",
+						100
+					],
+					[
+						"Vegan cheese",
+						200
+					]
+				]
+			},
+			{
+				"id": "knots",
+				"name": "Garlic Knots",
+				"cat": "sides",
+				"price": 595,
+				"desc": "Six buttery knots, parmesan and warm tomato dip.",
+				"allergens": [
+					"Gluten",
+					"Milk"
+				],
+				"img": "fresh/pies-knots-cut.webp"
+			},
+			{
+				"id": "wings",
+				"name": "Sticky Hot Wings",
+				"cat": "sides",
+				"price": 795,
+				"desc": "Eight wings in honey hot sauce with sesame.",
+				"allergens": [
+					"Soya",
+					"Sesame",
+					"Celery"
+				],
+				"img": "fresh/pies-wings-cut.webp"
+			},
+			{
+				"id": "cookie",
+				"name": "Skillet Cookie",
+				"cat": "puds",
+				"price": 695,
+				"desc": "Warm chocolate chip cookie, vanilla ice cream and caramel.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg",
+					"Soya"
+				],
+				"img": "fresh/pies-cookie-cut.webp"
+			},
+			{
+				"id": "cherry",
+				"name": "Cherry Pie Slice",
+				"cat": "puds",
+				"price": 595,
+				"desc": "Sour cherries, lattice crust and whipped cream.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg"
+				],
+				"img": "fresh/pies-cherry-cut.webp"
+			},
+			{
+				"id": "cola",
+				"name": "Cherry Cola",
+				"cat": "drinks",
+				"price": 350,
+				"desc": "Cola over ice with cherry syrup and lemon.",
+				"allergens": [],
+				"img": "fresh/pies-cola-cut.webp"
+			}
+		],
+		"fee": 300,
+		"min": 1500,
+		"pickup": [
+			5,
+			10
+		],
+		"delivery": [
+			50,
+			65
+		],
+		"prefix": "DE",
+		"stamp": "pies"
+	},
+	"recipeVersion": "2026-12-20",
+	"ui": {
+		"ctaTitle": "Dive in.",
+		"ctaText": "Order direct for the best price. No app fees, ever.",
+		"chooseDish": "Pick a pie",
+		"fromKitchen": "Got room?"
+	}
+}

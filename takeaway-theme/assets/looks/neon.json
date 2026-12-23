@@ -116,12 +116,12 @@
 				"Open late"
 			],
 			"company": {
-				"legal": "VOLT Ltd",
+				"legal": "Glaze Bird Ltd",
 				"no": "SC205042",
 				"vat": "GB 163 7352 24",
 				"office": "88 Leith Walk, Edinburgh EH6 5HB"
 			},
-			"shopImg": "neon-shop"
+			"shopImg": "glaze-bird-shop.webp"
 		},
 		"home": {
 			"word": "Wings",
@@ -150,12 +150,48 @@
 			"sticker": "Best seller · £12.50",
 			"heroStyle": "bento",
 			"heroBg": "neon-bg.jpg",
-			"marquee": "Double fried ✦ Glazed to order ✦ Halal chicken ✦ Order direct, no app fees ✦ Glaze Bird Club: 8 stamps, next box free",
+			"marquee": "Double fried ✦ Glazed to order ✦ Halal chicken ✦ Order direct, no app fees ✦ Glaze Bird Club: 5 stamps, £5 off",
 			"tasterTitle": "Tonight’s favourites",
 			"tasterLede": "The ones people order again and again.",
 			"reelsTitle": "What people are saying",
 			"reelsLede": "Real reviews from real regulars.",
-			"reels": [],
+			"reels": [
+				{
+					"img": "neon-feed/feed-1.webp",
+					"handle": "@glazebird",
+					"caption": "Sauce check. Passed.",
+					"views": "48.2k",
+					"likes": "3.1k"
+				},
+				{
+					"img": "neon-feed/feed-2.webp",
+					"handle": "@glazebird",
+					"caption": "Tossed the second you order.",
+					"views": "112k",
+					"likes": "9.4k"
+				},
+				{
+					"img": "neon-feed/feed-3.webp",
+					"handle": "@glazebird",
+					"caption": "Bao first, talk later.",
+					"views": "36.7k",
+					"likes": "2.6k"
+				},
+				{
+					"img": "neon-feed/feed-4.webp",
+					"handle": "@glazebird",
+					"caption": "Yolk break. Sound on.",
+					"views": "81.5k",
+					"likes": "6.2k"
+				},
+				{
+					"img": "neon-feed/feed-5.webp",
+					"handle": "@glazebird",
+					"caption": "Rain? Kimchi fries.",
+					"views": "27.9k",
+					"likes": "1.8k"
+				}
+			],
 			"reviews": [
 				{
 					"name": "Ailsa M.",
@@ -177,14 +213,16 @@
 			"aboutText": "Min-ji and Callum opened Glaze Bird in 2022 after two years of pop-ups. Everything is double fried and glazed the moment you order, never before.",
 			"favouritesStyle": "compact",
 			"aboutImg": "neon-bg.jpg",
-			"aboutImg2": "",
+			"aboutImg2": "glaze-bird-b-cut.webp",
 			"locTitle": "Come and see us.",
 			"popular": [
 				"wings",
 				"bao",
 				"bibim",
 				"kfries"
-			]
+			],
+			"feedTitle": "Straight off the feed",
+			"feedLede": "Sauce drips, late nights and full tables. Tag us and you might make the shelf."
 		},
 		"about": {
 			"title": "Built for the glaze.",
@@ -253,7 +291,22 @@
 			"quote": "Fry it twice, glaze it once, and never let it sit.",
 			"by": "Min-ji",
 			"dish": "bao",
-			"cap": "Bao trio, the cult one"
+			"cap": "Bao trio, the cult one",
+			"more": "Two trips through the fryer keep the crust light. The glaze goes on at the last second, so it sticks to the crunch and doesn’t soak in.",
+			"points": [
+				[
+					"Built for the journey",
+					"Vented boxes let the steam out, and we only deliver about 15 minutes away."
+				],
+				[
+					"Meat-free drop-ins",
+					"Sticky tofu bao and corn cheese hold their own next to the wings."
+				],
+				[
+					"A new drop each week",
+					"Glaze Bird Club members hear about it first."
+				]
+			]
 		},
 		"menuPage": {
 			"lede": "Korean fried chicken, bao and stone bowls from an open kitchen on Leith Walk. Double fried, glazed to order, at your door in thirty.",
@@ -272,6 +325,10 @@
 				35
 			],
 			"stamp": "wings box"
+		},
+		"footer": {
+			"layout": "locations",
+			"tone": "ink"
 		}
 	},
 	"menu": {
@@ -426,7 +483,8 @@
 						"Extra sauce",
 						75
 					]
-				]
+				],
+				"img": "dishes/neon-tofubao-cut.webp"
 			},
 			{
 				"id": "soy",
@@ -449,7 +507,8 @@
 						"Extra sauce",
 						75
 					]
-				]
+				],
+				"img": "dishes/neon-soy-cut.webp"
 			},
 			{
 				"id": "corn",
@@ -461,7 +520,8 @@
 					"Milk"
 				],
 				"tag": "Vegetarian",
-				"extras": []
+				"extras": [],
+				"img": "dishes/neon-corn-cut.webp"
 			},
 			{
 				"id": "yuzu",
@@ -471,7 +531,8 @@
 				"desc": "Sparkling yuzu and lime, made in house.",
 				"allergens": [],
 				"tag": "Vegan",
-				"extras": []
+				"extras": [],
+				"img": "dishes/neon-yuzu-cut.webp"
 			},
 			{
 				"id": "mochi",
@@ -484,7 +545,8 @@
 					"Sesame"
 				],
 				"tag": "Vegetarian",
-				"extras": []
+				"extras": [],
+				"img": "dishes/neon-mochi-cut.webp"
 			}
 		],
 		"fee": 299,
@@ -500,5 +562,8 @@
 		"prefix": "VT",
 		"stamp": "wings box"
 	},
-	"recipeVersion": "2026-12-11"
+	"recipeVersion": "2026-12-11",
+	"ui": {
+		"ctaTitle": "Wings tonight?"
+	}
 }

@@ -1,0 +1,611 @@
+{
+	"key": "bakery",
+	"label": "Bakery",
+	"skin": "bakery",
+	"brand": {
+		"name": "Early Riser",
+		"logo": "wordmarks/bakery.webp",
+		"brand": "#ff7a1a",
+		"pop": "#ffd35c",
+		"mood": "pop",
+		"font": "caprasimo",
+		"overrides": {
+			"--surface": "#fff5df",
+			"--surface-2": "#ffffff",
+			"--text": "#4a1230",
+			"--text-2": "#704a5b",
+			"--on-accent": "#3b0d26",
+			"--on-pop": "#4a1230",
+			"--accent-text": "#b03a08"
+		}
+	},
+	"heroStyle": "riser",
+	"skinVars": {
+		"--motif": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22200%22%20viewBox%3D%220%200%20200%20200%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M50%2092V34M50%2050c-14%200-18-10-18-18%2012%200%2018%208%2018%2018zM50%2050c14%200%2018-10%2018-18-12%200-18%208-18%2018zM50%2072c-14%200-18-10-18-18%2012%200%2018%208%2018%2018zM50%2072c14%200%2018-10%2018-18-12%200-18%208-18%2018zM112%20150c4-26%2062-30%2072-4%204%2012-10%2018-18%2010-8%208-20%208-26%200-10%2010-30%206-28-6zM134%20128l4%2026M160%20126l-2%2028%22%2F%3E%3C%2Fsvg%3E\")",
+		"--motif-size": "200px",
+		"--strip": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2020%2020%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2210%22%20r%3D%223.5%22%20fill%3D%22black%22%20stroke%3D%22none%22%2F%3E%3C%2Fsvg%3E\")",
+		"--strip-size": "20px 20px",
+		"--strip-h": "20px"
+	},
+	"flags": {
+		"sparks": false,
+		"playful": false
+	},
+	"site": {
+		"biz": {
+			"street": "23 Gloucester Road",
+			"town": "Bristol",
+			"postcode": "BS7 8AE",
+			"phone": "0117 000 0000",
+			"email": "hey@earlyriser.example",
+			"map": {
+				"lat": 51.4727,
+				"lng": -2.5906
+			},
+			"hours": [
+				[
+					"Monday",
+					"07:00",
+					"16:00"
+				],
+				[
+					"Tuesday",
+					"07:00",
+					"16:00"
+				],
+				[
+					"Wednesday",
+					"07:00",
+					"16:00"
+				],
+				[
+					"Thursday",
+					"07:00",
+					"16:00"
+				],
+				[
+					"Friday",
+					"07:00",
+					"16:00"
+				],
+				[
+					"Saturday",
+					"07:30",
+					"16:00"
+				],
+				[
+					"Sunday",
+					"08:00",
+					"14:00"
+				]
+			],
+			"zones": "BS5, BS6, BS7, BS8",
+			"social": {
+				"instagram": "https://www.instagram.com/",
+				"tiktok": "https://www.tiktok.com/",
+				"facebook": "https://www.facebook.com/"
+			},
+			"tripadvisor": "https://www.tripadvisor.co.uk/",
+			"apps": {
+				"ios": "https://apps.apple.com/",
+				"android": "https://play.google.com/"
+			},
+			"partners": {
+				"deliveroo": "https://deliveroo.co.uk/",
+				"justeat": "",
+				"ubereats": "https://www.ubereats.com/"
+			},
+			"google": {
+				"rating": "4.9",
+				"count": "2,260"
+			},
+			"ta": {
+				"rating": "5.0",
+				"count": "174"
+			},
+			"hygiene": "5",
+			"cuisine": [
+				"Pastries",
+				"Sourdough",
+				"Cakes"
+			],
+			"price": "£",
+			"since": "2012",
+			"diet": [
+				"Vegetarian options",
+				"Vegan options"
+			],
+			"blog": false,
+			"facilities": [
+				"Step-free access",
+				"Card and contactless",
+				"Pre-order for morning",
+				"Dogs get a crust",
+				"Seats for 12"
+			],
+			"company": {
+				"legal": "Early Riser Bakery Ltd",
+				"no": "39204528",
+				"vat": "GB 903 3381 07",
+				"office": "23 Gloucester Road, Bristol BS7 8AE"
+			},
+			"shopImg": "bakery-shop"
+		},
+		"home": {
+			"word": "The Early Loaf",
+			"title": "Rise and shine.",
+			"lede": "Sourdough, pastries and very good coffee. We start at 3am so your morning doesn’t have to.",
+			"hero": "bakery/croissant-cut.webp",
+			"rotator": [
+				{
+					"id": "loaf",
+					"word": "The Early Loaf",
+					"img": "bakery/loaf-baked.webp"
+				}
+			],
+			"sticker": "Baked today · £4.80",
+			"heroStyle": "riser",
+			"heroBg": "bakery-bg.jpg",
+			"marquee": "Up since three ★ Butter, always butter ★ When it’s gone, it’s gone ★ Loaves till two, crumbs till four",
+			"tasterTitle": "Out of the oven",
+			"tasterLede": "Baked this morning, usually gone by two.",
+			"reelsTitle": "Worth getting up for",
+			"reelsLede": "Kind words from Bristol’s early birds.",
+			"reels": [],
+			"reviews": [
+				{
+					"name": "Elin M.",
+					"src": "Google",
+					"text": "The raspberry cruffin made me late for work. I’d do it again."
+				},
+				{
+					"name": "Dev S.",
+					"src": "Google",
+					"text": "Proper sourdough with a crust that fights back. I order two a week."
+				},
+				{
+					"name": "Ruth B.",
+					"src": "Tripadvisor",
+					"text": "They did forty cinnamon buns for our wedding breakfast. People still talk about them."
+				}
+			],
+			"aboutTitle": "Somebody has to be up at three.",
+			"aboutText": "That somebody is Nell. She started baking for neighbours out of a tiny flat oven in 2012, four loaves at a time, and ran out every single day. The oven’s bigger now. We still run out.",
+			"aboutImg": "bakery/table.webp",
+			"aboutImg2": "bakery/loaf-cut.webp",
+			"locTitle": "Follow your nose.",
+			"popular": [
+				"croissant",
+				"cruffin",
+				"bun",
+				"bakewell",
+				"sausage"
+			],
+			"marqueePosition": "reviews",
+			"feature": {
+				"title": "Breakfast for a full house.",
+				"img": "bakery/counter.webp",
+				"text": "Boxes of twelve, twenty-four or sixty, mixed however you fancy. Perfect for meetings that could have been an email, or weddings that start too early. Order by noon and it’s ready when we open.",
+				"linkLabel": "Build a box", "anchor": "cat-pastries",
+				"target": "menu"
+			},
+			"shelf": [
+				"loaf",
+				"focaccia",
+				"eclair",
+				"cake",
+				"coffee"
+			],
+			"display": {
+				"layout": "side",
+				"title": "Twenty-seven layers, three days.",
+				"img": "bakery/croissant-cut.webp",
+				"notes": [
+					[
+						"The fold",
+						"Three turns, with a long sleep in the fridge between each one."
+					],
+					[
+						"The butter",
+						"English, salted, and a frankly alarming amount of it."
+					],
+					[
+						"The shatter",
+						"If it doesn’t leave crumbs down your jumper, send it back."
+					],
+					[
+						"The middle",
+						"Soft, stretchy and full of little honeycomb holes."
+					]
+				],
+				"linkLabel": "Get a croissant", "anchor": "dish-croissant"
+			},
+			"bake": {
+				"raw": "bakery/loaf-dough.webp",
+				"baked": "bakery/loaf-baked.webp",
+				"burnt": "bakery/loaf-burnt.webp",
+				"says": [
+					"3am. Still asleep.",
+					"4am. Starting to rise.",
+					"5am. Smells amazing.",
+					"6am. Perfect.",
+					"9am. You had one job."
+				]
+			},
+			"times": [
+				[
+					"6am",
+					"Sourdough"
+				],
+				[
+					"7am",
+					"Croissants and cruffins"
+				],
+				[
+					"8am",
+					"Sausage rolls"
+				],
+				[
+					"10am",
+					"Cakes and tarts"
+				]
+			],
+			"shelfPhotos": {
+				"loaf": "shelf/bakery-loaf.webp",
+				"focaccia": "shelf/bakery-focaccia.webp",
+				"eclair": "shelf/bakery-eclair.webp",
+				"cake": "shelf/bakery-cake.webp",
+				"coffee": "shelf/bakery-coffee.webp"
+			}
+		},
+		"about": {
+			"title": "Slow dough, early starts.",
+			"lede": "Flour, water, salt and a starter called Keith.",
+			"img": "bakery/baker.webp",
+			"story": "Our sourdough takes two days. Most of that is waiting. We mix it, fold it, shape it and leave it somewhere cool to think about what it wants to be.",
+			"story2": "The pastries take three. Every layer is butter and dough, rolled by hand and folded again. It’s a silly amount of work and you can taste all of it.",
+			"values": [
+				[
+					"Long and slow",
+					"Two days for bread, three for pastry."
+				],
+				[
+					"Local flour",
+					"Stoneground twelve miles away."
+				],
+				[
+					"Nothing wasted",
+					"Yesterday’s loaves become today’s toasties."
+				]
+			],
+			"quote": "Bread is just patience you can put butter on.",
+			"quoteBy": "Nell, founder"
+		},
+		"promo": {
+			"on": true,
+			"text": "Any pastry and a coffee before 9am, £5.50",
+			"code": "EARLYBIRD",
+			"link": "#/menu",
+			"cta": "Order now"
+		},
+		"faq": [
+			[
+				"Can I reserve a loaf?",
+				"Please do. Order before noon and we’ll put your name on one for the next morning."
+			],
+			[
+				"Do you have anything vegan?",
+				"Our sourdough and focaccia are both vegan, and there’s oat milk for coffee."
+			],
+			[
+				"Do you make celebration cakes?",
+				"We do, with three days’ notice. Send us a message and tell us who it’s for."
+			]
+		],
+		"contact": {
+			"title": "Say hello.",
+			"lede": "Wedding breakfasts, birthday cakes or a loaf with your name on it. Tell us what you need."
+		},
+		"posts": [],
+		"story": {
+			"steps": [
+				[
+					"2012",
+					"Four loaves a day from a flat"
+				],
+				[
+					"2015",
+					"Our own ovens on Gloucester Road"
+				],
+				[
+					"Today",
+					"Two hundred loaves before breakfast"
+				]
+			],
+			"quote": "Bread is just patience you can put butter on.",
+			"by": "Nell",
+			"dish": "loaf",
+			"cap": "The Early Loaf, two days in the making",
+			"more": "New here? Come before ten, get a croissant while it’s still warm, and take a loaf home for later.",
+			"points": [
+				[
+					"Two-day sourdough",
+					"Long fermented, so it’s full of flavour and easier on your tummy."
+				],
+				[
+					"Real butter only",
+					"No margarine has ever crossed our doorstep."
+				],
+				[
+					"Pre-order by noon",
+					"We’ll have it bagged and waiting in the morning."
+				]
+			]
+		},
+		"menuPage": {
+			"lede": "Sourdough, pastries, cakes and coffee, baked through the night and delivered while they’re fresh.",
+			"area": "BS7",
+			"hero": "bakery/bun-cut.webp"
+		},
+		"order": {
+			"fee": 250,
+			"min": 1000,
+			"pickup": [
+				5,
+				10
+			],
+			"delivery": [
+				25,
+				40
+			],
+			"stamp": "bakery"
+		},
+		"footer": {
+			"layout": "wordmark",
+			"tone": "ink"
+		}
+	},
+	"menu": {
+		"categories": [
+			[
+				"pastries",
+				"Pastries",
+				"Laminated by hand, baked from six."
+			],
+			[
+				"bread",
+				"Bread"
+			],
+			[
+				"savoury",
+				"Savoury"
+			],
+			[
+				"cakes",
+				"Cakes and tarts"
+			],
+			[
+				"drinks",
+				"Coffee"
+			]
+		],
+		"popular": [
+			"croissant",
+			"cruffin",
+			"bun",
+			"bakewell",
+			"sausage"
+		],
+		"items": [
+			{
+				"id": "croissant",
+				"name": "All-Butter Croissant",
+				"cat": "pastries",
+				"price": 320,
+				"desc": "Twenty-seven layers, three days and an alarming amount of butter.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg"
+				],
+				"img": "bakery/croissant-cut.webp",
+				"tag": "Best seller",
+				"extras": [
+					[
+						"Warm it up",
+						0
+					],
+					[
+						"Raspberry jam",
+						80
+					],
+					[
+						"Salted butter",
+						60
+					]
+				]
+			},
+			{
+				"id": "cruffin",
+				"name": "Raspberry Cruffin",
+				"cat": "pastries",
+				"price": 450,
+				"desc": "Croissant dough baked like a muffin, filled with raspberry cream.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg"
+				],
+				"img": "bakery/cruffin-cut.webp"
+			},
+			{
+				"id": "bun",
+				"name": "Sticky Cinnamon Bun",
+				"cat": "pastries",
+				"price": 420,
+				"desc": "Huge, gooey and glazed twice. The middle bit is the best bit.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg"
+				],
+				"img": "bakery/bun-cut.webp",
+				"extras": [
+					[
+						"Warm it up",
+						0
+					],
+					[
+						"Raspberry jam",
+						80
+					],
+					[
+						"Salted butter",
+						60
+					]
+				]
+			},
+			{
+				"id": "bakewell",
+				"name": "Cherry Bakewell Slice",
+				"cat": "cakes",
+				"price": 410,
+				"desc": "Almond sponge, raspberry jam, thick icing and a cherry on top.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg",
+					"Nuts"
+				],
+				"img": "bakery/bakewell-cut.webp"
+			},
+			{
+				"id": "sausage",
+				"name": "Giant Sausage Roll",
+				"cat": "savoury",
+				"price": 495,
+				"desc": "Peppery pork, flaky pastry, sesame on top. Best eaten hot.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg",
+					"Sesame"
+				],
+				"img": "bakery/sausage-cut.webp",
+				"extras": [
+					[
+						"Warm it up",
+						0
+					],
+					[
+						"Brown sauce",
+						0
+					],
+					[
+						"Chilli jam",
+						60
+					]
+				]
+			},
+			{
+				"id": "loaf",
+				"name": "The Early Loaf",
+				"cat": "bread",
+				"price": 480,
+				"desc": "Our two-day country sourdough with a proper blistered crust.",
+				"allergens": [
+					"Gluten"
+				],
+				"img": "bakery/loaf-cut.webp",
+				"tag": "Vegan",
+				"extras": [
+					[
+						"Slice it for me",
+						0
+					]
+				]
+			},
+			{
+				"id": "focaccia",
+				"name": "Tomato Focaccia",
+				"cat": "bread",
+				"price": 450,
+				"desc": "Rosemary, sweet tomatoes, sea salt and lots of good olive oil.",
+				"allergens": [
+					"Gluten"
+				],
+				"img": "bakery/focaccia-cut.webp",
+				"tag": "Vegan"
+			},
+			{
+				"id": "eclair",
+				"name": "Pistachio & Chocolate Eclairs",
+				"cat": "cakes",
+				"price": 590,
+				"desc": "One of each, because choosing is hard.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg",
+					"Nuts"
+				],
+				"img": "bakery/eclair-cut.webp"
+			},
+			{
+				"id": "cake",
+				"name": "Carrot Cake",
+				"cat": "cakes",
+				"price": 460,
+				"desc": "Three layers, cream cheese icing and toasted walnuts.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg",
+					"Nuts"
+				],
+				"img": "bakery/cake-cut.webp",
+				"tag": "Veggie"
+			},
+			{
+				"id": "coffee",
+				"name": "Flat White",
+				"cat": "drinks",
+				"price": 340,
+				"desc": "Bristol-roasted beans, silky milk.",
+				"allergens": [
+					"Milk"
+				],
+				"img": "bakery/coffee-cut.webp",
+				"extras": [
+					[
+						"Oat milk",
+						40
+					],
+					[
+						"Extra shot",
+						60
+					]
+				]
+			}
+		],
+		"fee": 250,
+		"min": 1000,
+		"pickup": [
+			5,
+			10
+		],
+		"delivery": [
+			25,
+			40
+		],
+		"prefix": "ER",
+		"stamp": "bakery"
+	},
+	"recipeVersion": "2026-12-20",
+	"ui": {
+		"ctaTitle": "Loaves go fast. Shake a leg.",
+		"ctaText": "Order direct for the best price. No app fees, ever.",
+		"chooseDish": "Pick your bake",
+		"fromKitchen": "And on the next shelf"
+	}
+}

@@ -118,7 +118,13 @@ final class TT_Store {
 	/** The active look. Admins can preview another look with ?tt_look={key}; that is never saved. */
 	public static function look(): ?array {
 		if (is_string($_GET['tt_look'] ?? null) && current_user_can('manage_options')) {
-			return TT_Looks::get(sanitize_key(wp_unslash($_GET['tt_look'])));
+			$look = TT_Looks::get(sanitize_key(wp_unslash($_GET['tt_look'])));
+			// &tt_hero={style} tries another opening on that preset. Never saved.
+			$hero = is_string($_GET['tt_hero'] ?? null) ? sanitize_key(wp_unslash($_GET['tt_hero'])) : '';
+			if ($look && isset(TT_Layouts::HERO_VIEWS[$hero])) {
+				$look['heroStyle'] = $look['site']['home']['heroStyle'] = $hero;
+			}
+			return $look;
 		}
 		$key = self::data()['look'];
 		if ($key !== '') {

@@ -28,6 +28,7 @@
 	},
 	"site": {
 		"biz": {
+			"closures": "2026-12-25 | 2026-12-26 | Christmas",
 			"street": "3 Pier Road",
 			"town": "Whitby",
 			"postcode": "YO21 3PU",
@@ -149,7 +150,7 @@
 			],
 			"sticker": "House favourite · £11.95",
 			"heroStyle": "paper",
-			"heroBg": "chippy-bg.jpg",
+			"heroBg": "fresh/chippy-bg.jpg",
 			"marquee": "Line-caught North Sea fish ✦ Fried in beef dripping ✦ Potatoes from Yorkshire farms ✦ Order direct, no app fees",
 			"tasterTitle": "The usual. Unusually good.",
 			"tasterLede": "Some things never go out of style. Pick your favourites. We’ll take it from here.",
@@ -174,8 +175,8 @@
 				}
 			],
 			"aboutTitle": "A little old-school. A lot to love.",
-			"aboutText": "Grandad Albert opened in 1956 with a coal-fired range. We fry on gas now, but the batter recipe hasn’t changed a gram.",
-			"aboutImg": "chippy-bg.jpg",
+			"aboutText": "We’ve got a soft spot for the simple things. Painted shop signs. Paper-wrapped suppers. The smell of salt and vinegar in the sea air.\n\nThe Golden Haddock has been frying on Pier Road since 1956.",
+			"aboutImg": "golden-haddock/shop.webp",
 			"aboutImg2": "",
 			"locTitle": "Come and see us.",
 			"popular": [
@@ -195,7 +196,7 @@
 				"subtitle": "Happy days.",
 				"body": "That first crunch. The chip you steal on the way home. The bit of batter at the bottom of the bag. It’s the little things that make a proper chippy tea.",
 				"cta": "Make mine a chippy",
-				"img": "chippy-bg.jpg",
+				"img": "fresh/chippy-bg.jpg",
 				"alt": "Fish, chips and mushy peas on a blue wooden table",
 				"caption": "Best shared. Last chip negotiable.",
 				"noteTitle": "The golden rule",
@@ -204,14 +205,21 @@
 			},
 			"heroKicker": "A little seaside soul",
 			"orderHeading": "Let’s get you fed.",
+			"orderButton": "Find my supper",
 			"marqueePosition": "hidden",
 			"paperCaption": "Haddock and Chips",
-			"paperKicker": "The house favourite"
+			"paperKicker": "The house favourite",
+			"shelfPhotos": {
+				"haddock": "shelf/chippy-haddock.webp",
+				"sausage": "shelf/chippy-sausage.webp",
+				"peas": "shelf/chippy-peas.webp",
+				"scampi": "shelf/chippy-scampi.webp"
+			}
 		},
 		"about": {
 			"title": "Albert’s batter, unchanged since 1956.",
 			"lede": "Albert Hart opened The Golden Haddock in 1956 with a coal-fired range on Pier Road.",
-			"img": "chippy-bg.jpg",
+			"img": "fresh/chippy-bg.jpg",
 			"story": "His granddaughter Claire runs it now. The fish still comes off the Whitby boats, and the batter recipe is still on a card behind the till.",
 			"story2": "Simple food done properly. That’s what a chippy is for.",
 			"values": [
@@ -276,7 +284,7 @@
 		"menuPage": {
 			"lede": "North Sea haddock in crisp golden batter, chips cut by hand and a wrap of paper you can eat out of on the harbour wall. Three generations, one fryer range.",
 			"area": "YO21",
-			"hero": "chippy-a"
+			"hero": "fresh/chippy-a"
 		},
 		"order": {
 			"fee": 200,
@@ -290,6 +298,10 @@
 				35
 			],
 			"stamp": "fish supper"
+		},
+		"footer": {
+			"layout": "directory",
+			"tone": "brand"
 		}
 	},
 	"menu": {
@@ -411,7 +423,8 @@
 						"Extra sauce",
 						75
 					]
-				]
+				],
+				"img": "dishes/chippy-cod-cut.webp"
 			},
 			{
 				"id": "curry",
@@ -423,7 +436,8 @@
 					"Gluten"
 				],
 				"tag": "Vegan",
-				"extras": []
+				"extras": [],
+				"img": "dishes/chippy-curry-cut.webp"
 			},
 			{
 				"id": "tea",
@@ -434,7 +448,8 @@
 				"allergens": [
 					"Milk"
 				],
-				"extras": []
+				"extras": [],
+				"img": "dishes/chippy-tea-cut.webp"
 			}
 		],
 		"fee": 200,
@@ -450,5 +465,8 @@
 		"prefix": "GH",
 		"stamp": "fish supper"
 	},
-	"recipeVersion": "2026-12-11"
+	"recipeVersion": "2026-12-11",
+	"ui": {
+		"ctaTitle": "Hungry yet?"
+	}
 }

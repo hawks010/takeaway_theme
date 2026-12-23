@@ -14,7 +14,10 @@ final class TT_Looks {
 		return defined('TT_LOOKS_DIR') ? TT_LOOKS_DIR : trailingslashit(get_template_directory()) . 'assets/looks/';
 	}
 
-	/** @return array<string, array> keyed by look key, in label order. */
+	/** Strongest designs first, everywhere presets are listed. Anything not named here follows in label order. */
+	const ORDER = array('ecuador', 'taqueria', 'chaat', 'donut', 'hotdog', 'sandwich', 'bakery', 'subs', 'icecream', 'noodle', 'pies', 'bubble', 'hot-fold', 'chippy', 'burger', 'parlour', 'pizza', 'neon', 'korean', 'chicken', 'pub', 'curry', 'crispy-wok');
+
+	/** @return array<string, array> keyed by look key, in ORDER. */
 	public static function all(): array {
 		if (self::$all === null) {
 			self::$all = array();
@@ -26,7 +29,8 @@ final class TT_Looks {
 				}
 			}
 			uasort(self::$all, static function ($a, $b) {
-				return strcmp((string) $a['label'], (string) $b['label']);
+				$at = static function ($look) { $n = array_search($look['key'], self::ORDER, true); return $n === false ? 99 : $n; };
+				return $at($a) <=> $at($b) ?: strcmp((string) $a['label'], (string) $b['label']);
 			});
 		}
 		return self::$all;

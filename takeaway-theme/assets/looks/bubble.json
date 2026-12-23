@@ -1,6 +1,6 @@
 {
 	"key": "bubble",
-	"label": "Drinks bar",
+	"label": "Bubble tea shop",
 	"skin": "bubble",
 	"brand": {
 		"name": "Sip Society",
@@ -10,7 +10,7 @@
 		"mood": "pop",
 		"font": "bargo"
 	},
-	"heroStyle": "poster",
+	"heroStyle": "swirl",
 	"skinVars": {
 		"--motif": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22200%22%20viewBox%3D%220%200%20200%20200%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20transform%3D%22translate(22%2022)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M11%2014h26l-4%2030H15Z%22%2F%3E%3Cpath%20d%3D%22M9%2014h30%22%2F%3E%3Cpath%20d%3D%22M27%2014l6-12%22%2F%3E%3Ccircle%20cx%3D%2219%22%20cy%3D%2237%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%2226%22%20cy%3D%2238%22%20r%3D%222%22%2F%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%2232%22%20r%3D%222%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(118%20112)%20rotate(14%2028%2028)%20scale(1.15)%22%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2230%22%20r%3D%229%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2216%22%20r%3D%226%22%2F%3E%3Ccircle%20cx%3D%2235%22%20cy%3D%2235%22%20r%3D%224%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M96%2026v14M89%2033h14M38%20154v12M32%20160h12%22%2F%3E%3Cg%20fill%3D%22black%22%20stroke%3D%22none%22%3E%3Ccircle%20cx%3D%22176%22%20cy%3D%2240%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%22104%22%20cy%3D%22186%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%22104%22%20r%3D%222.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\")",
 		"--motif-size": "200px",
@@ -123,32 +123,36 @@
 		},
 		"home": {
 			"word": "Brown Sugar",
-			"title": "Pearls cooked every two hours. Sip happy.",
-			"lede": "Tiger-striped brown sugar boba, smoothies blended to order and shakes piled high. Leeds’ favourite pick-me-up, delivered in 20 minutes.",
+			"title": "Sip happy.",
+			"lede": "Pearls cooked every two hours, smoothies blended to order and shakes piled high. Leeds’ favourite pick-me-up.",
 			"hero": "bubble-a-cut.webp",
 			"rotator": [
 				{
 					"id": "brownsugar",
-					"word": "Brown Sugar"
+					"word": "Brown Sugar",
+					"img": "dishes/bubble-close-brown-sugar-cut.webp"
 				},
 				{
 					"id": "mango",
-					"word": "Mango Passion"
+					"word": "Mango Passion",
+					"img": "dishes/bubble-close-mango-cut.webp"
 				},
 				{
 					"id": "oreo",
-					"word": "Cookies & Cream"
+					"word": "Cookies & Cream",
+					"img": "dishes/bubble-close-cookies-cut.webp"
 				},
 				{
 					"id": "matcha",
-					"word": "Strawberry Matcha"
+					"word": "Strawberry Matcha",
+					"img": "dishes/bubble-close-matcha-cut.webp"
 				}
 			],
 			"sticker": "Best seller · £4.95",
-			"heroStyle": "poster",
+			"heroStyle": "swirl",
 			"heroBg": "bubble-bg.jpg",
-			"marquee": "Fresh pearls every two hours ✦ Real fruit, never syrup ✦ Oat milk at no extra cost ✦ Order direct, no app fees",
-			"tasterTitle": "Tonight’s favourites",
+			"marquee": "Fresh pearls every two hours ✦ Real fruit, never syrup ✦ Swap to oat milk in any drink ✦ Order direct, no app fees",
+			"tasterTitle": "Crowd favourites",
 			"tasterLede": "The ones people order again and again.",
 			"reelsTitle": "What people are saying",
 			"reelsLede": "Real reviews from real regulars.",
@@ -173,7 +177,7 @@
 			"aboutTitle": "Small cups, big mood.",
 			"aboutText": "Two sisters, one tiny shop on Call Lane and a pot of pearls that never stops cooking. We opened in 2021 and haven’t stopped shaking since.",
 			"aboutImg": "bubble-bg.jpg",
-			"aboutImg2": "",
+			"aboutImg2": "bubble-b-cut.webp",
 			"locTitle": "Come and see us.",
 			"popular": [
 				"brownsugar",
@@ -181,7 +185,13 @@
 				"oreo",
 				"matcha"
 			],
-			"marqueePosition": "reviews"
+			"marqueePosition": "reviews",
+			"shelfPhotos": {
+				"brownsugar": "shelf/bubble-brownsugar.webp",
+				"mango": "shelf/bubble-mango.webp",
+				"oreo": "shelf/bubble-oreo.webp",
+				"matcha": "shelf/bubble-matcha.webp"
+			}
 		},
 		"about": {
 			"title": "Fresh pearls, every two hours.",
@@ -246,7 +256,22 @@
 			"quote": "Pearls made fresh, never yesterday’s. That’s the whole secret.",
 			"by": "Mei & Lin",
 			"dish": "mango",
-			"cap": "Mango passion, our summer hit"
+			"cap": "Mango passion, our summer hit",
+			"more": "First time? Go for the brown sugar boba at 50% sugar. It’s the one we make for friends, and you can always turn the sweetness up next time.",
+			"points": [
+				[
+					"Your sugar level",
+					"Pick 0%, 30%, 50%, 70% or 100% on every drink."
+				],
+				[
+					"Dairy-free",
+					"Swap to oat milk, or choose a fruit tea that has no milk in it at all."
+				],
+				[
+					"Best within the hour",
+					"Pearls are softest when they’re fresh, so we make your cup last, just before it leaves."
+				]
+			]
 		},
 		"menuPage": {
 			"lede": "Tiger-striped brown sugar boba, smoothies blended to order and shakes piled high. Leeds’ favourite pick-me-up, delivered in 20 minutes.",
@@ -265,6 +290,10 @@
 				30
 			],
 			"stamp": "drink"
+		},
+		"footer": {
+			"layout": "wordmark",
+			"tone": "brand"
 		}
 	},
 	"menu": {
@@ -353,7 +382,8 @@
 				"allergens": [
 					"Milk"
 				],
-				"extras": []
+				"extras": [],
+				"img": "dishes/bubble-taro-cut.webp"
 			},
 			{
 				"id": "lychee",
@@ -363,7 +393,8 @@
 				"desc": "Green tea, lychee and popping pearls.",
 				"allergens": [],
 				"tag": "Vegan",
-				"extras": []
+				"extras": [],
+				"img": "dishes/bubble-lychee-cut.webp"
 			},
 			{
 				"id": "oat",
@@ -373,7 +404,8 @@
 				"desc": "Any drink, any time.",
 				"allergens": [],
 				"tag": "Vegan",
-				"extras": []
+				"extras": [],
+				"img": "dishes/bubble-oat-cut.webp"
 			}
 		],
 		"fee": 195,
@@ -389,5 +421,11 @@
 		"prefix": "SP",
 		"stamp": "drink"
 	},
-	"recipeVersion": "2026-12-11"
+	"recipeVersion": "2026-12-11",
+	"ui": {
+		"ctaTitle": "Thirsty yet?",
+		"ctaText": "Order direct for the best price. Shaken when you say so.",
+		"chooseDish": "Pick your flavour",
+		"fromKitchen": "Fresh off the shaker"
+	}
 }

@@ -184,8 +184,10 @@
 		const r = route();
 		renderChrome();
 		if (r.view === 'checkout' && !cur().bag.length) { location.hash = '#/menu'; return; }
+		if (r.view === 'checkout' && !state.user.signed) { if (bagEl.open) bagEl.close(); location.hash = '#/account/checkout'; return; }
 		if (r.view === 'order' && (!state.last || state.last.preset !== state.preset)) { location.hash = '#/menu'; return; }
 		app.innerHTML = window.TSAppLayout && window.TSAppLayout.wants(r) ? window.TSAppLayout.home(r) : site.views[r.view] ? site.views[r.view](r) : r.view === 'checkout' ? viewCheckout() : r.view === 'order' ? viewOrder() : r.view === 'account' ? viewAccount(r.tab) : viewMenu();
+		window.TSRecipes?.render(app, state, r.view);
 		requestAnimationFrame(placeThumbs);
 		if (r.view === 'menu') watchCats();
 		if (r.view === 'order') runTracker();
@@ -228,7 +230,7 @@
 		return '<section class="mhero mhero--preview"><div class="wrap mhero__in"><div class="mhero__copy">' +
 				'<p class="mhero__status"><span class="mhero__dot" aria-hidden="true"></span>' + esc(s.hours) + ' · ' + esc(s.town) + '</p>' +
 				'<h1 class="mhero__title">' + esc(s.name) + '</h1><p class="mhero__lede">' + esc(s.lede) + '</p>' +
-				'<ul class="mhero__facts"><li>' + icon('store') + 'Collect in ' + s.pickup[0] + '–' + s.pickup[1] + ' min</li><li>' + icon('bike') + 'Delivery ' + money(s.fee) + ' · ' + esc(s.area) + '</li><li>' + icon('shield') + 'No account needed</li></ul></div>' +
+				'<ul class="mhero__facts"><li>' + icon('store') + 'Collect in ' + s.pickup[0] + '–' + s.pickup[1] + ' min</li><li>' + icon('bike') + 'Delivery ' + money(s.fee) + ' · ' + esc(s.area) + '</li><li>' + icon('shield') + 'Account required at checkout</li></ul></div>' +
 				'<div class="mhero__art" aria-hidden="true"><span class="mhero__disc"></span>' + img(cut, '', true) + '</div></div></section>' +
 			'<div class="mlay">' +
 				'<aside class="mrail" aria-label="Menu sections"><div class="mrail__in"><p class="mrail__h">On the menu</p>' +
@@ -458,6 +460,7 @@
 		return e;
 	};
 	const place = (wallet = '') => {
+		if (!state.user.signed) { if (bagEl.open) bagEl.close(); location.hash = '#/account/checkout'; return; }
 		const s = shop(), t = tally(), d = cur(), v = state.form || {}, u = state.user;
 		const no = s.prefix + '-' + (1040 + Math.floor(Math.random() * 50));
 		const now = new Date(); now.setHours(18, 24, 0, 0); const mins = (d.mode === 'delivery' ? s.delivery : s.pickup)[1];
@@ -587,7 +590,7 @@
 	const viewAccount = tab => {
 		const u = state.user, s = shop();
 		if (!u.signed) {
-			return '<section class="aband"><div class="signin"><div class="signin__icon">' + icon('user') + '</div><h1>Sign in to ' + esc(s.name) + '</h1><p>Track orders, reorder favourites and collect points. This demo lets you try the sign-in without a real email.</p>' +
+			return '<section class="aband"><div class="signin"><div class="signin__icon">' + icon('user') + '</div><h1>Sign in to ' + esc(s.name) + '</h1><p>An account is required to order. Try the demo account without using your own email.</p>' +
 				(state.sent ? '<div class="signin__sent"><b>Sign-in link preview</b><p style="margin:6px 0 14px;color:var(--ink-2)">A live shop would send a sign-in link to ' + esc(state.sentTo || u.email) + '.</p><button type="button" class="btn btn--primary btn--block" data-action="signin-demo">Open the demo account</button></div>'
 					: '<form data-form="signin"><div class="field"><input id="semail" type="email" placeholder=" " autocomplete="email" required><label for="semail">Email</label></div><button type="submit" class="btn btn--primary btn--block">Preview email sign-in</button><button type="button" class="btn btn--soft btn--block" data-action="signin-demo">Use the demo account</button></form>') + '</div></section>';
 		}
@@ -676,6 +679,7 @@
 					state.stamps[state.preset] = Math.min(8, state.stamps[state.preset] + 1);
 				}
 				state.sent = false;
+				if (route().view === 'account' && route().tab === 'checkout' && cur().bag.length) { location.hash = '#/checkout'; return; }
 				toast('Signed in as ' + state.user.first);
 				if (route().view === 'order' || route().view === 'account' && location.hash.startsWith('#/account/')) render(true);
 				else location.hash = '#/account/overview';

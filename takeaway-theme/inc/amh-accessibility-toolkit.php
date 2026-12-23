@@ -857,7 +857,7 @@ class AMH_Accessibility_Toolkit {
                     <div class="amh-a11y-tray-head">
                         <div>
                             <div class="amh-a11y-tray-title" id="amh-a11y-tray-title">Accessibility</div>
-                            <div class="amh-a11y-tray-subtitle"><?php echo $credit; ?></div>
+                            <div class="amh-a11y-tray-subtitle"><?php echo wp_strip_all_tags($credit); ?></div>
                         </div>
                         <!-- Added Close Button for Mobile -->
                         <button type="button" class="amh-p-close" id="amh-a11y-tray-close" aria-label="Close tray"><i class="fa-solid fa-xmark"></i></button>

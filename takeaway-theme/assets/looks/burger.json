@@ -117,7 +117,7 @@
 			"word": "Smashed",
 			"title": "Burgers worth crossing town for.",
 			"lede": "Two thin patties seared hard on the flat-top, American cheese, pickles and our stack sauce. Made the second you order.",
-			"hero": "burger-cut.webp",
+			"hero": "fresh/burger-cut.webp",
 			"rotator": [
 				{
 					"id": "double",
@@ -138,7 +138,7 @@
 			],
 			"sticker": "Best seller · £10.50",
 			"heroStyle": "poster",
-			"heroBg": "burger-herobg.jpg",
+			"heroBg": "fresh/burger-herobg.jpg",
 			"marquee": "Smashed to order ✦ Fresh beef, never frozen ✦ Collection in 15 minutes ✦ Order direct, no app fees",
 			"tasterTitle": "Tonight’s favourites",
 			"tasterLede": "The ones people order again and again.",
@@ -146,31 +146,31 @@
 			"reelsLede": "Local food creators keep coming back. So do their followers.",
 			"reels": [
 				{
-					"img": "burger-b",
+					"img": "shelf/burger-chicken.webp",
 					"handle": "@mk.eats",
 					"views": "412K",
 					"caption": "Best chicken burger in MK18. Not up for debate."
 				},
 				{
-					"img": "burger-photo.jpg",
+					"img": "shelf/burger-cheese.webp",
 					"handle": "@burgerbible.uk",
 					"views": "1.2M",
 					"caption": "The cheese pull at 0:07 though."
 				},
 				{
-					"img": "burger-c",
+					"img": "shelf/burger-halloumi.webp",
 					"handle": "@greenplate.jo",
 					"views": "88K",
 					"caption": "Halloumi fold is the veggie move."
 				},
 				{
-					"img": "chicken-photo.jpg",
+					"img": "shelf/burger-wings.webp",
 					"handle": "@friedfridays",
 					"views": "230K",
 					"caption": "Friday wings run. Ranked."
 				},
 				{
-					"img": "burger-d",
+					"img": "shelf/burger-fries.webp",
 					"handle": "@chipcritic",
 					"views": "64K",
 					"caption": "Paprika salt changes everything."
@@ -195,8 +195,8 @@
 			],
 			"aboutTitle": "Started with one flat-top and a stubborn idea.",
 			"aboutText": "Jo’s dad Ray started flipping burgers on Buckingham market in 1987. In 2019 we moved his flat-top into the High Street shop, and it’s still the two of us on it most nights.",
-			"aboutImg": "burger-spread.webp",
-			"aboutImg2": "burger-close.webp",
+			"aboutImg": "fresh/burger-spread.webp",
+			"aboutImg2": "fresh/burger-close.webp",
 			"locTitle": "Come and grab it hot.",
 			"popular": [
 				"double",
@@ -329,7 +329,22 @@
 			"quote": "Fresh beef, a hot flat-top and no shortcuts. Dad’s rules still stand.",
 			"by": "Jo",
 			"dish": "double",
-			"cap": "The Double Stack, Ray’s way"
+			"cap": "The Double Stack, Ray’s way",
+			"more": "The menu is short on purpose. Two thin patties go down on a very hot flat-top, the edges turn crisp, and the bun is toasted in the same spot.",
+			"points": [
+				[
+					"Not a beef eater?",
+					"The Halloumi Fold is fully vegetarian, and so are the fries, slaw and shakes."
+				],
+				[
+					"Hot when you get it",
+					"We start cooking when you order, so collection is ready in about 15 minutes."
+				],
+				[
+					"Good to share",
+					"One Double Stack, one Buttermilk Club and two fries will sort out most couples."
+				]
+			]
 		},
 		"menuPage": {
 			"lede": "Smashed burgers, golden fries and very good sauce. Made to order, ready fast.",
@@ -348,6 +363,10 @@
 				40
 			],
 			"stamp": "order"
+		},
+		"footer": {
+			"layout": "directory",
+			"tone": "ink"
 		}
 	},
 	"menu": {
@@ -488,7 +507,8 @@
 				"allergens": [
 					"Mustard"
 				],
-				"sold": true
+				"sold": true,
+				"img": "dishes/burger-slaw.webp"
 			},
 			{
 				"id": "cola",
@@ -496,7 +516,8 @@
 				"cat": "drinks",
 				"price": 180,
 				"desc": "330ml can.",
-				"allergens": []
+				"allergens": [],
+				"img": "dishes/burger-cola.webp"
 			},
 			{
 				"id": "lemonade",
@@ -504,7 +525,8 @@
 				"cat": "drinks",
 				"price": 220,
 				"desc": "Made in house every morning.",
-				"allergens": []
+				"allergens": [],
+				"img": "dishes/burger-lemonade.webp"
 			},
 			{
 				"id": "shake",
@@ -514,7 +536,8 @@
 				"desc": "Thick, cold and properly salty.",
 				"allergens": [
 					"Milk"
-				]
+				],
+				"img": "dishes/burger-shake.webp"
 			}
 		],
 		"fee": 250,
@@ -530,5 +553,8 @@
 		"prefix": "SS",
 		"stamp": "order"
 	},
-	"recipeVersion": "2026-12-11"
+	"recipeVersion": "2026-12-11",
+	"ui": {
+		"ctaTitle": "Hungry yet?"
+	}
 }

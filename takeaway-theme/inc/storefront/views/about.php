@@ -37,9 +37,10 @@ foreach (TT_Store::order('about', TT_Layouts::about_order($layout)) as $key) {
 	}
 	switch ($key) {
 		case 'story':
-			$split_story = $h->str('about.storyStyle') === 'split';
+			$split_story = $h->str('about.storyStyle') === 'split' && ($h->edit || $h->get('about.storyImg'));
 			$heading = '<h2>' . $h->U('aboutStoryTitle') . '</h2>' . $paragraph('about.storyLede', 'about-page__intro-copy');
 			$copy = $paragraph('about.story') . $paragraph('about.story2');
+			if (!$h->edit && $copy === '' && !$split_story && $h->str('about.storyLede') === '') break;
 			$content = $split_story
 				? '<div>' . $heading . '<div class="about-page__prose">' . $copy . '</div></div>'
 					. $h->PH('about.storyImg', 'about-page__photo', false, $h->str('about.storyImgAlt'), true)
@@ -68,6 +69,7 @@ foreach (TT_Store::order('about', TT_Layouts::about_order($layout)) as $key) {
 				$archive .= '<div>' . $h->PH($path . '.img', 'about-page__photo', false, '', true)
 					. $h->T($path . '.caption', 'p', 'about-page__caption') . '</div>';
 			}
+			if (!$h->edit && $items === '' && $archive === '' && $h->str('history.lede') === '') break;
 			$body .= $band($key, $content . ($archive !== '' ? '<div class="about-page__archive">' . $archive . '</div>' : ''));
 			break;
 
@@ -91,16 +93,19 @@ foreach (TT_Store::order('about', TT_Layouts::about_order($layout)) as $key) {
 			break;
 
 		case 'people':
-			$body .= $band($key, '<div><h2>' . $h->U('aboutPeopleTitle') . '</h2>' . $paragraph('about.peopleText', 'about-page__intro-copy')
-				. $paragraph('about.peopleBody') . $cta('about.peopleCta', 'contact') . '</div>'
-				. $h->PH('about.peopleImg', 'about-page__photo', false, $h->str('about.peopleImgAlt'), true), 'about-band--split');
+			$people = $paragraph('about.peopleText', 'about-page__intro-copy') . $paragraph('about.peopleBody') . $cta('about.peopleCta', 'contact');
+			$portrait = $h->PH('about.peopleImg', 'about-page__photo', false, $h->str('about.peopleImgAlt'));
+			if ($h->edit || $people !== '' || $portrait !== '') {
+				$body .= $band($key, '<div><h2>' . $h->U('aboutPeopleTitle') . '</h2>' . $people . '</div>' . $portrait, $portrait !== '' ? 'about-band--split' : '');
+			}
 			break;
 
 		case 'gallery':
 			$images = '';
 			foreach (array(1, 2, 3) as $i) {
-				$images .= $h->PH('about.galleryImg' . $i, 'about-page__photo', false, $h->str('about.galleryAlt' . $i), true);
+				$images .= $h->PH('about.galleryImg' . $i, 'about-page__photo', false, $h->str('about.galleryAlt' . $i));
 			}
+			if (!$h->edit && $images === '' && $h->str('about.galleryLede') === '') break;
 			$body .= $band($key, '<h2>' . $h->U('aboutGalleryTitle') . '</h2>' . $paragraph('about.galleryLede', 'about-page__intro-copy') . '<div class="about-page__gallery">' . $images . '</div>');
 			break;
 

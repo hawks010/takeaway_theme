@@ -1,0 +1,54 @@
+/* Hot Fold's blue and white tableware. The illustrated saucer sits behind the dish. */
+.site--hot-fold .dish-stage .ripples {visibility:hidden}
+.site--hot-fold .dish-stage::before {
+  content:"";position:absolute;pointer-events:none;aspect-ratio:1;
+  width:min(110%,895px);top:44.5%;left:53%;transform:translate(-50%,-50%) rotate(-9deg);
+  background:url(hf-porcelain.svg) center/contain no-repeat;
+  filter:drop-shadow(0 16px 14px #65090363);
+}
+.site--hot-fold .wok-concept .big-dish:not([data-dish="wontons"]) {width:min(78%,600px);top:44.5%;left:53%}
+.site--hot-fold .plate-hero--street-food .plate-hero__art::before {
+  background:url(hf-porcelain.svg) center/contain no-repeat;inset:-9%;width:auto;height:auto;transform:none
+}
+.site--hot-fold .wok-concept .menu-section, .site--hot-fold .wok-concept .wk-feature.sec--reels,
+.site--hot-fold .wok-concept .visit, .site--hot-fold .sec--taster {
+  position:relative;
+}
+.site--hot-fold :is(.menu-section,.visit,.sec--taster)::before {
+  content:"";position:absolute;inset:14px 0 auto;height:24px;pointer-events:none;
+  background:url(hf-vine.svg) repeat-x center/108px 24px;
+}
+.site--hot-fold .wok-concept .kitchen-copy::after,
+.site--hot-fold .fx-stamps h2::after {
+  content:"";display:block;background:url(hf-steamer.svg) center/contain no-repeat;
+  width:clamp(96px,12vw,190px);aspect-ratio:24/19;transform:rotate(9deg);pointer-events:none
+}
+.site--hot-fold .wok-concept .kitchen-copy::after {position:absolute;right:7%;bottom:6%}
+.site--hot-fold .fx-stamps h2::after {display:inline-block;width:1.4em;vertical-align:middle;margin-left:.28em}
+.site--hot-fold .wok-concept[data-shop="city"] .concept-card .concept-card__art { grid-template-rows:minmax(0,1fr);
+  background:#fff6e0 url(hf-porcelain.svg) center/auto 96% no-repeat;
+}
+.site--hot-fold .wok-concept[data-shop="city"] .concept-card .concept-card__art img {max-width:76%;max-height:76%;object-fit:contain}
+.site--hot-fold .city-head .pc__row input {min-height:46px}
+.site--hot-fold .city-head .pc__row .sbtn {background:#ab2015;color:#fff6e0;border-radius:14px;font-weight:700}
+.site--hot-fold .city-head .pc__live {margin-top:9px}
+html[lang=zh-Hans] .site--hot-fold .wok-concept .city-head h1 {font:900 min(8.6vw,140px)/1.13 system-ui,sans-serif}
+html[lang=zh-Hans] .site--hot-fold .city-head h1 > span {white-space:nowrap}
+html[lang=zh-Hans] .site--hot-fold .city-head h1 .seal {display:none}
+@media (max-width:1050px){
+  .site--hot-fold .wok-concept .kitchen-copy::after {width:80px;bottom:3%;right:4%}
+  .site--hot-fold .city-head .pc__row {flex-direction:column;align-items:stretch}
+  .site--hot-fold .city-head .pc__row > :is(input,button) {width:100%}
+}
+@media (max-width:740px){
+  .site--hot-fold .dish-stage::before {width:102%;left:50%;top:44%}
+  .site--hot-fold .wok-concept .big-dish:not([data-dish="wontons"]) {left:50%;top:44%}
+  html[lang=zh-Hans] .site--hot-fold .wok-concept .city-head h1 {font-size:min(13vw,78px)}
+  .site--hot-fold .wok-concept .deck-label {white-space:normal;min-width:0;max-width:55vw}
+  .site--hot-fold .wok-concept .kitchen-copy {padding-bottom:78px}
+}
+.site--hot-fold .cw-times {display:flex;flex-wrap:wrap;gap:1rem 2.5rem;padding-block:1rem;margin-block:1.25rem;border-block:1px solid currentColor}
+.site--hot-fold .cw-times dd {font-size:clamp(1.25rem,2vw,2rem);font-weight:800;margin:0}
+.site--hot-fold .wk-check .cw-menu {display:inline-block;color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:.25em;margin-top:1rem}
+.site--hot-fold .wok-concept .wk-check {padding:clamp(16px,2vw,36px);background:#fff6e0;color:#21170e;border:2px solid;border-radius:16px;box-shadow:5px 5px #21170e}
+#app .site--hot-fold .wk-check :is(input,.primary) {padding-inline:12px}

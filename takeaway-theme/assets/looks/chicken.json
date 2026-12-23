@@ -125,7 +125,7 @@
 			"word": "Peri-Peri",
 			"title": "Flame-grilled or fried. Either way, it’s fire.",
 			"lede": "Chicken marinated for 24 hours, grilled over charcoal or fried in buttermilk batter, and heat levels from lemon and herb to proper hot.",
-			"hero": "chicken-a-cut.webp",
+			"hero": "fresh/chicken-a-cut.webp",
 			"rotator": [
 				{
 					"id": "half",
@@ -150,7 +150,7 @@
 			"offerTitle": "This week",
 			"openingPhoto": "openings/chicken-offer.webp",
 			"openingAlt": "Grilled chicken with vegetables and flatbread",
-			"heroBg": "chicken-bg.jpg",
+			"heroBg": "fresh/chicken-bg.jpg",
 			"marquee": "Marinated 24 hours ✦ Charcoal-grilled ✦ Halal ✦ Four heat levels ✦ Order direct, no app fees",
 			"favouritesStyle": "price-list",
 			"tasterTitle": "Tonight’s favourites",
@@ -177,7 +177,7 @@
 			],
 			"aboutTitle": "Charcoal, buttermilk and a lot of heat.",
 			"aboutText": "Tunde and Sara opened Coal & Cluck in 2014 with a charcoal grill, a fryer and a hot sauce recipe that took three years to get right.",
-			"aboutImg": "chicken-bg.jpg",
+			"aboutImg": "fresh/chicken-bg.jpg",
 			"aboutImg2": "openings/wings-detail.webp",
 			"locTitle": "Come and see us.",
 			"popular": [
@@ -188,12 +188,26 @@
 			],
 			"bentoStyle": "banner",
 			"posterLabel": "Flame-grilled or fried.",
-			"posterTagline": "Either way, it’s fire."
+			"posterTagline": "Either way, it’s fire.",
+			"platters": {
+				"half": "chicken-hero/half.webp",
+				"wings": "chicken-hero/wings.webp",
+				"burger": "chicken-hero/burger.webp",
+				"rice": "fresh/chicken-rice.webp"
+			},
+			"reviewsPhoto": "chicken-hero/grill.webp",
+			"offerPhoto": "chicken-hero/deal.webp",
+			"shelfPhotos": {
+				"half": "shelf/chicken-half.webp",
+				"wings": "shelf/chicken-wings.webp",
+				"burger": "shelf/chicken-burger.webp",
+				"rice": "shelf/chicken-rice.webp"
+			}
 		},
 		"about": {
 			"title": "24 hours in the marinade. Worth every minute.",
 			"lede": "Coal & Cluck opened on North End in 2014 with a charcoal grill and a fryer side by side.",
-			"img": "chicken-bg.jpg",
+			"img": "fresh/chicken-bg.jpg",
 			"story": "Every bird is marinated for 24 hours. Grilled chicken goes over charcoal, fried chicken gets a buttermilk bath and a double dredge.",
 			"story2": "Great chicken is simple. It just takes time.",
 			"values": [
@@ -253,12 +267,27 @@
 			"quote": "Buttermilk overnight, charcoal to finish. Every single piece.",
 			"by": "Tunde & Sara",
 			"dish": "wings",
-			"cap": "The wings that built us"
+			"cap": "The wings that built us",
+			"more": "Grilled goes over charcoal until the skin catches. Fried gets a buttermilk bath and two coats of seasoned flour. Both start with a full day in the marinade.",
+			"points": [
+				[
+					"Pick your heat",
+					"Start at medium. Extra hot uses African bird’s eye chilli, and it means it."
+				],
+				[
+					"All halal",
+					"Every bird is halal-certified and free-range."
+				],
+				[
+					"Easy order for two",
+					"A peri-peri half chicken, a wings box and salted chips."
+				]
+			]
 		},
 		"menuPage": {
 			"lede": "Chicken marinated for 24 hours, grilled over charcoal or fried in buttermilk batter, and heat levels from lemon and herb to proper hot.",
 			"area": "CR0",
-			"hero": "chicken-a"
+			"hero": "fresh/chicken-a"
 		},
 		"order": {
 			"fee": 199,
@@ -272,6 +301,11 @@
 				30
 			],
 			"stamp": "chicken box"
+		},
+		"footer": {
+			"layout": "wordmark",
+			"tone": "brand",
+			"logoGround": "bare"
 		}
 	},
 	"menu": {
@@ -401,7 +435,8 @@
 					"Gluten",
 					"Egg"
 				],
-				"extras": []
+				"extras": [],
+				"img": "dishes/chicken-strips.webp"
 			},
 			{
 				"id": "chips",
@@ -411,7 +446,8 @@
 				"desc": "Dusted with peri salt.",
 				"allergens": [],
 				"tag": "Vegan",
-				"extras": []
+				"extras": [],
+				"img": "dishes/chicken-chips.webp"
 			},
 			{
 				"id": "lemonade",
@@ -420,7 +456,8 @@
 				"price": 275,
 				"desc": "Bottomless in store.",
 				"allergens": [],
-				"extras": []
+				"extras": [],
+				"img": "dishes/chicken-lemonade.webp"
 			}
 		],
 		"fee": 199,
@@ -436,5 +473,8 @@
 		"prefix": "CC",
 		"stamp": "chicken box"
 	},
-	"recipeVersion": "2026-12-13"
+	"recipeVersion": "2026-12-13",
+	"ui": {
+		"ctaTitle": "Feel the heat?"
+	}
 }

@@ -103,6 +103,7 @@ $account = array(
         <?php endif; ?>
     </div>
 
+    <?php do_action('ttos_account_care'); ?>
     <?php if ($deal_cards) : ?>
     <div class="tt-account-deals" aria-label="<?php esc_attr_e('Featured deals', 'takeaway-theme'); ?>">
         <?php foreach ($deal_cards as $index => $deal) : ?>
@@ -194,7 +195,7 @@ $account = array(
                     <h3><?php esc_html_e('Bookings', 'takeaway-theme'); ?></h3>
                 </div>
                 <div class="tt-account-empty">
-                    <strong><?php esc_html_e('No saved table bookings yet', 'takeaway-theme'); ?></strong>
+                    <strong><?php esc_html_e('Book a table', 'takeaway-theme'); ?></strong>
                     <span><?php echo esc_html($booking['note']); ?></span>
                 </div>
                 <a class="tt-account-secondary" href="<?php echo esc_url($booking['url']); ?>"><?php echo esc_html($booking['label']); ?></a>

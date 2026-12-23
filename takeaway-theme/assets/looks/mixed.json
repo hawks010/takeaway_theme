@@ -4,13 +4,22 @@
 	"skin": "mixed",
 	"brand": {
 		"name": "Late Plate",
-		"logo": "wordmarks/mixed.webp",
-		"brand": "#2f5bff",
-		"pop": "#ffd60a",
+		"logo": "mixed-new/lp-logo.webp",
+		"brand": "#d4106f",
+		"pop": "#ffd633",
 		"mood": "pop",
-		"font": "orlando"
+		"font": "orlando",
+		"overrides": {
+			"--surface": "#fff4e0",
+			"--surface-2": "#ffffff",
+			"--text": "#1d0840",
+			"--text-2": "#4f3a6e",
+			"--on-accent": "#ffffff",
+			"--on-pop": "#1d0840",
+			"--accent-text": "#b10d5d"
+		}
 	},
-	"heroStyle": "poster",
+	"heroStyle": "tumble",
 	"skinVars": {
 		"--motif": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22200%22%20viewBox%3D%220%200%20200%20200%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20transform%3D%22translate(22%2022)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M27%204%2010%2028h13l-4%2016%2019-26H25Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(118%20112)%20rotate(14%2028%2028)%20scale(1.15)%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%2219%22%2F%3E%3Cpath%20d%3D%22M15%2028c4%206%2014%206%2018%200%22%2F%3E%3Cpath%20d%3D%22M17%2018v2M31%2018v2%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M96%2026v14M89%2033h14M38%20154v12M32%20160h12%22%2F%3E%3Cg%20fill%3D%22black%22%20stroke%3D%22none%22%3E%3Ccircle%20cx%3D%22176%22%20cy%3D%2240%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%22104%22%20cy%3D%22186%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%22104%22%20r%3D%222.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\")",
 		"--motif-size": "200px",
@@ -121,37 +130,37 @@
 				"vat": "GB 627 5934 28",
 				"office": "28 Wellington Street, Luton LU1 2QH"
 			},
-			"shopImg": "mixed-shop"
+			"shopImg": "mixed-new/lp-shop"
 		},
 		"home": {
 			"word": "Pizza",
-			"title": "Pizza, burgers and wings. One order, one driver.",
-			"lede": "Can’t agree what to eat? Don’t. Pizza for one, a burger for another, wings for the table, all in one bag in 25 minutes.",
-			"hero": "late-plate/pepperoni.webp",
+			"title": "Can’t decide? Have it all.",
+			"lede": "Pizza, burgers, wings and kebabs from one kitchen, in one bag, at your door in 25 minutes.",
+			"hero": "mixed-new/lp-pepperoni-cut.webp",
 			"rotator": [
 				{
-					"id": "pepperoni",
-					"word": "Pizza"
+					"id": "double",
+					"word": "Double bacon"
 				},
 				{
-					"id": "double",
-					"word": "Burgers"
+					"id": "pepperoni",
+					"word": "Pepperoni pizza"
 				},
 				{
 					"id": "wings",
-					"word": "Wings"
+					"word": "Buffalo wings"
 				},
 				{
 					"id": "loaded",
-					"word": "Loaded Fries"
+					"word": "Loaded fries"
 				}
 			],
 			"sticker": "Best seller · £10.99",
-			"heroStyle": "poster",
-			"heroBg": "mixed-bg.jpg",
-			"marquee": "Pizza ✦ Burgers ✦ Wings ✦ Loaded fries ✦ All in one bag ✦ Order direct, no app fees",
+			"heroStyle": "tumble",
+			"heroBg": "mixed-new/lp-table.webp",
+			"marquee": "Pizza ● Burgers ● Wings ● Kebabs ● Shakes ● One kitchen, one bag ● Open till 3am on Fridays and Saturdays",
 			"tasterTitle": "Tonight’s favourites",
-			"tasterLede": "The ones people order again and again.",
+			"tasterLede": "The five that go in nearly every bag.",
 			"reelsTitle": "What people are saying",
 			"reelsLede": "Real reviews from real regulars.",
 			"reels": [],
@@ -159,7 +168,7 @@
 				{
 					"name": "Zara M.",
 					"src": "Google",
-					"text": "Finally a place where everyone gets what they want. The wings are elite."
+					"text": "Finally a place where everyone gets what they want. The wings are brilliant."
 				},
 				{
 					"name": "Josh C.",
@@ -174,27 +183,169 @@
 			],
 			"aboutTitle": "One kitchen, every craving.",
 			"aboutText": "Ali and Kev opened Late Plate in 2015 so their mates would stop arguing about takeaway. Pizza oven, burger grill and wing fryer, all in one kitchen.",
-			"aboutImg": "mixed-bg.jpg",
-			"aboutImg2": "late-plate/bacon-burger.webp",
-			"locTitle": "Come and see us.",
+			"aboutImg": "mixed-new/lp-table.webp",
+			"aboutImg2": "mixed-new/lp-double.webp",
+			"locTitle": "Look for the pink sign.",
 			"popular": [
 				"pepperoni",
 				"double",
 				"wings",
 				"loaded"
 			],
-			"marqueePosition": "reviews"
+			"marqueePosition": "reviews",
+			"tumble": {
+				"bits": [
+					"mixed-new/lp-t-slice.webp",
+					"mixed-new/lp-t-ring.webp",
+					"mixed-new/lp-t-drum.webp",
+					"mixed-new/lp-t-chip.webp",
+					"mixed-new/lp-t-pickle.webp",
+					"mixed-new/lp-t-shake.webp",
+					"mixed-new/lp-t-cola.webp",
+					"mixed-new/lp-t-doner.webp",
+					"mixed-new/lp-t-burger.webp",
+					"mixed-new/lp-t-rings.webp"
+				],
+				"skins": [
+					{
+						"bg": "#e0157a",
+						"stripe": "#f02a88",
+						"title": "#fff4e0",
+						"shade": "#2a0a5e",
+						"hd": "#ffffff"
+					},
+					{
+						"bg": "#2a0a5e",
+						"stripe": "#3a1380",
+						"title": "#ffd633",
+						"shade": "#ff3d9a",
+						"hd": "#ffffff"
+					},
+					{
+						"bg": "#1f35e8",
+						"stripe": "#2d45f5",
+						"title": "#ffd633",
+						"shade": "#120a4a",
+						"hd": "#ffffff"
+					},
+					{
+						"bg": "#ff7a1a",
+						"stripe": "#ff8a33",
+						"title": "#2a0a5e",
+						"shade": "#fff4e0",
+						"hd": "#1d0840"
+					}
+				]
+			},
+			"crave": {
+				"title": "What are you craving?",
+				"lede": "Tap a mood. We’ll do the rest.",
+				"moods": [
+					{
+						"key": "salty",
+						"word": "Salty",
+						"line": "Crunchy, golden and gone in a minute.",
+						"ids": [
+							"loaded",
+							"rings",
+							"doner-chips"
+						],
+						"c": "#ffd633"
+					},
+					{
+						"key": "cheesy",
+						"word": "Cheesy",
+						"line": "Stretchy, melty, no apologies.",
+						"ids": [
+							"margherita",
+							"mozz",
+							"double"
+						],
+						"c": "#ff9ec8"
+					},
+					{
+						"key": "spicy",
+						"word": "Spicy",
+						"line": "Bring a drink. Bring two.",
+						"ids": [
+							"wings",
+							"chicken-burger",
+							"doner"
+						],
+						"c": "#ff7a1a"
+					},
+					{
+						"key": "sweet",
+						"word": "Sweet",
+						"line": "Pudding counts as a course.",
+						"ids": [
+							"shake",
+							"cookie",
+							"churros"
+						],
+						"c": "#7fe3d0"
+					}
+				]
+			},
+			"late": {
+				"title": "Still cooking when everywhere else has shut.",
+				"lede": "Pizza oven, grill and fryer stay on till late, every night."
+			},
+			"shelf": [
+				"shish",
+				"chicken-burger",
+				"mozz",
+				"cookie",
+				"churros"
+			],
+			"display": {
+				"title": "What’s in the Night-in Box?",
+				"img": "mixed-new/lp-box-cut.webp",
+				"notes": [
+					[
+						"The pizza",
+						"Any 12-inch, cut in eight."
+					],
+					[
+						"The burger",
+						"Any burger on the menu."
+					],
+					[
+						"The wings",
+						"Ten, buffalo or sticky BBQ."
+					],
+					[
+						"The rest",
+						"Two sides, two dips and a big drink."
+					]
+				],
+				"linkLabel": "Get the box for £24.99", "anchor": "dish-meal"
+			},
+			"feature": {
+				"title": "Feeding the whole sofa?",
+				"img": "mixed-new/lp-sofa.webp",
+				"text": "The Night-in Box feeds three or four: any pizza, any burger, ten wings, two sides and a 1.5L drink. More of you? Get two boxes and we’ll add extra dips.",
+				"linkLabel": "See the boxes", "anchor": "cat-boxes",
+				"target": "menu"
+			},
+			"shelfPhotos": {
+				"shish": "shelf/mixed-shish.webp",
+				"chicken-burger": "shelf/mixed-chicken-burger.webp",
+				"mozz": "shelf/mixed-mozz.webp",
+				"cookie": "shelf/mixed-cookie.webp",
+				"churros": "shelf/mixed-churros.webp"
+			}
 		},
 		"about": {
 			"title": "Everyone gets what they want.",
 			"lede": "Late Plate started in 2015 with one idea: nobody should have to compromise on a takeaway night.",
-			"img": "mixed-bg.jpg",
-			"story": "We run a pizza oven, a burger grill and a wing fryer side by side, so everything lands in one bag at the same time.",
-			"story2": "More choice, one delivery fee, zero arguments.",
+			"img": "mixed-new/lp-kitchen.webp",
+			"story": "We run a pizza oven, a burger grill, a kebab grill and a wing fryer side by side, so everything lands in one bag at the same time.",
+			"story2": "More choice, one delivery fee, no arguments.",
 			"values": [
 				[
 					"Halal meat",
-					"Every burger, wing and topping."
+					"Every burger, wing, kebab and topping."
 				],
 				[
 					"All in one bag",
@@ -206,7 +357,8 @@
 				]
 			],
 			"quote": "Why choose? Have the lot.",
-			"quoteBy": "Kev, co-founder"
+			"quoteBy": "Kev, co-founder",
+			"introStyle": "split"
 		},
 		"promo": {
 			"on": true,
@@ -223,11 +375,16 @@
 			[
 				"Can I mix pizza, burgers and wings in one order?",
 				"Yes. That’s the whole idea. Everything is cooked together and arrives in one bag."
+			],
+			[
+				"How late do you deliver?",
+				"Until 1am Monday to Wednesday, 2am on Thursday and 3am on Friday and Saturday."
 			]
 		],
 		"contact": {
 			"title": "Say hello.",
-			"lede": "Questions about allergens, a big order or just want to say thanks? We read everything."
+			"lede": "Questions about allergens, a big order or just want to say thanks? We read everything.",
+			"layout": "details-and-map"
 		},
 		"posts": [],
 		"story": {
@@ -242,18 +399,33 @@
 				],
 				[
 					"Today",
-					"Burgers, wings and pizza from one kitchen"
+					"Pizza, burgers, wings and kebabs from one kitchen"
 				]
 			],
 			"quote": "No more arguing about what to order. Have the lot.",
 			"by": "Ali & Kev",
 			"dish": "double",
-			"cap": "Double bacon, Kev’s favourite"
+			"cap": "Double bacon, Kev’s favourite",
+			"more": "Three stations run side by side, and your order is timed so it all finishes together. Nobody’s pizza goes cold while somebody’s burger cooks.",
+			"points": [
+				[
+					"Halal throughout",
+					"That includes the pepperoni, and our bacon is beef bacon."
+				],
+				[
+					"Sorted in one tap",
+					"The Night-in Box is pizza, burger, wings and sides for everyone on the sofa."
+				],
+				[
+					"Late when you need it",
+					"We’re still cooking when everywhere else has shut."
+				]
+			]
 		},
 		"menuPage": {
-			"lede": "Can’t agree what to eat? Don’t. Pizza for one, a burger for another, wings for the table, all in one bag in 25 minutes.",
+			"lede": "Pizza, burgers, wings, kebabs and shakes from one kitchen, all in one bag. Luton, at your door in 25 minutes.",
 			"area": "LU1",
-			"hero": "late-plate/pepperoni"
+			"hero": "mixed-new/lp-pepperoni-cut.webp"
 		},
 		"order": {
 			"fee": 200,
@@ -267,6 +439,11 @@
 				35
 			],
 			"stamp": "meal"
+		},
+		"footer": {
+			"layout": "social",
+			"tone": "ink",
+			"logoGround": "bare"
 		}
 	},
 	"menu": {
@@ -285,15 +462,29 @@
 				"Wings"
 			],
 			[
+				"kebabs",
+				"Kebabs",
+				"Off the grill, in warm bread."
+			],
+			[
 				"sides",
 				"Sides and drinks"
+			],
+			[
+				"sweet",
+				"Shakes and puddings"
+			],
+			[
+				"boxes",
+				"Boxes"
 			]
 		],
 		"popular": [
 			"pepperoni",
 			"double",
 			"wings",
-			"loaded"
+			"loaded",
+			"doner"
 		],
 		"items": [
 			{
@@ -306,65 +497,297 @@
 					"Gluten",
 					"Milk"
 				],
-				"img": "late-plate/pepperoni",
-				"tag": "Best seller",
+				"img": "mixed-new/lp-pepperoni.webp",
+				"cut": "mixed-new/lp-pepperoni-cut.webp",
 				"extras": [
 					[
 						"Add a side",
 						295,
-						"Chef’s choice of side"
+						"Fries, rings or slaw"
 					],
 					[
-						"Extra sauce",
+						"Extra dip",
+						75
+					]
+				],
+				"tag": "Best seller"
+			},
+			{
+				"id": "margherita",
+				"name": "Margherita",
+				"cat": "pizza",
+				"price": 899,
+				"desc": "Tomato, mozzarella, basil and olive oil.",
+				"allergens": [
+					"Gluten",
+					"Milk"
+				],
+				"img": "mixed-new/lp-margherita.webp",
+				"cut": "mixed-new/lp-margherita-cut.webp",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Fries, rings or slaw"
+					],
+					[
+						"Extra dip",
+						75
+					]
+				],
+				"tag": "Vegetarian"
+			},
+			{
+				"id": "bbq-pizza",
+				"name": "BBQ Chicken Pizza",
+				"cat": "pizza",
+				"price": 1199,
+				"desc": "Roast chicken, sweetcorn, red onion and smoky BBQ sauce.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Mustard"
+				],
+				"img": "mixed-new/lp-bbq-pizza.webp",
+				"cut": "mixed-new/lp-bbq-pizza-cut.webp",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Fries, rings or slaw"
+					],
+					[
+						"Extra dip",
 						75
 					]
 				]
+			},
+			{
+				"id": "veg-pizza",
+				"name": "Veg Supreme",
+				"cat": "pizza",
+				"price": 1049,
+				"desc": "Peppers, mushrooms, olives, red onion and cherry tomatoes.",
+				"allergens": [
+					"Gluten",
+					"Milk"
+				],
+				"img": "mixed-new/lp-veg-pizza.webp",
+				"cut": "mixed-new/lp-veg-pizza-cut.webp",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Fries, rings or slaw"
+					],
+					[
+						"Extra dip",
+						75
+					]
+				],
+				"tag": "Vegetarian"
 			},
 			{
 				"id": "double",
 				"name": "Double Bacon Burger",
 				"cat": "burgers",
 				"price": 995,
-				"desc": "Two beef patties, crispy bacon, cheese and house sauce.",
+				"desc": "Two beef patties, beef bacon, cheddar and house sauce.",
 				"allergens": [
 					"Gluten",
 					"Milk",
 					"Egg",
 					"Sesame"
 				],
-				"img": "late-plate/bacon-burger",
+				"img": "mixed-new/lp-double.webp",
+				"cut": "mixed-new/lp-double-cut.webp",
 				"extras": [
 					[
 						"Add a side",
 						295,
-						"Chef’s choice of side"
+						"Fries, rings or slaw"
 					],
 					[
-						"Extra sauce",
+						"Extra dip",
 						75
 					]
 				]
+			},
+			{
+				"id": "chicken-burger",
+				"name": "Crunch Chicken Burger",
+				"cat": "burgers",
+				"price": 895,
+				"desc": "Buttermilk fried thigh, slaw, pickles and chilli mayo.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg",
+					"Mustard"
+				],
+				"img": "mixed-new/lp-chicken-burger.webp",
+				"cut": "mixed-new/lp-chicken-burger-cut.webp",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Fries, rings or slaw"
+					],
+					[
+						"Extra dip",
+						75
+					]
+				],
+				"tag": "Spicy"
+			},
+			{
+				"id": "halloumi",
+				"name": "Halloumi Burger",
+				"cat": "burgers",
+				"price": 850,
+				"desc": "Grilled halloumi, roast pepper, rocket and sweet chilli.",
+				"allergens": [
+					"Gluten",
+					"Milk"
+				],
+				"img": "mixed-new/lp-halloumi.webp",
+				"cut": "mixed-new/lp-halloumi-cut.webp",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Fries, rings or slaw"
+					],
+					[
+						"Extra dip",
+						75
+					]
+				],
+				"tag": "Vegetarian"
 			},
 			{
 				"id": "wings",
 				"name": "Buffalo Wings (10)",
 				"cat": "wings",
 				"price": 895,
-				"desc": "Sticky buffalo glaze, blue cheese dip and celery.",
+				"desc": "Hot buffalo glaze, cool garlic dip and celery.",
 				"allergens": [
 					"Milk",
-					"Celery"
+					"Celery",
+					"Egg"
 				],
-				"img": "late-plate/buffalo-wings",
-				"tag": "Spicy",
+				"img": "mixed-new/lp-wings.webp",
+				"cut": "mixed-new/lp-wings-cut.webp",
 				"extras": [
 					[
 						"Add a side",
 						295,
-						"Chef’s choice of side"
+						"Fries, rings or slaw"
 					],
 					[
-						"Extra sauce",
+						"Extra dip",
+						75
+					]
+				],
+				"tag": "Spicy"
+			},
+			{
+				"id": "bbq-wings",
+				"name": "Sticky BBQ Wings (10)",
+				"cat": "wings",
+				"price": 895,
+				"desc": "Honey BBQ glaze, sesame and spring onion.",
+				"allergens": [
+					"Sesame",
+					"Soya",
+					"Mustard"
+				],
+				"img": "mixed-new/lp-bbq-wings.webp",
+				"cut": "mixed-new/lp-bbq-wings-cut.webp",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Fries, rings or slaw"
+					],
+					[
+						"Extra dip",
+						75
+					]
+				]
+			},
+			{
+				"id": "doner",
+				"name": "Doner in Pitta",
+				"cat": "kebabs",
+				"price": 850,
+				"desc": "Lamb doner, salad, garlic sauce and chilli sauce.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg"
+				],
+				"img": "mixed-new/lp-doner.webp",
+				"cut": "mixed-new/lp-doner-cut.webp",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Fries, rings or slaw"
+					],
+					[
+						"Extra dip",
+						75
+					]
+				],
+				"tag": "Spicy"
+			},
+			{
+				"id": "doner-chips",
+				"name": "Doner Meat and Chips",
+				"cat": "kebabs",
+				"price": 899,
+				"desc": "Lamb doner over chips with salad and both sauces.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg"
+				],
+				"img": "mixed-new/lp-doner-chips.webp",
+				"cut": "mixed-new/lp-doner-chips-cut.webp",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Fries, rings or slaw"
+					],
+					[
+						"Extra dip",
+						75
+					]
+				]
+			},
+			{
+				"id": "shish",
+				"name": "Chicken Shish",
+				"cat": "kebabs",
+				"price": 1095,
+				"desc": "Chargrilled chicken, peppers and onion on flatbread with salad.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg"
+				],
+				"img": "mixed-new/lp-shish.webp",
+				"cut": "mixed-new/lp-shish-cut.webp",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Fries, rings or slaw"
+					],
+					[
+						"Extra dip",
 						75
 					]
 				]
@@ -379,44 +802,39 @@
 					"Milk",
 					"Gluten"
 				],
-				"img": "late-plate/loaded-fries",
+				"img": "mixed-new/lp-loaded.webp",
+				"cut": "mixed-new/lp-loaded-cut.webp",
 				"extras": []
-			},
-			{
-				"id": "meal",
-				"name": "Night-in Box",
-				"cat": "pizza",
-				"price": 2499,
-				"desc": "Any pizza, any burger, 10 wings, two sides and a 1.5L drink.",
-				"allergens": [
-					"Gluten",
-					"Milk",
-					"Egg"
-				],
-				"tag": "Feeds 3–4",
-				"extras": [
-					[
-						"Add a side",
-						295,
-						"Chef’s choice of side"
-					],
-					[
-						"Extra sauce",
-						75
-					]
-				]
 			},
 			{
 				"id": "rings",
 				"name": "Onion Rings",
 				"cat": "sides",
 				"price": 350,
-				"desc": "Beer-battered, extra crispy.",
+				"desc": "Big, golden and crisp.",
 				"allergens": [
 					"Gluten"
 				],
-				"tag": "Vegetarian",
-				"extras": []
+				"img": "mixed-new/lp-rings.webp",
+				"cut": "mixed-new/lp-rings-cut.webp",
+				"extras": [],
+				"tag": "Vegetarian"
+			},
+			{
+				"id": "mozz",
+				"name": "Mozzarella Sticks (6)",
+				"cat": "sides",
+				"price": 495,
+				"desc": "Breaded mozzarella with tomato dip.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg"
+				],
+				"img": "mixed-new/lp-mozz.webp",
+				"cut": "mixed-new/lp-mozz-cut.webp",
+				"extras": [],
+				"tag": "Vegetarian"
 			},
 			{
 				"id": "cola",
@@ -425,7 +843,86 @@
 				"price": 325,
 				"desc": "For the table.",
 				"allergens": [],
+				"img": "mixed-new/lp-cola.webp",
+				"cut": "mixed-new/lp-cola-cut.webp",
 				"extras": []
+			},
+			{
+				"id": "shake",
+				"name": "Strawberry Shake",
+				"cat": "sweet",
+				"price": 450,
+				"desc": "Thick strawberry shake with whipped cream.",
+				"allergens": [
+					"Milk"
+				],
+				"img": "mixed-new/lp-shake.webp",
+				"cut": "mixed-new/lp-shake-cut.webp",
+				"extras": [
+					[
+						"Swap to oat milk",
+						50
+					]
+				]
+			},
+			{
+				"id": "cookie",
+				"name": "Warm Cookie Dough",
+				"cat": "sweet",
+				"price": 595,
+				"desc": "Gooey chocolate chip cookie with vanilla ice cream.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg",
+					"Soya"
+				],
+				"img": "mixed-new/lp-cookie.webp",
+				"cut": "mixed-new/lp-cookie-cut.webp",
+				"extras": []
+			},
+			{
+				"id": "churros",
+				"name": "Churros",
+				"cat": "sweet",
+				"price": 495,
+				"desc": "Cinnamon sugar churros with chocolate sauce.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Soya"
+				],
+				"img": "mixed-new/lp-churros.webp",
+				"cut": "mixed-new/lp-churros-cut.webp",
+				"extras": [],
+				"tag": "Vegetarian"
+			},
+			{
+				"id": "meal",
+				"name": "Night-in Box",
+				"cat": "boxes",
+				"price": 2499,
+				"desc": "Any pizza, any burger, 10 wings, two sides and a 1.5L drink.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg",
+					"Sesame"
+				],
+				"img": "mixed-new/lp-box.webp",
+				"cut": "mixed-new/lp-box-cut.webp",
+				"extras": [
+					[
+						"Add a side",
+						295,
+						"Fries, rings or slaw"
+					],
+					[
+						"Extra dip",
+						75
+					]
+				],
+				"tag": "Feeds 3–4"
 			}
 		],
 		"fee": 200,
@@ -441,5 +938,14 @@
 		"prefix": "LP",
 		"stamp": "meal"
 	},
-	"recipeVersion": "2026-12-11"
+	"recipeVersion": "2026-12-21",
+	"ui": {
+		"ctaTitle": "Have it all tonight.",
+		"ctaText": "Order direct for the best price. No app fees, ever.",
+		"chooseDish": "Or pick one",
+		"heroShuffle": "Shuffle",
+		"heroShuffleLabel": "Shuffle the bag for another favourite",
+		"fromKitchen": "More from the kitchen",
+		"heroNow": "Now showing {name}, {price}"
+	}
 }

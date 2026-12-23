@@ -94,7 +94,13 @@ ob_start();
 						<?php else : ?>
 							<?php echo $h->photo_placeholder('menu-hub-placeholder--hero'); ?>
 						<?php endif; ?>
-						<?php if ($slide['dish']) : ?>
+						<?php if ((TT_Store::look()['key'] ?? '') === 'hot-fold' && $slide['dish']) :
+                            $others = array_filter($slides, static fn($other) => $other['dish'] && $other['image'] !== $slide['image']);
+                            foreach (array_slice($others, 0, 2) as $other) : ?>
+                                <span class="hf-side" aria-hidden="true"><img src="<?php echo esc_url($other['image']); ?>" alt="" decoding="async"></span>
+                            <?php endforeach;
+                        endif; ?>
+                        <?php if ($slide['dish']) : ?>
 							<figcaption><?php echo $h->e($slide['dish']['name']); ?> <strong><?php echo $h->money($slide['dish']['price']); ?></strong></figcaption>
 						<?php elseif ($slide['image'] === '' && $h->edit) : ?>
 							<?php echo $h->PH('menuPage.hubHero', 'menu-landing-hero__photo'); ?>
@@ -111,7 +117,7 @@ ob_start();
 					<span><?php echo $h->e(__('All', 'takeaway-theme')); ?></span>
 				</a>
 				<?php foreach ($categories as $category) : ?>
-					<a href="<?php echo esc_url(add_query_arg(array('category' => $category[0]), $browse)); ?>">
+					<a href="<?php echo esc_url(add_query_arg(array('category' => $category[0]), $browse) . '#cat-' . $category[0]); ?>">
 						<span class="menu-landing__cat-art"><?php echo $h->img($category_art[$category[0]] ?? '') ?: $h->photo_placeholder(); ?></span>
 						<span><?php echo $h->e($category[1]); ?></span>
 					</a>
@@ -127,13 +133,13 @@ ob_start();
 				</div>
 				<div class="menu-landing__grid">
 					<?php foreach ($items as $dish) : ?>
-						<?php $dish_link = $dish['pid'] > 0 ? get_permalink($dish['pid']) : add_query_arg(array('category' => $dish['cat']), $browse); ?>
+						<?php $dish_link = $dish['pid'] > 0 ? get_permalink($dish['pid']) : add_query_arg(array('category' => $dish['cat']), $browse) . '#dish-' . $dish['id']; ?>
 						<article class="menu-hub-card">
 							<div class="menu-hub-card__top">
 								<?php if ($dish['badge'] !== '') : ?><span class="menu-hub-card__badge"><?php echo $h->e($dish['badge']); ?></span><?php endif; ?>
 								<button class="menu-hub-card__fav icon-btn" type="button" data-action="fav" data-id="<?php echo $h->a($dish['id']); ?>" aria-pressed="false" aria-label="<?php echo $h->a($h->ux('saveFav', array('name' => $dish['name']))); ?>"><?php echo $h->icon('heart'); ?></button>
 							</div>
-							<a class="menu-hub-card__dish" href="<?php echo esc_url($dish_link); ?>"<?php if ($dish['pid'] > 0) : ?> data-action="item" data-id="<?php echo $h->a($dish['id']); ?>"<?php endif; ?>>
+							<a class="menu-hub-card__dish" href="<?php echo esc_url($dish_link); ?>"<?php if (TT_Menu_Source::orderable($dish)) : ?> data-action="item" data-id="<?php echo $h->a($dish['id']); ?>"<?php endif; ?>>
 								<span class="menu-hub-card__photo"><?php echo $h->img($h->cut($dish)) ?: $h->photo_placeholder(); ?></span>
 								<h3><?php echo $h->e($dish['name']); ?></h3>
 							</a>

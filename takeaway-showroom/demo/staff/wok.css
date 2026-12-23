@@ -1,0 +1,42 @@
+.wok-concept .wk-feature{padding:clamp(42px,6vw,96px) 0;margin:0;border-top:2px solid var(--ink);border-radius:0;background:var(--base);color:var(--ink);text-align:left}
+.wok-concept .wk-feature h2{font:var(--weight) clamp(2.45rem,4.9vw,5rem)/1.06 var(--head);letter-spacing:-.025em;color:inherit;margin:0;text-wrap:balance;overflow-wrap:anywhere}
+.wok-concept .wk-feature p{margin:14px 0 0;color:inherit}
+.wok-concept .wk-feature .kicker{margin:0 0 12px}
+.wok-concept .wk-columns,.wk-dishes,.wk-quotes{display:grid;gap:clamp(14px,2vw,32px)}
+.wok-concept .wk-columns{grid-template-columns:1fr 1fr;align-items:center;gap:clamp(28px,6vw,96px)}
+.wk-dishes{grid-template-columns:repeat(4,minmax(0,1fr));margin:24px auto clamp(40px,5vw,80px)}
+.wok-concept .wk-dishes button{display:grid;gap:14px;color:var(--ink);background:none;border:0;padding:0;text-align:left;cursor:pointer}
+.wk-dishes img{width:100%;aspect-ratio:1.15;object-fit:contain;background:var(--pop);border:2px solid var(--ink);border-radius:18px;padding:6%}
+.wk-dishes button:nth-child(even) img{background:var(--brand)}
+.wk-dishes button:hover strong{text-decoration:underline}
+.wk-quotes{grid-template-columns:repeat(3,1fr);margin-top:26px}
+.wok-concept .wk-quotes .review{display:flex;flex-direction:column;gap:14px;justify-content:space-between;padding:20px 0 0;border-radius:0;border:0;border-top:3px solid var(--brand);background:none;color:var(--ink);margin:0}
+.wk-quotes .review blockquote{font-size:clamp(17px,1.5vw,23px);line-height:1.45;font-weight:600;margin:0}
+.wk-quotes .review figcaption{color:inherit}
+.wok-concept .wk-feature.fx-stamps{background:var(--pop)}
+.wk-stamps{font:clamp(24px,4vw,44px)/1.2 system-ui;letter-spacing:.05em;margin:4px 0 20px}
+.wok-concept .wk-feature.fx-zones,.wok-concept .wk-feature.cta{background:#971823;color:#fff7df}
+.wok-concept[data-shop=city] .wk-feature.fx-zones,.wok-concept[data-shop=city] .wk-feature.cta{background:#b92318}
+.wok-concept .wk-feature .primary{justify-self:start;background:var(--pop);color:var(--ink);border:2px solid var(--ink);margin:0}
+.wok-concept .wk-feature.fx-stamps .primary{background:var(--base)}
+.wok-concept .wk-check div{display:flex;gap:10px;margin-top:8px}
+.wok-concept .wk-check input{border:2px solid var(--ink);padding:12px 18px;border-radius:99px;background:var(--base);color:var(--ink);font:inherit;min-width:0;flex:1}
+.wok-concept .wk-check .primary{padding-inline:20px}
+.wk-check output{display:block;margin-top:12px}
+.wok-concept .wk-feature summary{font-size:clamp(18px,1.5vw,24px);cursor:pointer;font-weight:700}
+.wk-feature details{padding-block:20px;border-bottom:1px solid var(--rule)}
+.wok-concept .wk-feature.cta .primary{justify-self:end}
+@media(max-width:760px){
+ .wok-concept .wk-columns,.wk-quotes{grid-template-columns:minmax(0,1fr)}
+ .wk-dishes{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .wok-concept .wk-feature.cta .primary{justify-self:start}
+}
+.wok-concept .wk-feature.faq{display:block}
+.wok-concept .wk-feature.faq details{padding:0}
+.wok-concept .wk-feature.faq summary::after{content:"+";font:700 1.5rem system-ui}
+.wok-concept .wk-feature.faq details[open] summary::after{content:"−"}
+.wok-concept .visit .visit-hours dl{margin:0}
+.wok-concept .visit .visit-hours dd{margin:0}
+@media(min-width:850px){
+ .wok-concept[data-shop=town] .visit{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

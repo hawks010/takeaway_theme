@@ -1,0 +1,688 @@
+{
+	"key": "noodle",
+	"label": "Noodle bar",
+	"skin": "noodle",
+	"brand": {
+		"name": "Slurp Club",
+		"logo": "wordmarks/noodle.webp",
+		"brand": "#d92a11",
+		"pop": "#ffb01f",
+		"mood": "pop",
+		"font": "yumie",
+		"overrides": {
+			"--surface": "#fff3d6",
+			"--surface-2": "#ffffff",
+			"--text": "#14153d",
+			"--text-2": "#4a4a72",
+			"--on-accent": "#ffffff",
+			"--on-pop": "#14153d",
+			"--accent-text": "#c2260f"
+		}
+	},
+	"heroStyle": "slurp",
+	"skinVars": {
+		"--motif": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22200%22%20viewBox%3D%220%200%20200%20200%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M16%2060h76c0%2026-16%2040-38%2040S16%2086%2016%2060zM28%2058c4-10%2010-10%2014%200s10%2010%2014%200%2010-10%2014%200M60%2048l26-34M70%2050l26-32M118%20130c-4-18%2018-26%2026-12%208-16%2034-10%2030%208%2014%200%2014%2022%200%2022h-56c-14%200-14-18%200-18zM136%20132c4-6%2012-2%208%204%22%2F%3E%3C%2Fsvg%3E\")",
+		"--motif-size": "200px",
+		"--strip": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2020%2020%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2210%22%20r%3D%223.5%22%20fill%3D%22black%22%20stroke%3D%22none%22%2F%3E%3C%2Fsvg%3E\")",
+		"--strip-size": "20px 20px",
+		"--strip-h": "20px"
+	},
+	"flags": {
+		"sparks": false,
+		"playful": false
+	},
+	"site": {
+		"biz": {
+			"street": "22 Lantern Yard",
+			"town": "Birmingham",
+			"postcode": "B5 4AA",
+			"phone": "0121 000 0000",
+			"email": "hello@slurpclub.example",
+			"map": {
+				"lat": 52.474,
+				"lng": -1.895
+			},
+			"hours": [
+				[
+					"Monday",
+					"12:00",
+					"22:00"
+				],
+				[
+					"Tuesday",
+					"12:00",
+					"22:00"
+				],
+				[
+					"Wednesday",
+					"12:00",
+					"22:00"
+				],
+				[
+					"Thursday",
+					"12:00",
+					"22:00"
+				],
+				[
+					"Friday",
+					"12:00",
+					"23:30"
+				],
+				[
+					"Saturday",
+					"12:00",
+					"23:30"
+				],
+				[
+					"Sunday",
+					"12:00",
+					"21:30"
+				]
+			],
+			"zones": "B1, B5, B9",
+			"social": {
+				"instagram": "https://www.instagram.com/",
+				"tiktok": "https://www.tiktok.com/",
+				"facebook": "https://www.facebook.com/"
+			},
+			"tripadvisor": "https://www.tripadvisor.co.uk/",
+			"apps": {
+				"ios": "https://apps.apple.com/",
+				"android": "https://play.google.com/"
+			},
+			"partners": {
+				"deliveroo": "https://deliveroo.co.uk/",
+				"justeat": "",
+				"ubereats": "https://www.ubereats.com/"
+			},
+			"google": {
+				"rating": "4.8",
+				"count": "2,960"
+			},
+			"ta": {
+				"rating": "4.5",
+				"count": "318"
+			},
+			"hygiene": "5",
+			"cuisine": [
+				"Noodles",
+				"Ramen",
+				"Dumplings"
+			],
+			"price": "£",
+			"since": "2016",
+			"diet": [
+				"Vegetarian options",
+				"Vegan options",
+				"Halal chicken"
+			],
+			"blog": false,
+			"facilities": [
+				"Counter seating",
+				"Card and contactless",
+				"Step-free access",
+				"Extra napkins",
+				"Spare hair ties"
+			],
+			"company": {
+				"legal": "Slurp Club Ltd",
+				"no": "39204543",
+				"vat": "GB 903 5512 49",
+				"office": "22 Lantern Yard, Birmingham B5 4AA"
+			},
+			"shopImg": "noodle-shop"
+		},
+		"home": {
+			"word": "Slurp",
+			"title": "Sluuurp",
+			"lede": "Eighteen-hour broth, springy noodles and absolutely no table manners.",
+			"hero": "noodle/tonkotsu-cut.webp",
+			"rotator": [
+				{
+					"id": "tonkotsu",
+					"word": "Tonkotsu",
+					"img": "noodle/tonkotsu-cut.webp"
+				}
+			],
+			"sticker": "Baked today · £4.80",
+			"heroStyle": "slurp",
+			"heroBg": "noodle-bg.jpg",
+			"marquee": "Slurping is polite here ★ Broth on since yesterday ★ Wear a dark top ★ Free extra noodles on Mondays",
+			"tasterTitle": "Big bowl energy",
+			"tasterLede": "Five things we’d order if we weren’t busy cooking them.",
+			"reelsTitle": "Splash zone",
+			"reelsLede": "Kind words from people with soup on their shirts.",
+			"reels": [],
+			"reviews": [
+				{
+					"name": "Kiran D.",
+					"src": "Google",
+					"text": "The spicy miso made my nose run and I ordered it again two days later."
+				},
+				{
+					"name": "Becca T.",
+					"src": "Google",
+					"text": "Broth came separate so the noodles weren’t soggy. Someone has thought about this."
+				},
+				{
+					"name": "Omar F.",
+					"src": "Tripadvisor",
+					"text": "Best bowl in Brum. The gyoza never made it home."
+				}
+			],
+			"aboutTitle": "It starts the night before.",
+			"aboutText": "Jun started Slurp Club with one pot and eleven stools. The broth goes on at four in the afternoon and comes off at ten the next morning. If it runs out, we shut. That’s still the only rule.",
+			"aboutImg": "noodle/table.webp",
+			"aboutImg2": "noodle/tonkotsu-cut.webp",
+			"locTitle": "Follow the steam.",
+			"popular": [
+				"tonkotsu",
+				"spicy",
+				"laksa",
+				"gyoza",
+				"bao"
+			],
+			"marqueePosition": "reviews",
+			"feature": {
+				"title": "Never soggy. We checked.",
+				"img": "noodle/counter.webp",
+				"text": "Broth goes in one tub and noodles go in another. Pour, stir, wait thirty seconds and slurp. It tastes like you’re sitting at the counter, without the elbows.",
+				"linkLabel": "See every bowl", "anchor": "cat-bowls",
+				"target": "menu"
+			},
+			"shelf": [
+				"udon",
+				"karaage",
+				"edamame",
+				"padthai",
+				"tea"
+			],
+			"display": {
+				"layout": "side",
+				"title": "What’s in the bowl?",
+				"img": "noodle/tonkotsu-cut.webp",
+				"notes": [
+					[
+						"The broth",
+						"Pork bones, eighteen hours, stirred by someone who cares."
+					],
+					[
+						"The egg",
+						"Six and a half minutes, then a night in soy."
+					],
+					[
+						"The pork",
+						"Rolled, braised and blowtorched when you order."
+					],
+					[
+						"The noodles",
+						"Thin, springy and cooked for exactly 70 seconds."
+					]
+				],
+				"linkLabel": "Build my bowl", "anchor": "dish-tonkotsu"
+			},
+			"sticks": "noodle/sticks-tall.webp",
+			"bowls": [
+				{
+					"id": "tonkotsu",
+					"label": "Tonkotsu",
+					"img": "noodle/tonkotsu-tall.webp",
+					"bg": "#f0371c",
+					"noodle": "#ffe7a8"
+				},
+				{
+					"id": "spicy",
+					"label": "Spicy miso",
+					"img": "fresh/noodle-spicy-tall.webp",
+					"bg": "#2b2d78",
+					"noodle": "#ffc866"
+				},
+				{
+					"id": "laksa",
+					"label": "Prawn laksa",
+					"img": "noodle/laksa-tall.webp",
+					"bg": "#ffa410",
+					"noodle": "#fff0cd"
+				},
+				{
+					"id": "green",
+					"label": "Green broth",
+					"img": "noodle/green-tall.webp",
+					"bg": "#3fb888",
+					"noodle": "#dff0a4"
+				}
+			],
+			"shelfPhotos": {
+				"udon": "shelf/noodle-udon.webp",
+				"karaage": "shelf/noodle-karaage.webp",
+				"edamame": "shelf/noodle-edamame.webp",
+				"padthai": "shelf/noodle-padthai.webp",
+				"tea": "shelf/noodle-tea.webp"
+			}
+		},
+		"about": {
+			"title": "One pot. Eleven stools.",
+			"lede": "A tiny noodle bar with a very big pot.",
+			"img": "noodle/cook.webp",
+			"story": "We only make noodles and the things that go with them. The dough is mixed in the morning, rested at lunch and cut before the doors open.",
+			"story2": "There’s no secret recipe. There’s just a lot of time, a lot of bones and Jun tasting it every hour. The vegan broth gets the same treatment with mushrooms and kombu.",
+			"values": [
+				[
+					"Eighteen hours",
+					"Every batch, every day. No shortcuts and no powder."
+				],
+				[
+					"Cut fresh",
+					"Noodles are made here each morning."
+				],
+				[
+					"Room for everyone",
+					"Proper vegan bowls with their own broth."
+				]
+			],
+			"quote": "If it’s quiet, they’re enjoying it. If it’s loud, they’re enjoying it more.",
+			"quoteBy": "Jun, founder"
+		},
+		"promo": {
+			"on": true,
+			"text": "Any bowl and gyoza for £15, Monday to Wednesday",
+			"code": "SLURP",
+			"link": "#/menu",
+			"cta": "Order now"
+		},
+		"faq": [
+			[
+				"Do the noodles go soggy?",
+				"No. Broth and noodles travel separately. Pour it over when you’re ready."
+			],
+			[
+				"Do you have vegan bowls?",
+				"Yes. The green broth is fully vegan, and you can swap it into any bowl."
+			],
+			[
+				"How spicy is spicy?",
+				"Spicy miso has a good kick. Ask for mild and we’ll leave the chilli oil on the side."
+			]
+		],
+		"contact": {
+			"title": "Say hello.",
+			"lede": "Big tables, private slurping or a lost umbrella. Drop us a line."
+		},
+		"posts": [],
+		"story": {
+			"steps": [
+				[
+					"2016",
+					"One pot, eleven stools"
+				],
+				[
+					"2020",
+					"Broth and noodles in separate tubs"
+				],
+				[
+					"Today",
+					"Still shut when it runs out"
+				]
+			],
+			"quote": "If it’s quiet, they’re enjoying it.",
+			"by": "Jun",
+			"dish": "tonkotsu",
+			"cap": "Tonkotsu, eighteen hours in",
+			"more": "First visit? Have the tonkotsu, add an egg and don’t wear white.",
+			"points": [
+				[
+					"Broth packed apart",
+					"Nothing goes soggy on the way."
+				],
+				[
+					"Made this morning",
+					"Noodles cut before we open."
+				],
+				[
+					"Vegan broth daily",
+					"Mushroom, kombu and ginger."
+				]
+			]
+		},
+		"menuPage": {
+			"lede": "Ramen, laksa, stir-fried noodles and little plates, cooked in Birmingham and packed so nothing goes soggy.",
+			"area": "B5",
+			"hero": "fresh/noodle-spicy-cut.webp"
+		},
+		"order": {
+			"fee": 250,
+			"min": 1200,
+			"pickup": [
+				15,
+				20
+			],
+			"delivery": [
+				25,
+				40
+			],
+			"stamp": "noodle"
+		},
+		"footer": {
+			"layout": "wordmark",
+			"tone": "ink",
+			"logoGround": "bare"
+		}
+	},
+	"menu": {
+		"categories": [
+			[
+				"bowls",
+				"Soup bowls",
+				"Broth packed apart from the noodles."
+			],
+			[
+				"fried",
+				"Stir-fried"
+			],
+			[
+				"small",
+				"Little plates"
+			],
+			[
+				"drinks",
+				"Drinks"
+			]
+		],
+		"popular": [
+			"tonkotsu",
+			"spicy",
+			"laksa",
+			"gyoza",
+			"bao"
+		],
+		"items": [
+			{
+				"id": "tonkotsu",
+				"name": "Tonkotsu Ramen",
+				"cat": "bowls",
+				"price": 1295,
+				"desc": "Pork bone broth, braised belly, soy egg, corn and nori.",
+				"allergens": [
+					"Gluten",
+					"Egg",
+					"Soya",
+					"Sesame"
+				],
+				"img": "noodle/tonkotsu-cut.webp",
+				"tag": "Best seller",
+				"extras": [
+					[
+						"Extra egg",
+						150
+					],
+					[
+						"Extra noodles",
+						200
+					],
+					[
+						"Chilli oil",
+						50
+					],
+					[
+						"Gluten-free noodles",
+						100
+					]
+				]
+			},
+			{
+				"id": "spicy",
+				"name": "Spicy Miso Ramen",
+				"cat": "bowls",
+				"price": 1295,
+				"desc": "Chilli miso broth, minced pork, pak choi and soy egg.",
+				"allergens": [
+					"Gluten",
+					"Egg",
+					"Soya",
+					"Sesame"
+				],
+				"img": "fresh/noodle-spicy-cut.webp",
+				"tag": "Hot",
+				"extras": [
+					[
+						"Extra egg",
+						150
+					],
+					[
+						"Extra noodles",
+						200
+					],
+					[
+						"Chilli oil",
+						50
+					],
+					[
+						"Gluten-free noodles",
+						100
+					]
+				]
+			},
+			{
+				"id": "laksa",
+				"name": "Prawn Laksa",
+				"cat": "bowls",
+				"price": 1395,
+				"desc": "Coconut curry broth, king prawns, tofu puffs and lime.",
+				"allergens": [
+					"Gluten",
+					"Crustaceans",
+					"Fish",
+					"Soya"
+				],
+				"img": "noodle/laksa-cut.webp",
+				"extras": [
+					[
+						"Extra egg",
+						150
+					],
+					[
+						"Extra noodles",
+						200
+					],
+					[
+						"Chilli oil",
+						50
+					],
+					[
+						"Gluten-free noodles",
+						100
+					]
+				]
+			},
+			{
+				"id": "green",
+				"name": "Green Broth Noodles",
+				"cat": "bowls",
+				"price": 1195,
+				"desc": "Mushroom and ginger broth, broccoli, edamame and courgette.",
+				"allergens": [
+					"Gluten",
+					"Soya",
+					"Sesame"
+				],
+				"img": "noodle/green-cut.webp",
+				"tag": "Vegan",
+				"extras": [
+					[
+						"Extra egg",
+						150
+					],
+					[
+						"Extra noodles",
+						200
+					],
+					[
+						"Chilli oil",
+						50
+					],
+					[
+						"Gluten-free noodles",
+						100
+					]
+				]
+			},
+			{
+				"id": "udon",
+				"name": "Sticky Beef Udon",
+				"cat": "fried",
+				"price": 1295,
+				"desc": "Fat udon, rump beef, peppers and sweet soy.",
+				"allergens": [
+					"Gluten",
+					"Soya",
+					"Sesame"
+				],
+				"img": "noodle/udon-cut.webp",
+				"extras": [
+					[
+						"Extra egg",
+						150
+					],
+					[
+						"Extra noodles",
+						200
+					],
+					[
+						"Chilli oil",
+						50
+					],
+					[
+						"Gluten-free noodles",
+						100
+					]
+				]
+			},
+			{
+				"id": "padthai",
+				"name": "Prawn Pad Thai",
+				"cat": "fried",
+				"price": 1295,
+				"desc": "Rice noodles, tamarind, prawns, egg and peanuts.",
+				"allergens": [
+					"Crustaceans",
+					"Egg",
+					"Fish",
+					"Peanuts",
+					"Soya"
+				],
+				"img": "noodle/padthai-cut.webp",
+				"extras": [
+					[
+						"Extra egg",
+						150
+					],
+					[
+						"Extra noodles",
+						200
+					],
+					[
+						"Chilli oil",
+						50
+					],
+					[
+						"Gluten-free noodles",
+						100
+					]
+				]
+			},
+			{
+				"id": "gyoza",
+				"name": "Crispy Gyoza",
+				"cat": "small",
+				"price": 695,
+				"desc": "Six pork and chive dumplings with chilli dip.",
+				"allergens": [
+					"Gluten",
+					"Soya",
+					"Sesame"
+				],
+				"img": "noodle/gyoza-cut.webp",
+				"extras": [
+					[
+						"Make it vegan",
+						0
+					],
+					[
+						"Extra dip",
+						50
+					]
+				]
+			},
+			{
+				"id": "karaage",
+				"name": "Chicken Karaage",
+				"cat": "small",
+				"price": 750,
+				"desc": "Ginger and soy fried chicken with lime.",
+				"allergens": [
+					"Gluten",
+					"Soya",
+					"Egg",
+					"Sesame"
+				],
+				"img": "fresh/noodle-karaage-cut.webp"
+			},
+			{
+				"id": "bao",
+				"name": "Pork Belly Bao",
+				"cat": "small",
+				"price": 795,
+				"desc": "Two fluffy buns, sticky belly and pink pickles.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Soya",
+					"Sesame"
+				],
+				"img": "noodle/bao-cut.webp"
+			},
+			{
+				"id": "edamame",
+				"name": "Chilli Edamame",
+				"cat": "small",
+				"price": 450,
+				"desc": "Hot, salty and gone in a minute.",
+				"allergens": [
+					"Soya",
+					"Sesame"
+				],
+				"img": "noodle/edamame-cut.webp",
+				"tag": "Vegan"
+			},
+			{
+				"id": "tea",
+				"name": "Lychee Lime Cooler",
+				"cat": "drinks",
+				"price": 450,
+				"desc": "Iced green tea, lychee, lime and mint.",
+				"allergens": [],
+				"img": "noodle/tea-cut.webp"
+			}
+		],
+		"fee": 250,
+		"min": 1200,
+		"pickup": [
+			5,
+			10
+		],
+		"delivery": [
+			25,
+			40
+		],
+		"prefix": "SC",
+		"stamp": "noodle"
+	},
+	"recipeVersion": "2026-12-20",
+	"ui": {
+		"ctaTitle": "Get it while it’s hot.",
+		"ctaText": "Order direct for the best price. No app fees, ever.",
+		"chooseDish": "Pick a bowl",
+		"fromKitchen": "On the side",
+		"clubName": "The {name}"
+	}
+}

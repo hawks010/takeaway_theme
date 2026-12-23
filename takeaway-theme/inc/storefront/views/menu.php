@@ -32,17 +32,17 @@ $row = static function (array $it) use ($h, $allergens_on, $heart): string {
 	$allergens = $allergens_on && $it['allergens'] ? '<p class="item__allergens"><strong>' . $h->U('itemAllergens') . '</strong> '
 		. $h->e($h->ux('containsList', array('list' => strtolower(implode(', ', (array) $it['allergens']))))) . '</p>' : '';
 	$photo = $h->img($it['img']) ?: $h->photo_placeholder();
-	return '<div class="iw"><article class="item' . ($sold ? ' is-sold' : '') . '" data-id="' . $h->a($it['id']) . '" data-pid="' . (int) $it['pid']
+	return '<div class="iw"><article id="dish-' . $h->a($it['id']) . '" class="item' . ($sold ? ' is-sold' : '') . '" data-id="' . $h->a($it['id']) . '" data-pid="' . (int) $it['pid']
 		. '" data-allergens="' . $h->a(implode(' ', (array) $it['allergen_ids'])) . '">'
 		. '<span class="item__thumb">' . $photo . '</span>'
 		. '<div class="item__info"><button type="button" class="item__name" data-action="item" data-id="' . $h->a($it['id']) . '"'
-		. ($it['pid'] > 0 ? '' : ' disabled') . '>' . $h->e($it['name']) . '</button><p class="item__desc">' . $h->e($it['desc']) . '</p>'
+		. (TT_Menu_Source::orderable($it) ? '' : ' disabled') . '>' . $h->e($it['name']) . '</button><p class="item__desc">' . $h->e($it['desc']) . '</p>'
 		. '<div class="item__foot"><span class="item__price">' . $h->money((int) $it['price']) . '</span>' . $tag . $left . '</div>'
-		. $allergens . $h->item_action($it) . '</div></article>' . $heart($it) . '</div>';
+		. $h->item_action($it) . $allergens . '</div></article>' . $heart($it) . '</div>';
 };
 $card = static function (array $it) use ($h): string {
 	$photo = $h->img($it['img']) ?: $h->photo_placeholder();
-	return '<button type="button" class="card" data-action="item" data-id="' . $h->a($it['id']) . '" data-pid="' . (int) $it['pid'] . '" data-allergens="' . $h->a(implode(' ', $it['allergen_ids'])) . '"' . ($it['pid'] > 0 ? '' : ' disabled') . '><div class="card__img">' . $photo . '</div>'
+	return '<button type="button" class="card" data-action="item" data-id="' . $h->a($it['id']) . '" data-pid="' . (int) $it['pid'] . '" data-allergens="' . $h->a(implode(' ', $it['allergen_ids'])) . '"' . (TT_Menu_Source::orderable($it) ? '' : ' disabled') . '><div class="card__img">' . $photo . '</div>'
 		. '<div class="card__body"><div><div class="card__name">' . $h->e($it['name']) . '</div><div class="card__meta">' . $h->money((int) $it['price']) . ($it['badge'] !== '' ? ' · ' . $h->e($it['badge']) : '') . '</div></div></div></button>';
 };
 
@@ -123,7 +123,7 @@ if ($ordering_enabled && !is_user_logged_in() && !TT_Store::reviewing_recipe()) 
 
 $hero_img = $h->src($h->get('home.heroBg')) ?: $h->src($h->get('menuPage.hero'));
 $fulfilment = $ordering_enabled ? $h->part('pc_block', false, 'catalogue-postcode', false, 'catalogue') : '';
-$account_required = $ordering_enabled && !is_user_logged_in() && get_option('woocommerce_enable_guest_checkout') === 'no'
+$account_required = $ordering_enabled && !is_user_logged_in() && !TT_Store::reviewing_recipe() && get_option('woocommerce_enable_guest_checkout') === 'no'
 	? '<p class="mhero__account">' . $h->icon('user') . $h->U('accountRequired') . '</p>' : '';
 
 return '<section class="mhero menu-photo">' . ($hero_img !== '' ? '<img src="' . esc_url($hero_img) . '" alt="" class="menu-photo__img" fetchpriority="high">' : '')

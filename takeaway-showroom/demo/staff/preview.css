@@ -1,0 +1,23 @@
+/* The public role picker stays usable above the basket and the owner workspace. */
+.demo .demo__views button {padding:7px 10px;min-height:38px}
+.demo .demo__views button[aria-pressed=true]{color:#151515}
+.ow-open body .demo{display:flex}
+.ow-open .ow__body{padding-bottom:110px}
+.ow[data-role=driver],.ow[data-role=kitchen]{background:#111;color:white;overflow:auto}
+.sample-staff{padding-bottom:106px}
+.sample-staff>header{display:flex;gap:16px;align-items:center;padding:12px clamp(14px,3vw,40px);border-bottom:1px solid #444;background:#202023;color:#fff}
+.sample-staff>header span{color:#dedee0}
+.sample-staff>header button{margin-left:auto;border:1px solid #999;background:transparent;border-radius:9px;padding:10px 14px;color:white;font-weight:600}
+@media(max-width:1100px){
+ .demo.demo{max-width:calc(100% - 32px);flex-wrap:wrap;justify-content:center;row-gap:4px;border-radius:22px}
+ .demo .demo__views{order:-1;width:100%}
+ .demo .demo__views button{flex:1;padding:6px 3px;font-size:13px}
+ .ow-open .ow__body,.sample-staff{padding-bottom:160px}
+}
+@media(max-width:600px){
+ .demo.demo{left:6px;right:6px;max-width:none;padding:4px}
+ .demo .demo__views button{font-size:clamp(11px,3.25vw,13px)}
+ .sample-staff>header{display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:14px}
+ .sample-staff>header button{grid-area:1/2/3/3}
+ .ow .ow__tabs button{padding-block:6px}
+}

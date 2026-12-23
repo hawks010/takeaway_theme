@@ -50,7 +50,7 @@ final class TT_Menu_Source {
 			$renderer = new TT_Renderer();
 			foreach (TT_Store::look()['menu']['items'] as $item) {
 				$image = (string) ($item['img'] ?? '');
-				$cut = self::bundled_cut($image);
+				$cut = (string) ($item['cut'] ?? '') ?: self::bundled_cut($image);
 				$item['img'] = $renderer->src($image);
 				$item['cut'] = $renderer->src($cut ?: $image);
 				$item['taster'] = $renderer->src($item['taster'] ?? '');
@@ -115,11 +115,58 @@ final class TT_Menu_Source {
 				'left'      => $limits && $p->managing_stock() && !$over && (int) $p->get_stock_quantity() > 0 && (int) $p->get_stock_quantity() <= 5 ? (int) $p->get_stock_quantity() : 0,
 			);
 		}
-		return self::$items;
+        // Only the unprovisioned master uses illustrative artwork for its sample products.
+        if (TT_Store::master_preview_host() && TT_Store::draft_look_key() === 'foundation') {
+            $photos = array(
+                'Spicy Chicken Burger' => 'burger-b-cut.webp', 'Chicken Fillet Burger' => 'burger-b-cut.webp',
+                'Fish and Chips' => 'golden-haddock/haddock.webp', 'Classic Burger' => 'burger-a-cut.webp',
+                'Mixed Doner Kebab' => 'ember/doner.webp', 'Chicken Shish Kebab' => 'ember/shish.webp',
+                'Margherita Pizza' => 'pizza-a-cut.webp', 'Pepperoni Pizza' => 'late-plate/pepperoni.webp',
+                'Chips' => 'diner-b-cut.webp',
+            );
+            foreach (self::$items as $key => $dish) {
+                $photo = $photos[$dish['name']] ?? '';
+                if ($photo && !$dish['img'] && is_file(TT_Looks::dir() . 'img/' . $photo)) {
+                    self::$items[$key]['img'] = trailingslashit(get_template_directory_uri()) . 'assets/looks/img/' . $photo;
+                }
+            }
+        }
+        return self::$items;
+    }
+
+    public static function item(string $id): ?array {
+		return self::items()[$id] ?? null;
 	}
 
-	public static function item(string $id): ?array {
-		return self::items()[$id] ?? null;
+	/** A preset preview's sample dishes open and add like real ones, into a basket kept in the browser. */
+	public static function orderable(array $item): bool {
+		return TT_Store::reviewing_recipe() || $item['pid'] > 0;
+	}
+
+	/**
+	 * The choices a customer can make for a dish. Every menu button and dialog reads them here,
+	 * so a different ordering system only has to return this shape.
+	 *
+	 * @return array<int, array{name:string, type:string, required:bool, min:int, max:int, options:array}>
+	 */
+	public static function option_groups(array $item): array {
+		if (!TT_Store::reviewing_recipe()) {
+			return class_exists('TTOS_WooCommerce') ? TTOS_WooCommerce::get_option_groups((int) $item['pid']) : array();
+		}
+		$groups = array();
+		$choice = array_values((array) ($item['choice'] ?? array()));
+		if (count($choice) > 1) {
+			$groups[] = array('name' => $choice[0], 'type' => 'single', 'required' => true, 'min' => 1, 'max' => 1, 'options' => array_map(static function ($label) {
+				return array('label' => (string) $label, 'price' => 0);
+			}, array_slice($choice, 1)));
+		}
+		$extras = (array) ($item['extras'] ?? array());
+		if ($extras) {
+			$groups[] = array('name' => __('Extras', 'takeaway-theme'), 'type' => 'multiple', 'required' => false, 'min' => 0, 'max' => 0, 'options' => array_map(static function ($extra) {
+				return array('label' => (string) $extra[0], 'price' => (int) $extra[1] / 100);
+			}, $extras));
+		}
+		return $groups;
 	}
 
 	/** Each bundled photo can have a transparent companion with the same basename. */

@@ -1,0 +1,682 @@
+{
+	"key": "subs",
+	"label": "Sub shop",
+	"skin": "subs",
+	"brand": {
+		"name": "Long Dive",
+		"logo": "wordmarks/subs.webp",
+		"brand": "#14bd6f",
+		"pop": "#ff6f2e",
+		"mood": "pop",
+		"font": "lilita",
+		"overrides": {
+			"--surface": "#f6fff4",
+			"--surface-2": "#ffffff",
+			"--text": "#06392a",
+			"--text-2": "#3d6253",
+			"--on-accent": "#06392a",
+			"--on-pop": "#06392a",
+			"--accent-text": "#04724a"
+		}
+	},
+	"heroStyle": "dive",
+	"skinVars": {
+		"--motif": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22220%22%20height%3D%22160%22%20viewBox%3D%220%200%20220%20160%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%2070c0-18%2012-26%2030-26h60c18%200%2030%208%2030%2026s-12%2024-30%2024H50c-18%200-30-6-30-24zM66%2044V28h22v16M88%2028V16h12%22%2F%3E%3Ccircle%20cx%3D%2254%22%20cy%3D%2268%22%20r%3D%227%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%2268%22%20r%3D%227%22%2F%3E%3Ccircle%20cx%3D%22106%22%20cy%3D%2268%22%20r%3D%227%22%2F%3E%3Ccircle%20cx%3D%22176%22%20cy%3D%2240%22%20r%3D%228%22%2F%3E%3Ccircle%20cx%3D%22192%22%20cy%3D%2296%22%20r%3D%2212%22%2F%3E%3Ccircle%20cx%3D%22160%22%20cy%3D%22124%22%20r%3D%226%22%2F%3E%3Cpath%20d%3D%22M20%20130c10-8%2020-8%2030%200s20%208%2030%200%2020-8%2030%200%22%2F%3E%3C%2Fsvg%3E\")",
+		"--motif-size": "200px",
+		"--strip": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2020%2020%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2210%22%20r%3D%223.5%22%20fill%3D%22black%22%20stroke%3D%22none%22%2F%3E%3C%2Fsvg%3E\")",
+		"--strip-size": "20px 20px",
+		"--strip-h": "20px"
+	},
+	"flags": {
+		"sparks": false,
+		"playful": false
+	},
+	"site": {
+		"biz": {
+			"street": "41 North Laine",
+			"town": "Brighton",
+			"postcode": "BN1 1YE",
+			"phone": "01273 000 000",
+			"email": "hey@longdive.example",
+			"map": {
+				"lat": 50.8262,
+				"lng": -0.1392
+			},
+			"hours": [
+				[
+					"Monday",
+					"11:00",
+					"21:00"
+				],
+				[
+					"Tuesday",
+					"11:00",
+					"21:00"
+				],
+				[
+					"Wednesday",
+					"11:00",
+					"21:00"
+				],
+				[
+					"Thursday",
+					"11:00",
+					"21:00"
+				],
+				[
+					"Friday",
+					"11:00",
+					"23:00"
+				],
+				[
+					"Saturday",
+					"11:00",
+					"23:00"
+				],
+				[
+					"Sunday",
+					"12:00",
+					"20:00"
+				]
+			],
+			"zones": "BN1, BN2, BN3",
+			"social": {
+				"instagram": "https://www.instagram.com/",
+				"tiktok": "https://www.tiktok.com/",
+				"facebook": "https://www.facebook.com/"
+			},
+			"tripadvisor": "https://www.tripadvisor.co.uk/",
+			"apps": {
+				"ios": "https://apps.apple.com/",
+				"android": "https://play.google.com/"
+			},
+			"partners": {
+				"deliveroo": "https://deliveroo.co.uk/",
+				"justeat": "",
+				"ubereats": "https://www.ubereats.com/"
+			},
+			"google": {
+				"rating": "4.8",
+				"count": "1,940"
+			},
+			"ta": {
+				"rating": "4.5",
+				"count": "203"
+			},
+			"hygiene": "5",
+			"cuisine": [
+				"Subs",
+				"Crinkle fries",
+				"Cookies"
+			],
+			"price": "£",
+			"since": "2017",
+			"diet": [
+				"Vegetarian options",
+				"Vegan options",
+				"Halal chicken"
+			],
+			"blog": false,
+			"facilities": [
+				"Step-free access",
+				"Card and contactless",
+				"Click and collect",
+				"Party metres",
+				"Seats for 16"
+			],
+			"company": {
+				"legal": "Long Dive Subs Ltd",
+				"no": "39204539",
+				"vat": "GB 903 4471 12",
+				"office": "41 North Laine, Brighton BN1 1YE"
+			},
+			"shopImg": "subs-shop"
+		},
+		"home": {
+			"word": "The Periscope",
+			"title": "Go long.",
+			"lede": "Crusty subs, packed end to end. Six inches for lunch, a full metre for showing off.",
+			"hero": "subs/hand-cut.webp",
+			"rotator": [
+				{
+					"id": "italian",
+					"word": "The Periscope",
+					"img": "subs/italian-cut.webp"
+				}
+			],
+			"sticker": "Baked today · £4.80",
+			"heroStyle": "dive",
+			"heroBg": "subs-bg.jpg",
+			"marquee": "All hands on bread ★ Permission to come hungry ★ No soggy bottoms ★ Baked every two hours",
+			"tasterTitle": "Ready to launch",
+			"tasterLede": "Five subs, fully loaded. Prices are for a footlong.",
+			"reelsTitle": "Rave reviews from the surface",
+			"reelsLede": "What Brighton reports back.",
+			"reels": [],
+			"reviews": [
+				{
+					"name": "Niamh O.",
+					"src": "Google",
+					"text": "Ordered a metre for four of us. Finished it. Not proud. Not sorry either."
+				},
+				{
+					"name": "Callum P.",
+					"src": "Google",
+					"text": "The meatball one needs a bib and a lie down. Best sub in Brighton."
+				},
+				{
+					"name": "Farah K.",
+					"src": "Tripadvisor",
+					"text": "Finally, a veggie sub that isn’t just salad and sadness."
+				}
+			],
+			"aboutTitle": "It started with a very long loaf.",
+			"aboutText": "In 2017 our oven man delivered trays twice the size we’d ordered. We baked in them anyway. The first metre-long sub came out at noon, and by one o’clock there was a queue and somebody had measured it.",
+			"aboutImg": "subs/table.webp",
+			"aboutImg2": "subs/hand-cut.webp",
+			"locTitle": "Two portholes, lilac door.",
+			"popular": [
+				"italian",
+				"meatball",
+				"chicken",
+				"tuna",
+				"steak"
+			],
+			"marqueePosition": "reviews",
+			"feature": {
+				"title": "Feed the whole crew.",
+				"img": "subs/party.webp",
+				"text": "A metre feeds six hungry people, or three who are really going for it. Pick up to four fillings and we’ll cut it, pin it and box it. Give us two hours and somewhere long to put it.",
+				"linkLabel": "Order a metre", "anchor": "cat-subs",
+				"target": "menu"
+			},
+			"shelf": [
+				"crinkles",
+				"pickles",
+				"cookie",
+				"soda"
+			],
+			"display": {
+				"layout": "side",
+				"title": "Take a look inside.",
+				"img": "subs/hand-cut.webp",
+				"notes": [
+					[
+						"The bread",
+						"Baked here every two hours. Crisp outside, fluffy in the middle."
+					],
+					[
+						"The crunch",
+						"Shredded iceberg, tossed in oregano and vinegar."
+					],
+					[
+						"The heat",
+						"Pickled chillies, sliced thin and tucked in all the way along."
+					],
+					[
+						"The meat",
+						"Ham, salami and mortadella, folded so every bite gets some."
+					]
+				],
+				"linkLabel": "Order a Periscope", "anchor": "dish-italian"
+			},
+			"sub": {
+				"nose": "subs/nose.webp",
+				"body": "subs/body.webp",
+				"tail": "subs/tail.webp"
+			},
+			"lengths": [
+				[
+					6,
+					"Six inch",
+					650
+				],
+				[
+					12,
+					"Footlong",
+					1050
+				],
+				[
+					24,
+					"Two foot",
+					1950
+				],
+				[
+					39,
+					"The metre",
+					3200
+				]
+			],
+			"shelfPhotos": {
+				"crinkles": "shelf/subs-crinkles.webp",
+				"pickles": "shelf/subs-pickles.webp",
+				"cookie": "shelf/subs-cookie.webp",
+				"soda": "shelf/subs-soda.webp"
+			}
+		},
+		"about": {
+			"title": "All hands on bread.",
+			"lede": "Baked all day, filled to order, never soggy.",
+			"img": "subs/maker.webp",
+			"story": "There’s always a tray of bread in the oven. We bake every two hours, so the sub you’re holding was dough this morning at the very latest.",
+			"story2": "Then we fill it properly, right to the ends. Nobody deserves a first bite that’s just bread.",
+			"values": [
+				[
+					"Filled to the ends",
+					"First bite to last, no empty bits."
+				],
+				[
+					"Baked all day",
+					"A fresh batch every two hours."
+				],
+				[
+					"Dressed, not drowned",
+					"Oil and vinegar, just enough."
+				]
+			],
+			"quote": "If it fits in a normal bag, we’ve done it wrong.",
+			"quoteBy": "Marco, founder"
+		},
+		"promo": {
+			"on": true,
+			"text": "Any footlong, crinkle fries and a drink, £14",
+			"code": "DIVEIN",
+			"link": "#/menu",
+			"cta": "Order now"
+		},
+		"faq": [
+			[
+				"How long is a six inch, really?",
+				"Six and a half. We’d rather be generous than measured."
+			],
+			[
+				"Can I mix fillings on a metre?",
+				"Yes, up to four. Tell us the order you want them in."
+			],
+			[
+				"Is the chicken halal?",
+				"Yes, all of our chicken is halal."
+			]
+		],
+		"contact": {
+			"title": "Say hello.",
+			"lede": "Party metres, office lunches or a question about pickles. Send us a message."
+		},
+		"posts": [],
+		"story": {
+			"steps": [
+				[
+					"2017",
+					"The oven trays arrive, twice too big"
+				],
+				[
+					"2020",
+					"Doors open on North Laine"
+				],
+				[
+					"Today",
+					"Eleven miles of sub and counting"
+				]
+			],
+			"quote": "If it fits in a normal bag, we’ve done it wrong.",
+			"by": "Marco",
+			"dish": "italian",
+			"cap": "The Periscope, cut to share",
+			"more": "First time? Have the Periscope, get it hot, and don’t wear white.",
+			"points": [
+				[
+					"Filled to the ends",
+					"Every bite is a good bite."
+				],
+				[
+					"Hot or cold",
+					"Toasted on request, no extra charge."
+				],
+				[
+					"Party metres",
+					"Two hours’ notice and it’s yours."
+				]
+			]
+		},
+		"menuPage": {
+			"lede": "Hot and cold subs on bread baked all day, with crinkle fries, pickles and cookies on the side.",
+			"area": "BN1",
+			"hero": "subs/hand-cut.webp"
+		},
+		"order": {
+			"fee": 220,
+			"min": 1200,
+			"pickup": [
+				10,
+				15
+			],
+			"delivery": [
+				20,
+				35
+			],
+			"stamp": "subs"
+		},
+		"footer": {
+			"layout": "social",
+			"tone": "ink",
+			"logoGround": "bare"
+		}
+	},
+	"menu": {
+		"categories": [
+			[
+				"subs",
+				"Cold subs",
+				"Every sub is a footlong. Want a metre? Add it as an extra."
+			],
+			[
+				"hot",
+				"Hot subs"
+			],
+			[
+				"sides",
+				"Sides and sweets"
+			],
+			[
+				"drinks",
+				"Drinks"
+			]
+		],
+		"popular": [
+			"italian",
+			"meatball",
+			"chicken",
+			"tuna",
+			"steak"
+		],
+		"items": [
+			{
+				"id": "italian",
+				"name": "The Periscope",
+				"cat": "subs",
+				"price": 1050,
+				"desc": "Ham, salami, mortadella, provolone, pickled chillies, tomato and shredded lettuce.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Soya"
+				],
+				"img": "subs/italian-cut.webp",
+				"tag": "Best seller",
+				"extras": [
+					[
+						"Toast it",
+						0
+					],
+					[
+						"Extra cheese",
+						100
+					],
+					[
+						"Extra pickled chillies",
+						60
+					],
+					[
+						"Make it a metre",
+						2150
+					]
+				],
+				"taster": "subs/italian-long.webp"
+			},
+			{
+				"id": "meatball",
+				"name": "Depth Charge",
+				"cat": "hot",
+				"price": 1095,
+				"desc": "Beef meatballs in rich tomato sauce under far too much mozzarella.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg"
+				],
+				"img": "fresh/subs-meatball-cut.webp",
+				"extras": [
+					[
+						"Toast it",
+						0
+					],
+					[
+						"Extra cheese",
+						100
+					],
+					[
+						"Extra pickled chillies",
+						60
+					],
+					[
+						"Make it a metre",
+						2150
+					]
+				],
+				"taster": "fresh/subs-meatball-long.webp"
+			},
+			{
+				"id": "chicken",
+				"name": "Buffalo Chicken",
+				"cat": "hot",
+				"price": 1095,
+				"desc": "Crispy chicken, hot sauce, ranch, pickles and cool lettuce.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg"
+				],
+				"img": "fresh/subs-chicken-cut.webp",
+				"extras": [
+					[
+						"Toast it",
+						0
+					],
+					[
+						"Extra cheese",
+						100
+					],
+					[
+						"Extra pickled chillies",
+						60
+					],
+					[
+						"Make it a metre",
+						2150
+					]
+				],
+				"taster": "fresh/subs-chicken-long.webp"
+			},
+			{
+				"id": "tuna",
+				"name": "Tuna Melt",
+				"cat": "hot",
+				"price": 1050,
+				"desc": "Tuna mayo, melted cheddar, cucumber and red onion.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg",
+					"Fish"
+				],
+				"img": "subs/tuna-cut.webp",
+				"extras": [
+					[
+						"Toast it",
+						0
+					],
+					[
+						"Extra cheese",
+						100
+					],
+					[
+						"Extra pickled chillies",
+						60
+					],
+					[
+						"Make it a metre",
+						2150
+					]
+				],
+				"taster": "subs/tuna-long.webp"
+			},
+			{
+				"id": "steak",
+				"name": "Philly Steak",
+				"cat": "hot",
+				"price": 1195,
+				"desc": "Shaved steak, peppers, onions and hot cheese sauce.",
+				"allergens": [
+					"Gluten",
+					"Milk"
+				],
+				"img": "fresh/subs-steak-cut.webp",
+				"extras": [
+					[
+						"Toast it",
+						0
+					],
+					[
+						"Extra cheese",
+						100
+					],
+					[
+						"Extra pickled chillies",
+						60
+					],
+					[
+						"Make it a metre",
+						2150
+					]
+				],
+				"taster": "fresh/subs-steak-long.webp"
+			},
+			{
+				"id": "veggie",
+				"name": "Kelp Yourself",
+				"cat": "subs",
+				"price": 995,
+				"desc": "Grilled courgette, red pepper, avocado, hummus, pink onions and spinach.",
+				"allergens": [
+					"Gluten",
+					"Sesame"
+				],
+				"img": "subs/veggie-cut.webp",
+				"tag": "Vegan",
+				"extras": [
+					[
+						"Toast it",
+						0
+					],
+					[
+						"Extra cheese",
+						100
+					],
+					[
+						"Extra pickled chillies",
+						60
+					],
+					[
+						"Make it a metre",
+						2150
+					]
+				]
+			},
+			{
+				"id": "turkey",
+				"name": "Turkey Club",
+				"cat": "subs",
+				"price": 1095,
+				"desc": "Roast turkey, bacon, avocado, tomato and mayo.",
+				"allergens": [
+					"Gluten",
+					"Egg"
+				],
+				"img": "subs/turkey-cut.webp",
+				"extras": [
+					[
+						"Toast it",
+						0
+					],
+					[
+						"Extra cheese",
+						100
+					],
+					[
+						"Extra pickled chillies",
+						60
+					],
+					[
+						"Make it a metre",
+						2150
+					]
+				]
+			},
+			{
+				"id": "crinkles",
+				"name": "Loaded Crinkle Fries",
+				"cat": "sides",
+				"price": 495,
+				"desc": "Garlic mayo, parsley and a lot of salt.",
+				"allergens": [
+					"Egg"
+				],
+				"img": "subs/crinkles-cut.webp",
+				"tag": "Veggie"
+			},
+			{
+				"id": "pickles",
+				"name": "Pot of Pickles",
+				"cat": "sides",
+				"price": 300,
+				"desc": "Cold, crunchy and very garlicky.",
+				"allergens": [],
+				"img": "subs/pickles-cut.webp",
+				"tag": "Vegan"
+			},
+			{
+				"id": "cookie",
+				"name": "Molten Cookies",
+				"cat": "sides",
+				"price": 350,
+				"desc": "Two big ones, still soft in the middle.",
+				"allergens": [
+					"Gluten",
+					"Milk",
+					"Egg"
+				],
+				"img": "subs/cookie-cut.webp",
+				"tag": "Veggie"
+			},
+			{
+				"id": "soda",
+				"name": "Grape Soda",
+				"cat": "drinks",
+				"price": 320,
+				"desc": "Ice cold, very purple.",
+				"allergens": [],
+				"img": "subs/soda-cut.webp",
+				"tag": "Vegan"
+			}
+		],
+		"fee": 220,
+		"min": 1200,
+		"pickup": [
+			5,
+			10
+		],
+		"delivery": [
+			20,
+			35
+		],
+		"prefix": "LD",
+		"stamp": "subs"
+	},
+	"recipeVersion": "2026-12-20",
+	"ui": {
+		"ctaTitle": "Dive in.",
+		"ctaText": "Order direct for the best price. No app fees, ever.",
+		"chooseDish": "Pick your sub",
+		"fromKitchen": "And on the side"
+	}
+}

@@ -11,7 +11,11 @@
 		"font": "anton",
 		"overrides": {
 			"--hero-bg": "#d12617",
-			"--on-hero": "#fff4d7"
+			"--on-hero": "#fff5df",
+			"--surface": "#fff5df",
+			"--surface-2": "#ffe9c3",
+			"--text": "#24130f",
+			"--text-2": "#584035"
 		},
 		"heroArtwork": "#ffdc44"
 	},
@@ -24,6 +28,7 @@
 	"site": {
 		"biz": {
 			"street": "Berwick Street",
+			"shopImg": "approved/hot-fold-shop.webp",
 			"town": "Soho, London",
 			"postcode": "W1F 8AA",
 			"phone": "07700 900 000",
@@ -119,17 +124,33 @@
 			"sticker": "Best seller · £8.95",
 			"heroStyle": "street-food",
 			"heroBg": "",
-			"marquee": "Duck roasted in house ✦ Dim sum steamed to order ✦ Real wok hei ✦ Order direct, no app fees",
+			"marquee": "Hand-folded in Soho ✦ Bring the heat ✦ Chilli oil on everything ✦ Steamed to order",
 			"tasterTitle": "THE MENU.",
 			"tasterLede": "From the steamer & the wok",
 			"reelsTitle": "What people are saying",
-			"reelsLede": "Real reviews from real regulars.",
+			"reelsLede": "Sample reviews for this demo.",
 			"reels": [],
-			"reviews": [],
+			"reviews": [
+				{
+					"name": "Jo M.",
+					"src": "Demo",
+					"text": "The chilli oil wontons were the first thing to disappear. Next time we’re getting two portions."
+				},
+				{
+					"name": "Ravi P.",
+					"src": "Demo",
+					"text": "Soft bao and a basket of dim sum made a perfect lunch to share."
+				},
+				{
+					"name": "Sam L.",
+					"src": "Demo",
+					"text": "Picked up our order on Berwick Street. The dumplings were still steaming when we got back."
+				}
+			],
 			"aboutTitle": "Fold by fold.",
 			"aboutText": "Our wontons start with a square of dough, a spoonful of pork and chives, and a pinch at each corner. The last move is yours. Give them a swirl in chilli oil.",
 			"aboutImg": "approved/folding.webp",
-			"aboutImg2": "",
+			"aboutImg2": "approved/wontons.webp",
 			"locTitle": "Soho, London.",
 			"popular": [
 				"wontons",
@@ -143,7 +164,13 @@
 			"posterTagline": "Dumpling energy.",
 			"heroSeal": "手工现包",
 			"marqueePosition": "reviews",
-			"orderButton": "Start order"
+			"orderButton": "Start order",
+			"shelfPhotos": {
+				"wontons": "shelf/hot-fold-wontons.webp",
+				"dimsum": "shelf/hot-fold-dimsum.webp",
+				"bao": "shelf/hot-fold-bao.webp",
+				"chicken": "shelf/hot-fold-chicken.webp"
+			}
 		},
 		"about": {
 			"title": "Fold by fold.",
@@ -151,19 +178,32 @@
 			"img": "approved/folding.webp",
 			"story": "Our wontons start with a square of dough, a spoonful of pork and chives, and a pinch at each corner. The last move is yours. Give them a swirl in chilli oil.",
 			"story2": "",
-			"values": [],
+			"values": [
+				[
+					"The fold",
+					"A pinch at each corner keeps the pork and chives tucked inside each wonton."
+				],
+				[
+					"The dip",
+					"Black vinegar cuts through the richness of the chilli oil."
+				],
+				[
+					"The first bite",
+					"Give the wontons a swirl so the chilli crisp catches in the folds."
+				]
+			],
 			"quote": "",
 			"quoteBy": ""
 		},
 		"promo": {},
 		"faq": [
 			[
-				"Do you offer collection?",
-				"Yes. Choose collection when you place your demo order."
+				"Where do I collect my order?",
+				"Pick up from Berwick Street, Soho, London. Choose collection when you order."
 			],
 			[
 				"What about allergens?",
-				"The sample menu is illustrative. For a real takeaway, ask the kitchen before ordering."
+				"The menu is illustrative. For a real order, speak to the kitchen about allergies before ordering."
 			]
 		],
 		"contact": {
@@ -171,7 +211,38 @@
 			"lede": "Questions about allergens, a big order or just want to say thanks? We read everything."
 		},
 		"posts": [],
-		"story": {},
+		"story": {
+			"more": "We keep the menu small so every basket is folded by hand and steamed to order. Come for the wontons, stay for the crisp bits at the bottom of the chilli oil.",
+			"points": [
+				[
+					"Like it hot?",
+					"Chilli oil comes on the wontons. Stir it through for more, leave it be for less."
+				],
+				[
+					"Share a few",
+					"A basket of dim sum, two bao and a bowl of wontons makes supper for two."
+				],
+				[
+					"Finish sweet",
+					"Brown sugar milk tea cools everything down."
+				]
+			],
+			"steps": [
+				[
+					"Fold",
+					"Pork and chives, pinched at each corner"
+				],
+				[
+					"Steam",
+					"A few minutes, only once you order"
+				],
+				[
+					"Swirl",
+					"Through chilli oil, right before you eat"
+				]
+			],
+			"cap": "Wontons in chilli oil"
+		},
 		"menuPage": {
 			"lede": "Hand-folded dumplings, punchy sauces and cold drinks in the heart of Soho.",
 			"area": "W1F",
@@ -189,6 +260,11 @@
 				35
 			],
 			"stamp": "order"
+		},
+		"footer": {
+			"layout": "wordmark",
+			"tone": "bright",
+			"logoGround": "bare"
 		}
 	},
 	"menu": {
@@ -247,7 +323,7 @@
 					"Crustaceans",
 					"Soy"
 				],
-				"img": "approved/dimsum.webp",
+				"img": "fresh/hot-fold-dimsum.webp",
 				"extras": [
 					[
 						"Extra chilli dip",
@@ -283,7 +359,7 @@
 					"Wheat",
 					"Soy"
 				],
-				"img": "approved/chicken.webp",
+				"img": "fresh/hot-fold-chicken.webp",
 				"extras": [
 					[
 						"Steamed rice",
@@ -302,7 +378,7 @@
 					"Soy",
 					"Sesame"
 				],
-				"img": "approved/wings.webp",
+				"img": "fresh/hot-fold-wings.webp",
 				"extras": []
 			},
 			{
@@ -331,5 +407,8 @@
 		"prefix": "HF",
 		"stamp": "order"
 	},
-	"recipeVersion": "2026-12-11"
+	"recipeVersion": "2026-12-11",
+	"ui": {
+		"ctaTitle": "Dumplings tonight?"
+	}
 }

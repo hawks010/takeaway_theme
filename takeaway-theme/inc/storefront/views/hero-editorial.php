@@ -4,6 +4,9 @@
 defined('ABSPATH') || exit;
 
 $layout = TT_Layouts::choice('home.heroStyle', $h->str('home.heroStyle'));
+if ($layout === 'paper' && $h->look['key'] === 'chippy') {
+	return include __DIR__ . '/hero-haddock.php';
+}
 $photo = $layout === 'screening' ? 'home.heroBg' : 'home.hero';
 $widget = static function () use ($h): string {
 	$title = $h->str('home.orderHeading');
@@ -34,7 +37,7 @@ ob_start();
 			<?php else : ?>
 				<?php echo $widget(); ?>
 				<?php if ($visit !== '') : ?>
-					<a class="layout-hero__visit" href="<?php echo esc_url($h->directions()); ?>"><?php echo $h->e($visit) . ' ' . $h->arrow(); ?></a>
+					<a class="layout-hero__visit" href="<?php echo $h->look['skin'] === 'pub' ? '#find-us' : esc_url($h->directions()); ?>"><?php echo $h->e($visit) . ' ' . $h->arrow(); ?></a>
 				<?php endif; ?>
 			<?php endif; ?>
 		</div>

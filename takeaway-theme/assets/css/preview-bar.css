@@ -1,0 +1,32 @@
+/* Administrator-only preset switcher. Matches the showroom demo bar. */
+.tt-preview-bar { position: fixed; z-index: 9990; left: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 4px; max-width: calc(100vw - 88px); padding: 5px; border-radius: 999px; background: #1d1d1f; color: #fff; font: 600 13px/1.2 "Figtree", system-ui, sans-serif; letter-spacing: 0; text-transform: none; box-shadow: 0 10px 30px -10px rgb(0 0 0 / .5); }
+.tt-preview-bar form, .tt-preview-bar__pages, .tt-preview-bar__pick { display: flex; align-items: center; gap: 2px; margin: 0; padding: 0; }
+.tt-preview-bar__pick { position: relative; }
+.tt-preview-bar button, .tt-preview-bar a { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; min-height: 32px; margin: 0; padding: 0 11px; border: 0; border-radius: 999px; background: transparent; color: #fff; font: inherit; text-decoration: none; white-space: nowrap; cursor: pointer; box-shadow: none; flex: none; }
+.tt-preview-bar button { padding: 0; }
+.tt-preview-bar button:hover, .tt-preview-bar a:hover { background: #48484c; color: #fff; }
+.tt-preview-bar svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.tt-preview-bar select { appearance: none; width: 178px; min-height: 32px; margin: 0; padding: 0 32px 0 14px; border: 0; border-radius: 999px; background: #fff; color: #1d1d1f; font: inherit; text-overflow: ellipsis; cursor: pointer; }
+.tt-preview-bar__pick svg { position: absolute; right: 11px; color: #1d1d1f; pointer-events: none; }
+.tt-preview-bar__pages { border-radius: 999px; background: #39393d; }
+.tt-preview-bar a[aria-current] { background: #fff; color: #1d1d1f; }
+.tt-preview-bar :is(a, button, select):focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.tt-preview-bar .screen-reader-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 900px) {
+	.tt-preview-bar .tt-preview-bar__tool { display: none; }
+}
+@media (max-width: 700px) {
+	.tt-preview-bar .tt-preview-bar__pages { display: none; }
+	.tt-preview-bar select { width: min(178px, 44vw); }
+}
+@media print { .tt-preview-bar { display: none; } }
+/* Lift the back-to-top button clear of this bar. */
+body:has(.tt-preview-bar) .tt-backtop { bottom: calc(72px + env(safe-area-inset-bottom)); }
+body:has(.tt-preview-bar) .bagbar { bottom: calc(72px + env(safe-area-inset-bottom)); }
+body.has-bag:has(.tt-preview-bar) .tt-backtop { bottom: calc(142px + env(safe-area-inset-bottom)); }
+/* The accessibility button sits above the bag total, not on it. */
+@media (max-width: 720px) {
+	body.has-bag:has(.tt-preview-bar) #amh-a11y-wrapper #amh-a11y-pill { bottom: calc(142px + env(safe-area-inset-bottom)) !important; }
+}
+/* The footer's last line clears this bar. */
+body:has(.tt-preview-bar) .site .sfoot { padding-block-end: calc(84px + env(safe-area-inset-bottom)); }

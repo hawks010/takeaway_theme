@@ -30,11 +30,11 @@ final class TT_Schema {
 			'home' => 'title heroKicker lede hero heroBg heroSeal bentoSticker orderHeading orderButton visitLink posterLabel posterTagline openingPhoto openingAlt filmLabel clubTitle offerTitle offerPhoto marquee tasterTitle tasterLede aboutTitle aboutText aboutImg aboutImg2 reelsTitle reelsLede locTitle bookHeading bookIntro paperAction paperCaption paperKicker paperTitle sticker display.title',
 			'about' => 'title lede introCta img imgAlt storyLede story story2 storyImg storyImgAlt valuesLede quote quoteBy peopleText peopleBody peopleCta peopleImg peopleImgAlt galleryLede visitLede',
 			'ui' => 'aboutStoryTitle valuesTitle aboutPeopleTitle aboutGalleryTitle aboutVisitTitle aboutTimelineTitle faqTitle ourStory contactMessageTitle findUs openingHours fromKitchen fromKitchenLede visitOrOrder readOurStory seeFullMenu stampEarnText',
-			'biz' => 'street town postcode phone email shopImg van.look van.spot',
+			'biz' => 'street town postcode phone email shopImg van.look van.spot closures',
 			'contact' => 'title lede',
 			'menuPage' => 'hubHero lede',
 			'promo' => 'text cta',
-			'story' => 'by cap quote',
+			'story' => 'by cap quote more',
 			'history' => 'title lede then.img then.caption now.img now.caption',
 		);
 		list($group, $key) = array_pad(explode('.', $path, 2), 2, '');
@@ -46,7 +46,7 @@ final class TT_Schema {
 			|| (bool) preg_match('/^home\.postcard\.(title|subtitle|kicker|body|cta|img|alt|noteTitle|note|badge|caption)$/D', $path)
 			|| (bool) preg_match('/^home\.reels\.\d+\.(img|caption|handle)$/D', $path)
 			|| (bool) preg_match('/^about\.gallery(Img|Alt)[123]$/D', $path)
-			|| (bool) preg_match('/^(about\.values|history\.steps|story\.steps)\.\d+\.[01]$/D', $path)
+			|| (bool) preg_match('/^(about\.values|history\.steps|story\.steps|story\.points)\.\d+\.[01]$/D', $path)
 			|| (bool) preg_match('/^home\.heroHighlights\.\d+$/D', $path);
 	}
 
@@ -138,6 +138,7 @@ final class TT_Schema {
 			$out[$path] = $f;
 		}
 
+		$out['biz.closures'] = self::field('textarea', 'Holiday closing dates, one per line (first day | last day | reason), for example 2026-12-25 | 2026-12-26 | Christmas', 'layouts', self::dig($def['site'], 'biz.closures') ?? '');
 		$out['footer.locations'] = self::field('textarea', 'Additional shop locations, one per line (name | address | directions URL)', 'layouts', '');
 		$out['footer.newsletterUrl'] = self::field('url', 'Hosted offers signup URL', 'layouts', '');
 		$out['footer.senderAccount'] = self::field('public_id', 'Sender public account ID', 'layouts', '');

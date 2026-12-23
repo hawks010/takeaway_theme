@@ -46,6 +46,8 @@ $tsr_html = preg_replace('#(<script src="[^"]*app\.js)#', $tsr_boot . "\n" . '$1
 ob_start();
 wp_head();
 $tsr_head = (string) ob_get_clean();
+require_once TSR_DIR . 'includes/class-share.php';
+$tsr_head = TSR_Share::landing(home_url('/')) . "\n" . $tsr_head;
 ob_start();
 wp_footer();
 $tsr_foot = (string) ob_get_clean();

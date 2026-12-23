@@ -1,0 +1,85 @@
+/* Big Drip: hand-held cones, colour that melts into the next section, wobbly stripes and mazes. */
+.site--icecream, body:has(.hh--drip) { --ultra: #2b2be0; --ink: #14145e; --pink: #ff5fa8; --org: #ff6a13; --sun: #ffd21f; --vio: #8a4be8; --lime: #a5e03a; --cream: #fff6dc; }
+.site--icecream { --cta-bg: var(--ultra); --cta-ink: #fff; }
+body:has(.hh--drip) .site-header:not(.is-floating) { background: transparent; border-color: transparent; }
+
+/* Hero */
+.hh.hh--drip { --toy-ink: var(--ink); --toy-card: var(--cream); background: var(--bg); transition: background .5s; overflow: hidden; }
+#app .hh--drip::before { content: none; }
+.drip__scene { position: relative; isolation: isolate; min-height: min(86svh, 860px); display: grid; padding-block-start: calc(var(--nav-h) + 34px); overflow: hidden; }
+.drip__swirl { position: absolute; z-index: -1; inset: -10%; background: var(--wave); transition: background .5s; -webkit-mask: url("../../looks/patterns/wobble-solid.svg") 0 0 / 760px 300px; mask: url("../../looks/patterns/wobble-solid.svg") 0 0 / 760px 300px; rotate: -8deg; }
+.drip__curtain { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; } .drip__curtain path { fill: var(--drip); stroke: var(--ink); stroke-width: 7; stroke-linejoin: round; transition: fill .5s; }
+.drip__row { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, .95fr) 232px; gap: 10px 24px; align-items: end; }
+.drip__words { display: grid; gap: 30px; align-self: center; padding-block: 26px 40px; }
+.drip__title { margin: 0; font-family: var(--display); font-weight: var(--display-weight); font-size: min(9.6vw, 21svh, 168px); line-height: .84; letter-spacing: -.01em; color: var(--cream); -webkit-text-stroke: .13em var(--ink); paint-order: stroke fill; text-shadow: 0 .055em 0 var(--ink); rotate: -4deg; } .drip__title span { display: block; white-space: nowrap; } .drip__title span + span { margin-inline-start: .34em; }
+.hh--drip .toy__copy { width: min(100%, 470px); padding: 20px; border: 5px solid var(--ink); border-radius: 26px; box-shadow: 0 8px 0 var(--ink); } .hh--drip .toy__lede { font-size: 1.0625rem; }
+#app .drip__stage { --h: min(82svh, 800px); grid-area: auto; position: relative; align-self: end; height: calc(var(--h) - 40px); min-height: 0; margin: 0; padding: 0; display: block; }
+.drip__cone { position: absolute; left: 50%; bottom: -34px; height: var(--h); width: auto; max-width: none; translate: -50% 115%; rotate: 14deg; transform-origin: 50% 100%; transform: scale(calc(1 - var(--melt, 0) * .05), calc(1 - var(--melt, 0) * .16)); transition: translate .7s cubic-bezier(.2, 1.15, .4, 1), rotate .7s cubic-bezier(.2, 1.15, .4, 1); user-select: none; filter: drop-shadow(5px 0 0 var(--cream)) drop-shadow(-5px 0 0 var(--cream)) drop-shadow(0 -6px 0 var(--cream)) drop-shadow(0 18px 22px rgb(10 10 60 / .34)); }
+.drip__cone.is-on { translate: -50% 0; rotate: 3deg; }
+#app .hh--drip .drip__price { position: absolute; z-index: 4; inset: auto auto 34% -9%; width: clamp(112px, 10vw, 146px); height: auto; aspect-ratio: 1; margin: 0; padding: 12px; display: grid; align-content: center; justify-items: center; gap: 2px; rotate: -10deg; border: 0; border-radius: 0; background: var(--sun); color: var(--ink); box-shadow: none; -webkit-mask: url("../../looks/patterns/scallop.svg") 50% / 100%; mask: url("../../looks/patterns/scallop.svg") 50% / 100%; text-align: center; text-decoration: none; }
+#app .hh--drip .drip__price small { max-width: 9ch; white-space: normal; font-family: var(--body, inherit); font-size: clamp(.8125rem, .95vw, .9375rem); font-weight: 700; line-height: 1.1; letter-spacing: 0; text-transform: none; } #app .hh--drip .drip__price b { font-family: var(--display); font-weight: 400; font-size: clamp(1.4rem, 2vw, 1.8rem); line-height: 1; }
+.drip__tools { align-self: center; display: grid; gap: 12px; } .hh--drip .toy__h { width: fit-content; margin: 0; padding: 7px 14px 8px; border-radius: 12px; background: var(--ink); color: #fff; font-size: 1.25rem; text-transform: none; }
+.drip__flavours { display: grid; gap: 10px; }
+.drip__flavour, .drip__melt { min-height: 60px; border: 5px solid var(--ink); border-radius: 99px; background: var(--cream); color: var(--ink); font: 700 1.0625rem/1.1 var(--body, inherit); cursor: pointer; }
+.drip__flavour { display: flex; align-items: center; gap: 12px; padding: 5px 18px 5px 7px; text-align: start; transition: translate .25s, background .25s; } .drip__flavour i { width: 42px; aspect-ratio: 1; border: 4px solid var(--ink); border-radius: 50%; background: radial-gradient(circle at 34% 30%, #ffffff90 0 13%, transparent 14%), var(--c); } .drip__flavour:hover { translate: -5px 0; } .drip__flavour[aria-pressed="true"] { background: var(--sun); translate: -12px 0; }
+.drip__melt { min-height: 74px; margin-block-start: 10px; background: var(--ink); color: #fff; font-family: var(--display); font-weight: 400; font-size: 1.5rem; touch-action: none; user-select: none; -webkit-user-select: none; transition: scale .2s; } .drip__melt.is-on { scale: .94; background: var(--drip); color: var(--ink); } .hh--drip :is(.drip__flavour, .drip__melt):focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
+.hh--drip .toy__foot { z-index: 3; }
+
+/* Each colour drips onto the next */
+#app .site--icecream > :is(section, footer) { position: relative; border: 0; border-radius: 0; } .site--icecream > :is(section, footer) + :is(section, footer) { margin-top: 0; }
+#app .site--icecream > :is(.sfoot, section:not(.cta))::before { content: none; }
+#app .site--icecream > section:not(:last-of-type, .fx-zones, .sec--tint)::after, #app .site--icecream > .cta::after { content: ""; position: absolute; z-index: 4; inset: calc(100% - 1px) 0 auto; width: auto; height: 90px; margin: 0; opacity: 1; background: var(--s, var(--surface)); -webkit-mask: url("../../looks/patterns/drips.svg") 50% 0 / 580px 90px repeat-x; mask: url("../../looks/patterns/drips.svg") 50% 0 / 580px 90px repeat-x; pointer-events: none; }
+.site--icecream > :is(section, footer):not(.hh, .fx-zones) { overflow: visible; padding-block: clamp(120px, 11vw, 176px) clamp(60px, 6vw, 96px); }
+.site--icecream .hh { --s: var(--cream); overflow: visible !important; }
+.site--icecream :is(.sh2, .cta h2) { text-wrap: balance; }
+
+.site--icecream .sec--taster { --s: var(--pink); background: url("../../looks/patterns/wobble.svg") 0 0 / 620px, var(--s); }
+.site--icecream .sec--taster .sh2 { font-size: clamp(3.2rem, 8.8vw, 8.4rem); line-height: .88; color: var(--cream); -webkit-text-stroke: .12em var(--ink); paint-order: stroke fill; margin-block-end: .2em; } .site--icecream .sec--taster :is(.slede, a:not(.tcard)) { color: var(--ink); font-weight: 600; }
+#app .site--icecream .taster { display: grid; grid-template: none; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: auto; gap: 18px; }
+#app .site--icecream .tcard { --tile: var(--org); grid-area: auto; grid-column: span 2; height: clamp(370px, 34vw, 520px); min-height: 0; aspect-ratio: auto; overflow: hidden; border: 6px solid var(--ink); border-radius: 46px; background: var(--tile); color: var(--ink); box-shadow: none; }
+#app .site--icecream .tcard::after { content: none; } #app .site--icecream .tcard:nth-child(-n+2) { grid-column: span 3; }
+#app .site--icecream .tcard:nth-child(1) { background: url("../../looks/patterns/maze.svg") 0 0 / 210px, var(--ultra); } #app .site--icecream .tcard:nth-child(2) { background: url("../../looks/patterns/wobble.svg") 0 0 / 420px, var(--org); } #app .site--icecream .tcard:nth-child(3) { background: radial-gradient(circle, #ffffff8a 0 18px, transparent 18.5px) 0 0 / 74px 74px, radial-gradient(circle, #ffffff8a 0 18px, transparent 18.5px) 37px 37px / 74px 74px, var(--vio); } #app .site--icecream .tcard:nth-child(4) { background: url("../../looks/patterns/wobble.svg") 0 0 / 380px, #ffbf00; } #app .site--icecream .tcard:nth-child(5) { background: url("../../looks/patterns/maze.svg") 0 0 / 190px, #35c4f0; }
+#app .site--icecream .tcard .tcard__img { inset: 4% 4% 4%; width: auto; height: auto; border-radius: 0; overflow: visible; } #app .site--icecream .tcard:nth-child(-n+2) .tcard__img { inset: 3% 3% 3% 30%; }
+#app .site--icecream .tcard__img img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(4px 0 0 var(--cream)) drop-shadow(-4px 0 0 var(--cream)) drop-shadow(0 -4px 0 var(--cream)) drop-shadow(0 4px 0 var(--cream)); transition: transform .6s var(--spring, var(--ease)); } #app .site--icecream .tcard:hover .tcard__img img { transform: scale(1.07) rotate(-4deg); }
+#app .site--icecream .tcard .tcard__body { inset: auto auto 20px 20px; width: auto; max-width: calc(100% - 40px); padding: 13px 18px 15px; border-radius: 22px; background: var(--cream); color: var(--ink); border: 5px solid var(--ink); } #app .site--icecream .tcard:nth-child(-n+2) .tcard__body { max-width: 46%; }
+#app .site--icecream .tcard__name { font-size: clamp(1.3rem, 2vw, 2.05rem); line-height: 1; text-wrap: balance; } #app .site--icecream .tcard__meta { opacity: 1; color: var(--ink); } #app .site--icecream .tcard__rank { display: none; }
+
+.site--icecream .anatomy { --s: var(--ultra); background: url("../../looks/patterns/maze.svg") 0 0 / 260px, var(--s); color: var(--ink); text-align: center; } .site--icecream .anatomy { background-blend-mode: normal; }
+.site--icecream .anatomy .sh2 { font-size: clamp(2.8rem, 7.4vw, 7.2rem); line-height: .92; color: var(--sun); -webkit-text-stroke: .12em var(--ink); paint-order: stroke fill; margin: 0 auto .3em; max-width: 15ch; }
+.site--icecream .anatomy__art figure::before { inset: 0; background: var(--pink); -webkit-mask: url("../../looks/patterns/scallop.svg") 50% / 100%; mask: url("../../looks/patterns/scallop.svg") 50% / 100%; } .site--icecream .anatomy__art img { aspect-ratio: 1; object-fit: contain; rotate: 5deg; }
+.site--icecream .anatomy__note { border: 5px solid var(--ink); } .site--icecream .anatomy__note b { color: #c2185f; } .site--icecream .anatomy .sbtn { background: var(--sun); color: var(--ink); }
+
+.site--icecream .marketing-feature--feature { --s: var(--sun); background: var(--s); color: var(--ink); }
+.site--icecream .marketing-feature .sh2 { font-size: clamp(3rem, 6.4vw, 6.4rem); line-height: .94; color: var(--ultra); } .site--icecream .marketing-feature .slede { color: var(--ink); } .site--icecream .marketing-feature .sbtn { margin-block-start: 1.25rem; }
+#app .site--icecream .marketing-feature--feature .marketing-feature__photo { aspect-ratio: 1 !important; width: 100%; border-radius: 0; -webkit-mask: url("../../looks/patterns/scallop.svg") 50% / 100%; mask: url("../../looks/patterns/scallop.svg") 50% / 100%; } .site--icecream .marketing-feature__photo img { width: 100%; height: 100%; object-fit: cover; }
+
+.site--icecream .sec--order-poster-reviews { --s: var(--vio); background: url("../../looks/patterns/wobble.svg") 0 0 / 620px, var(--s); color: #fff; } .site--icecream .sec--order-poster-reviews .marquee { background: var(--ink); color: var(--sun); margin-block: 0 60px; } .site--icecream .sec--order-poster-reviews .sh2 { color: var(--cream); -webkit-text-stroke: .13em var(--ink); paint-order: stroke fill; font-size: clamp(2.2rem, 4.4vw, 4rem); } .site--icecream .sec--order-poster-reviews .slede { color: #fff; font-weight: 600; width: fit-content; padding: 4px 12px; border-radius: 9px; background: var(--ink); }
+#app .site--icecream .reel--dish { isolation: isolate; aspect-ratio: 3 / 4.1; border-radius: 40px; border: 6px solid var(--ink); background: var(--lime); color: var(--ink); } #app .site--icecream .reel--dish:nth-child(even) { background: var(--pink); } #app .site--icecream .reel--dish:nth-child(3n) { background: var(--sun); } #app .site--icecream .reel--dish:nth-child(5n) { background: #35c4f0; }
+#app .site--icecream .reel--dish::after { content: none; } #app .site--icecream .reel--dish::before { content: ""; position: absolute; z-index: -1; inset: 5% 5% auto; width: auto; height: auto; aspect-ratio: 1; border-radius: 0; background: var(--cream); -webkit-mask: url("../../looks/patterns/scallop.svg") 50% / 100%; mask: url("../../looks/patterns/scallop.svg") 50% / 100%; }
+#app .site--icecream .reel--dish .reel__img { position: absolute; inset: 4% 5% 23%; width: auto; height: auto; background: none; } #app .site--icecream .reel--dish .reel__img img { width: 100%; height: 100%; object-fit: contain; transition: transform .5s var(--spring, var(--ease)); } #app .site--icecream .reel--dish:hover .reel__img img { transform: scale(1.08) rotate(5deg); }
+#app .site--icecream .reel--dish .reel__foot { inset: auto 0 0; padding: 8px 12px 18px; background: none; text-align: center; } #app .site--icecream .reel--dish .reel__foot div { margin: 0; font-family: var(--display); font-size: 1.3rem; line-height: 1; color: var(--ink); text-shadow: none; text-wrap: balance; }
+.site--icecream .review { border-radius: 30px; background: var(--cream); color: var(--ink); border: 5px solid var(--ink); }
+.site--icecream .story { --s: var(--surface); }
+.site--icecream .fx-stamps { --s: var(--org); background: var(--s); color: var(--ink); } .site--icecream .cta { --s: var(--ultra); }
+.site--icecream .cta h2 { font-size: clamp(3.8rem, 10.6vw, 10rem); line-height: .9; color: var(--sun); -webkit-text-stroke: .12em var(--ink); paint-order: stroke fill; margin-block-end: .2em; }
+footer.sfoot.sfoot { background: #14145e; } .site--icecream > .sfoot { padding-block-start: 140px !important; } .about-band[data-about-section="quote"] { background: #2b2be0; color: #ffd21f; }
+
+@media (max-width: 1080px) {
+	.drip__row { grid-template-columns: 1fr 1fr; } .drip__words { grid-column: 1 / -1; padding-block: 34px 0; justify-items: start; } .hh--drip .toy__copy { display: none; } .drip__title { font-size: 15.5vw; } #app .drip__stage { --h: 92vw; }
+	.drip__tools { padding-block: 20px 40px; }
+	#app .site--icecream .tcard { grid-column: span 3; flex: none; } #app .site--icecream .tcard:last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 720px) {
+	.drip__row { grid-template-columns: minmax(0, 1fr) 132px; gap: 8px; } #app .drip__stage { --h: 124vw; } .drip__title { font-size: 17.5vw; } .drip__cone { left: 46%; } #app .hh--drip .drip__price { width: 98px; inset: auto auto 3% -2%; padding: 9px; }
+	.drip__flavour { flex-direction: row; min-height: 52px; gap: 8px; padding: 3px 8px 3px 4px; font-size: .9rem; border-width: 4px; } .drip__flavour i { width: 32px; flex: none; border-width: 3px; } .hh--drip .toy__h { font-size: 1rem; } .drip__melt { font-size: 1.15rem; min-height: 60px; } .drip__flavour[aria-pressed="true"] { translate: -6px 0; }
+	#app .site--icecream .tcard:nth-child(n) { grid-column: 1 / -1; height: 360px; } #app .site--icecream .tcard:nth-child(n) .tcard__img { inset: 4% 3% 18%; } #app .site--icecream .tcard:nth-child(n) .tcard__body { max-width: calc(100% - 40px); }
+}
+@media (prefers-reduced-motion: reduce) { .drip__cone { transition: none; } }
+#app .hh--drip .toy__lede { color: var(--ink); }
+#app .site--icecream > .sfoot::after { content: none; }
+#app .hh--drip .drip__price[hidden] { display: none; }
+/* Sections isolate themselves, so each one sits above the next to let its drips show. */
+#app .site--icecream > :is(section, footer) { content-visibility: visible; contain: none; }
+#app .site--icecream > :nth-child(1) { z-index: 19; } #app .site--icecream > :nth-child(2) { z-index: 18; } #app .site--icecream > :nth-child(3) { z-index: 17; } #app .site--icecream > :nth-child(4) { z-index: 16; } #app .site--icecream > :nth-child(5) { z-index: 15; } #app .site--icecream > :nth-child(6) { z-index: 14; } #app .site--icecream > :nth-child(7) { z-index: 13; } #app .site--icecream > :nth-child(8) { z-index: 12; } #app .site--icecream > :nth-child(9) { z-index: 11; } #app .site--icecream > :nth-child(10) { z-index: 10; } #app .site--icecream > :nth-child(11) { z-index: 9; } #app .site--icecream > :nth-child(12) { z-index: 8; } #app .site--icecream > :nth-child(13) { z-index: 7; } #app .site--icecream > :nth-child(14) { z-index: 6; }
+/* AA: the letters sit on their own dark outline; name it as their ground (clipped to the letters, so nothing changes on screen) */
+.drip__title, .site--icecream :is(.sec--taster .sh2, .anatomy .sh2, .sec--order-poster-reviews .sh2, .cta h2) { background-color: #14145e; -webkit-background-clip: text; background-clip: text; }

@@ -1,0 +1,641 @@
+{
+	"key": "taqueria",
+	"label": "Mexican taqueria",
+	"skin": "taqueria",
+	"brand": {
+		"name": "Calle Rosa",
+		"logo": "wordmarks/taqueria.webp",
+		"brand": "#d4006f",
+		"pop": "#ff9a1f",
+		"mood": "pop",
+		"font": "bungee",
+		"overrides": {
+			"--surface": "#fff4e0",
+			"--surface-2": "#ffffff",
+			"--text": "#1a2350",
+			"--text-2": "#47507c",
+			"--on-accent": "#ffffff",
+			"--on-pop": "#1a2350",
+			"--accent-text": "#c00064"
+		}
+	},
+	"heroStyle": "squeeze",
+	"skinVars": {
+		"--motif": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22200%22%20viewBox%3D%220%200%20200%20200%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20transform%3D%22rotate%280.0%2050%2050%29%22%20d%3D%22M50%2038.0q14%20-14.0%200%20-28.0q-14%2014.0%200%2028.0z%22%2F%3E%3Cpath%20transform%3D%22rotate%2845.0%2050%2050%29%22%20d%3D%22M50%2038.0q14%20-14.0%200%20-28.0q-14%2014.0%200%2028.0z%22%2F%3E%3Cpath%20transform%3D%22rotate%2890.0%2050%2050%29%22%20d%3D%22M50%2038.0q14%20-14.0%200%20-28.0q-14%2014.0%200%2028.0z%22%2F%3E%3Cpath%20transform%3D%22rotate%28135.0%2050%2050%29%22%20d%3D%22M50%2038.0q14%20-14.0%200%20-28.0q-14%2014.0%200%2028.0z%22%2F%3E%3Cpath%20transform%3D%22rotate%28180.0%2050%2050%29%22%20d%3D%22M50%2038.0q14%20-14.0%200%20-28.0q-14%2014.0%200%2028.0z%22%2F%3E%3Cpath%20transform%3D%22rotate%28225.0%2050%2050%29%22%20d%3D%22M50%2038.0q14%20-14.0%200%20-28.0q-14%2014.0%200%2028.0z%22%2F%3E%3Cpath%20transform%3D%22rotate%28270.0%2050%2050%29%22%20d%3D%22M50%2038.0q14%20-14.0%200%20-28.0q-14%2014.0%200%2028.0z%22%2F%3E%3Cpath%20transform%3D%22rotate%28315.0%2050%2050%29%22%20d%3D%22M50%2038.0q14%20-14.0%200%20-28.0q-14%2014.0%200%2028.0z%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%228.0%22%2F%3E%3Cpath%20d%3D%22M150%20184v-64a9%209%200%200%201%2018%200v64M150%20160h-9a9%209%200%200%201-9-9v-13M168%20152h9a9%209%200%200%200%209-9v-13M140%20184h38%22%2F%3E%3Ccircle%20cx%3D%22150%22%20cy%3D%2250%22%20r%3D%225%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%22150%22%20r%3D%225%22%2F%3E%3C%2Fsvg%3E\")",
+		"--motif-size": "200px",
+		"--strip": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2020%2020%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2210%22%20r%3D%223.5%22%20fill%3D%22black%22%20stroke%3D%22none%22%2F%3E%3C%2Fsvg%3E\")",
+		"--strip-size": "20px 20px",
+		"--strip-h": "20px"
+	},
+	"flags": {
+		"sparks": false,
+		"playful": false
+	},
+	"site": {
+		"biz": {
+			"street": "31 Orchard Row",
+			"town": "Bristol",
+			"postcode": "BS1 4AA",
+			"phone": "0117 000 0000",
+			"email": "hola@callerosa.example",
+			"map": {
+				"lat": 51.452,
+				"lng": -2.594
+			},
+			"hours": [
+				[
+					"Monday",
+					"12:00",
+					"22:00"
+				],
+				[
+					"Tuesday",
+					"12:00",
+					"22:00"
+				],
+				[
+					"Wednesday",
+					"12:00",
+					"22:00"
+				],
+				[
+					"Thursday",
+					"12:00",
+					"22:00"
+				],
+				[
+					"Friday",
+					"12:00",
+					"23:30"
+				],
+				[
+					"Saturday",
+					"12:00",
+					"23:30"
+				],
+				[
+					"Sunday",
+					"12:00",
+					"21:30"
+				]
+			],
+			"zones": "BS1, BS2, BS6",
+			"social": {
+				"instagram": "https://www.instagram.com/",
+				"tiktok": "https://www.tiktok.com/",
+				"facebook": "https://www.facebook.com/"
+			},
+			"tripadvisor": "https://www.tripadvisor.co.uk/",
+			"apps": {
+				"ios": "https://apps.apple.com/",
+				"android": "https://play.google.com/"
+			},
+			"partners": {
+				"deliveroo": "https://deliveroo.co.uk/",
+				"justeat": "",
+				"ubereats": "https://www.ubereats.com/"
+			},
+			"google": {
+				"rating": "4.9",
+				"count": "2,140"
+			},
+			"ta": {
+				"rating": "4.5",
+				"count": "402"
+			},
+			"hygiene": "5",
+			"cuisine": [
+				"Mexican",
+				"Tacos",
+				"Street food"
+			],
+			"price": "££",
+			"since": "2018",
+			"diet": [
+				"Vegetarian options",
+				"Vegan options",
+				"Gluten-free tortillas"
+			],
+			"blog": false,
+			"facilities": [
+				"Pavement tables",
+				"Card and contactless",
+				"Step-free access",
+				"High chairs",
+				"Dogs welcome outside"
+			],
+			"company": {
+				"legal": "Calle Rosa Ltd",
+				"no": "39204562",
+				"vat": "GB 903 5512 62",
+				"office": "31 Orchard Row, Bristol BS1 4AA"
+			},
+			"shopImg": "taqueria-shop"
+		},
+		"home": {
+			"word": "Tacos",
+			"title": "Tacos, tacos, tacos",
+			"lede": "Corn tortillas pressed by hand, loud salsas and a lot of lime. Calle Rosa means “pink street”. You can’t miss us.",
+			"hero": "taqueria/pastor-cut.webp",
+			"rotator": [
+				{
+					"id": "steak",
+					"word": "Carne asada",
+					"img": "taqueria/steak-cut.webp"
+				},
+				{
+					"id": "pastor",
+					"word": "Pollo al pastor",
+					"img": "taqueria/pastor-cut.webp"
+				},
+				{
+					"id": "fish",
+					"word": "Baja fish",
+					"img": "taqueria/fish-cut.webp"
+				},
+				{
+					"id": "veggie",
+					"word": "Mushroom",
+					"img": "taqueria/veggie-cut.webp"
+				}
+			],
+			"sticker": "Three tacos · £9.50",
+			"heroStyle": "squeeze",
+			"heroBg": "taqueria-bg.jpg",
+			"marquee": "¡Hola! ★ Tortillas pressed today ★ Lime on everything ★ Churros are not optional",
+			"tasterTitle": "Pick a panel",
+			"tasterLede": "Five favourites, all very loud.",
+			"reelsTitle": "Salsa on the ceiling",
+			"reelsLede": "Good words from messy eaters.",
+			"reels": [],
+			"reviews": [
+				{
+					"name": "Sophie L.",
+					"src": "Google",
+					"text": "The pineapple on the al pastor is charred properly. I think about it at work."
+				},
+				{
+					"name": "Marco R.",
+					"src": "Google",
+					"text": "Real corn tortillas, real salsa and the pinkest shop in Bristol."
+				},
+				{
+					"name": "Jess T.",
+					"src": "Tripadvisor",
+					"text": "We ordered nine churros for two people and I regret nothing."
+				}
+			],
+			"aboutTitle": "It started with a tortilla press.",
+			"aboutText": "Lucía brought a tortilla press from Puebla and a paint chart from the shop next door. The pink won. Every tortilla is still pressed by hand, a few seconds before it’s filled.",
+			"aboutImg": "taqueria/table.webp",
+			"aboutImg2": "taqueria/steak-cut.webp",
+			"locTitle": "Look for the pink.",
+			"popular": [
+				"pastor",
+				"steak",
+				"fish",
+				"burrito",
+				"nachos"
+			],
+			"marqueePosition": "reviews",
+			"feature": {
+				"title": "Build your own taco night",
+				"img": "taqueria/party.webp",
+				"text": "Warm tortillas, two fillings, guacamole, salsas, limes and cheese, all packed separately. Put it in the middle of the table and stand back.",
+				"linkLabel": "See the taco kits", "anchor": "dish-kit",
+				"target": "menu"
+			},
+			"shelf": [
+				"churros",
+				"elote",
+				"jamaica",
+				"veggie",
+				"nachos"
+			],
+			"display": {
+				"layout": "side",
+				"title": "Anatomy of a good taco",
+				"img": "taqueria/pastor-cut.webp",
+				"notes": [
+					[
+						"The tortilla",
+						"Corn, water, salt and a heavy press. That’s the lot."
+					],
+					[
+						"The chicken",
+						"Marinated overnight in chilli, orange and garlic."
+					],
+					[
+						"The pineapple",
+						"Charred until the edges catch."
+					],
+					[
+						"The lime",
+						"Squeeze it all over. Then squeeze another one."
+					]
+				],
+				"linkLabel": "Order the tacos", "anchor": "dish-pastor"
+			},
+			"plates": [
+				{
+					"id": "pastor",
+					"label": "Pollo al pastor",
+					"img": "taqueria/pastor-cut.webp",
+					"bg": "#e4007c",
+					"row": "#ff5fae"
+				},
+				{
+					"id": "steak",
+					"label": "Carne asada",
+					"img": "taqueria/steak-cut.webp",
+					"bg": "#ff9a1f",
+					"row": "#ffc261"
+				},
+				{
+					"id": "fish",
+					"label": "Baja fish",
+					"img": "taqueria/fish-cut.webp",
+					"bg": "#19b5ad",
+					"row": "#6fd8d0"
+				},
+				{
+					"id": "veggie",
+					"label": "Mushroom and bean",
+					"img": "taqueria/veggie-cut.webp",
+					"bg": "#1c4587",
+					"row": "#4a78c4"
+				}
+			],
+			"lime": "taqueria/lime-cut.webp",
+			"shelfPhotos": {
+				"churros": "shelf/taqueria-churros.webp",
+				"elote": "shelf/taqueria-elote.webp",
+				"jamaica": "shelf/taqueria-jamaica.webp",
+				"veggie": "shelf/taqueria-veggie.webp",
+				"nachos": "shelf/taqueria-nachos.webp"
+			}
+		},
+		"about": {
+			"title": "The pinkest shop in town.",
+			"lede": "A small taquería with a big press.",
+			"img": "taqueria/maker.webp",
+			"story": "We cook the food Lucía grew up eating on the street in Puebla: tacos, charred corn, burritos for the hungry and churros for everyone.",
+			"story2": "The corn is ground in small batches and the salsas are made each morning, from mild green to quite rude red. If you’re not sure which is which, ask before you pour.",
+			"values": [
+				[
+					"Pressed by hand",
+					"Every tortilla, every time."
+				],
+				[
+					"Five salsas",
+					"From gentle to brave."
+				],
+				[
+					"Proper gluten-free",
+					"Our tacos are corn all the way through."
+				]
+			],
+			"quote": "If your hands are clean, you’re doing it wrong.",
+			"quoteBy": "Lucía, founder"
+		},
+		"promo": {
+			"on": true,
+			"link": "#/menu",
+			"cta": "Order now",
+			"text": "Taco Tuesday: any six tacos for £15",
+			"code": "TACOS"
+		},
+		"faq": [
+			[
+				"Are the tacos gluten-free?",
+				"The corn tortillas are. The fish batter and burritos contain wheat, so tell us if you have coeliac disease."
+			],
+			[
+				"How spicy is it?",
+				"The food is mild and the salsas do the work. They come in their own pots."
+			],
+			[
+				"What is agua fresca?",
+				"“Fresh water”. It’s an iced fruit or flower drink. Ours is hibiscus and lime, with no alcohol."
+			]
+		],
+		"contact": {
+			"title": "¡Hola!",
+			"lede": "Parties, big tables or a burning question about salsa. Say hello."
+		},
+		"posts": [],
+		"story": {
+			"steps": [
+				[
+					"2018",
+					"One press and a lot of pink paint"
+				],
+				[
+					"2021",
+					"Taco kits, so you can play at home"
+				],
+				[
+					"Today",
+					"Two thousand tortillas a week"
+				]
+			],
+			"quote": "If your hands are clean, you’re doing it wrong.",
+			"by": "Lucía",
+			"dish": "steak",
+			"cap": "Carne asada, straight off the grill",
+			"more": "First visit? Have the al pastor, then argue about who gets the last churro.",
+			"points": [
+				[
+					"Pressed to order",
+					"Corn tortillas, seconds old."
+				],
+				[
+					"Salsas made daily",
+					"Five of them, all labelled."
+				],
+				[
+					"Packed apart",
+					"So nothing arrives soggy."
+				]
+			]
+		},
+		"menuPage": {
+			"lede": "Tacos, burritos, charred corn and churros, pressed and grilled in Bristol.",
+			"area": "BS1",
+			"hero": "taqueria/fish-cut.webp"
+		},
+		"order": {
+			"fee": 250,
+			"min": 1200,
+			"pickup": [
+				10,
+				20
+			],
+			"delivery": [
+				25,
+				40
+			],
+			"stamp": "van"
+		},
+		"footer": {
+			"layout": "social",
+			"tone": "brand",
+			"logoGround": "bare"
+		}
+	},
+	"menu": {
+		"categories": [
+			[
+				"tacos",
+				"Tacos",
+				"Three to a plate, on corn tortillas."
+			],
+			[
+				"big",
+				"Burritos & nachos"
+			],
+			[
+				"small",
+				"Little plates"
+			],
+			[
+				"kits",
+				"Taco kits"
+			],
+			[
+				"drinks",
+				"Aguas frescas"
+			]
+		],
+		"popular": [
+			"pastor",
+			"steak",
+			"fish",
+			"burrito",
+			"nachos"
+		],
+		"prefix": "CR",
+		"items": [
+			{
+				"id": "pastor",
+				"name": "Pollo al Pastor",
+				"cat": "tacos",
+				"price": 950,
+				"desc": "Chilli and orange chicken, charred pineapple, pink onion and coriander.",
+				"allergens": [],
+				"img": "taqueria/pastor-cut.webp",
+				"tag": "Best seller",
+				"extras": [
+					[
+						"Guacamole",
+						150
+					],
+					[
+						"Extra salsa",
+						50
+					],
+					[
+						"Make it hot",
+						0
+					]
+				]
+			},
+			{
+				"id": "steak",
+				"name": "Carne Asada",
+				"cat": "tacos",
+				"price": 1050,
+				"desc": "Grilled steak, white onion, radish and coriander.",
+				"allergens": [],
+				"img": "taqueria/steak-cut.webp",
+				"extras": [
+					[
+						"Guacamole",
+						150
+					],
+					[
+						"Extra salsa",
+						50
+					],
+					[
+						"Make it hot",
+						0
+					]
+				]
+			},
+			{
+				"id": "fish",
+				"name": "Baja Fish",
+				"cat": "tacos",
+				"price": 1050,
+				"desc": "Crispy battered fish, red cabbage, avocado and chipotle mayo.",
+				"allergens": [
+					"Fish",
+					"Gluten",
+					"Egg",
+					"Mustard"
+				],
+				"img": "taqueria/fish-cut.webp",
+				"extras": [
+					[
+						"Guacamole",
+						150
+					],
+					[
+						"Extra salsa",
+						50
+					],
+					[
+						"Make it hot",
+						0
+					]
+				]
+			},
+			{
+				"id": "veggie",
+				"name": "Mushroom & Black Bean",
+				"cat": "tacos",
+				"price": 895,
+				"desc": "Roast mushrooms, black beans, sweetcorn, guacamole and white cheese.",
+				"allergens": [
+					"Milk"
+				],
+				"img": "taqueria/veggie-cut.webp",
+				"tag": "Vegetarian",
+				"extras": [
+					[
+						"Guacamole",
+						150
+					],
+					[
+						"Extra salsa",
+						50
+					],
+					[
+						"Make it hot",
+						0
+					]
+				]
+			},
+			{
+				"id": "burrito",
+				"name": "Big Pink Burrito",
+				"cat": "big",
+				"price": 1095,
+				"desc": "Chicken, rice, black beans, peppers and melted cheese in a toasted flour tortilla.",
+				"allergens": [
+					"Gluten",
+					"Milk"
+				],
+				"img": "taqueria/burrito-cut.webp",
+				"extras": [
+					[
+						"Guacamole",
+						150
+					],
+					[
+						"Extra salsa",
+						50
+					],
+					[
+						"Make it hot",
+						0
+					]
+				]
+			},
+			{
+				"id": "nachos",
+				"name": "Loaded Nachos",
+				"cat": "big",
+				"price": 895,
+				"desc": "Corn chips, melted cheese, guacamole, pico de gallo, jalapeños and soured cream.",
+				"allergens": [
+					"Milk"
+				],
+				"img": "taqueria/nachos-cut.webp",
+				"tag": "To share",
+				"extras": [
+					[
+						"Guacamole",
+						150
+					],
+					[
+						"Extra salsa",
+						50
+					],
+					[
+						"Make it hot",
+						0
+					]
+				]
+			},
+			{
+				"id": "elote",
+				"name": "Elotes",
+				"cat": "small",
+				"price": 550,
+				"desc": "Two charred corn cobs with lime cream, chilli and white cheese.",
+				"allergens": [
+					"Milk",
+					"Egg"
+				],
+				"img": "taqueria/elote-cut.webp",
+				"tag": "Vegetarian"
+			},
+			{
+				"id": "churros",
+				"name": "Churros",
+				"cat": "small",
+				"price": 595,
+				"desc": "Cinnamon sugar, with dark chocolate sauce for dipping.",
+				"allergens": [
+					"Gluten",
+					"Milk"
+				],
+				"img": "taqueria/churros-cut.webp"
+			},
+			{
+				"id": "kit",
+				"name": "Taco Night Kit",
+				"cat": "kits",
+				"price": 3600,
+				"desc": "Twelve tortillas, two fillings, guacamole, salsas, cheese and limes.",
+				"allergens": [
+					"Milk"
+				],
+				"img": "taqueria/party.webp",
+				"tag": "Feeds four"
+			},
+			{
+				"id": "jamaica",
+				"name": "Hibiscus Agua Fresca",
+				"cat": "drinks",
+				"price": 350,
+				"desc": "Iced hibiscus and lime. Bright pink, no alcohol.",
+				"allergens": [],
+				"img": "taqueria/jamaica-cut.webp",
+				"tag": "Vegan"
+			}
+		],
+		"fee": 250,
+		"min": 1200,
+		"pickup": [
+			10,
+			20
+		],
+		"delivery": [
+			25,
+			40
+		],
+		"stamp": "van"
+	},
+	"recipeVersion": "2026-12-20",
+	"ui": {
+		"ctaTitle": "¡Ándale!",
+		"ctaText": "That means hurry up. Order direct for the best price.",
+		"chooseDish": "Pick a plate",
+		"fromKitchen": "And also",
+		"clubName": "The {name} Club",
+		"heroPull": "Squeeze me"
+	}
+}

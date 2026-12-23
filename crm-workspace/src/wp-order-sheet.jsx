@@ -20,6 +20,7 @@ function printTicket(data) {
   line('h1', 'Order #' + data.id);
   line('p', (data.method === 'collection' ? 'Collection' : 'Delivery') + ' · ' + data.received);
   line('strong', 'Requested ' + (data.requested_time || 'ASAP').replace('T', ' '));
+  if (data.profile_allergies) line('strong', 'Confirm customer allergies · '+data.profile_allergies);
   if (data.note) line('strong', 'Customer note · ' + data.note);
   for (const item of data.detail_items) {
     line('h2', item.quantity + ' × ' + item.name);
@@ -131,6 +132,7 @@ export function OrderSheet({ config, orderId, money, onClose, onChanged }) {
         <p role="status" className={'tm-sheet-notice' + (notice && !notice.ok ? ' is-error' : '')}>{busy ? busy + '…' : notice?.text}</p>
 
         {data && <>
+          {data.profile_allergies && <p className="tm-allergy"><b>Customer allergy alert</b> {data.profile_allergies} · Confirm before cooking</p>}
           {(data.allergens?.length > 0 || data.allergy_note) && <section className="tm-allergy" aria-label="Allergens">
             <AlertTriangle size={18} aria-hidden="true"/>
             <div>
@@ -147,6 +149,7 @@ export function OrderSheet({ config, orderId, money, onClose, onChanged }) {
               {data.phone && <a className="tm-button" href={call(data.phone)}><Phone size={16} aria-hidden="true"/> Call {data.phone}</a>}
               {data.email && <a className="tm-button" href={'mailto:' + data.email + '?subject=' + encodeURIComponent('Your order #' + data.id)}><Mail size={16} aria-hidden="true"/> Email</a>}
             </div>
+            {data.check_property && <p className="tm-allergy">No property number on the first line. Confirm the building name or flat with the customer before dispatch.</p>}
             {data.address && <p className="tm-sheet-address"><MapPin size={15} aria-hidden="true"/> {data.address} · <a href={'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(data.address)} target="_blank" rel="noopener">Map</a></p>}
             {data.driver && <p>Driver: {data.driver.name}</p>}
             {data.eta && <p>Arrives about {data.eta}</p>}

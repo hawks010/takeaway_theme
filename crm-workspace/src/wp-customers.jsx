@@ -1,3 +1,5 @@
+import {CarePanel,Tools} from './wp-care.jsx';
+import {Inbox} from './care-shared.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { managerRequest, useManagerRead } from './wp-request.js';
@@ -84,7 +86,7 @@ function NoteEditor({ email, note, endpoint, nonce, reload }) {
   );
 }
 
-function CustomerDetail({ email, config, money, close }) {
+function CustomerDetail({ email, config, money, close, fromTickets }) {
   const [query, setQuery] = useState(() => ({ email }));
   const result = useManagerRead(config.customersEndpoint, config.nonce, query);
   const heading = useRef(null);
@@ -97,13 +99,14 @@ function CustomerDetail({ email, config, money, close }) {
       <div className="tm-heading-row">
         <div>
           <h3 ref={heading} id="tm-customer-detail-title" tabIndex={-1}>{customer?.name || 'Customer details'}</h3>
-          <p>{email}</p>
+
         </div>
-        <button type="button" className="tm-button" onClick={close}>Back to directory</button>
+        <button type="button" className="tm-button" onClick={close}>{fromTickets?'Back to tickets':'Back to directory'}</button>
       </div>
       {!result && <p role="status" className="tm-empty">Loading customer…</p>}
       {result?.error && <div className="tm-message" role="alert">{result.error} <button type="button" className="tm-button" onClick={reload}>Retry</button></div>}
       {result?.data && !customer && <p className="tm-empty">This customer is no longer available.</p>}
+      <CarePanel config={config} email={email} money={money}>
       {customer && (
         <div className="tm-customer-result">
           <dl>
@@ -111,19 +114,35 @@ function CustomerDetail({ email, config, money, close }) {
             <div><dt>Paid spend after refunds</dt><dd>{money(customer.paid_spend, customer.currency)}</dd></div>
             <div><dt>Last paid order</dt><dd>{customer.last_order || 'No paid orders recorded'}</dd></div>
           </dl>
+          {Object.keys(customer.favourites||{}).length>0&&<details><summary>Favourite items</summary>
+            {Object.entries(customer.favourites).map(([name,n])=><p key={name}>{n} × {name}</p>)}</details>}
           <NoteEditor email={email} note={result.data.note} endpoint={config.customerNote} nonce={config.nonce} reload={reload} />
         </div>
       )}
+      </CarePanel>
     </section>
   );
 }
 
-export function Customers({ config, money, initialSegment = 'all', onOffer }) {
+export function Customers({ config, money, initialSegment = 'all', onOffer, counts, go, tickets=false }) {
   const [target, setTarget] = useState({ page: 1, search: '', segment: initialSegment });
+  const [localView,setLocalView]=useState('directory');
+  const view=tickets?'support':localView;
+  function show(key) {
+    setLocalView(key==='support'&&go?'directory':key);
+    if(go && (key==='support'||tickets))go(key==='support'?'customers/tickets':'customers');
+  }
   const [selected, setSelected] = useState('');
+  useEffect(()=>{setSelected('');},[tickets]);
   const search = useRef(null);
   const opener = useRef(null);
   const result = useManagerRead(config.customerDirectory, config.nonce, target);
+  const timer=useRef();
+  useEffect(()=>()=>clearTimeout(timer.current),[]);
+  function lookup(value) {
+    clearTimeout(timer.current);
+    timer.current=setTimeout(()=>setTarget(old=>({...old,page:1,search:value.trim()})),350);
+  }
   const data = result?.data;
   useEffect(() => {
     if (selected || !opener.current) return;
@@ -134,6 +153,7 @@ export function Customers({ config, money, initialSegment = 'all', onOffer }) {
 
   function find(event) {
     event.preventDefault();
+    clearTimeout(timer.current);
     const fields = new FormData(event.currentTarget);
     setTarget({ page: 1, search: fields.get('search').trim(), segment: target.segment });
   }
@@ -143,15 +163,19 @@ export function Customers({ config, money, initialSegment = 'all', onOffer }) {
   }
 
   return (
-    <section className="tm-panel" aria-labelledby="tm-customers-title">
-      <div className="tm-heading-row">
-        <div><h2 id="tm-customers-title">Customers</h2><p>Everyone who has ordered from you. Click a customer to see their orders and keep private notes.</p></div>
+    <section className="tm-panel" aria-label="Customers">
+      <div className="tm-heading-row" hidden={view==='support'}>
+        <div><h2 id="tm-customers-title">Customers</h2><p>Find a person, check an order or reply to a message.</p></div>
         {onOffer && <button type="button" className="tm-button" onClick={onOffer}>Create an offer</button>}
       </div>
-      <div hidden={Boolean(selected)}>
+      {!selected&&<div className="care-tabs">{[['directory','Directory'],['support','Tickets'],['tools','Import, export & coupons']].map(([key,name])=>
+        <button key={key} className="tm-button" aria-pressed={view===key} onClick={()=>{show(key);if(key==='directory')setTarget({...target});}}>{name}{key==='support'&&counts&&<span className="care-count">{counts.Open} open</span>}</button>)}</div>}
+      {!selected&&view==='support'&&<div className="care-body"><Inbox config={config} staff counts={counts} openProfile={setSelected}/></div>}
+      {!selected&&view==='tools'&&<Tools config={config}/>}
+      <div hidden={Boolean(selected)||view!=='directory'}>
         <form className="tm-customer-form" onSubmit={find}>
-          <div><label htmlFor="tm-customer-search">Name, email, phone or tag</label>
-            <input ref={search} id="tm-customer-search" name="search" type="search" autoComplete="off" maxLength={190} /></div>
+          <div><label htmlFor="tm-customer-search">Name, phone, email, postcode, tag or order number</label>
+            <input ref={search} id="tm-customer-search" name="search" onChange={e=>lookup(e.target.value)} type="search" autoComplete="off" maxLength={190} /></div>
           <button type="submit" className="tm-button tm-primary">Search</button>
         </form>
         <div className="tm-segments" role="group" aria-label="Customer groups">
@@ -167,7 +191,7 @@ export function Customers({ config, money, initialSegment = 'all', onOffer }) {
             {data.customers.map(customer => (
               <li key={customer.email}>
                 <button type="button" className="tm-customer-row" onClick={event => { opener.current = event.currentTarget; setSelected(customer.email); }}>
-                  <span><strong>{customer.name || 'Guest customer'}</strong><small>{customer.email}</small></span>
+                  <span><strong>{customer.name || 'Guest customer'}</strong><small>{customer.email}</small><b>{customer.phone}</b> {customer.postcode}</span>
                   <span><small>Paid orders</small>{customer.orders}</span>
                   <span><small>Paid spend after refunds</small>{money(customer.paid_spend, customer.currency)}</span>
                   <ArrowRight size={16} aria-hidden="true" />
@@ -186,16 +210,7 @@ export function Customers({ config, money, initialSegment = 'all', onOffer }) {
           </nav>
         )}
       </div>
-      {selected && <CustomerDetail key={selected} email={selected} config={config} money={money} close={close} />}
-      {!selected && config.customersUrl && (
-        <aside className="tm-more-tools" aria-labelledby="tm-more-customers">
-          <div>
-            <h3 id="tm-more-customers">More customer tools</h3>
-            <p>Import or export your customer list as a spreadsheet (CSV), adjust loyalty points, and make discount codes for a group of customers. These open in a separate screen.</p>
-          </div>
-          <a className="tm-button" href={config.customersUrl}>Open customer tools</a>
-        </aside>
-      )}
+      {selected && <CustomerDetail key={selected} email={selected} fromTickets={view==='support'} config={config} money={money} close={close} />}
     </section>
   );
 }

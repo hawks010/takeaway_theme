@@ -4,13 +4,13 @@
 	"skin": "african",
 	"brand": {
 		"name": "Mama Jollof Kitchen",
-		"logo": "wordmarks/african.webp",
-		"brand": "#e85d04",
-		"pop": "#2bb673",
+		"logo": "african-new/wordmark.webp",
+		"brand": "#2a1690",
+		"pop": "#ff6a13",
 		"mood": "pop",
-		"font": "delicio"
+		"font": "caprasimo"
 	},
-	"heroStyle": "photo",
+	"heroStyle": "lid",
 	"skinVars": {
 		"--motif": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22200%22%20viewBox%3D%220%200%20200%20200%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20transform%3D%22translate(22%2022)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M4%2018l10-10%2010%2010%2010-10%2010%2010M4%2034l10-10%2010%2010%2010-10%2010%2010%22%2F%3E%3Cpath%20d%3D%22M24%2040l4%204-4%204-4-4Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(118%20112)%20rotate(14%2028%2028)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M24%204l14%2020-14%2020-14-20Z%22%2F%3E%3Cpath%20d%3D%22M24%2014l7%2010-7%2010-7-10Z%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M96%2026v14M89%2033h14M38%20154v12M32%20160h12%22%2F%3E%3Cg%20fill%3D%22black%22%20stroke%3D%22none%22%3E%3Ccircle%20cx%3D%22176%22%20cy%3D%2240%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%22104%22%20cy%3D%22186%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%22104%22%20r%3D%222.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\")",
 		"--motif-size": "200px",
@@ -119,13 +119,13 @@
 				"vat": "GB 277 5366 54",
 				"office": "84 Rye Lane, London SE15 4RZ"
 			},
-			"shopImg": "african-shop"
+			"shopImg": "african-new/shop"
 		},
 		"home": {
 			"word": "Jollof",
-			"title": "Smoky party jollof, cooked over real fire.",
-			"lede": "Jollof with the smoky bottom-of-the-pot flavour, suya straight off the grill and dodo caramelised just right. Mama’s cooking, Rye Lane since 2011.",
-			"hero": "mama-jollof/jollof.webp",
+			"title": "Lift the lid",
+			"lede": "Party jollof, suya off the coals and big pots of soup. West African home cooking on Rye Lane since 2011.",
+			"hero": "african-new/jollof-cut.webp",
 			"rotator": [
 				{
 					"id": "jollof",
@@ -136,22 +136,22 @@
 					"word": "Suya"
 				},
 				{
-					"id": "dodo",
-					"word": "Dodo"
-				},
-				{
 					"id": "egusi",
 					"word": "Egusi"
+				},
+				{
+					"id": "puffpuff",
+					"word": "Puff puff"
 				}
 			],
 			"sticker": "House favourite · £12.95",
-			"heroStyle": "photo",
-			"heroBg": "mama-jollof/feast.webp",
-			"marquee": "Wood-fire party jollof ✦ Suya spice ground in house ✦ Halal meat ✦ Order direct, no app fees",
-			"tasterTitle": "Tonight’s favourites",
-			"tasterLede": "The ones people order again and again.",
-			"reelsTitle": "What people are saying",
-			"reelsLede": "Real reviews from real regulars.",
+			"heroStyle": "lid",
+			"heroBg": "african-new/feast.webp",
+			"marquee": "Party jollof from a big pot ✦ Yaji spice ground every week ✦ Halal meat ✦ Order direct, no app fees",
+			"tasterTitle": "Fresh from the pot",
+			"tasterLede": "The four dishes our regulars order first.",
+			"reelsTitle": "Regulars say",
+			"reelsLede": "Kind words from people who come back.",
 			"reels": [],
 			"reviews": [
 				{
@@ -171,39 +171,97 @@
 				}
 			],
 			"aboutTitle": "Mama’s kitchen, Rye Lane since 2011.",
-			"aboutText": "Mama Funmi started selling jollof from her kitchen window in 2011. Now her daughter Ada runs the shop, and the pot still sits over a wood fire.",
-			"aboutImg": "mama-jollof/feast.webp",
-			"aboutImg2": "mama-jollof/suya.webp",
-			"locTitle": "Come and see us.",
+			"aboutText": "Mama Funmi started selling jollof from her kitchen window in 2011. Now her daughter Ada runs the shop, and the big pot is still on every morning.",
+			"aboutImg": "african-new/cook.webp",
+			"aboutImg2": "african-new/jollof.webp",
+			"locTitle": "Find the pink shop.",
 			"popular": [
 				"jollof",
 				"suya",
+				"egusi",
+				"puffpuff"
+			],
+			"marqueePosition": "reviews",
+			"display": {
+				"layout": "side",
+				"title": "How hot is it?",
+				"img": "african-new/suya-cut.webp",
+				"notes": [
+					[
+						"Mild",
+						"Party jollof, dodo, moi moi and puff puff. Easy for first-timers."
+					],
+					[
+						"Warm",
+						"Egusi, efo riro and red red. A gentle glow."
+					],
+					[
+						"Hot",
+						"Beef and chicken suya. The yaji spice bites back."
+					],
+					[
+						"Very hot",
+						"Goat pepper soup. Have your zobo ready."
+					]
+				],
+				"linkLabel": "See the menu", "anchor": "cat-grill"
+			},
+			"feature": {
+				"title": "Party trays for 10 to 200",
+				"img": "african-new/party.webp",
+				"text": "Big foil trays of jollof, grilled chicken and dodo for birthdays, family get-togethers and office lunches. Give us 48 hours and we will have it ready to collect or deliver.",
+				"linkLabel": "See the party tray", "anchor": "dish-tray",
+				"target": "menu"
+			},
+			"people": {
+				"title": "Suya nights on the coals",
+				"img": "african-new/coals.webp",
+				"text": "Every evening the grill goes on and the yaji comes out. Thin beef, rubbed with ground peanut, ginger and pepper, cooked fast over hot coals and wrapped with onion and tomato.",
+				"linkLabel": "Order suya", "anchor": "dish-suya",
+				"target": "menu"
+			},
+			"shelf": [
 				"dodo",
-				"egusi"
-			]
+				"moimoi",
+				"redred",
+				"pepper",
+				"zobo"
+			],
+			"shelfPhotos": {
+				"dodo": "shelf/african-dodo.webp",
+				"moimoi": "shelf/african-moimoi.webp",
+				"redred": "shelf/african-redred.webp",
+				"pepper": "shelf/african-pepper.webp",
+				"zobo": "shelf/african-zobo.webp"
+			}
 		},
 		"about": {
-			"title": "The smoke is the secret.",
+			"title": "Big pots, big welcome.",
 			"lede": "Mama Funmi started selling jollof from her kitchen window on Rye Lane in 2011.",
-			"img": "mama-jollof/feast.webp",
-			"story": "Her daughter Ada runs the shop now. The jollof still cooks over a wood fire, and the yaji spice is still ground by hand every week.",
-			"story2": "Food is how we look after people. Come and be looked after.",
+			"img": "african-new/cook.webp",
+			"story": "Her daughter Ada runs the shop now. The jollof still cooks low in a big pot until the bottom turns smoky, and the yaji spice is still ground by hand every week.",
+			"story2": "Food is how we look after people. Come in, sit down and be looked after.",
 			"values": [
 				[
-					"Wood-fire jollof",
-					"That smoky party flavour, every time."
+					"Smoky party jollof",
+					"Cooked low until the bottom of the pot catches."
 				],
 				[
 					"Ground in house",
-					"Yaji and pepper blends made weekly."
+					"Yaji and pepper blends made every week."
 				],
 				[
 					"Order direct",
 					"Same food, no app fees for you."
 				]
 			],
-			"quote": "If it doesn’t smell like a party, it’s not jollof.",
-			"quoteBy": "Mama Funmi"
+			"quote": "If it doesn’t smell like a party, it isn’t jollof.",
+			"quoteBy": "Mama Funmi",
+			"peopleText": "Ada, Mama Funmi and the Rye Lane crew",
+			"peopleImg": "african-new/hands.webp",
+			"galleryImg1": "african-new/feast.webp",
+			"galleryImg2": "african-new/coals.webp",
+			"galleryImg3": "african-new/shop.webp"
 		},
 		"promo": {
 			"on": true,
@@ -215,11 +273,19 @@
 		"faq": [
 			[
 				"How spicy is your food?",
-				"Our jollof is mild. Suya and pepper sauce are hot. Ask for extra pepper on anything."
+				"Jollof, dodo and puff puff are mild. Suya and goat pepper soup are hot. We can pack pepper sauce on the side."
+			],
+			[
+				"What is a swallow?",
+				"A soft dough like pounded yam that you pinch and dip into soup. Try it with egusi."
 			],
 			[
 				"Do you cater parties?",
 				"Yes. Party trays of jollof, chicken and dodo for 10 to 200 guests, with 48 hours’ notice."
+			],
+			[
+				"Do you have vegan dishes?",
+				"Red red, dodo, pounded yam and zobo are all vegan."
 			]
 		],
 		"contact": {
@@ -245,12 +311,27 @@
 			"quote": "Party jollof needs smoke from the bottom of the pot. No smoke, no party.",
 			"by": "Mama Funmi",
 			"dish": "suya",
-			"cap": "Suya, straight off the coals"
+			"cap": "Suya, straight off the coals",
+			"more": "New to West African food? Start with the jollof and a side of dodo, then add suya once you know how much heat you like.",
+			"points": [
+				[
+					"Heat you choose",
+					"Jollof is mild. Suya and pepper sauce are hot, and we pack the sauce on the side if you ask."
+				],
+				[
+					"Feeding a crowd",
+					"Party trays of jollof, chicken and dodo feed 10 to 200. Give us 48 hours."
+				],
+				[
+					"Meat-free picks",
+					"Dodo is vegan, and puff puff makes an easy sweet finish."
+				]
+			]
 		},
 		"menuPage": {
-			"lede": "Jollof with the smoky bottom-of-the-pot flavour, suya straight off the grill and dodo caramelised just right. Mama’s cooking, Rye Lane since 2011.",
+			"lede": "Party jollof, suya off the coals, soups and swallows, and puff puff to finish. Halal meat, cooked on Rye Lane.",
 			"area": "SE15",
-			"hero": "mama-jollof/jollof"
+			"hero": "african-new/jollof"
 		},
 		"order": {
 			"fee": 295,
@@ -264,78 +345,231 @@
 				45
 			],
 			"stamp": "jollof"
+		},
+		"footer": {
+			"layout": "social",
+			"tone": "ink"
+		},
+		"history": {
+			"title": "How to eat a swallow",
+			"lede": "New to soups and swallows? Pounded yam is the swallow. The soup is the star. Here is how it goes.",
+			"then": {
+				"img": "african-new/egusibowl.webp",
+				"year": "The soup",
+				"caption": "Egusi: ground melon seed, spinach, beef and crayfish."
+			},
+			"now": {
+				"img": "african-new/poundedyam.webp",
+				"year": "The swallow",
+				"caption": "Pounded yam: soft, smooth and made to scoop."
+			},
+			"steps": [
+				[
+					"Wash",
+					"Wash your hands. Your right hand does the work."
+				],
+				[
+					"Pinch",
+					"Pull off a small piece of pounded yam and roll it."
+				],
+				[
+					"Dip",
+					"Press a dent with your thumb and scoop up the soup."
+				],
+				[
+					"Enjoy",
+					"Swallow, do not chew too much. That is the whole secret."
+				]
+			]
 		}
 	},
 	"menu": {
 		"categories": [
 			[
 				"rice",
-				"Rice dishes",
-				"Smoky party jollof, cooked over a wood fire."
+				"Rice and beans",
+				"Party jollof, cooked low with a smoky bottom."
 			],
 			[
 				"grill",
-				"Suya and grills"
+				"Suya and grills",
+				"Grilled over coals, rubbed in our own yaji."
 			],
 			[
 				"soups",
-				"Soups and swallow"
+				"Soups and swallows",
+				"Thick stews and light soups, with something soft to scoop them up."
 			],
 			[
 				"sides",
-				"Sides and drinks"
+				"Sides, sweets and drinks"
 			]
 		],
 		"popular": [
 			"jollof",
 			"suya",
-			"dodo",
-			"egusi"
+			"egusi",
+			"puffpuff"
 		],
 		"items": [
 			{
 				"id": "jollof",
-				"name": "Party Jollof and Chicken",
+				"name": "Party Jollof with Chicken",
 				"cat": "rice",
 				"price": 1295,
-				"desc": "Smoky party jollof with grilled chicken, plantain and coleslaw.",
+				"desc": "Smoky party jollof rice with grilled chicken, sweet fried plantain, onion and tomato.",
 				"allergens": [],
-				"img": "mama-jollof/jollof",
+				"img": "african-new/jollof",
+				"cut": "african-new/jollof-cut",
 				"tag": "House favourite",
 				"extras": [
 					[
-						"Add a side",
+						"Add dodo",
 						295,
-						"Chef’s choice of side"
+						"Sweet fried plantain"
 					],
 					[
-						"Extra sauce",
+						"Extra pepper sauce",
 						75
 					]
 				]
+			},
+			{
+				"id": "redred",
+				"name": "Red Red",
+				"cat": "rice",
+				"price": 950,
+				"desc": "Ghanaian black-eyed bean stew cooked in red palm oil, with fried plantain.",
+				"allergens": [],
+				"img": "african-new/redred",
+				"tag": "Vegan",
+				"extras": [
+					[
+						"Extra pepper sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "tray",
+				"name": "Party Jollof Tray",
+				"cat": "rice",
+				"price": 6500,
+				"desc": "A big foil tray of jollof, grilled chicken and dodo. Feeds about ten. Order 48 hours ahead.",
+				"allergens": [],
+				"img": "african-new/partytray",
+				"tag": "Feeds 10",
+				"extras": []
 			},
 			{
 				"id": "suya",
 				"name": "Beef Suya",
 				"cat": "grill",
 				"price": 1095,
-				"desc": "Flame-grilled beef in yaji spice with onion and tomato.",
+				"desc": "Thin beef on sticks, rubbed in yaji spice and grilled over coals, with raw onion and tomato.",
 				"allergens": [
 					"Peanuts"
 				],
-				"img": "mama-jollof/suya",
-				"tag": "Spicy",
+				"img": "african-new/suya",
+				"cut": "african-new/suya-cut",
+				"tag": "Hot",
 				"extras": [
 					[
-						"Add a side",
+						"Add dodo",
 						295,
-						"Chef’s choice of side"
+						"Sweet fried plantain"
 					],
 					[
-						"Extra sauce",
+						"Extra pepper sauce",
 						75
 					]
 				]
+			},
+			{
+				"id": "chsuya",
+				"name": "Chicken Suya",
+				"cat": "grill",
+				"price": 995,
+				"desc": "Chicken thigh skewers in yaji spice, grilled over coals, with onion, tomato and cabbage.",
+				"allergens": [
+					"Peanuts"
+				],
+				"img": "african-new/chickensuya",
+				"tag": "Hot",
+				"extras": [
+					[
+						"Add dodo",
+						295,
+						"Sweet fried plantain"
+					],
+					[
+						"Extra pepper sauce",
+						75
+					]
+				]
+			},
+			{
+				"id": "egusi",
+				"name": "Egusi and Pounded Yam",
+				"cat": "soups",
+				"price": 1495,
+				"desc": "Ground melon seed stew with spinach, beef and crayfish, with soft pounded yam.",
+				"allergens": [
+					"Fish",
+					"Crustaceans"
+				],
+				"img": "african-new/egusi",
+				"cut": "african-new/egusi-cut",
+				"extras": [
+					[
+						"Swap to eba",
+						0
+					],
+					[
+						"Extra pounded yam",
+						350
+					]
+				]
+			},
+			{
+				"id": "efo",
+				"name": "Efo Riro",
+				"cat": "soups",
+				"price": 1395,
+				"desc": "Rich spinach and pepper stew with beef and crayfish. Lovely with pounded yam.",
+				"allergens": [
+					"Fish",
+					"Crustaceans"
+				],
+				"img": "african-new/eforiro",
+				"extras": [
+					[
+						"Add pounded yam",
+						350
+					]
+				]
+			},
+			{
+				"id": "pepper",
+				"name": "Goat Pepper Soup",
+				"cat": "soups",
+				"price": 1295,
+				"desc": "Light, peppery broth with tender goat and fresh scent leaf. It is hot.",
+				"allergens": [],
+				"img": "african-new/peppersoup",
+				"tag": "Very hot",
+				"extras": []
+			},
+			{
+				"id": "yam",
+				"name": "Pounded Yam",
+				"cat": "soups",
+				"price": 350,
+				"desc": "Soft, smooth pounded yam to scoop up your soup.",
+				"allergens": [],
+				"img": "african-new/poundedyam",
+				"tag": "Vegan",
+				"extras": []
 			},
 			{
 				"id": "dodo",
@@ -344,43 +578,8 @@
 				"price": 450,
 				"desc": "Sweet ripe plantain fried until caramelised.",
 				"allergens": [],
-				"img": "mama-jollof/dodo",
+				"img": "african-new/dodo",
 				"tag": "Vegan",
-				"extras": []
-			},
-			{
-				"id": "egusi",
-				"name": "Egusi and Pounded Yam",
-				"cat": "soups",
-				"price": 1495,
-				"desc": "Melon seed soup with spinach and beef, with soft pounded yam.",
-				"allergens": [
-					"Fish"
-				],
-				"img": "mama-jollof/egusi",
-				"extras": [
-					[
-						"Add a side",
-						295,
-						"Chef’s choice of side"
-					],
-					[
-						"Extra sauce",
-						75
-					]
-				]
-			},
-			{
-				"id": "puffpuff",
-				"name": "Puff Puff",
-				"cat": "sides",
-				"price": 395,
-				"desc": "Sweet fried dough balls, dusted with sugar.",
-				"img": "mama-jollof/puffpuff",
-				"allergens": [
-					"Gluten"
-				],
-				"tag": "Vegetarian",
 				"extras": []
 			},
 			{
@@ -388,11 +587,25 @@
 				"name": "Moi Moi",
 				"cat": "sides",
 				"price": 450,
-				"desc": "Steamed bean pudding with peppers.",
-				"img": "mama-jollof/moimoi",
+				"desc": "Steamed bean pudding with peppers and boiled egg, on a banana leaf.",
 				"allergens": [
 					"Egg"
 				],
+				"img": "african-new/moimoi",
+				"tag": "Vegetarian",
+				"extras": []
+			},
+			{
+				"id": "puffpuff",
+				"name": "Puff Puff",
+				"cat": "sides",
+				"price": 395,
+				"desc": "Six warm fried dough balls, dusted with sugar.",
+				"allergens": [
+					"Gluten"
+				],
+				"img": "african-new/puffpuff",
+				"cut": "african-new/puffpuff-cut",
 				"tag": "Vegetarian",
 				"extras": []
 			},
@@ -401,9 +614,9 @@
 				"name": "Zobo",
 				"cat": "sides",
 				"price": 300,
-				"desc": "Hibiscus, ginger and pineapple.",
-				"img": "mama-jollof/zobo",
+				"desc": "Chilled hibiscus drink with ginger and pineapple.",
 				"allergens": [],
+				"img": "african-new/zobo",
 				"tag": "Vegan",
 				"extras": []
 			}
@@ -421,5 +634,12 @@
 		"prefix": "MJ",
 		"stamp": "jollof"
 	},
-	"recipeVersion": "2026-12-11"
+	"recipeVersion": "2026-12-11",
+	"ui": {
+		"ctaTitle": "Come and chop.",
+		"ctaText": "Order direct for the best price. No app fees, ever.",
+		"chooseDish": "Choose a dish",
+		"heroPull": "Lift the lid",
+		"heroNext": "Cook the next one"
+	}
 }

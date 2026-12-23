@@ -1,0 +1,44 @@
+/* Loopy Dough's paid extra opening ("munch"): colour is the flavour, toppings rain, bites, a dancing donut and a sausage dog. */
+.hh--munch .glaze__in { z-index: auto; }
+#app .hh--munch .glaze__stage { cursor: pointer; z-index: 4; transition: none; }
+#app .hh--munch .glaze__ring { mask: var(--bites, none) 0 0 / 100% 100% no-repeat; filter: none; border-radius: 0; }
+#app .hh--munch .glaze__stage { filter: drop-shadow(0 20px 18px rgb(52 16 43 / .34)); }
+/* The new flavour pours down over the old one; nothing spins. */
+#app .hh--munch .glaze__stage .hh__slide, #app .hh--munch .glaze__stage .hh__slide.is-out { transform: none; opacity: 1; visibility: hidden; transition: none; z-index: 0; }
+#app .hh--munch .glaze__stage .hh__slide.is-out { visibility: visible; z-index: 1; animation: munch-under 1.15s both; }
+#app .hh--munch .glaze__stage .hh__slide.is-on { visibility: visible; z-index: 2; }
+#app .hh--munch.is-pouring .glaze__stage .hh__slide.is-on .glaze__ring::after { content: none; }
+#app .hh--munch.is-pouring .glaze__stage .hh__slide.is-on { mask: url("../../looks/patterns/pour.svg") 50% 0 / 100% 250% no-repeat; animation: munch-pour 1.15s cubic-bezier(.5, .05, .4, 1) both; }
+#app .hh--munch .hh__slide.is-out .glaze__price { visibility: hidden; }
+@keyframes munch-pour { from { mask-position: 50% 100%; } to { mask-position: 50% 0; } }
+@keyframes munch-under { 0%, 99% { visibility: visible; } 100% { visibility: hidden; } }
+#app .hh--munch .glaze__ring svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hh--munch .glaze__play { z-index: 6; } .munch__bite.munch__bite { font-size: 1rem; padding: 12px 14px; background: var(--ink); color: #fff; box-shadow: 0 3px 0 #fff; border-color: #fff; }
+.hh--munch :is(.glaze__copy, .glaze__side, .glaze__note) { z-index: 4; }
+.munch__canvas { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; pointer-events: none; }
+.munch__sound.munch__sound { width: 44px; height: 44px; min-height: 0; padding: 0; margin-block-start: 6px; display: grid; place-items: center; border: 3px solid var(--ink); border-radius: 50%; background: var(--surface); color: var(--text); cursor: pointer; } .munch__sound svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; } .munch__sound[aria-pressed="true"] .munch__mute, .munch__sound[aria-pressed="false"] .munch__waves { display: none; }
+.hh--munch :is(.munch__bite, .munch__sound, .munch__dancer):focus-visible { outline: 4px solid var(--ink); outline-offset: 4px; }
+/* Dancer stands on the flavour card */
+.munch__dancer { position: relative; grid-area: 2 / 3; justify-self: end; align-self: end; z-index: 4; width: clamp(96px, 9vw, 140px); margin: -84px 6px -13px 0; padding: 0; border: 0; background: none; cursor: pointer; } .munch__dancer svg { display: block; width: 100%; overflow: visible; }
+.hh--munch .glaze__note { margin-inline-start: 0; max-width: 60%; }
+.munch__dancer g, .munch__dancer path { transform-box: view-box; }
+.munch__dancer[aria-pressed="true"] .md__body { animation: md-body .96s ease-in-out infinite; transform-origin: 80px 150px; }
+.munch__dancer[aria-pressed="true"] .md__arm--l { animation: md-arm .48s ease-in-out infinite alternate; transform-origin: 22px 92px; } .munch__dancer[aria-pressed="true"] .md__arm--r { animation: md-arm .48s ease-in-out infinite alternate-reverse; transform-origin: 138px 92px; }
+.munch__dancer[aria-pressed="true"] .md__leg--l { animation: md-kick .96s ease-in-out infinite; transform-origin: 62px 138px; } .munch__dancer[aria-pressed="true"] .md__leg--r { animation: md-kick .96s ease-in-out -.48s infinite reverse; transform-origin: 98px 138px; }
+.munch__dancer[aria-pressed="true"] .md__mouth { animation: md-sing .48s ease-in-out infinite alternate; transform-origin: 80px 102px; }
+@keyframes md-body { 0%, 100% { transform: rotate(-9deg) translateY(0); } 25%, 75% { transform: rotate(0) translateY(9px) scaleY(.94); } 50% { transform: rotate(9deg) translateY(0); } }
+@keyframes md-arm { from { transform: rotate(-26deg); } to { transform: rotate(34deg); } }
+@keyframes md-kick { 0%, 45%, 100% { transform: none; } 20% { transform: rotate(34deg) translateY(-6px); } }
+@keyframes md-sing { from { transform: scaleY(.5); } }
+/* Sausage dog */
+.munch__dog { position: absolute; z-index: 7; left: 0; bottom: 34px; height: clamp(170px, 21vw, 320px); width: auto; aspect-ratio: 2600 / 420; transform: translateX(110vw); pointer-events: none; visibility: hidden; overflow: visible; }
+.munch__dog.is-here { visibility: visible; } .munch__dog * { transform-box: view-box; }
+.dog__jaw { transform-origin: 200px 196px; transition: transform .16s; } .dog__head { transform-origin: 330px 170px; transition: transform .25s; }
+.munch__dog.is-open .dog__jaw { transform: rotate(-30deg); } .munch__dog.is-open .dog__head { transform: rotate(16deg); }
+.munch__dog.is-running .dog__ear { animation: dog-ear .26s ease-in-out infinite alternate; transform-origin: 300px 76px; } .munch__dog.is-running .dog__run { animation: dog-leg .26s ease-in-out infinite alternate; transform-origin: 470px 300px; } .munch__dog.is-running .dog__run--a { animation-direction: alternate-reverse; transform-origin: 410px 300px; }
+@keyframes dog-ear { from { transform: rotate(-14deg); } to { transform: rotate(22deg); } }
+@keyframes dog-leg { from { transform: rotate(-24deg); } to { transform: rotate(24deg); } }
+@media (max-width: 1080px) { .munch__dancer { grid-area: 2 / 3; width: 104px; margin-block-end: -30px; } .munch__dog { bottom: auto; top: 46vw; } }
+@media (max-width: 720px) { .munch__dancer { grid-area: 2 / 3; width: 84px; margin-block: 0 -28px; } .hh--munch .glaze__rest { text-align: start; padding-inline: 6px 100px; font-size: 1.85rem; margin-block-start: 30px; } .munch__dog { height: 150px; top: 54vw; } .munch__bite.munch__bite { font-size: .875rem; padding: 8px 6px; } }
+@media (prefers-reduced-motion: reduce) { .hh--munch .glaze__play { display: grid; } .hh--munch .munch__dancer * { animation: none !important; } #app .hh--munch.is-pouring .glaze__stage .hh__slide.is-on { animation: none; mask: none; } }
+@media (max-width: 720px) { .munch__sound.munch__sound { width: 38px; height: 38px; margin-block-start: 2px; } .hh--munch .glaze__play { gap: 2px; translate: 0 -9px; } }

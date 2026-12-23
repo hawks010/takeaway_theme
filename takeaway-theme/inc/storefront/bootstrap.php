@@ -22,10 +22,12 @@ require_once __DIR__ . '/class-admin.php';
 require_once __DIR__ . '/class-provisioning.php';
 require_once __DIR__ . '/class-set-wizard.php';
 require_once __DIR__ . '/class-editor-api.php';
+require_once __DIR__ . '/class-preview-bar.php';
 
 add_filter('ttos_content_external_sections', array('TT_Store', 'external_section'));
 add_action('ttos_setup_branding_saved', array('TT_Store', 'apply_setup_branding'), 10, 2);
 TT_Storefront_Admin::init();
+TT_Preview_Bar::init();
 TT_Provisioning::init();
 TT_Set_Wizard::init();
 TT_Routes::init();

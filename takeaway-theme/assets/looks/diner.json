@@ -16,7 +16,7 @@
 			"--text-2": "#5d4b41"
 		}
 	},
-	"heroStyle": "poster",
+	"heroStyle": "jukebox",
 	"skinVars": {
 		"--motif": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22200%22%20viewBox%3D%220%200%20200%20200%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20transform%3D%22translate(22%2022)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M24%204l5%2013h14l-11%209%204%2014-12-8-12%208%204-14L5%2017h14Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(118%20112)%20rotate(14%2028%2028)%20scale(1.15)%22%3E%3Cpath%20d%3D%22M24%204c-8%200-11%208-6%2014-5%206-2%2016%206%2016s11-10%206-16c5-6%202-14-6-14Z%22%2F%3E%3Cpath%20d%3D%22M20%2012h1M27%2015h1M21%2026h1M27%2029h1%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M96%2026v14M89%2033h14M38%20154v12M32%20160h12%22%2F%3E%3Cg%20fill%3D%22black%22%20stroke%3D%22none%22%3E%3Ccircle%20cx%3D%22176%22%20cy%3D%2240%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%22104%22%20cy%3D%22186%22%20r%3D%222.6%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%22104%22%20r%3D%222.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\")",
 		"--motif-size": "200px",
@@ -129,8 +129,8 @@
 		},
 		"home": {
 			"word": "Cheeseburger",
-			"title": "Fresh beef. Free toppings. Big bags of fries.",
-			"lede": "Two hand-pressed patties, any of fifteen toppings at no extra cost, and fries cooked twice in peanut oil. Wrapped in foil, packed in a paper bag, always too many fries.",
+			"title": "Order up!",
+			"lede": "Fresh beef, fifteen free toppings and always too many fries. Pick a track and we’ll get the grill on.",
 			"hero": "redline/cheeseburger.webp",
 			"rotator": [
 				{
@@ -155,7 +155,7 @@
 				}
 			],
 			"sticker": "Best seller · £9.95",
-			"heroStyle": "poster",
+			"heroStyle": "jukebox",
 			"heroBg": "diner-bg.jpg",
 			"marquee": "Never frozen ✦ 15 free toppings ✦ Fries cooked twice in peanut oil ✦ Order direct, no app fees",
 			"tasterTitle": "Tonight’s favourites",
@@ -184,7 +184,7 @@
 			"aboutText": "We opened in 2012 with one rule: if it’s not fresh, it’s not on the grill. We don’t even own a freezer.",
 			"favouritesStyle": "compact",
 			"aboutImg": "diner-bg.jpg",
-			"aboutImg2": "",
+			"aboutImg2": "diner-b-cut.webp",
 			"locTitle": "Come and see us.",
 			"popular": [
 				"cheese",
@@ -192,7 +192,46 @@
 				"dog",
 				"shake"
 			],
-			"marqueePosition": "reviews"
+			"marqueePosition": "reviews",
+			"sign": "redline/neon-order-up.webp",
+			"counter": "redline/condiments.webp",
+			"ring": "RED LINE BURGERS ★ FRESH BEEF ★ FREE TOPPINGS ★ TOO MANY FRIES ★",
+			"tracks": [
+				{
+					"id": "cheese",
+					"label": "Cheeseburger",
+					"img": "redline/juke-burger.webp",
+					"a": "#ff3347",
+					"b": "#57e0d0"
+				},
+				{
+					"id": "cajun",
+					"label": "Cajun fries",
+					"img": "redline/juke-fries.webp",
+					"a": "#ffc21f",
+					"b": "#ff3347"
+				},
+				{
+					"id": "dog",
+					"label": "Bacon cheese dog",
+					"img": "redline/juke-dog.webp",
+					"a": "#35d6e8",
+					"b": "#ffc21f"
+				},
+				{
+					"id": "shake",
+					"label": "Vanilla shake",
+					"img": "redline/juke-shake.webp",
+					"a": "#ff7fb6",
+					"b": "#57e0d0"
+				}
+			],
+			"shelfPhotos": {
+				"cheese": "shelf/diner-cheese.webp",
+				"cajun": "shelf/diner-cajun.webp",
+				"dog": "shelf/diner-dog.webp",
+				"shake": "shelf/diner-shake.webp"
+			}
 		},
 		"about": {
 			"title": "We don’t own a freezer.",
@@ -257,7 +296,22 @@
 			"quote": "If it’s not fresh, it doesn’t go on the grill.",
 			"by": "Marcus",
 			"dish": "cajun",
-			"cap": "Cajun fries, hand cut"
+			"cap": "Cajun fries, hand cut",
+			"more": "Choose a burger or a dog, then load it up from fifteen free toppings. Grilled onions and jalapeños are the house habit, but nobody’s checking.",
+			"points": [
+				[
+					"Cut here, cooked twice",
+					"Our potatoes are sliced in the shop and fried twice for a proper crunch."
+				],
+				[
+					"Peanut oil, please note",
+					"Our fries cook in peanut oil, so we’re not safe for anyone with a peanut allergy."
+				],
+				[
+					"Little fries aren’t little",
+					"One portion feeds two. Order it anyway."
+				]
+			]
 		},
 		"menuPage": {
 			"lede": "Two hand-pressed patties, any of fifteen toppings at no extra cost, and fries cooked twice in peanut oil. Wrapped in foil, packed in a paper bag, always too many fries.",
@@ -276,6 +330,10 @@
 				35
 			],
 			"stamp": "burger"
+		},
+		"footer": {
+			"layout": "directory",
+			"tone": "tint"
 		}
 	},
 	"menu": {
@@ -404,7 +462,8 @@
 						"Extra sauce",
 						75
 					]
-				]
+				],
+				"img": "dishes/diner-veggie-cut.webp"
 			},
 			{
 				"id": "little",
@@ -416,7 +475,8 @@
 					"Peanuts"
 				],
 				"tag": "Vegan",
-				"extras": []
+				"extras": [],
+				"img": "dishes/diner-little-cut.webp"
 			},
 			{
 				"id": "soda",
@@ -425,7 +485,8 @@
 				"price": 295,
 				"desc": "Refill as many times as you like in store.",
 				"allergens": [],
-				"extras": []
+				"extras": [],
+				"img": "dishes/diner-soda-cut.webp"
 			}
 		],
 		"fee": 250,
@@ -441,5 +502,10 @@
 		"prefix": "RL",
 		"stamp": "burger"
 	},
-	"recipeVersion": "2026-12-11"
+	"recipeVersion": "2026-12-20",
+	"ui": {
+		"ctaTitle": "Burger o’clock?",
+		"chooseDish": "Pick a track",
+		"heroPull": "Play the next one"
+	}
 }

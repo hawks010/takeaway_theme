@@ -33,6 +33,7 @@ foreach (array('privacy' => 'legalPrivacy', 'terms' => 'legalTerms', 'refunds' =
 	$legal .= '<li><a href="' . esc_url($h->url($page)) . '">' . $h->U($key) . '</a></li>';
 }
 $layout = TT_Layouts::choice('footer.layout', $view_args['layout'] ?? $h->str('footer.layout'));
+$tone = TT_Layouts::choice('footer.tone', $h->str('footer.tone'));
 $preview = $h->view === 'footer-layouts';
 $company = array();
 $c = (array) $h->get('biz.company');
@@ -65,6 +66,12 @@ if ($layout === 'social' && ($socials !== '' || $preview)) {
 			}
 		}
 	}
+	if ($photos === '' && $h->on('show.home.reels') && TT_Store::reviewing_recipe()) {
+		// Demo looks without feed posts show their own dishes.
+		foreach (array_slice($h->items((array) $h->get('home.popular')), 0, 4) as $dish) {
+			$photos .= $h->img(!empty($dish['taster']) ? $dish['taster'] : $dish['img'], (string) $dish['name']);
+		}
+	}
 	if ($photos === '' && $preview) {
 		$photos = str_repeat($h->photo_placeholder(), 4);
 	}
@@ -94,14 +101,24 @@ $show_order = $preview ? !empty($view_args['order_cta']) : $h->view !== 'woo' &&
 $order_cta = $show_order ? $h->view_file('order-callout') : '';
 
 $logo = $h->logo_for_surface($h->look['skin'] === 'pub');
+$plate = false;
+if (in_array($tone, array('brand', 'bright', 'ink'), true)) {
+	// On a coloured footer use the light logo, or sit the normal one on a sign in the page colour.
+	$roles = TT_Brand_Roles::vars($h->brand, (string) $h->brand['font'], (array) $h->brand['overrides']);
+	$ground = array('brand' => $roles['--accent'], 'bright' => $roles['--pop'], 'ink' => '#151413')[$tone];
+	$light = TT_Brand_Roles::on_color($ground) === '#ffffff' ? $h->logo_for_surface(true) : '';
+	$logo = $light !== '' ? $light : $h->src($h->brand['logo']);
+	$plate = $light === '' && !($h->str('footer.logoGround') === 'bare' && $logo === $h->src($h->look['brand']['logo'] ?? ''));
+}
 $brand = $layout === 'wordmark' || $logo === '' ? $h->e($name) : $h->img($logo, $name);
-$top = '<div class="sfoot__top"><a class="sfoot__name" href="' . esc_url($h->url('')) . '">' . $brand . '</a>'
+$plate = $plate && $layout !== 'wordmark' && $logo !== '';
+$top = '<div class="sfoot__top"><a class="sfoot__name' . ($plate ? ' sfoot__name--sign' : '') . '" href="' . esc_url($h->url('')) . '">' . $brand . '</a>'
 	. ($show_order ? '' : '<a class="sbtn sbtn--accent" href="' . esc_url($h->url('menu')) . '">' . $h->U($h->cta_key()) . ' ' . $h->arrow() . '</a>') . '</div>';
 $blocks = ($location_block ?: $visit) . ($layout === 'compact' ? '' : $hours_block) . $explore_block . $legal_block;
 $credit = '<span class="sfoot__inkfire"><a href="https://inkfire.co.uk/" aria-describedby="inkfire-credit-about">'
 	. esc_html__('Built & Maintained by Inkfire.', 'takeaway-theme') . '</a><span id="inkfire-credit-about" class="sfoot__inkfire-about" role="tooltip">'
 	. esc_html__('Inkfire is a disabled-led digital agency that builds and supports accessible websites.', 'takeaway-theme') . '</span></span>';
-return $order_cta . '<footer class="sfoot sfoot--' . $h->a($layout) . '" data-footer-layout="' . $h->a($layout) . '">'
+return $order_cta . '<footer class="sfoot sfoot--' . $h->a($layout) . ' sfoot--tone-' . $h->a($tone) . '" data-footer-tone="' . $h->a($tone) . '" data-footer-layout="' . $h->a($layout) . '">'
 	. $newsletter . '<div class="wrap sfoot__inner">'
 	. $top . '<div class="sfoot__grid">' . $social_block . $blocks . '</div>'
 	. '<div class="sfoot__base">'

@@ -12,7 +12,7 @@ $bom = $style === 'restaurant' && $h->look['skin'] === 'korean' && TT_Store::rev
 $grill_reviews = $style === 'grill-grid' && TT_Store::reviewing_recipe() && $h->look['key'] === 'chicken' ? $h->part('hero_reviews') : '';
 $hero = $h->section('show.home.hero', static function () use ($h, $style, $grill_reviews, $bom) {
 	$view = TT_Layouts::HERO_VIEWS[$style];
-	if (($style === 'stage' || ($style === 'poster' && !$h->get('home.hero'))) && $h->on('show.home.rotator') && !TT_Menu_Source::hero_ready((array) $h->get('home.rotator'))) {
+	if ((in_array($style, array('stage', 'swirl', 'glaze', 'munch', 'stacker', 'riser', 'dive', 'drip', 'slurp', 'pull', 'thali', 'cookie', 'footlong', 'snatch', 'squeeze', 'regions', 'jukebox', 'waves', 'yolk', 'shave', 'tumble', 'lid', 'roadside', 'crank'), true) || ($style === 'poster' && !$h->get('home.hero'))) && $h->on('show.home.rotator') && !TT_Menu_Source::hero_ready((array) $h->get('home.rotator'))) {
 		$view = 'hero-photo';
 	}
 	return $h->view_file($view, array('grill_reviews' => $grill_reviews, 'bom' => $bom));
@@ -37,14 +37,17 @@ $sections = array(
 	'van'        => $h->section('show.home.van', static function () use ($h) { return $h->part('van'); }),
 	'arrival'    => $optional['arrival'],
 	'postcard'   => $h->section('show.home.postcard', static function () use ($h) { return $h->view_file('postcard'); }),
-	'taster'     => $h->section('show.home.taster', static function () use ($h, $bom) { return $h->part('taster', $bom); }),
+	'taster'     => $h->section('show.home.taster', static function () use ($h, $bom) {
+		$haddock = $h->look['key'] === 'chippy' && TT_Layouts::choice('home.favouritesStyle', $h->str('home.favouritesStyle')) === 'categories';
+		return $haddock ? $h->view_file('taster-haddock') : $h->part('taster', $bom);
+	}),
 	'display'    => $optional['display'],
 	'feature'    => $optional['feature'],
 	'people'     => $optional['people'],
 	'offers'     => $h->feature('promo_engine', 'offers'),
 	'reels'      => $h->part('reels', $placement === 'reviews' ? $marquee : ''),
 	'booking'    => $optional['booking'] ?: $h->legacy_home_section('booking'),
-	'story'      => $h->section('show.home.story', static function () use ($h) { return $h->part('story'); }),
+	'story'      => $h->section('show.home.story', static function () use ($h) { return $h->look['key'] === 'chippy' ? $h->view_file('story-haddock') : $h->part('story'); }),
 	'stamps'     => $hero !== '' && in_array($style, array('grill-grid', 'bento'), true) && $grill_reviews === '' ? '' : $h->feature('stamp_cards', 'stamps'),
 	'history'    => $h->section('show.home.history', static function () use ($h) { return $h->part('history'); }),
 	'location'   => $h->section('show.home.location', static function () use ($h) { return $h->part('location'); }),
@@ -57,6 +60,11 @@ $sections = array(
 $body = '';
 $composition = TT_Layouts::choice('home.composition', $h->str('home.composition'));
 $section_order = TT_Layouts::home_order($composition, array_keys($sections));
+if ($h->look['key'] === 'chippy') {
+	// The menu follows the hero, then the postcard. A saved order still wins.
+	$section_order = array_values(array_diff($section_order, array('postcard')));
+	array_splice($section_order, (int) array_search('taster', $section_order, true) + 1, 0, array('postcard'));
+}
 foreach (TT_Store::order('home', $section_order) as $key) {
 	$body .= $h->mark($key, $sections[$key]);
 	if (($key === 'taster' && $placement === 'after-favourites') || ($key === 'feature' && $placement === 'after-feature')) {

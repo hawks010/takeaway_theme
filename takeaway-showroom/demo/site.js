@@ -709,6 +709,7 @@ window.TSSite = function (ctx) {
 		const [title, desc0] = pages[v] || pages.home, desc = desc0.length > 158 ? desc0.slice(0, 155).replace(/\s+\S*$/, '') + '…' : desc0;
 		const image = abs(src(post ? post.img : S().home.hero).split('?')[0]);
 		document.title = title;
+		if (window.TSR && window.TS_START_PRESET) return;
 		setMeta('name', 'description', desc);
 		setMeta('name', 'robots', ['checkout', 'order', 'account'].includes(v) ? 'noindex, follow' : 'index, follow, max-image-preview:large');
 		let c = document.head.querySelector('link[rel="canonical"]'); if (!c) { c = document.createElement('link'); c.rel = 'canonical'; document.head.appendChild(c); } c.href = url;

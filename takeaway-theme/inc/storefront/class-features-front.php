@@ -30,6 +30,8 @@ final class TT_Features_Front {
 	public static function init(): void {
 		add_action('wp_enqueue_scripts', array(__CLASS__, 'enqueue'), 22);
 		add_filter('pre_do_shortcode_tag', array(__CLASS__, 'meal_deals_shortcode'), 10, 2);
+		add_filter('pre_do_shortcode_tag', array(__CLASS__, 'preset_details_on'), 99, 2);
+		add_filter('do_shortcode_tag', array(__CLASS__, 'preset_details_off'), 1, 2);
 	}
 
 	public static function enabled(string $module): bool {
@@ -38,10 +40,51 @@ final class TT_Features_Front {
 
 	public static function on(string $module, ?string $show_key = null): bool {
 		$show_key = $show_key ?? (self::MODULES[$module] ?? '');
-		if (in_array($module, array('loyalty', 'stamp_cards'), true) && !is_user_logged_in()) {
+		if (in_array($module, array('loyalty', 'stamp_cards'), true) && !is_user_logged_in() && !TT_Store::reviewing_recipe()) {
+			return false;
+		}
+		// Deals belong to the shop's own menu, so a preset preview has none to offer.
+		if ($module === 'meal_deals' && TT_Store::reviewing_recipe()) {
 			return false;
 		}
 		return self::enabled($module) && $show_key !== '' && TT_Store::shown($show_key);
+	}
+
+	/** Policy pages name the preset being previewed, not the master shop. Only while that shortcode runs. */
+	public static function preset_details_on($output, string $tag) {
+		if ($output === false && self::preset_details_tag($tag)) {
+			add_filter('option_ttos_site_content', array(__CLASS__, 'preset_details'));
+		}
+		return $output;
+	}
+
+	public static function preset_details_off($output, string $tag) {
+		if (self::preset_details_tag($tag)) {
+			remove_filter('option_ttos_site_content', array(__CLASS__, 'preset_details'));
+		}
+		return $output;
+	}
+
+	private static function preset_details_tag(string $tag): bool {
+		return in_array($tag, array('takeaway_policy', 'takeaway_policies', 'takeaway_allergens'), true) && TT_Store::reviewing_recipe();
+	}
+
+	public static function preset_details($content) {
+		$content = is_array($content) ? $content : array();
+		$biz = (array) (TT_Store::site()['biz'] ?? array());
+		$name = (string) TT_Store::brand()['name'];
+		$content['business_info'] = array(
+			'business_name'  => $name,
+			'trading_name'   => $name,
+			'address_1'      => (string) ($biz['street'] ?? ''),
+			'town'           => (string) ($biz['town'] ?? ''),
+			'postcode'       => (string) ($biz['postcode'] ?? ''),
+			'phone'          => (string) ($biz['phone'] ?? ''),
+			'email'          => (string) ($biz['email'] ?? ''),
+			'company_number' => (string) ($biz['company']['no'] ?? ''),
+			'hygiene_rating' => (string) ($biz['hygiene'] ?? ''),
+		) + (array) ($content['business_info'] ?? array());
+		return $content;
 	}
 
 	public static function meal_deals_shortcode($output, string $tag) {

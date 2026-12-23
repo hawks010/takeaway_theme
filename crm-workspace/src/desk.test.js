@@ -45,7 +45,8 @@ test('changedKeys compares values including lists', () => {
 });
 
 test('the live board keeps accepted tickets visible until cooking starts', () => {
-  for (const stage of ['pending','processing','on-hold','ttos-accepted']) assert.equal(orderLane(stage),'new');
+  for (const stage of ['pending','processing','on-hold']) assert.equal(orderLane(stage),'new');
+  assert.equal(orderLane('ttos-accepted'),'cooking');
   assert.equal(orderLane('ttos-prepping'),'cooking');
   for (const stage of ['ttos-ready','ttos-out']) assert.equal(orderLane(stage),'ready');
 });

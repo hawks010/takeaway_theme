@@ -31,6 +31,9 @@ $poster = $h->src($h->get('home.openingPhoto'));
 if ($film && $attachment === null && $h->str('home.openingPhoto') === 'openings/parlour.webp') {
 	$poster = $h->src($h->get('home.heroBg'));
 }
+// A look may plate its own hero dishes (id => picture) and put a photograph behind the reviews.
+$platters = $tiles && TT_Store::reviewing_recipe() ? array_filter((array) $h->get('home.platters'), 'is_string') : array();
+$reviews_photo = $reviews !== '' ? $h->src($h->get('home.reviewsPhoto')) : '';
 $delivery = $h->range('delivery');
 $pickup = $h->range('pickup');
 $times = (int) $delivery > 0 && (int) $pickup > 0;
@@ -53,8 +56,8 @@ ob_start();
 				<?php if (!$offer) echo $order; ?>
 				<?php if ($available || $h->str('home.visitLink') !== '') : ?>
 					<div class="opening__links">
-						<?php if ($available) : ?><a href="<?php echo esc_url($menu); ?>"><?php echo $h->U('seeFullMenu') . $h->arrow(); ?></a><?php endif; ?>
-						<?php if ($h->str('home.visitLink') !== '') : ?><a href="<?php echo esc_url($h->directions()); ?>"><?php echo $h->T('home.visitLink') . $h->arrow(); ?></a><?php endif; ?>
+						<?php if ($available) : ?><a href="<?php echo esc_url($menu . '#cat-' . ($h->look['menu']['categories'][0][0] ?? '')); ?>"><?php echo $h->U('seeFullMenu') . $h->arrow(); ?></a><?php endif; ?>
+						<?php if ($h->str('home.visitLink') !== '') : ?><a href="<?php echo $h->look['skin'] === 'pub' ? '#find-us' : esc_url($h->directions()); ?>"><?php echo $h->T('home.visitLink') . $h->arrow(); ?></a><?php endif; ?>
 					</div>
 				<?php endif; ?>
 			</div>
@@ -62,7 +65,7 @@ ob_start();
 $copy = (string) ob_get_clean();
 ob_start();
 ?>
-<section class="opening opening--<?php echo $h->a($layout); ?><?php if ($curry_demo_table) echo ' opening--curry-demo-table'; ?>">
+<section class="opening opening--<?php echo $h->a($layout); ?><?php if ($platters) echo ' opening--platters'; ?><?php if ($curry_demo_table) echo ' opening--curry-demo-table'; ?>">
 	<div class="wrap opening__grid">
 		<?php if ($group_lead) : ?><div class="opening__lead"><?php endif; ?>
 			<div class="opening__intro">
@@ -92,7 +95,7 @@ ob_start();
 							<?php else : ?>
 								<button type="button" class="grill-picks__dish" data-action="item" data-id="<?php echo $h->a($item['id']); ?>"<?php if ($i) echo ' hidden'; if (!$available) echo ' disabled'; ?>>
 							<?php endif; ?>
-								<img<?php if ($item['cut'] !== '' && $item['cut'] !== $item['img']) echo ' class="grill-picks__cut"'; ?> src="<?php echo esc_url($h->cut($item)); ?>" alt="" decoding="async"<?php echo $i === 0 ? ' fetchpriority="high"' : ' loading="lazy"'; ?>>
+								<img<?php if (isset($platters[$item['id']]) || ($item['cut'] !== '' && $item['cut'] !== $item['img'])) echo ' class="grill-picks__cut"'; ?> src="<?php echo esc_url(isset($platters[$item['id']]) ? $h->src($platters[$item['id']]) : $h->cut($item)); ?>" alt="" decoding="async"<?php echo $i === 0 ? ' fetchpriority="high"' : ' loading="lazy"'; ?>>
 								<span class="grill-picks__label">
 									<span><?php echo $h->e($item['name']); ?></span>
 									<span class="grill-picks__price"><?php echo $h->money((int) $item['price']); ?></span>
@@ -104,7 +107,7 @@ ob_start();
 					<?php if (count($picks) > 1) : ?>
 						<div class="grill-picks__switch">
 							<?php foreach ($picks as $i => $item) : ?>
-								<button type="button" data-pick="<?php echo (int) $i; ?>" aria-pressed="<?php echo $i ? 'false' : 'true'; ?>"><?php echo $h->img($h->cut($item), $item['name']); ?></button>
+								<button type="button" data-pick="<?php echo (int) $i; ?>" aria-pressed="<?php echo $i ? 'false' : 'true'; ?>"><?php echo $h->img(isset($platters[$item['id']]) ? $h->src($platters[$item['id']]) : $h->cut($item), $item['name']); ?></button>
 							<?php endforeach; ?>
 						</div>
 					<?php endif; ?>
@@ -123,7 +126,8 @@ ob_start();
 		<?php if ($club || $offer || $reviews !== '') : ?>
 			<div class="opening__tiles">
 				<?php if ($reviews !== '') : ?>
-					<section class="opening__club opening__club--reviews">
+					<section class="opening__club opening__club--reviews<?php if ($reviews_photo !== '') echo ' opening__club--photo'; ?>">
+						<?php if ($reviews_photo !== '') : ?><img class="opening__club-photo" src="<?php echo esc_url($reviews_photo); ?>" alt="" decoding="async"><?php endif; ?>
 						<?php echo $h->T('home.reelsTitle', 'h2'); ?>
 						<?php echo $reviews; ?>
 					</section>
@@ -163,7 +167,7 @@ ob_start();
 								<button type="button" data-action="promo-copy"><?php echo $h->e($h->str('promo.code')) . ' ' . $h->icon('link') . ' ' . $h->U('copy'); ?></button>
 							<?php endif; ?>
 						</div>
-						<?php echo $h->T('promo.text', 'p'); ?>
+						<?php echo preg_replace('/£\d+(?:\.\d{2})?/u', '<strong class="opening__price">$0</strong>', $h->T('promo.text', 'div', 'opening__offer-text'), $platters ? 1 : 0); ?>
 						<?php echo $h->PH('home.offerPhoto', 'opening__offer-photo'); ?>
 						<?php echo $order; ?>
 					</section>

@@ -1,0 +1,12 @@
+#ttos-manager-root .tm-service {display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0}
+#ttos-manager-root .tm-service-modal {box-sizing:border-box;position:fixed;margin:auto;background:var(--tm-surface);color:var(--tm-ink);border:1px solid var(--tm-line);border-radius:16px;width:min(540px,94vw);max-height:88dvh;padding:20px;overflow:auto}
+.tm-service-modal::backdrop {background:#10182099}
+#ttos-manager-root .tm-service-modal header {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+#ttos-manager-root .tm-service-modal :is(form,fieldset,article) {display:grid;gap:12px;margin:0;padding:12px 0;min-width:0;border:0;border-top:1px solid var(--tm-line);overflow-wrap:anywhere}
+#ttos-manager-root .tm-service-modal label {display:block;font-weight:600}
+#ttos-manager-root .tm-service-modal :is(input:not([type=radio],[type=checkbox]),textarea,select) {display:block;box-sizing:border-box;width:100%;max-width:100%;min-height:42px;color:var(--tm-ink);background-color:var(--tm-base);border:1px solid var(--tm-muted);border-radius:7px;padding:6px 12px;font:inherit}
+#ttos-manager-root .tm-service > select {width:auto;max-width:100%;min-height:42px;padding:6px 32px 6px 12px;color:var(--tm-ink);background-color:var(--tm-surface);border:1px solid var(--tm-muted);border-radius:8px}
+#ttos-manager-root .tm-service-modal [role] {position:sticky;bottom:0;background:var(--tm-ready-bg);color:var(--tm-ready);padding:10px;border-radius:6px}
+#ttos-manager-root .tm-service-modal [role=alert] {background:var(--tm-error-bg);color:var(--tm-error)}
+#ttos-manager-root .tm-hold-list {max-height:28vh;overflow:auto}
+#ttos-manager-root .tm-hold-list label {padding:8px}

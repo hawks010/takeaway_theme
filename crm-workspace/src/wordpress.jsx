@@ -1,6 +1,9 @@
+import {ReportDetail} from './wp-reports.jsx';
+import {useAlerts} from './care-shared.jsx';
+import {Team} from './wp-care.jsx';
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Addons } from './wp-addons.jsx';
+import { Addons, useAddons } from './wp-addons.jsx';
 import { Drivers } from './wp-drivers.jsx';
 import { LogOut, Puzzle, PanelsTopLeft, CookingPot, Store, PanelLeft, ArrowUpRight, WandSparkles, ChevronRight, Truck, ShoppingBag, ChartColumn, Settings2, MessagesSquare, RefreshCw, X, ArrowRight, Bike, BookOpen, CalendarDays, ClipboardCheck, ClipboardList, FilePenLine, Globe, Menu as MenuIcon, Moon, Sprout, Sun, Users } from 'lucide-react';
 import { OrderDesk } from './wp-desk.jsx';
@@ -11,6 +14,7 @@ import { Menu } from './wp-menu.jsx';
 import { Website } from './wp-website.jsx';
 import { LaunchSetup } from './wp-launch.jsx';
 import { Today } from './wp-today.jsx';
+import { Commissioning } from './commissioning.jsx';
 import { Wizard } from './wp-wizard.jsx';
 import { managerRequest, useManagerRead } from './wp-request.js';
 import './wordpress.css';
@@ -50,6 +54,7 @@ function Training({ links }) {
 }
 
 function Overview({config, go}) {
+  const [view,setView] = useState('Summary');
   const [attempt, retry] = useState(0);
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
@@ -77,14 +82,19 @@ function Overview({config, go}) {
     </div>
     {error && <p className="tm-message" role="alert">{error} {data && 'Showing the previous figures.'} Use Refresh to retry.</p>}
     {!data && busy && <div className="tm-loading" aria-busy="true" />}
-    {data && <>
+    {data && <div className="tm-chips tm-report-tabs" role="group" aria-label="Report views">
+      {['Summary',...(config.closeUrl?['Cash-up']:[]),...(data.insights?['Dish margins','Service times']:[])].map(name=>
+        <button key={name} aria-pressed={view===name} onClick={()=>setView(name)}>{name}</button>)}
+    </div>}
+    {data && view!=='Summary' && <ReportDetail key={view} config={config} view={view} attempt={attempt} format={format}/>}
+    {data && view==='Summary' && <>
       <dl className="tm-metrics" aria-label="Paid website orders today">
         {[[ChartColumn,'Sales (excl. tips)',format(data.today.gross - (data.today.tips || 0))],[ChartColumn,'Tips',format(data.today.tips || 0)],[ShoppingBag,'Paid orders',data.today.orders],[ClipboardList,'Average order',format((data.today.gross - (data.today.tips || 0)) / Math.max(1, data.today.orders))]].map(([Icon,label,value]) =>
           <div key={label}><dt><Icon size={18}/>{label} today</dt><dd>{value}</dd></div>)}
       </dl>
       {data.insights && <section className="tm-widget"><div className="tm-widget-heading"><h2>Last 30 days</h2>{config.closeUrl && <a href={config.closeUrl}>Daily close CSV</a>}</div>
-        <div className="tm-stat"><span>Takings after refunds</span><b>{format(data.insights.net)}</b></div>
-        <div className="tm-stat"><span>Refunds</span><b>{format(data.insights.refunds)}</b></div>
+        <div className="tm-stat"><span>Order value after refunds</span><b>{format(data.insights.net)}</b></div>
+        <div className="tm-stat"><span>Refunds against these orders</span><b>{format(data.insights.refunds)}</b></div>
         <div className="tm-stat"><span>Busiest hour</span><b>{data.insights.peak.hour==null?'No paid orders':String(data.insights.peak.hour).padStart(2,'0')+':00'}</b></div>
       </section>}
       {!data.insights && config.closeUrl && <a className="tm-button" href={config.closeUrl}>Daily close CSV</a>}
@@ -110,7 +120,7 @@ function Overview({config, go}) {
         </section>
         <section className="tm-widget">
           <div className="tm-widget-heading"><h2>Popular dishes</h2>{config.menuEndpoint && <button onClick={() => go('menu')}>Menu <ChevronRight size={16}/></button>}</div>
-          <p>Items sold in the last 30 days</p>
+          <p>Net units after item refunds · Last 30 days</p>
           {data.top.length ? data.top.map((item,i)=><div className="tm-stat" key={i}><span>{item.name}</span><b>{item.qty}</b></div>) : <p className="tm-empty-dishes">Your best sellers will appear after the first paid orders.</p>}
         </section>
         <section className="tm-widget">
@@ -147,29 +157,35 @@ function Marketing({config, go}) {
       <p>Counts cover up to 500 customer profiles. Check permissions before contacting anyone.</p>
       <div className="tm-actions">
         {config.growthDrafts && <button className="tm-button tm-primary" onClick={()=>go('growth')}>Plan an offer</button>}
-        {config.campaignUrl && <a className="tm-button" href={config.campaignUrl}>Campaign coupons</a>}
+        {config.campaignUrl && <button className="tm-button" onClick={()=>go('customers')}>Customer tools and coupons</button>}
         <button className="tm-button" onClick={()=>go('audience')}>View opted-in customers</button>
       </div>
     </section>
   </div>;
 }
 
-function Manager({ config }) {
-  const primary = [
+function Manager({ config: initialConfig }) {
+  const [config,setConfig] = useState(()=>({...initialConfig}));
+  const alerts=useAlerts(config);
+  const addons = useAddons(config.addonsEndpoint,config.nonce,setConfig);
+  const primary = config.ticketsOnly ? [['kitchen','Kitchen tickets',CookingPot]] : [
     ['orders','Orders',ClipboardList],
+    config.kds && ['kitchen','Kitchen display',CookingPot],
     config.menuEndpoint && ['menu','Menu',MenuIcon],
     config.customerDirectory && ['customers','Customers',Users],
+    config.customerDirectory && ['customers/tickets','Tickets',MessagesSquare],
     config.overviewEndpoint && ['marketing','Marketing',Sprout],
     config.overviewEndpoint && ['overview','Reports',ChartColumn],
     config.contentEndpoint && ['content','Content',FilePenLine],
     config.addonsEndpoint && ['addons','Add-ons',Puzzle],
     ['settings','Settings',Settings2],
   ].filter(Boolean);
-  const groups = [
+  const groups = config.ticketsOnly ? [] : [
     ['Shop', [
+      config.team && ['team','Team & permissions',Users],
       ['today','Trading status & pause',CalendarDays],
       config.launchFulfilmentUrl && ['delivery','Delivery & collection',Truck,config.launchFulfilmentUrl],
-      config.driversEndpoint && ['drivers','Drivers',Bike],
+      config.driversEndpoint && ['drivers','Driver operations',Bike],
       config.editUrl && ['edit','Edit shop details',Store,config.editUrl+'#shop-details'],
       config.websiteEndpoint && ['website','Branding & homepage',Globe],
       ['training','Help',BookOpen],
@@ -191,10 +207,10 @@ function Manager({ config }) {
       config.productionUrl && ['production','Production tools',Settings2,config.productionUrl],
     ]],
   ];
-  const children = [
+  const children = config.ticketsOnly ? [] : [
     config.growthDrafts && ['growth','Offer drafts',Sprout,'marketing'],
     config.customerDirectory && ['audience','Opted-in customers',Users,'marketing'],
-    config.kds && ['kitchen','Kitchen display',CookingPot,'orders'],
+
   ].filter(Boolean);
   const internal = [...primary,...children,...groups.flatMap(([,items]) => items.filter(item => item && !item[3]))];
   const initial = () => internal.find(([id]) => location.hash === '#' + id)?.[0] || internal[0][0];
@@ -206,7 +222,7 @@ function Manager({ config }) {
     function update() { setView(initial()); main.current.focus(); window.scrollTo(0,0); }
     window.addEventListener('hashchange', update);
     return () => window.removeEventListener('hashchange', update);
-  }, []);
+  }, [config]);
   function go(id) {
     if (dialog.current.open) dialog.current.close();
     location.hash = id;
@@ -220,7 +236,9 @@ function Manager({ config }) {
     {primary.map(([id,label,Icon]) => <React.Fragment key={id}>
       {['orders','customers','addons'].includes(id) && <p>{({orders:'Service',customers:'Business',addons:'Shop'})[id]}</p>}
       <button type="button" aria-current={selected===id ? 'page' : undefined}
-      onClick={()=>go(id)}><Icon size={18}/>{label}</button></React.Fragment>)}
+      onClick={()=>go(id)}><Icon size={18}/>{label}
+        {id==='customers/tickets' && alerts?.counts?.Open>0 && <span className="care-count">{alerts.counts.Open} open</span>}
+      </button></React.Fragment>)}
   </nav>;
   const logo = <div className="tm-brand">
     {config.logo ? <img src={config.logo} alt=""/> : <span><CookingPot size={25}/></span>}
@@ -237,12 +255,12 @@ function Manager({ config }) {
         .then(next=>{ if (request===controller) setService(next); })
         .catch(()=>{ if (request===controller) setService(null); });
     };
-    if (view === 'today') return;
+    if (view === 'today' || config.ticketsOnly) return;
     load();
     const timer = setInterval(load,60000);
     document.addEventListener('visibilitychange',load);
     return ()=>{clearInterval(timer);document.removeEventListener('visibilitychange',load);controller?.abort();controller=null;};
-  },[config,view]);
+  },[config.todayEndpoint,config.nonce,view]);
   const states = Object.values(service?.services || {}).map(s=>s.state);
   const trading = service === undefined ? 'Checking…' : !service ? 'Status unavailable' : service.paused ? 'Paused' : states.includes('open') ? 'Taking orders' : states.includes('preorder') ? 'Preorders' : 'Closed';
   const settings = <div className="tm-tools-grid">
@@ -263,19 +281,26 @@ function Manager({ config }) {
         <header className="tm-top">
           <button className="tm-button tm-open" aria-label="Open navigation" aria-haspopup="dialog" onClick={()=>dialog.current.showModal()}><PanelLeft size={18}/></button>
           <div className="tm-page-title"><h1>{title}</h1><span>{[config.shop,config.town].filter(Boolean).join(' · ')}</span></div>
-          <button className="tm-trading" data-open={trading==='Taking orders'} onClick={()=>go('today')}>{trading}</button>
-          <a href={config.storefrontUrl} className="tm-visit" title="Back to website" aria-label="Back to website"><Globe size={17}/><span>Back to website</span></a>
+          {!config.ticketsOnly&&<button className="tm-trading" data-open={trading==='Taking orders'} onClick={()=>go('today')}>{trading}</button>}
+          {config.driverPage
+            ? <a href={config.driverPage} className="tm-visit" title="My deliveries" aria-label="My deliveries"><Bike size={17}/><span>My deliveries</span></a>
+            : <a href={config.storefrontUrl} className="tm-visit" title="Back to website" aria-label="Back to website"><Globe size={17}/><span>Back to website</span></a>}
           <button className="tm-button" title="Dark mode" aria-label="Dark mode" aria-pressed={dark} onClick={() => setDark(!dark)}>
             {dark ? <Sun size={17}/> : <Moon size={17}/>}
           </button>
           <a href={config.classicUrl||config.logoutUrl} className="tm-button" aria-label={config.classicUrl?'Exit to WordPress':'Sign out'} title={config.classicUrl?'Exit to WordPress':'Sign out'}><LogOut size={17}/><span>{config.classicUrl?'Exit':'Sign out'}</span></a>
         </header>
+        {view!=='kitchen'&&<div className="care-notices" role="status" aria-live="polite">
+          {alerts?.waiting>0&&view!=='orders'&&<button onClick={()=>go('orders')}>{alerts.waiting} new {alerts.waiting===1?'order':'orders'} awaiting review →</button>}
+          {alerts?.counts?.Open>0&&view!=='customers/tickets'&&<button onClick={()=>go('customers/tickets')}>{alerts.counts.Open} open {alerts.counts.Open===1?'ticket':'tickets'} →</button>}
+        </div>}
         <div className="tm-main" role="region" ref={main} tabIndex={-1} aria-label={internal.find(([id])=>id===view)?.[1]}>
+          {view === 'team' && config.team && <Team config={config} go={go}/>}
           {view === 'settings' && settings}
-          {view === 'addons' && <Addons config={config}/>}
+          {view === 'addons' && <Addons config={config} addons={addons}/>}
           {view === 'marketing' && <Marketing config={config} go={go}/>}
           {selected==='marketing' && view!=='marketing' && <button className="tm-button tm-back" onClick={()=>go('marketing')}>← Marketing</button>}
-          {view === 'audience' && <Customers config={config} money={money} initialSegment="marketing"/>}
+          {view === 'audience' && <Customers config={config} money={money} counts={alerts?.counts} initialSegment="marketing"/>}
           {view === 'kitchen' && <OrderDesk kitchen service={service} config={config} money={money}/>}
           {selected === 'settings' && view !== 'settings' && <button className="tm-button tm-back" onClick={()=>go('settings')}>← Settings</button>}
           {view === 'overview' && <Overview config={config} go={go}/>}
@@ -283,15 +308,15 @@ function Manager({ config }) {
           {view === 'orders' && <OrderDesk service={service} config={config} money={money} onServiceChange={setService} />}
           {view === 'content' && <Content config={config} />}
           {view === 'today' && <Today config={config} onServiceChange={setService} />}
-          {view === 'customers' && <>
-            <Customers config={config} money={money} onOffer={config.growthDrafts ? ()=>go('growth') : undefined} />
+          {(view === 'customers'||view==='customers/tickets') && <>
+            <Customers config={config} money={money} go={go} counts={alerts?.counts} tickets={view==='customers/tickets'} onOffer={config.growthDrafts ? ()=>go('growth') : undefined} />
           </>}
           {view === 'menu' && <Menu config={config} money={money} />}
           {view === 'website' && <Website config={config.editUrl?{...config,websiteBrandingUrl:config.editUrl,websiteContentUrl:config.editUrl}:config} />}
-          {view === 'launch' && <LaunchSetup config={config} />}
+          {view === 'launch' && <>{config.commissionEndpoint && <Commissioning config={config}/>}<LaunchSetup config={config} /></>}
           {view === 'growth' && <Growth config={config} money={money} />}
           {view === 'training' && <Training links={config} />}
-          {view === 'drivers' && config.driversEndpoint && <Drivers config={config} />}
+          {view === 'drivers' && config.driversEndpoint && <Drivers config={config} go={go} />}
         </div>
       </div>
     </div>
