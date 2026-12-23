@@ -82,7 +82,8 @@ final class TT_Routes {
 	public static function view(): string {
         if (self::native_core() && TT_Store::reviewing_recipe()) {
             $path = self::native_path();
-            if (in_array($path, array('menu', 'cart', 'checkout'), true) || get_query_var('tt_view') === 'browse') return 'menu';
+            if (get_query_var('tt_view') === 'browse') return 'browse';
+            if (in_array($path, array('menu', 'cart', 'checkout'), true)) return 'menu';
             if (in_array($path, array('account', 'driver', 'tracker'), true)) return 'native-core';
         }
 		if (self::native_core() && (self::native_path() !== '' || TT_Core_Menu::legacy_page() || is_page(array('menu','account','my-account','takeaway-my-account','driver','tracker','cart','checkout')) || get_query_var('tt_view') === 'browse')) return 'native-core';
@@ -410,7 +411,7 @@ final class TT_Routes {
 			return false;
 		}
 		$args = array();
-		if ($view === 'menu' && self::native_core() && TT_Store::reviewing_recipe() && self::native_path() !== '') {
+		if (in_array($view, array('menu', 'browse'), true) && self::native_core() && TT_Store::reviewing_recipe() && self::native_path() !== '') {
             global $wp_query; $wp_query->is_404 = false; status_header(200); nocache_headers();
         }
 		if ($view === 'native-core') {
