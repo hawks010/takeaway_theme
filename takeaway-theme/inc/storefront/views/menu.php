@@ -29,11 +29,12 @@ $row = static function (array $it) use ($h, $allergens_on, $heart): string {
 	$sold = !empty($it['sold']);
 	$left = !$sold && !empty($it['left']) && TT_Features_Front::on('inventory_lite') ? '<span class="tag tag--warn item__left">' . $h->e($h->ux('onlyLeft', array('n' => (int) $it['left']))) . '</span>' : '';
 	$tag = $sold ? '<span class="tag">' . $h->U('soldOutToday') . '</span>' : ($it['badge'] !== '' ? '<span class="tag tag--accent">' . $h->e($it['badge']) . '</span>' : '');
-	$allergens = $allergens_on && $it['allergens'] ? '<p class="item__allergens"><strong>' . $h->U('itemAllergens') . '</strong> '
-		. $h->e($h->ux('containsList', array('list' => strtolower(implode(', ', (array) $it['allergens']))))) . '</p>' : '';
+	$allergen_known = isset($it['allergen_ids']) && is_array($it['allergen_ids']);
+	$allergens = $allergens_on && !$allergen_known ? '<p class="item__allergens">' . $h->e(__('Allergen information unavailable. Please contact the shop.', 'takeaway-theme')) . '</p>' : ($allergens_on && !empty($it['allergens']) ? '<p class="item__allergens"><strong>' . $h->U('itemAllergens') . '</strong> '
+		. $h->e($h->ux('containsList', array('list' => strtolower(implode(', ', (array) $it['allergens']))))) . '</p>' : '');
 	$photo = $h->img($it['img']) ?: $h->photo_placeholder();
 	return '<div class="iw"><article class="item' . ($sold ? ' is-sold' : '') . '" data-id="' . $h->a($it['id']) . '" data-pid="' . (int) $it['pid']
-		. '" data-allergens="' . $h->a(implode(' ', (array) $it['allergen_ids'])) . '">'
+		. '" data-allergen-known="' . ($allergen_known ? '1' : '0') . '" data-allergens="' . $h->a(implode(' ', (array) ($it['allergen_ids'] ?? array()))) . '">'
 		. '<span class="item__thumb">' . $photo . '</span>'
 		. '<div class="item__info"><button type="button" class="item__name" data-action="item" data-id="' . $h->a($it['id']) . '"'
 		. ($it['pid'] > 0 ? '' : ' disabled') . '>' . $h->e($it['name']) . '</button><p class="item__desc">' . $h->e($it['desc']) . '</p>'
@@ -42,7 +43,7 @@ $row = static function (array $it) use ($h, $allergens_on, $heart): string {
 };
 $card = static function (array $it) use ($h): string {
 	$photo = $h->img($it['img']) ?: $h->photo_placeholder();
-	return '<button type="button" class="card" data-action="item" data-id="' . $h->a($it['id']) . '" data-pid="' . (int) $it['pid'] . '" data-allergens="' . $h->a(implode(' ', $it['allergen_ids'])) . '"' . ($it['pid'] > 0 ? '' : ' disabled') . '><div class="card__img">' . $photo . '</div>'
+	return '<button type="button" class="card" data-action="item" data-id="' . $h->a($it['id']) . '" data-pid="' . (int) $it['pid'] . '" data-allergen-known="' . (isset($it['allergen_ids']) && is_array($it['allergen_ids']) ? '1' : '0') . '" data-allergens="' . $h->a(implode(' ', (array) ($it['allergen_ids'] ?? array()))) . '"' . ($it['pid'] > 0 ? '' : ' disabled') . '><div class="card__img">' . $photo . '</div>'
 		. '<div class="card__body"><div><div class="card__name">' . $h->e($it['name']) . '</div><div class="card__meta">' . $h->money((int) $it['price']) . ($it['badge'] !== '' ? ' · ' . $h->e($it['badge']) : '') . '</div></div></div></button>';
 };
 

@@ -4,6 +4,32 @@ defined('ABSPATH') || exit;
 
 add_action('admin_post_ttheme_install_bundled_takeaway_os', 'ttheme_install_bundled_takeaway_os');
 
+/** Core installations use the native commissioning workflow, including before the engine is activated. */
+function ttheme_native_setup_selected(): bool {
+    return (defined('TOS_CORE_MANAGER_ENABLED') && TOS_CORE_MANAGER_ENABLED === true)
+        || (defined('TOS_CORE_THEME_ENABLED') && TOS_CORE_THEME_ENABLED === true)
+        || (class_exists('Inkfire\\TakeawayOS\\WordPress\\Config') && \Inkfire\TakeawayOS\WordPress\Config::coreExclusive());
+}
+
+function ttheme_native_setup_page(): void {
+    $core_active = class_exists('Inkfire\\TakeawayOS\\WordPress\\Config');
+    $exclusive = $core_active && \Inkfire\TakeawayOS\WordPress\Config::coreExclusive();
+    $manager = $exclusive && \Inkfire\TakeawayOS\WordPress\ManagerHost::selected();
+    echo '<div class="ttheme-admin"><h1>Takeaway Theme Setup</h1><div class="ttheme-card">';
+    echo '<h2>Takeaway OS Core</h2><p>Set up your native order engine through Inkfire’s commissioning workflow. WooCommerce and WooCommerce gateway plugins must remain inactive.</p>';
+    if (!$core_active) {
+        echo '<p>Install and activate the approved Takeaway OS Core plugin package using the Inkfire installation profile.</p>';
+    } elseif (!$exclusive) {
+        echo '<p role="alert">Core commissioning is blocked while a legacy commerce engine is active. Follow the Inkfire migration or installation procedure before continuing.</p>';
+    } elseif (!$manager) {
+        echo '<p>Core is active. Enable the native manager in the Inkfire installation profile to continue.</p>';
+    } else {
+        echo '<p>Core is active. Complete the business, branding, menu, provider and commissioning steps in Takeaway OS.</p>';
+        echo '<p><a class="ttheme-btn primary" href="' . esc_url(admin_url('admin.php?page=takeaway-os#commissioning')) . '">Open Takeaway OS commissioning</a></p>';
+    }
+    echo '<p>For a new location, start with the <code>takeaway-os/setup-overview</code> ability. Keep ordering paused until the commissioning checks are complete.</p></div></div>';
+}
+
 function ttheme_is_setup_screen(): bool {
     $screen = function_exists('get_current_screen') ? get_current_screen() : null;
     return $screen && $screen->id === 'appearance_page_takeaway-theme-setup';
@@ -23,7 +49,7 @@ function ttheme_admin_assets($hook): void {
     wp_register_script('takeaway-theme-admin', '', array(), TTHEME_VERSION, true);
     wp_enqueue_script('takeaway-theme-admin');
 
-    $show_modal = isset($_GET['ttheme_welcome']) || ttheme_setup_needs_attention();
+    $show_modal = !ttheme_native_setup_selected() && (isset($_GET['ttheme_welcome']) || ttheme_setup_needs_attention());
     wp_add_inline_script('takeaway-theme-admin', 'window.TakeawayThemeSetup = ' . wp_json_encode(array('showModal' => $show_modal)) . ';');
     wp_add_inline_script('takeaway-theme-admin', "document.addEventListener('DOMContentLoaded',function(){var modal=document.querySelector('[data-ttheme-wizard-modal]');if(!modal)return;if(window.TakeawayThemeSetup&&window.TakeawayThemeSetup.showModal){modal.classList.add('is-open');}document.querySelectorAll('[data-ttheme-close-modal]').forEach(function(btn){btn.addEventListener('click',function(){modal.classList.remove('is-open');});});});");
 }
@@ -275,6 +301,10 @@ function ttheme_setup_needs_attention(): bool {
         return false;
     }
 
+    if (ttheme_native_setup_selected()) {
+        return false;
+    }
+
     $os_status = ttheme_takeaway_os_status();
     $wc_active = ttheme_plugin_active('woocommerce/woocommerce.php', 'WooCommerce');
     if ($os_status['active'] && $wc_active) {
@@ -299,6 +329,9 @@ function ttheme_install_bundled_takeaway_os(): void {
         wp_die(esc_html__('You do not have permission to install or activate plugins.', 'takeaway-theme'));
     }
     check_admin_referer('ttheme_install_bundled_takeaway_os');
+    if (ttheme_native_setup_selected()) {
+        wp_die(esc_html__('Use Takeaway OS Core commissioning on this installation.', 'takeaway-theme'));
+    }
 
     $setup_redirect = admin_url('themes.php?page=takeaway-theme-setup');
     $launchpad_redirect = admin_url('admin.php?page=takeaway-os-launchpad');
@@ -391,6 +424,9 @@ function ttheme_setup_notice(): void {
 }
 
 function ttheme_setup_wizard_modal(): void {
+    if (ttheme_native_setup_selected()) {
+        return;
+    }
     $os_status = ttheme_takeaway_os_status();
     $wc_active = ttheme_plugin_active('woocommerce/woocommerce.php', 'WooCommerce');
 
@@ -424,6 +460,10 @@ function ttheme_global_setup_modal(): void {
 }
 
 function ttheme_setup_page(): void {
+    if (ttheme_native_setup_selected()) {
+        ttheme_native_setup_page();
+        return;
+    }
     $os_status = ttheme_takeaway_os_status();
 
     echo '<div class="ttheme-admin"><h1>Takeaway Theme Setup</h1>';

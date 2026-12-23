@@ -46,7 +46,8 @@ final class TT_Renderer {
 		$this->brand = TT_Store::brand();
 		$this->edit = TT_Schema::can_edit() && !TT_Store::reviewing_recipe();
 		$this->designer = $this->edit && TT_Schema::can_design();
-		$this->today = ((int) wp_date('N')) - 1;
+		$clock = TT_Routes::native_core() && !TT_Store::reviewing_recipe() ? TT_Core_Menu::clock() : null;
+		$this->today = ($clock ? (int) $clock->format('N') : (int) wp_date('N')) - 1;
 		$this->ordering = class_exists('TT_Cart') ? TT_Cart::state() : array('mode' => 'open', 'open' => true, 'preorder' => false);
 	}
 
@@ -147,7 +148,7 @@ final class TT_Renderer {
 		return array(
 			'class'         => $cls,
 			'data-preset'   => (string) $look['key'],
-			'data-skin'     => (string) $look['skin'],
+			'data-skin'     => (string) ($look['skin'] ?? ''),
 			'data-mood'     => (string) $b['mood'],
 			'data-hero-ink' => TT_Brand_Roles::on_color((string) $vars['--accent']) === '#ffffff' ? 'light' : 'dark',
 			'style'         => TT_Brand_Roles::style_attr(array_merge($vars, $skin)),
@@ -196,7 +197,7 @@ final class TT_Renderer {
 
 	/** The page wrapper: the look's site div, the view, then the footer. */
 	public function wrap(string $inner, string $cls = ''): string {
-		return '<div class="site site--' . $this->a($this->look['skin']) . ($cls !== '' ? ' ' . $this->a($cls) : '') . '">' . $inner . $this->view_file('footer') . '</div>';
+		return '<div class="site site--' . $this->a((string) ($this->look['skin'] ?? '')) . ($cls !== '' ? ' ' . $this->a($cls) : '') . '">' . $inner . $this->view_file('footer') . '</div>';
 	}
 
 	/* ---------- Content helpers ---------- */
@@ -429,17 +430,23 @@ final class TT_Renderer {
 
 	public function today_hours(): array {
 		$h = $this->hours()[$this->today] ?? array('', '', '');
-		return array((string) ($h[0] ?? ''), (string) ($h[1] ?? ''), (string) ($h[2] ?? ''));
+		return array((string) ($h[0] ?? ''), (string) ($h[1] ?? ''), (string) ($h[2] ?? '')) + (isset($h[3]) ? array(3 => $h[3]) : array());
 	}
 
 	public function hours_text(array $h): string {
+		if (!empty($h[3]) && is_array($h[3])) return implode(', ', array_map(static fn($range) => implode('–', $range), $h[3]));
 		return !empty($h[1]) && !empty($h[2]) ? $h[1] . '–' . $h[2] : $this->ux('closed');
 	}
 
 	/** "Open today 17:00–22:00" or "Closed today, order ahead". */
 	public function status_text(): string {
 		$t = $this->today_hours();
-		if ($t[1] !== '') return $this->ux('openToday') . ' ' . $this->hours_text($t);
+		if (TT_Routes::native_core() && !TT_Store::reviewing_recipe()) {
+			if (TT_Routes::public_shell()) return __('Check ordering availability in the menu', 'takeaway-theme');
+			if (TT_Core_Menu::read()['paused']) return __('Online ordering temporarily paused', 'takeaway-theme');
+			if ($this->ordering['open']) return $this->ux('openToday') . ' ' . $this->hours_text($t);
+			if ($t[1] !== '') return sprintf(__('Closed now · Today %s', 'takeaway-theme'), $this->hours_text($t));
+		} elseif ($t[1] !== '') return $this->ux('openToday') . ' ' . $this->hours_text($t);
 		if (!empty($this->ordering['preorder'])) return $this->ux('closedToday');
 		$hours = $this->hours();
 		for ($offset = 1; $offset <= 7; $offset++) {
@@ -590,6 +597,7 @@ final class TT_Renderer {
 
 	/** The ui key for the main order call to action. */
 	public function cta_key(): string {
+		if (TT_Routes::public_shell()) return 'seeFullMenu';
 		return $this->can_add() ? ($this->ordering['preorder'] ? 'preorderNow' : 'orderNow') : 'seeFullMenu';
 	}
 

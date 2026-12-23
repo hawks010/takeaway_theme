@@ -80,16 +80,16 @@ class AMH_Accessibility_Toolkit {
     }
 
     private function enqueue_fontawesome() {
-        if (function_exists('inkfire_enqueue_sitewide_fontawesome')) {
+        if (function_exists('inkfire_enqueue_sitewide_fontawesome') && !(class_exists('TT_Routes') && TT_Routes::native_core())) {
             inkfire_enqueue_sitewide_fontawesome();
             return;
         }
 
         wp_enqueue_style(
             'base-a11y-fontawesome',
-            'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css',
+            get_template_directory_uri() . '/assets/vendor/font-awesome-6.4.0/css/all.min.css',
             array(),
-            '6.5.2'
+            '6.4.0'
         );
     }
 
@@ -134,8 +134,11 @@ class AMH_Accessibility_Toolkit {
     }
 
     public function render_toolkit() {
+        static $rendered = false;
+        if ($rendered) return;
         $settings = get_option($this->option_name, ['enabled' => true, 'save_preferences' => true]);
         if (empty($settings['enabled'])) return;
+        $rendered = true;
         $save = !empty($settings['save_preferences']);
 
         $this->render_styles();
@@ -151,7 +154,7 @@ class AMH_Accessibility_Toolkit {
                ========================================================= */
             @font-face {
                 font-family: 'OpenDyslexic';
-                src: url('https://cdn.jsdelivr.net/npm/opendyslexic@1.0.3/fonts/OpenDyslexic-Regular.woff') format('woff');
+                src: url('<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/opendyslexic/OpenDyslexic-Regular.woff2'); ?>') format('woff2');
                 font-weight: normal; font-style: normal; font-display: swap;
             }
 

@@ -76,7 +76,7 @@ $panel = '<div class="navp" id="navPanel" role="dialog" aria-modal="true" aria-l
 	. '<div class="navp__explore" style="--i:1">' . $label('explore', 1)
 	. '<nav class="navp__links" aria-label="' . $h->a($h->ux('siteNav')) . '"><ul>' . $items . '</ul></nav></div>'
 	. '<div class="navp__card" style="--i:2">' . $label('visitOrCall', 0)
-	. '<dl class="navp__contact"><div><dt>' . $h->U('today') . '</dt><dd class="navp__open">' . $h->e($t[1] !== '' ? $h->ux('open') . ' ' . $h->hours_text($t) : $h->ux('closedTodayShort')) . '</dd></div>'
+	. '<dl class="navp__contact"><div><dt>' . $h->U('today') . '</dt><dd class="navp__open">' . $h->e(TT_Routes::native_core() && !$review ? $h->status_text() : ($t[1] !== '' ? $h->ux('open') . ' ' . $h->hours_text($t) : $h->ux('closedTodayShort'))) . '</dd></div>'
 	. '<div><dt>' . $h->U('call') . '</dt><dd><a href="' . esc_url($h->tel_href()) . '">' . $h->e($h->str('biz.phone')) . '</a></dd></div>'
 	. '<div><dt>' . $h->U('address') . '</dt><dd>' . $h->e($h->address()) . '</dd></div>'
 	. ($z ? '<div><dt>' . $h->U('deliveringToLabel') . '</dt><dd>' . $h->e(implode(', ', $z)) . '</dd></div>' : '') . '</dl>'

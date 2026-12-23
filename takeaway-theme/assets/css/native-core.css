@@ -1,5 +1,18 @@
-/* Native checkout uses the same brand accent while retaining its accessible white form surfaces. */
+/* Native outer text follows the preset; the Core forms and cards retain their light-surface contrast. */
 .site .tos-root { --tos-accent: var(--accent); --tos-on-accent: var(--accent-ink); }
+.site .native-core-body .tos-root {
+    --tos-ink: var(--text, #17221c);
+    --tos-muted: var(--text-2, #4d5f53);
+}
+.site .native-core-body .tos-root :is(.tos-panel,.tos-card,.tos-notice,.tos-dialog,.tos-kitchen-column,.tos-metrics > div) {
+    --tos-ink: #17221c;
+    --tos-muted: #4d5f53;
+    color: var(--tos-ink);
+}
+.site .native-core-body .tos-root .tos-notice.tos-error { color: var(--tos-error); }
+.site .native-core-body .tos-root :is(input:not([type=checkbox]):not([type=radio]),textarea,select) { color: #17221c; }
+.site .native-core-body .tos-root button.tos-secondary:not(:disabled):not([aria-pressed=true]) { color: #17221c; }
+.site .native-core-body .tos-root :is(.tos-panel,.tos-card,.tos-notice,.tos-dialog) a:not([class*=button]) { color: var(--tos-ink); }
 .native-core-body { padding-block: clamp(32px,6vw,80px); }
 .native-core-banner { position: relative; overflow: hidden; border-radius: var(--r-xl); background: var(--accent); color: var(--accent-ink); margin-block-end: 32px; padding: clamp(24px,5vw,64px); }
 .native-core-banner > img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.24; }
@@ -14,3 +27,11 @@
 .site .native-core-body .tos-account-signin form > p:not(.login-remember) label { display:block; margin-bottom:.35rem; }
 .site .native-core-body .tos-account-signin input:not([type=checkbox]):not([type=submit]) { width:100%; max-width:none; box-sizing:border-box; min-height:44px; padding:.6rem .9rem; background:#fff;color:#17221c;border:1px solid #738b7b;border-radius:.5rem; }
 .site .native-core-body .tos-account-signin input[type=submit] { background:var(--accent); color:var(--accent-ink); border:0; padding:.8rem 1.4rem; min-height:44px; }
+
+/* Editorial cache shells link to the live menu without claiming current trading status. */
+body[data-public-shell] :is(.hh__status, .hb__status, .pc__live) i {
+	background: currentColor;
+	opacity: .65;
+	box-shadow: none;
+	animation: none;
+}
