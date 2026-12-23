@@ -1113,7 +1113,7 @@ body:has(.hh--glaze) .site-header:not(.is-floating) .site-header__brand img { fi
 	#app .glaze__stage { width: 108%; margin-inline: -4%; }
 	.glaze__letter { font-size: 18.6vw; }
 	.glaze__play { width: 30%; } .glaze__play span { display: none; }
-	.glaze__side { grid-row: 3; } .glaze__copy { grid-row: 4; } 
+	.glaze__side { grid-row: 3; } .glaze__copy { grid-row: 4; }
 	#app .hh--glaze .glaze__price { inset: 78% -22% auto auto; padding: 7px 8px 7px 15px; }
 	.glaze__rest { margin-block-start: 22px; }
 	.glaze__foot .wrap { justify-content: flex-start; }

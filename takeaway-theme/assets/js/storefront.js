@@ -729,6 +729,9 @@
 		e.preventDefault();
 		const d = new FormData(f), err = $('#cErr', f);
 		if (!d.get('name') || !d.get('email') || !d.get('message')) { err.textContent = ui('fillRequired'); err.hidden = false; return; }
+		if (S.preview) {
+			err.textContent = 'This is a preview. No message was sent.'; err.hidden = false; return;
+		}
 		d.append('action', 'tt_contact'); d.append('nonce', f.dataset.nonce || '');
 		err.hidden = true;
 		const btn = $('button[type="submit"]', f); btn.disabled = true;

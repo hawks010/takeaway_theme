@@ -378,6 +378,9 @@ final class TT_Renderer {
 
 	public function url(string $page = ''): string {
 		$url = $this->page_url($page);
+        if (TT_Store::reviewing_recipe() && in_array($page, array('', 'home', 'about', 'contact', 'menu', 'browse', 'account', 'tracker', 'rewards'), true)) {
+            $url = add_query_arg('tt_look', $this->look['key'], $url);
+        }
 		if (!empty($this->site['coreLanguage']) && in_array($page, array('', 'home', 'about', 'contact'), true)) {
 			return add_query_arg('tos_lang', $this->site['coreLanguage'], $url);
 		}

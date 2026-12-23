@@ -41,7 +41,7 @@ final class TT_Cart {
 	}
 
 	public static function enabled(): bool {
-		return !TT_Routes::native_core() && (!class_exists('TTOS_Feature_Registry') || TTOS_Feature_Registry::enabled('online_ordering'));
+		return TT_Store::reviewing_recipe() || (!TT_Routes::native_core() && (!class_exists('TTOS_Feature_Registry') || TTOS_Feature_Registry::enabled('online_ordering')));
 	}
 
 	/** window.TT_STORE. */
@@ -80,10 +80,10 @@ final class TT_Cart {
 			return;
 		}
 		$assets = trailingslashit(get_template_directory_uri()) . 'assets/';
-		if (TT_Routes::native_core()) {
+		if (TT_Routes::native_core() && !TT_Store::reviewing_recipe()) {
 			wp_enqueue_script('tt-core-dish', $assets . 'js/native-core.js', array(), (string) filemtime(get_template_directory() . '/assets/js/native-core.js'), true);
 		}
-		if (TT_Routes::native_core()) {
+		if (TT_Routes::native_core() && !TT_Store::reviewing_recipe()) {
 			wp_enqueue_script('tt-storefront', $assets . 'js/storefront.js', array('tt-core-dish'), (string) filemtime(get_template_directory() . '/assets/js/storefront.js'), array('in_footer' => true, 'strategy' => 'defer'));
 			wp_add_inline_script('tt-storefront', 'window.TT_STORE=' . wp_json_encode(self::config(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . ';', 'before');
 			return;

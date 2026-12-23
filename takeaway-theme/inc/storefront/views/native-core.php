@@ -3,6 +3,9 @@
 defined('ABSPATH') || exit;
 $screen = $h->args['native_screen'] ?? 'menu';
 $branch = (int) TOS_CORE_THEME_BRANCH;
+if (TT_Store::reviewing_recipe()) {
+    return $h->wrap('<section class="wrap native-core-body"><h1>' . esc_html__('Account preview', 'takeaway-theme') . '</h1><p>' . esc_html__('You are viewing a sample design. Customer accounts and payments are unavailable in this preview.', 'takeaway-theme') . '</p><a class="btn btn--primary" href="' . esc_url($h->url('menu')) . '">' . $h->U('browseAllDishes') . '</a></section>', 'site--sub');
+}
 $photo = $h->src($h->get('menuPage.hubHero')) ?: $h->src($h->get('menuPage.hero')) ?: $h->src($h->get('home.heroBg')) ?: $h->src($h->get('home.hero'));
 if ($screen === 'menu' || $screen === 'meal-deals') {
     $tag = $screen === 'meal-deals' ? 'takeaway_meal_deals' : 'takeaway_os';
