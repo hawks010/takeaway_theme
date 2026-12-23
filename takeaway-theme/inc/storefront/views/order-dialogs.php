@@ -4,12 +4,12 @@
 defined('ABSPATH') || exit;
 
 $preview = TT_Store::reviewing_recipe();
-if (!class_exists('TTOS_WooCommerce')) {
+if (!$preview && !class_exists('TTOS_WooCommerce')) {
 	return '';
 }
 
 $ordering = TT_Cart::enabled() && $h->can_add();
-$deals = TT_Features_Front::available_deals();
+$deals = $preview ? array() : TT_Features_Front::available_deals();
 ob_start();
 ?>
 <?php if (!$preview && in_array($h->view, array('menu', 'menu-landing'), true) && TT_Cart::enabled()) :
@@ -74,9 +74,23 @@ ob_start();
 		if ($preview) {
 			echo $item['allergens'] ? '<div class="ttos-product-allergens"><strong>' . $h->U('itemAllergens') . '</strong> ' . $h->e($h->ux('containsList', array('list' => strtolower(implode(', ', $item['allergens']))))) . '</div>' : '';
 		} else echo TTOS_WooCommerce::product_allergen_markup(TTOS_WooCommerce::product_allergen_details($item['pid']), (bool) $groups); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		TTOS_WooCommerce::render_option_groups($groups);
+        if ($preview) {
+            // Sample options are rendered directly from the preset, without a commerce plugin.
+            foreach ($groups as $index => $group) {
+                $type = $group['type'] === 'single' ? 'radio' : 'checkbox';
+                $field = 'ttos_options[' . $index . ']' . ($type === 'checkbox' ? '[]' : '');
+                ?>
+                <fieldset class="ttos-config-fieldset" data-min="<?php echo (int) $group['min']; ?>" data-max="<?php echo (int) $group['max']; ?>">
+                    <legend><?php echo esc_html($group['name']); ?><?php echo $group['required'] ? ' *' : ''; ?></legend>
+                    <?php foreach ($group['options'] as $option) : ?>
+                        <label class="ttos-config-option"><input type="<?php echo esc_attr($type); ?>" name="<?php echo esc_attr($field); ?>" value="<?php echo esc_attr($option['label']); ?>" data-price="<?php echo esc_attr((string) $option['price']); ?>"> <span><?php echo esc_html($option['label']); ?><?php if ($option['price']) echo ' +' . $h->money((int) round($option['price'] * 100)); ?></span></label>
+                    <?php endforeach; ?>
+                </fieldset>
+                <?php
+            }
+        } else TTOS_WooCommerce::render_option_groups($groups);
 		?>
 		<?php if ($meal) : ?><button type="button" class="customiser__meal" data-meal-upgrade aria-haspopup="dialog"><?php echo $h->U('makeItAMeal') . $h->arrow(); ?></button><?php endif; ?>
 	</template>
 <?php endforeach;
-return ob_get_clean() . $h->feature('meal_deals', 'meal-builder', $deals);
+return ob_get_clean() . ($preview ? '' : $h->feature('meal_deals', 'meal-builder', $deals));

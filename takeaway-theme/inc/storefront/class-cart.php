@@ -57,8 +57,8 @@ final class TT_Cart {
 			'allowed' => TTOS_Operations::available_fulfilment_methods(),
 		) : null;
 		return array(
-			// Sample dishes go in a pretend basket; the checkout keeps showing the real one.
-			'preview'     => TT_Store::reviewing_recipe() && TT_Routes::view() !== 'checkout' ? (string) TT_Store::look()['key'] : '',
+			// Sample dishes remain in a tab-local basket throughout private design review.
+			'preview'     => TT_Store::reviewing_recipe() ? (string) TT_Store::look()['key'] : '',
 			'fulfilment'  => $fulfilment,
 			'coreBranch'  => TT_Routes::native_core() ? TOS_CORE_THEME_BRANCH : 0,
 			'coreDelivery'=> $native && !TT_Store::reviewing_recipe() && TT_Core_Menu::delivery_enabled(),
