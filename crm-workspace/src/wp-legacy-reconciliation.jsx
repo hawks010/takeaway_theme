@@ -77,7 +77,7 @@ export function NativeSetupReadiness({config}) {
     {!result?<p role="status">Checking configuration…</p>:result.error?<p role="alert">{result.error}</p>:<>
       <dl className="tm-health-grid">
         <div><dt>Order engine</dt><dd>{data.single_engine?'Native only':'Legacy engine present'}</dd></div>
-        <div><dt>Test checkout</dt><dd>{data.test_checkout_enabled?'Configured':'Inactive or unconfigured'}</dd></div>
+        <div><dt>{data.checkout_mode==='live'?'Live checkout':'Test checkout'}</dt><dd>{(data.checkout_ready??data.test_checkout_enabled)?'Configured':'Inactive or unconfigured'}</dd></div>
         <div><dt>Payment commissioning</dt><dd>{data.payment_commissioning.replaceAll('_',' ')}</dd></div>
         <div><dt>Order email</dt><dd>{data.order_email_enabled?'Enabled':'Inactive'}</dd></div>
         <div><dt>SMTP2GO commissioning</dt><dd>{data.mail_commissioning.replaceAll('_',' ')}</dd></div>
