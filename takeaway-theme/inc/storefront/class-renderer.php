@@ -393,7 +393,17 @@ final class TT_Renderer {
             return add_query_arg('tt_view', 'browse', home_url('/menu/'));
         }
 		if (TT_Routes::native_core() && in_array($page, array('rewards','meal-deals'), true)) return TT_Core_Menu::page_url($page);
-		if (TT_Routes::native_core() && in_array($page,array('browse','menu','tracker','account','rewards'),true)) return home_url(in_array($page,array('tracker','account','rewards'),true)?'/account/':'/menu/');
+        if (TT_Routes::native_core()) {
+            $paths = array('browse'=>'menu', 'menu'=>'menu', 'tracker'=>'account', 'account'=>'account', 'basket'=>'checkout', 'cart'=>'checkout', 'checkout'=>'checkout', 'contact'=>'contact', 'privacy'=>'privacy-policy', 'terms'=>'terms-and-conditions', 'refunds'=>'refunds-cancellations', 'allergens'=>'allergen-information', 'cookies'=>'cookie-policy', 'delivery'=>'delivery-checker');
+            if ($page === 'terms' && !TT_Store::reviewing_recipe()) {
+                $page_id = (int) get_option('tos_commercial_terms_page_id', 0);
+                if ($page_id > 0 && get_post_status($page_id) === 'publish' && get_post_type($page_id) === 'page' && get_post_field('post_password', $page_id) === '') {
+                    $link = get_permalink($page_id);
+                    if (is_string($link) && wp_parse_url($link, PHP_URL_HOST) === wp_parse_url(home_url('/'), PHP_URL_HOST)) return $link;
+                }
+            }
+            if (isset($paths[$page])) return home_url('/' . $paths[$page] . '/') . ($page === 'tracker' ? '#tos-orders' : '');
+        }
 		if ($page === 'rewards' && is_user_logged_in() && function_exists('wc_get_account_endpoint_url')
 			&& class_exists('TTOS_Feature_Registry') && TTOS_Feature_Registry::surface_visible('account.rewards')) {
 			return wc_get_account_endpoint_url('takeaway-rewards');

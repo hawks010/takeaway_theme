@@ -14,11 +14,14 @@ if (TT_Routes::uses_account_entry()) {
 
 $content = (string) ($h->args['content'] ?? '');
 $title = (string) ($h->args['title'] ?? '');
-if (!TT_Cart::enabled() && (is_cart() || (is_checkout() && !is_wc_endpoint_url()))) {
+$cart = function_exists('is_cart') && is_cart();
+$checkout = function_exists('is_checkout') && is_checkout() && function_exists('is_wc_endpoint_url') && !is_wc_endpoint_url();
+$account = function_exists('is_account_page') && is_account_page();
+if (!TT_Cart::enabled() && ($cart || $checkout)) {
 	$content = '<p>' . esc_html__('This shop does not take online orders.', 'takeaway-theme') . '</p><p><a href="' . esc_url($h->url('browse')) . '">' . $h->U('browseFullMenu') . '</a></p>';
 }
 $heading = $title !== '' && !preg_match('/<h1\b/i', $content) ? '<h1 class="sh2 woo-shell__title">' . $h->e($title) . '</h1>' : '';
-$screen = is_cart() ? 'basket' : (is_checkout() && !is_wc_endpoint_url() ? 'checkout' : (is_account_page() ? 'account' : ''));
+$screen = $cart ? 'basket' : ($checkout ? 'checkout' : ($account ? 'account' : ''));
 $class = $screen !== '' ? ' woo-shell--' . $screen . ' tt-order-app' : '';
 $back = '<a class="tt-order-back" href="' . esc_url($h->url('browse')) . '">' . esc_html__('Back to menu', 'takeaway-theme') . '</a>';
 if ($screen === 'account' && is_user_logged_in()) {

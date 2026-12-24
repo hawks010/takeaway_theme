@@ -75,18 +75,29 @@ final class TT_Routes {
 	public static function native_path(): string {
 		global $wp;
 		$path = trim((string) ($wp->request ?? ''), '/');
-		return in_array($path,array('account','menu','cart','checkout','driver','tracker'),true) ? $path : '';
+		// Only established storefront aliases belong to this route table. WordPress
+		// retains ownership of other pages, taxonomy archives and endpoints.
+		return in_array($path, array('account', 'my-account', 'takeaway-my-account', 'menu', 'menu/browse', 'shop', 'cart', 'basket', 'checkout', 'driver', 'tracker', 'order-tracker', 'rewards', 'meal-deals', 'contact', 'takeaway-contact', 'takeaway-home'), true)
+			|| TT_Native_Support::key($path) !== '' ? $path : '';
 	}
 
 	/** The storefront view for this request, or '' when another template should handle it. */
 	public static function view(): string {
-        if (self::native_core() && TT_Store::reviewing_recipe()) {
+        if (self::native_core()) {
             $path = self::native_path();
-            if (get_query_var('tt_view') === 'browse') return 'browse';
-            if (in_array($path, array('menu', 'cart', 'checkout'), true)) return 'menu';
-            if (in_array($path, array('account', 'driver', 'tracker'), true)) return 'native-core';
+            // Direct page-ID visits and legacy aliases use the same native screens.
+            if (TT_Native_Support::current_key() !== '') return post_password_required() ? '' : 'native-support';
+            if (in_array($path, array('contact', 'takeaway-contact'), true) || is_page(array('contact', 'takeaway-contact'))) return post_password_required() ? '' : 'contact';
+            if ($path === 'takeaway-home' || is_page('takeaway-home')) return 'home';
+            if (TT_Store::reviewing_recipe()) {
+                if (get_query_var('tt_view') === 'browse' || $path === 'menu/browse') return 'browse';
+                if (in_array($path, array('menu', 'shop', 'cart', 'basket', 'checkout'), true)) return 'menu';
+            }
+            if ($path !== '' || TT_Core_Menu::legacy_page() || is_page(array('menu', 'account', 'my-account', 'takeaway-my-account', 'driver', 'tracker', 'order-tracker', 'cart', 'basket', 'checkout', 'rewards', 'meal-deals')) || get_query_var('tt_view') === 'browse') return 'native-core';
+            // A Woo source reader may still be present during migration. Its screens
+            // are never allowed to become an alternate writer in exclusive mode.
+            if ((function_exists('is_cart') && is_cart()) || (function_exists('is_checkout') && is_checkout()) || (function_exists('is_account_page') && is_account_page()) || (function_exists('is_product') && is_product()) || (function_exists('is_shop') && is_shop())) return 'native-core';
         }
-		if (self::native_core() && (self::native_path() !== '' || TT_Core_Menu::legacy_page() || is_page(array('menu','account','my-account','takeaway-my-account','driver','tracker','cart','checkout')) || get_query_var('tt_view') === 'browse')) return 'native-core';
 		$view = get_query_var('tt_view');
 		if ($view === 'footer-layouts' && TT_Store::master_preview_host()) {
 			return 'footer-layouts';
@@ -127,7 +138,7 @@ final class TT_Routes {
 		}
 		// Any other WordPress page keeps its own content inside the preset's header, type and footer.
 		if (is_page() && TT_Store::look() && get_page_template_slug() === '' && !post_password_required()) {
-			return 'woo';
+			return self::native_core() ? 'content' : 'woo';
 		}
 		return is_home() ? 'journal' : '';
 	}
@@ -192,7 +203,13 @@ final class TT_Routes {
 	}
 
 	public static function native_title(array $parts): array {
-		if (!self::native_core() || self::view() !== 'native-core') return $parts;
+		if (!self::native_core()) return $parts;
+		if (self::view() === 'native-support') {
+			$parts['title'] = TT_Native_Support::title(TT_Native_Support::current_key());
+			unset($parts['tagline']);
+			return $parts;
+		}
+		if (self::view() !== 'native-core') return $parts;
 		$titles = array('menu' => __('Menu', 'takeaway-theme'), 'account' => __('My account', 'takeaway-theme'), 'driver' => __('Driver workspace', 'takeaway-theme'), 'rewards' => __('Rewards', 'takeaway-theme'), 'meal-deals' => __('Meal deals', 'takeaway-theme'));
 		$parts['title'] = $titles[TT_Core_Menu::screen()] ?? $parts['title'];
 		unset($parts['tagline']);
@@ -200,7 +217,7 @@ final class TT_Routes {
 	}
 
 	private static function bridge_handles(): array {
-		return array('tt-core-dish', 'tt-storefront-basket', 'tt-storefront', 'takeaway-theme');
+		return array('tt-core-dish', 'tt-native-support', 'tt-storefront-basket', 'tt-storefront', 'takeaway-theme');
 	}
 
 	/** Keep inline boot configuration synchronous before the dependency-ordered scripts. */
@@ -231,17 +248,35 @@ final class TT_Routes {
 		if (!self::native_core() || !in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', array('GET', 'HEAD'), true)) return;
 		global $wp;
 		$request = trim((string) ($wp->request ?? ''), '/');
-		$paths = array('myaccount'=>array('my-account','takeaway-my-account','account'),'checkout'=>array('checkout'),'shop'=>array('shop','menu/browse'));
+		if ($request === '' && is_page() && !is_front_page()) $request = trim((string) get_page_uri(get_queried_object_id()), '/');
+		$paths = array('myaccount'=>array('my-account','takeaway-my-account','account'),'checkout'=>array('checkout'),'shop'=>array('shop','menu/browse'),'cart'=>array('basket','cart'));
 		foreach ($paths as $key => $defaults) {
 			$id = (int) get_option('woocommerce_' . $key . '_page_id');
 			if ($id > 0 && get_post_status($id) === 'publish' && ($path = get_page_uri($id))) $paths[$key][] = trim($path, '/');
 		}
 		$destination = '';
+		// Tracker links are account-owned. Retire old bearer keys rather than
+		// forwarding them to a new page or accepting them as authentication.
+		if (in_array($request, array('tracker', 'order-tracker'), true)) {
+			$destination = home_url('/account/') . '#tos-orders';
+			$legacy = $_GET['ttos_order_id'] ?? null;
+			if (is_string($legacy) && preg_match('/^[1-9][0-9]{0,14}$/D', $legacy)) $destination = add_query_arg('legacy_order', $legacy, home_url('/account/')) . '#tos-archived-orders';
+		}
+		if (in_array($request, array_unique($paths['cart']), true)) $destination = home_url('/checkout/') . '#tos-basket';
+		if ($request !== 'checkout' && in_array($request, array_unique($paths['checkout']), true)) $destination = home_url('/checkout/');
+		if ($request === 'takeaway-contact') $destination = home_url('/contact/');
+		if ($request === 'takeaway-home') $destination = home_url('/');
 		foreach (array_unique($paths['myaccount']) as $base) {
-			if ($request === $base && $base !== 'account') {$destination = home_url('/account/'); break;}
+			if ($request === $base) {
+				$tab = $_GET['tt_account'] ?? null;
+				$tabs = array('orders'=>'tos-orders','edit-account'=>'tos-contact-details','edit-address'=>'tos-addresses','tt-address-book'=>'tos-addresses','tt-preferences'=>'tos-contact-details','payment-methods'=>'tos-payment-methods');
+				if (is_string($tab) && isset($tabs[$tab])) $destination = home_url('/account/') . '#' . $tabs[$tab];
+				elseif ($base !== 'account') $destination = home_url('/account/');
+				break;
+			}
 			if (!str_starts_with($request, $base . '/')) continue;
 			$endpoint = substr($request, strlen($base) + 1);
-			$sections = array('orders'=>'tos-orders','downloads'=>'tos-orders','payment-methods'=>'tos-payment-methods','add-payment-method'=>'tos-payment-methods','edit-account'=>'tos-contact-details','edit-address'=>'tos-addresses','tt-address-book'=>'tos-addresses','tt-preferences'=>'tos-contact-details','lost-password'=>'','customer-logout'=>'');
+			$sections = array('orders'=>'tos-orders','downloads'=>'tos-archived-orders','payment-methods'=>'tos-payment-methods','add-payment-method'=>'tos-payment-methods','edit-account'=>'tos-contact-details','edit-address'=>'tos-addresses','tt-address-book'=>'tos-addresses','tt-preferences'=>'tos-contact-details','lost-password'=>'','customer-logout'=>'');
 			foreach ($sections as $name => $anchor) {
 				$custom = get_option('woocommerce_myaccount_' . str_replace('-', '_', $name) . '_endpoint', $name);
 				$aliases = array($name);
@@ -262,14 +297,40 @@ final class TT_Routes {
 				}
 			}
 		}
+		$payment_endpoints = array('order-pay', 'order-received');
+		foreach (array('woocommerce_checkout_pay_endpoint', 'woocommerce_checkout_order_received_endpoint') as $option) {
+			$custom = get_option($option, '');
+			if (is_string($custom) && preg_match('/^[a-z0-9-]+$/D', $custom)) $payment_endpoints[] = $custom;
+		}
+		$payment_pattern = implode('|', array_map(static fn($slug) => preg_quote($slug, '~'), array_unique($payment_endpoints)));
 		foreach (array_unique($paths['checkout']) as $base) {
-			if (preg_match('~^'.preg_quote($base,'~').'/(?:order-pay|order-received)/[1-9][0-9]*$~D',$request)) {
+			if (preg_match('~^'.preg_quote($base,'~').'/(?:'.$payment_pattern.')/[1-9][0-9]*$~D',$request)) {
 				$destination = add_query_arg('legacy_payment','review',home_url('/account/')) . '#tos-orders';
 				break;
 			}
 		}
-		if ($destination === '' && in_array($request,array_unique($paths['shop']),true) && $request !== 'menu') $destination = home_url('/menu/');
+		if ($destination === '' && in_array($request,array_unique($paths['shop']),true) && $request !== 'menu' && !($request === 'menu/browse' && TT_Store::reviewing_recipe())) $destination = home_url('/menu/');
+		if ($destination === '' && function_exists('is_product') && is_product()) $destination = home_url('/menu/');
+		// A business may have renamed a legacy generated page without retaining
+		// the old Woo page option. Only a single known retired shortcode can
+		// establish an alias; authored pages retain all their own content.
+		if ($destination === '' && is_page() && !post_password_required()) {
+			$post = get_queried_object();
+			$markup = $post instanceof WP_Post && $post->post_status === 'publish' ? trim(wp_strip_all_tags($post->post_content)) : '';
+			$legacy_pages = array(
+				'woocommerce_cart'=>'checkout/#tos-basket', 'woocommerce_checkout'=>'checkout/',
+				'woocommerce_my_account'=>'account/', 'takeaway_customer_portal'=>'account/',
+				'takeaway_order_tracker'=>'account/#tos-orders', 'takeaway_contact'=>'contact/',
+				'takeaway_menu'=>'menu/', 'takeaway_home_blocks'=>'',
+			);
+			if (preg_match('/^\[([a-z_]+)\s*\]$/D', $markup, $matches) && array_key_exists($matches[1], $legacy_pages)) {
+				$target = $legacy_pages[$matches[1]];
+				if (trim((string) strtok($target, '#'), '/') !== $request) $destination = home_url('/' . $target);
+			}
+		}
 		if ($destination !== '') {
+			$language = $_GET['tos_lang'] ?? null;
+			if (is_string($language) && in_array($language, array('en', 'es', 'zh'), true) && !str_contains($destination, 'wp-login.php')) $destination = add_query_arg('tos_lang', $language, $destination);
 			$look = $_GET['tt_look'] ?? null;
 			if (is_string($look) && current_user_can('manage_options') && TT_Looks::get(sanitize_key(wp_unslash($look))) && !str_contains($destination,'wp-login.php')) {
 				$destination = add_query_arg('tt_look',sanitize_key(wp_unslash($look)),$destination);
@@ -288,19 +349,19 @@ final class TT_Routes {
 			nocache_headers();
 			do_action('litespeed_control_set_nocache', 'Takeaway catalogue order preference');
 		}
-		if (function_exists('is_checkout') && is_checkout() && !is_wc_endpoint_url()
+		if (!self::native_core() && function_exists('is_checkout') && is_checkout() && !is_wc_endpoint_url()
 			&& !is_user_logged_in() && TT_Store::look() && WC()->cart && !WC()->cart->is_empty()
 			&& WC()->checkout()->is_registration_required() && !WC()->checkout()->is_registration_enabled()) {
 			nocache_headers();
 			wp_safe_redirect(add_query_arg(array('tt_from' => 'checkout'), wc_get_page_permalink('myaccount')));
 			exit;
 		}
-		$account_return = self::account_return_destination();
+		$account_return = self::native_core() ? '' : self::account_return_destination();
 		if ($account_return !== '' && is_user_logged_in()) {
 			wp_safe_redirect($account_return);
 			exit;
 		}
-		$policy = self::policy_destination();
+		$policy = self::native_core() ? '' : self::policy_destination();
 		if ($policy !== '') {
 			wp_safe_redirect($policy, 302);
 			exit;
@@ -414,8 +475,10 @@ final class TT_Routes {
 		if (in_array($view, array('menu', 'browse'), true) && self::native_core() && TT_Store::reviewing_recipe() && self::native_path() !== '') {
             global $wp_query; $wp_query->is_404 = false; status_header(200); nocache_headers();
         }
+		if (self::native_core() && in_array($view, array('native-core', 'native-support', 'contact'), true) && self::native_path() !== '' && !post_password_required()) {
+			global $wp_query; $wp_query->is_404 = false; status_header(200); nocache_headers();
+		}
 		if ($view === 'native-core') {
-			if (self::native_path() !== '') {global $wp_query; $wp_query->is_404 = false; status_header(200);}
 			nocache_headers();
 			$args['native_screen'] = TT_Core_Menu::screen();
 		}
@@ -454,6 +517,11 @@ final class TT_Routes {
 				$args['content'] = (string) apply_filters('the_content', (string) get_post_field('post_content', (int) get_queried_object_id()));
 			}
 		}
+		if ($view === 'content') {
+			$args['title'] = (string) get_the_title((int) get_queried_object_id());
+			$args['content'] = (string) apply_filters('the_content', (string) get_post_field('post_content', (int) get_queried_object_id()));
+		}
+		if ($view === 'native-support') $args['support_key'] = TT_Native_Support::current_key();
 		$html = TT_Renderer::page($view === 'menu' ? 'menu-landing' : $view, $args);
 		if ($html === '') {
 			return false;
@@ -510,7 +578,12 @@ final class TT_Routes {
 		if (self::view() === 'menu' || (self::view() === 'native-core' && in_array(TT_Core_Menu::screen(), array('menu','meal-deals'), true))) {
 			wp_enqueue_style('tt-menu-hub', $base . 'menu-hub.css', array('tt-storefront-header'), (string) filemtime(get_template_directory() . '/assets/css/menu-hub.css'));
 		}
-		if (self::native_core()) wp_enqueue_style('tt-native-core', $base . 'native-core.css', array('tt-storefront-header'), (string) filemtime(get_template_directory() . '/assets/css/native-core.css'));
+		if (self::native_core()) {
+			wp_enqueue_style('tt-native-core', $base . 'native-core.css', array('tt-storefront-header'), (string) filemtime(get_template_directory() . '/assets/css/native-core.css'));
+			if (self::view() === 'native-support' && TT_Native_Support::current_key() === 'delivery-checker' && !TT_Store::reviewing_recipe()) {
+				wp_enqueue_script('tt-native-support', trailingslashit(get_template_directory_uri()) . 'assets/js/native-support.js', array(), (string) filemtime(get_template_directory() . '/assets/js/native-support.js'), true);
+			}
+		}
 		// Newer looks carry their own sheet, and a hero toy for the home page.
 		$look_key = sanitize_key(TT_Store::look()['key']);
 		$own = get_template_directory() . '/assets/css/looks/' . $look_key . '.css';

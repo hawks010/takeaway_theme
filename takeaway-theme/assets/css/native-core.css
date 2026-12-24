@@ -63,3 +63,16 @@ body[data-public-shell] :is(.hh__status, .hb__status, .pc__live) i {
 	box-shadow: none;
 	animation: none;
 }
+
+/* Retired support URLs now share the native storefront layout and existing brand tokens. */
+.native-support h1 { margin-block-end: 1.25rem; }
+.native-support__content { max-width: 68rem; }
+.native-support__content p { margin-block: .85rem; }
+.native-support__nav ul { display:flex; flex-wrap:wrap; gap: .5rem 1.25rem; list-style:none; padding:0; }
+.native-support__section { scroll-margin-top: 7rem; padding-block: 1.25rem; border-block-end: 1px solid var(--line, currentColor); }
+.native-support__notice { font-weight:600; }
+.native-support__checker { max-width: 36rem; }
+.native-support__checker label { display:block; font-weight:600; margin-block-end:.5rem; }
+.native-support__checker-controls { display:flex; align-items:stretch; gap:.75rem; flex-wrap:wrap; }
+.native-support__checker input { min-width:0; flex:1 1 14rem; padding:.65rem .9rem; border:1px solid #738b7b; border-radius:var(--r-m, .5rem); color:#17221c; background:#fff; }
+.native-support__checker button { min-height:44px; }

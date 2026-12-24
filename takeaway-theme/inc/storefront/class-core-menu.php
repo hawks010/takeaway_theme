@@ -104,13 +104,16 @@ final class TT_Core_Menu {
 	}
 
 	public static function screen(): string {
-		if (is_page('driver') || TT_Routes::native_path()==='driver') return 'driver';
-		$account = is_page(array('account', 'my-account', 'takeaway-my-account', 'tracker')) || in_array(TT_Routes::native_path(),array('account','tracker'),true);
-		foreach (self::links() as $link) {
-			$slug = $link[0];
-			if (is_page($slug) || (($_GET['tos_view'] ?? null) === $slug && is_page($slug === 'rewards' ? 'account' : 'menu'))) return $slug;
-		}
-		return $account || is_page('rewards') ? 'account' : 'menu';
+        $path = TT_Routes::native_path();
+        if (is_page('driver') || $path === 'driver') return 'driver';
+        $account_paths = array('account', 'my-account', 'takeaway-my-account', 'tracker', 'order-tracker', 'rewards');
+        $account = is_page($account_paths) || in_array($path, $account_paths, true) || (function_exists('is_account_page') && is_account_page());
+        foreach (self::links() as $link) {
+            $slug = $link[0];
+            $parent = $slug === 'rewards' ? 'account' : 'menu';
+            if ($path === $slug || is_page($slug) || (($_GET['tos_view'] ?? null) === $slug && ($path === $parent || is_page($parent)))) return $slug;
+        }
+        return $account ? 'account' : 'menu';
 	}
 
 	public static function legacy_page(): bool {
