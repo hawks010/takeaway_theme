@@ -241,7 +241,18 @@ function Manager({ config: initialConfig }) {
     const selectedView=initial();
     if (location.hash !== '#' + selectedView) history.replaceState(null,'','#'+selectedView);
   }, [coreMode, view]);
-  const [dark, setDark] = useState(() => matchMedia('(prefers-color-scheme: dark)').matches);
+  const [dark, setDark] = useState(() => {
+    try {
+      const theme = localStorage.getItem('ttos-manager-theme');
+      if (theme === 'light' || theme === 'dark') return theme === 'dark';
+    } catch { /* Storage may be disabled. */ }
+    return matchMedia('(prefers-color-scheme: dark)').matches;
+  });
+  function toggleTheme() {
+    const next = !dark;
+    setDark(next);
+    try { localStorage.setItem('ttos-manager-theme', next ? 'dark' : 'light'); } catch { /* The current page still switches. */ }
+  }
   const dialog = React.useRef(null);
   const main = React.useRef(null);
   useEffect(() => {
@@ -306,10 +317,12 @@ function Manager({ config: initialConfig }) {
           {coreMode&&<LocationSwitcher config={config}/>}
           {coreMode ? <span className="tm-trading">Test ordering</span> : <button className="tm-trading" data-open={trading==='Taking orders'} onClick={()=>go('today')}>{trading}</button>}
           <a href={config.storefrontUrl} className="tm-visit" title="Back to website" aria-label="Back to website"><Globe size={17}/><span>Back to website</span></a>
-          <button className="tm-button" title="Dark mode" aria-label="Dark mode" aria-pressed={dark} onClick={() => setDark(!dark)}>
+          <button className="tm-button" title="Night mode" aria-label="Night mode" aria-pressed={dark} onClick={toggleTheme}>
             {dark ? <Sun size={17}/> : <Moon size={17}/>}
           </button>
-          <a href={config.classicUrl||config.logoutUrl} className="tm-button" aria-label={config.classicUrl?'Exit to WordPress':'Sign out'} title={config.classicUrl?'Exit to WordPress':'Sign out'}><LogOut size={17}/><span>{config.classicUrl?'Exit':'Sign out'}</span></a>
+          {config.wpContentUrl && <a href={config.wpContentUrl} className="tm-button" aria-label="Website tools" title="Website tools"><FilePenLine size={17}/><span>Website tools</span></a>}
+          {config.classicUrl && <a href={config.classicUrl} className="tm-button" aria-label="WordPress admin" title="WordPress admin"><PanelsTopLeft size={17}/><span>WordPress admin</span></a>}
+          <a href={config.logoutUrl} className="tm-button" aria-label="Sign out" title="Sign out"><LogOut size={17}/><span>Sign out</span></a>
         </header>
         {coreMode&&view!=='kitchen'&&alerts?.bookings_waiting>0&&view!=='reservations'&&<div className="care-notices"><button onClick={()=>go('reservations')}>{alerts.bookings_waiting} table booking requests →</button></div>}
         {coreMode&&view!=='kitchen'&&alerts?.counts?.Open>0&&view!=='customers/tickets'&&<div className="care-notices"><button onClick={()=>go('customers/tickets')}>{alerts.counts.Open} open tickets →</button></div>}

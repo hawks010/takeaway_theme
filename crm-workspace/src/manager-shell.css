@@ -118,7 +118,7 @@ body:has(.tm-drawer[open]) { overflow:hidden; }
 
 /* Owner view. Keep the operational controls independent of storefront fonts. */
 #ttos-manager-root .tm-app[data-theme=light] {
-  --tm-ink:#19191e; --tm-muted:#595961; --tm-line:#dfdfdc; --tm-base:#f5f4f1;
+  --tm-ink:#191d24; --tm-muted:#515a65; --tm-line:#d8dfe7; --tm-base:#f4f6f8;
   --tm-solid:color-mix(in srgb,var(--shop) 48%,#121217); --tm-accent:var(--tm-solid);
   --tm-tint:color-mix(in srgb,var(--shop) 9%,white);
 }
