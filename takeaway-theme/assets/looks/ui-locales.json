@@ -1,0 +1,486 @@
+{
+  "Full menu": {
+    "es": "Menú completo",
+    "zh": "全部菜品"
+  },
+  "Meal deals": {
+    "es": "Combos",
+    "zh": "套餐"
+  },
+  "Search the menu": {
+    "es": "Buscar en el menú",
+    "zh": "搜索菜单"
+  },
+  "Quantity": {
+    "es": "Cantidad",
+    "zh": "数量"
+  },
+  "Order method": {
+    "es": "Tipo de pedido",
+    "zh": "用餐方式"
+  },
+  "Collection": {
+    "es": "Recogida",
+    "zh": "自取"
+  },
+  "Delivery": {
+    "es": "Entrega",
+    "zh": "配送"
+  },
+  "Total": {
+    "es": "Total",
+    "zh": "合计"
+  },
+  "Your account": {
+    "es": "Tu cuenta",
+    "zh": "你的账户"
+  },
+  "Sign in": {
+    "es": "Iniciar sesión",
+    "zh": "登录"
+  },
+  "Email address": {
+    "es": "Correo electrónico",
+    "zh": "电子邮箱"
+  },
+  "My account": {
+    "es": "Mi cuenta",
+    "zh": "我的账户"
+  },
+  "Order": {
+    "es": "Pedido",
+    "zh": "订单"
+  },
+  "Your rewards": {
+    "es": "Tus recompensas",
+    "zh": "你的奖励"
+  },
+  "Stamp card": {
+    "es": "Tarjeta de sellos",
+    "zh": "集章卡"
+  },
+  "Your name": {
+    "es": "Tu nombre",
+    "zh": "你的姓名"
+  },
+  "Email": {
+    "es": "Correo electrónico",
+    "zh": "电子邮件"
+  },
+  "Message": {
+    "es": "Mensaje",
+    "zh": "消息"
+  },
+  "Get directions": {
+    "es": "Cómo llegar",
+    "zh": "路线"
+  },
+  "Check postcode": {
+    "es": "Comprobar código postal",
+    "zh": "检查邮编"
+  },
+  "Send message": {
+    "es": "Enviar mensaje",
+    "zh": "发送消息"
+  },
+  "Add to basket": {
+    "es": "Añadir a la cesta",
+    "zh": "加入购物篮"
+  },
+  "Menu": {
+    "es": "Menú",
+    "zh": "菜单"
+  },
+  "Menu sections": {
+    "es": "Secciones del menú",
+    "zh": "菜单分类"
+  },
+  "Mustard": {
+    "es": "Mostaza",
+    "zh": "芥末"
+  },
+  "closed": {
+    "es": "cerrado",
+    "zh": "已关闭"
+  },
+  "Open": {
+    "es": "Abierto",
+    "zh": "待处理"
+  },
+  "Closed": {
+    "es": "Cerrado",
+    "zh": "已关闭"
+  },
+  "Address": {
+    "es": "Dirección",
+    "zh": "地址"
+  },
+  "Your bag is empty": {
+    "es": "Tu cesta está vacía",
+    "zh": "购物篮为空"
+  },
+  "Pick something tasty and it will appear here.": {
+    "es": "Elige algo delicioso y aparecerá aquí.",
+    "zh": "请选择美味菜品，所选菜品将显示在这里。"
+  },
+  "Browse all dishes": {
+    "es": "Ver todos los platos",
+    "zh": "浏览全部菜品"
+  },
+  "Call": {
+    "es": "Llamar",
+    "zh": "致电"
+  },
+  "Call {name} on {phone}": {
+    "es": "Llamar a {name} al {phone}",
+    "zh": "致电 {name}：{phone}"
+  },
+  "Call us": {
+    "es": "Llámanos",
+    "zh": "致电我们"
+  },
+  "Checkout": {
+    "es": "Finalizar pedido",
+    "zh": "结账"
+  },
+  "Close basket": {
+    "es": "Cerrar cesta",
+    "zh": "关闭购物篮"
+  },
+  "Close social links": {
+    "es": "Cerrar redes sociales",
+    "zh": "关闭社交媒体链接"
+  },
+  "Not taking orders right now.": {
+    "es": "Ahora no se aceptan pedidos.",
+    "zh": "暂不接受订单。"
+  },
+  "Closed today, order ahead": {
+    "es": "Cerrado hoy, pide con antelación",
+    "zh": "今日打烊，可提前预订"
+  },
+  "Closed today": {
+    "es": "Cerrado hoy",
+    "zh": "今日打烊"
+  },
+  "Contains {list}": {
+    "es": "Contiene {list}",
+    "zh": "含有 {list}"
+  },
+  "Copy code {code}": {
+    "es": "Copiar código {code}",
+    "zh": "复制代码 {code}"
+  },
+  "Customise": {
+    "es": "Personalizar",
+    "zh": "定制"
+  },
+  "Delivering to": {
+    "es": "Reparto a",
+    "zh": "配送至"
+  },
+  "Email us": {
+    "es": "Escríbenos un correo",
+    "zh": "给我们发送邮件"
+  },
+  "Explore": {
+    "es": "Explorar",
+    "zh": "探索"
+  },
+  "Food hygiene rating": {
+    "es": "Calificación de higiene alimentaria",
+    "zh": "食品卫生评级"
+  },
+  "Food hygiene rating {n} out of 5, {words}": {
+    "es": "Calificación de higiene alimentaria {n} de 5, {words}",
+    "zh": "食品卫生评级 {n}/5，{words}"
+  },
+  "Find us": {
+    "es": "Cómo llegar",
+    "zh": "找到我们"
+  },
+  "Food hygiene": {
+    "es": "Higiene alimentaria",
+    "zh": "食品卫生"
+  },
+  "Company number {number}": {
+    "es": "Número de empresa {number}",
+    "zh": "公司注册号 {number}"
+  },
+  "© {year} {name}": {
+    "es": "© {year} {name}",
+    "zh": "© {year} {name}"
+  },
+  "Locations": {
+    "es": "Locales",
+    "zh": "门店"
+  },
+  "Send me offers": {
+    "es": "Enviarme ofertas",
+    "zh": "向我发送优惠"
+  },
+  "Sign up for meal deals, limited-time offers and new dishes.": {
+    "es": "Suscríbete a ofertas de combos, promociones limitadas y nuevos platos.",
+    "zh": "订阅套餐优惠、限时活动及新品。"
+  },
+  "Get takeaway deals by email": {
+    "es": "Recibe ofertas de comida para llevar por correo",
+    "zh": "通过邮件接收外卖优惠"
+  },
+  "I’d like to receive deals and offers by email.": {
+    "es": "Deseo recibir ofertas por correo electrónico.",
+    "zh": "我愿意通过电子邮件接收优惠。"
+  },
+  "First name (optional)": {
+    "es": "Nombre (opcional)",
+    "zh": "名字（选填）"
+  },
+  "Open the signup form": {
+    "es": "Abrir el formulario de suscripción",
+    "zh": "打开订阅表单"
+  },
+  "Loading the offers signup…": {
+    "es": "Cargando formulario de ofertas…",
+    "zh": "正在加载优惠订阅…"
+  },
+  "Preview only. Your details will not be sent.": {
+    "es": "Solo es una vista previa. No se enviarán tus datos.",
+    "zh": "仅供预览，不会发送你的资料。"
+  },
+  "Preview complete. No details were sent.": {
+    "es": "Vista previa completada. No se enviaron datos.",
+    "zh": "预览完成，未发送资料。"
+  },
+  "Email signup is unavailable right now.": {
+    "es": "La suscripción por correo no está disponible ahora.",
+    "zh": "暂时无法通过邮件订阅。"
+  },
+  "Unsubscribe at any time.": {
+    "es": "Cancela la suscripción en cualquier momento.",
+    "zh": "随时可以取消订阅。"
+  },
+  "Registered office {address}": {
+    "es": "Domicilio social {address}",
+    "zh": "注册地址 {address}"
+  },
+  "Follow us": {
+    "es": "Síguenos",
+    "zh": "关注我们"
+  },
+  "VAT number {number}": {
+    "es": "Número de IVA {number}",
+    "zh": "增值税号 {number}"
+  },
+  "Hide offer": {
+    "es": "Ocultar oferta",
+    "zh": "隐藏优惠"
+  },
+  "Home": {
+    "es": "Inicio",
+    "zh": "首页"
+  },
+  "Urgent improvement necessary": {
+    "es": "Es necesaria una mejora urgente",
+    "zh": "亟需改善"
+  },
+  "Major improvement necessary": {
+    "es": "Es necesaria una mejora importante",
+    "zh": "需要重大改善"
+  },
+  "Improvement necessary": {
+    "es": "Es necesaria una mejora",
+    "zh": "需要改善"
+  },
+  "Generally satisfactory": {
+    "es": "En general satisfactorio",
+    "zh": "总体令人满意"
+  },
+  "Good": {
+    "es": "Bueno",
+    "zh": "良好"
+  },
+  "Very good": {
+    "es": "Muy bueno",
+    "zh": "很好"
+  },
+  "{n} out of 5": {
+    "es": "{n} de 5",
+    "zh": "{n}/5"
+  },
+  "Allergens": {
+    "es": "Alérgenos",
+    "zh": "过敏原"
+  },
+  "{n} items": {
+    "es": "{n} artículos",
+    "zh": "{n} 件商品"
+  },
+  "Just browse": {
+    "es": "Solo consultar",
+    "zh": "仅浏览"
+  },
+  "Kitchen note": {
+    "es": "Nota para la cocina",
+    "zh": "厨房备注"
+  },
+  "Allergen information": {
+    "es": "Información sobre alérgenos",
+    "zh": "过敏原信息"
+  },
+  "Cookies": {
+    "es": "Cookies",
+    "zh": "Cookie 设置"
+  },
+  "Privacy policy": {
+    "es": "Política de privacidad",
+    "zh": "隐私政策"
+  },
+  "Refunds": {
+    "es": "Reembolsos",
+    "zh": "退款"
+  },
+  "Terms of service": {
+    "es": "Condiciones del servicio",
+    "zh": "服务条款"
+  },
+  "Make it a meal": {
+    "es": "Conviértelo en un combo",
+    "zh": "升级为套餐"
+  },
+  "About": {
+    "es": "Acerca de",
+    "zh": "关于"
+  },
+  "Contact": {
+    "es": "Contacto",
+    "zh": "联系我们"
+  },
+  "Journal": {
+    "es": "Revista",
+    "zh": "日志"
+  },
+  "Open basket, {n} items": {
+    "es": "Abrir cesta, {n} artículos",
+    "zh": "打开购物篮，{n} 件商品"
+  },
+  "Open basket, {n} item": {
+    "es": "Abrir cesta, {n} artículo",
+    "zh": "打开购物篮，{n} 件商品"
+  },
+  "Open menu": {
+    "es": "Abrir menú",
+    "zh": "打开菜单"
+  },
+  "Open social links": {
+    "es": "Abrir redes sociales",
+    "zh": "打开社交媒体链接"
+  },
+  "Open today": {
+    "es": "Abierto hoy",
+    "zh": "今日营业"
+  },
+  "Opening hours": {
+    "es": "Horario",
+    "zh": "营业时间"
+  },
+  "{name} (opens in a new tab)": {
+    "es": "{name} (se abre en una nueva pestaña)",
+    "zh": "{name}（在新标签页中打开）"
+  },
+  "You can browse the menu while the shop is closed.": {
+    "es": "Puedes consultar el menú mientras el restaurante está cerrado.",
+    "zh": "餐厅打烊期间仍可浏览菜单。"
+  },
+  "Choose delivery or collection, then sign in or create an account to order.": {
+    "es": "Elige entrega o recogida y, después, inicia sesión o crea una cuenta para pedir.",
+    "zh": "请选择配送或自取，然后登录或注册下单。"
+  },
+  "Start your order": {
+    "es": "Iniciar pedido",
+    "zh": "开始下单"
+  },
+  "Order now": {
+    "es": "Pedir ahora",
+    "zh": "立即订餐"
+  },
+  "Our story": {
+    "es": "Nuestra historia",
+    "zh": "我们的故事"
+  },
+  "Pre-order now": {
+    "es": "Pedir por adelantado",
+    "zh": "立即预订"
+  },
+  "Offer": {
+    "es": "Oferta",
+    "zh": "优惠"
+  },
+  "Rewards": {
+    "es": "Recompensas",
+    "zh": "奖励"
+  },
+  "See the full menu": {
+    "es": "Ver menú completo",
+    "zh": "查看完整菜单"
+  },
+  "Share": {
+    "es": "Compartir",
+    "zh": "分享"
+  },
+  "Share {name}": {
+    "es": "Compartir {name}",
+    "zh": "分享 {name}"
+  },
+  "Sign in or register": {
+    "es": "Iniciar sesión o registrarse",
+    "zh": "登录或注册"
+  },
+  "Sign in to pre-order": {
+    "es": "Inicia sesión para pedir por adelantado",
+    "zh": "登录后预订"
+  },
+  "Site menu": {
+    "es": "Menú del sitio",
+    "zh": "网站菜单"
+  },
+  "Site": {
+    "es": "Sitio",
+    "zh": "网站"
+  },
+  "Skip to content": {
+    "es": "Ir al contenido",
+    "zh": "跳至内容"
+  },
+  "The small print": {
+    "es": "Información legal",
+    "zh": "法律信息"
+  },
+  "Sold out today": {
+    "es": "Agotado hoy",
+    "zh": "今日售罄"
+  },
+  "Today": {
+    "es": "Hoy",
+    "zh": "今日"
+  },
+  "Track your order": {
+    "es": "Seguir tu pedido",
+    "zh": "跟踪订单"
+  },
+  "View bag": {
+    "es": "Ver cesta",
+    "zh": "查看购物篮"
+  },
+  "Visit": {
+    "es": "Visita",
+    "zh": "到店"
+  },
+  "Visit or call": {
+    "es": "Visítanos o llámanos",
+    "zh": "到店或致电"
+  },
+  "Your order": {
+    "es": "Tu pedido",
+    "zh": "你的订单"
+  }
+}

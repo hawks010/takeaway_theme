@@ -258,6 +258,7 @@ final class TT_Renderer {
 	/** Plain interface string, placeholders filled. Not escaped. */
 	public function ux(string $key, array $vars = array()): string {
 		$s = TT_Store::ui($key);
+		if (!empty($this->site['coreLanguage'])) $s = TT_Core_Content::interface_copy($s, $this->site['coreLanguage']);
 		if ($vars) {
 			$s = (string) preg_replace_callback('/\{(\w+)\}/', static function ($m) use ($vars) {
 				return array_key_exists($m[1], $vars) ? (string) $vars[$m[1]] : $m[0];
@@ -381,7 +382,7 @@ final class TT_Renderer {
         if (TT_Store::reviewing_recipe() && wp_parse_url($url, PHP_URL_HOST) === wp_parse_url(home_url(), PHP_URL_HOST)) {
             $url = add_query_arg('tt_look', $this->look['key'], $url);
         }
-		if (!empty($this->site['coreLanguage']) && in_array($page, array('', 'home', 'about', 'contact'), true)) {
+		if (TT_Routes::native_core() && !empty($this->site['coreLanguage']) && wp_parse_url($url, PHP_URL_HOST) === wp_parse_url(home_url(), PHP_URL_HOST)) {
 			return add_query_arg('tos_lang', $this->site['coreLanguage'], $url);
 		}
 		return $url;

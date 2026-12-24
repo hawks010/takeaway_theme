@@ -50,12 +50,13 @@ foreach ($all as $i => $l) {
 	if ($l[0] === 'menu' && $review) $url = add_query_arg(array('tt_look' => $h->look['key']), $url);
 	$items .= '<li style="--i:' . ($i + 2) . '"><a href="' . esc_url($url) . '"' . ($view === $l[0] ? ' aria-current="page"' : '') . '><span>' . $h->U($l[1]) . '</span>' . $h->icon('chev') . '</a></li>';
 }
-if (!empty($h->site['coreLanguages']) && in_array($view, array('home','about','contact'), true)) {
-	$base = remove_query_arg('tos_lang', $h->url($view === 'home' ? '' : $view));
-	foreach (array('en'=>'English') + $h->site['coreLanguages'] as $code=>$nameText) {
+if (!empty($h->site['coreLanguages']) && in_array($view, array('home','about','contact','menu','menu-landing','browse'), true)) {
+	$page = $view === 'home' ? '' : ($view === 'menu-landing' ? 'menu' : $view);
+	$base = remove_query_arg('tos_lang', $h->url($page));
+	foreach ($h->site['coreLanguages'] as $code=>$nameText) {
 		if ($code === ($h->site['coreLanguage'] ?? 'en')) continue;
-		$url = $code === 'en' ? $base : add_query_arg('tos_lang', $code, $base);
-		$items .= '<li><a lang="' . esc_attr($code) . '" href="' . esc_url($url) . '"><span>' . esc_html($nameText) . '</span>' . $h->icon('chev') . '</a></li>';
+		$url = add_query_arg('tos_lang', $code, $base);
+		$items .= '<li><a data-tos-language-choice lang="' . esc_attr($code === 'zh' ? 'zh-CN' : $code) . '" href="' . esc_url($url) . '"><span>' . esc_html($nameText) . '</span>' . $h->icon('chev') . '</a></li>';
 	}
 }
 $t = $h->today_hours();

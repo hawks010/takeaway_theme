@@ -12,21 +12,37 @@ final class TT_Core_Content {
 	/** Translate only plain editorial strings. Never replace prices, controls or food declarations. */
 	public static function localise(array $site): array {
 		if (empty(TT_Core_Menu::read()['bilingual'])) return $site;
+		// Native customer controls can be translated even if the merchant has
+		// not supplied translations for their own editorial content yet.
 		$locale = $_GET['tos_lang'] ?? '';
-		foreach (array('es'=>'Español','zh'=>'中文') as $code=>$label) {
+		$languages = array('en'=>'English','es'=>'Español','zh'=>'简体中文');
+		$site['coreLanguages'] = $languages;
+		if (is_string($locale) && isset($languages[$locale])) $site['coreLanguage'] = $locale;
+		foreach (array('es','zh') as $code) {
 			foreach (self::COPY as $page=>$fields) {
 				foreach ($fields as $key=>$unused) {
 					$text = $site[$page]['copy'][$code][$key] ?? '';
 					if (!is_string($text) || trim($text) === '' || !is_string($site[$page][$key] ?? null)) continue;
-					$site['coreLanguages'][$code] = $label;
 					if ($locale === $code) {
-						$site['coreLanguage'] = $code;
 						$site[$page][$key] = $text;
 					}
 				}
 			}
 		}
 		return $site;
+	}
+
+	/** Fixed interface phrases only. Customer-provided editorial/merchant copy falls back to the original. */
+	public static function interface_copy(string $value, string $locale): string {
+		if (!in_array($locale, array('es','zh'), true)) return $value;
+		static $catalogue = null;
+		if ($catalogue === null) {
+			$file = __DIR__ . '/../../assets/looks/ui-locales.json';
+			$catalogue = is_readable($file) ? json_decode((string) file_get_contents($file), true) : array();
+			if (!is_array($catalogue)) $catalogue = array();
+		}
+		$translated = $catalogue[$value][$locale] ?? null;
+		return is_string($translated) && $translated !== '' ? $translated : $value;
 	}
 
 	const DRAFT = 'tos_core_storefront_draft';

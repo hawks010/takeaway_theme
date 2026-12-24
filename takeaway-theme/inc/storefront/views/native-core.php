@@ -25,6 +25,7 @@ if ($screen === 'menu' || $screen === 'meal-deals') {
 }
 $tag = $screen === 'rewards' ? 'takeaway_rewards' : ($screen === 'driver' ? 'takeaway_os_driver' : 'takeaway_os_account');
 $title = $screen === 'rewards' ? __('Rewards', 'takeaway-theme') : ($screen === 'driver' ? __('Driver workspace', 'takeaway-theme') : __('My account', 'takeaway-theme'));
+if ($screen !== 'driver' && !empty($h->site['coreLanguage'])) $title = TT_Core_Content::interface_copy($title, $h->site['coreLanguage']);
 ob_start(); ?>
 <section class="wrap native-core-body">
     <header class="tt-account-banner native-core-banner">
